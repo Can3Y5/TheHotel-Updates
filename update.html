@@ -14527,17 +14527,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 115;
-const APP_VERSION_NAME = "1.10.1";
+const APP_VERSION_CODE = 116;
+const APP_VERSION_NAME = "1.10.2";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.2",
+title: "Uzaklaştırma (zoom out) performans iyileştirmesi",
+latest: true,
+notes: "• 🔍 Akıcı Zoom Out & Pinch: Haritayı uzaklaştırırken mevcut parsel önbellekleri sıfırlanıp tüm harita her kare sıfırdan çizilmek yerine mevcut bitmap'ler ölçeklenerek çizilir; parmak bırakıldığında ise kare bütçesi korunarak net çözünürlüğe kademeli yükseltilir."
+},
+{
 ver: "v1.10.1",
 title: "Performans ve akıcılık iyileştirmeleri",
-latest: true,
+latest: false,
 notes: "• ⚡ Parsel Önbelleği Hızlandırması: GPU okuma kilidine yol açan getImageData taraması kaldırılıp komut sınırından doğrudan önbellekleme ve kare içi derleme bütçesi getirildi.\n• 🌅 Akıcı Gün Dönümü & Kaydırma: Günbatımı/gündoğumu cadde katmanı yeniden çizimi 0.1 adıma sabitlendi; kamera durduğunda tam ekran katman kurulumu karelere yayıldı.\n• 📱 Sürekli FPS/DPR Uyarlaması: Çözünürlük ölçekleme yalnızca ilk 3 saniyeyle sınırlı kalmayıp oyun ilerledikçe de performansı izler."
 },
 {
@@ -17557,20 +17563,50 @@ return { bx0, by0, bw: bx1 - bx0, bh: by1 - by0 };
 }
 function pcBuild(e, rec, m, fIdx, sIdx) {
 const bounds = _pcMeasureBounds(rec, m, rec.initState);
-if (!bounds) { e.cv = null; e.x = e.y = 0; return "ready"; }
+if (!bounds) {
+pcDropEntry(e);
+e.x = e.y = 0;
+e.ma = m.a; e.md = m.d; e.me = m.e; e.mf = m.f;
+return "ready";
+}
 const { bx0, by0, bw, bh } = bounds;
 if (bw <= 0 || bh <= 0 || bw > 1800 || bh > 1800) return "no";
-if (PC.bytes + bw * bh * 4 > PC.MAX_BYTES) return "no";
+const prevBytes = e.cv ? (e.cv.width * e.cv.height * 4) : 0;
+if ((PC.bytes - prevBytes) + bw * bh * 4 > PC.MAX_BYTES) return "no";
 const cv = document.createElement("canvas"); cv.width = bw; cv.height = bh;
 const cvx = cv.getContext("2d");
 cvx.setTransform(m.a, 0, 0, m.d, m.e - bx0, m.f - by0);
 applyCtxState(cvx, rec.initState);
 if (typeof applyCanvasSmoothing === "function") applyCanvasSmoothing(cvx, false);
 pcReplay(rec.ops, rec.n, cvx);
+pcDropEntry(e);
 e.cv = cv; e.x = bx0; e.y = by0;
-e.me = m.e; e.mf = m.f;
+e.ma = m.a; e.md = m.d; e.me = m.e; e.mf = m.f;
 PC.bytes += bw * bh * 4;
 return "ready";
+}
+function _pcDrawCachedBitmap(real, e, m, scaleX, scaleY) {
+PC.stats.hit++;
+e.last = PC.frame;
+if (e.hits) {
+for (let i = 0; i < e.hits.length; i++) hitRegions.push(e.hits[i]);
+}
+if (e.cv) {
+real.save();
+real.setTransform(1, 0, 0, 1, 0, 0);
+if (scaleX === 1 && scaleY === 1) {
+if (typeof applyCanvasSmoothing === "function") applyCanvasSmoothing(real, false);
+real.drawImage(e.cv, e.x + (m.e - e.me), e.y + (m.f - e.mf));
+} else {
+real.imageSmoothingEnabled = true;
+if ("imageSmoothingQuality" in real) real.imageSmoothingQuality = "medium";
+const dstX = (e.x - e.me) * scaleX + m.e;
+const dstY = (e.y - e.mf) * scaleY + m.f;
+real.drawImage(e.cv, dstX, dstY, e.cv.width * scaleX, e.cv.height * scaleY);
+}
+real.restore();
+}
+_pcApplyExitState(real, e);
 }
 function drawParcelCached(s, fIdx, sIdx, canBuildHere, showBuildGrid, skipCull) {
 const isSel = (typeof sel === "string" && sel === "Slot" && selSlot === s);
@@ -17586,21 +17622,24 @@ const zoomKey = canvas.width + "x" + canvas.height + "|" + m.a + "," + m.d;
 const key = fIdx * 64 + sIdx;
 let e = PC.store.get(key);
 const qSig = !isSel ? _pcParcelQuickSig(s, fIdx, sIdx, canBuildHere, showBuildGrid, false) : "";
-const dx = e ? (m.e - e.me) : 0, dy = e ? (m.f - e.mf) : 0;
-if (!isSel && e && e.state === "ready" && e.zoomKey === zoomKey && e.qSig === qSig && ((key + PC.frame) & 63) !== 0) {
-PC.stats.hit++;
-e.last = PC.frame;
-if (e.hits) {
-for (let i = 0; i < e.hits.length; i++) hitRegions.push(e.hits[i]);
+const canTryBuild = (_pcCamSettled >= 2 && PC.buildsLeft > 0 && PC.buildMsSpent < PC.BUILD_BUDGET_MS);
+if (!isSel && e && e.state === "ready" && e.qSig === qSig) {
+if (e.zoomKey === zoomKey) {
+if (((key + PC.frame) & 63) !== 0) {
+_pcDrawCachedBitmap(real, e, m, 1, 1);
+return;
 }
-if (e.cv) {
-real.save();
-real.setTransform(1, 0, 0, 1, 0, 0);
-if (typeof applyCanvasSmoothing === "function") applyCanvasSmoothing(real, false);
-real.drawImage(e.cv, e.x + dx, e.y + dy);
-real.restore();
+} else if (e.ma > 0 && e.md > 0) {
+const sx = m.a / e.ma, sy = m.d / e.md;
+if (sx > 0.2 && sx <= 2.4 && (_pcCamSettled < 2 || !canTryBuild)) {
+_pcDrawCachedBitmap(real, e, m, sx, sy);
+return;
 }
-_pcApplyExitState(real, e);
+}
+}
+if (!isSel && _pcCamSettled < 2) {
+PC.stats.miss++;
+drawIsoModularParcel(s, fIdx, sIdx, canBuildHere, showBuildGrid);
 return;
 }
 const rec = PC_REC;
@@ -17619,16 +17658,7 @@ e.qSig = qSig;
 e.hits = hitsSlice;
 _pcSaveExitState(e, rec);
 if (e.state === "ready") {
-PC.stats.hit++;
-if (e.cv) {
-real.save();
-real.setTransform(1, 0, 0, 1, 0, 0);
-if (typeof applyCanvasSmoothing === "function") applyCanvasSmoothing(real, false);
-real.drawImage(e.cv, e.x + dx, e.y + dy);
-real.restore();
-}
-for (let i = 0; i < PC_PROPS.length; i++) real[PC_PROPS[i]] = rec.sh[PC_PROPS[i]];
-real.setLineDash(rec.dash);
+_pcDrawCachedBitmap(real, e, m, 1, 1);
 return;
 }
 PC.stats.miss++;
@@ -17642,10 +17672,24 @@ if (e.state === "no") PC.stats.noCache++;
 }
 return;
 }
+if (e && e.state === "ready" && e.qSig === qSig && canTryBuild) {
+const _bt0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : 0;
+PC.buildsLeft--; PC.stats.build++;
+const st = pcBuild(e, rec, m, fIdx, sIdx);
+if (_bt0) PC.buildMsSpent += (performance.now() - _bt0);
+if (st === "ready") {
+e.h1 = rec.h1; e.h2 = rec.h2; e.n = rec.n; e.zoomKey = zoomKey;
+e.hits = hitsSlice; e.last = PC.frame; e.state = "ready";
+_pcSaveExitState(e, rec);
+_pcDrawCachedBitmap(real, e, m, 1, 1);
+return;
+}
+PC.stats.noCache++;
+}
 PC.stats.miss++;
 pcReplay(rec.ops, rec.n, real);
 if (e) pcDropEntry(e);
-e = { h1: rec.h1, h2: rec.h2, n: rec.n, zoomKey, me: m.e, mf: m.f, qSig, hits: hitsSlice, exitSh: null, exitDash: null, state: "seen", cv: null, x: 0, y: 0, last: PC.frame };
+e = { h1: rec.h1, h2: rec.h2, n: rec.n, zoomKey, ma: m.a, md: m.d, me: m.e, mf: m.f, qSig, hits: hitsSlice, exitSh: null, exitDash: null, state: "seen", cv: null, x: 0, y: 0, last: PC.frame };
 _pcSaveExitState(e, rec);
 PC.store.set(key, e);
 }
