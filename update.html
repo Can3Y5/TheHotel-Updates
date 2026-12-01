@@ -13427,9 +13427,14 @@ if (typeof DECOR_SLOT_MAP === "undefined" || typeof iso !== "function") return;
 const sl = DECOR_SLOT_MAP[slotId];
 if (!sl) return;
 const p = iso(sl.u, sl.v, 0);
+const ty = -p.y - (drawerOpen ? 90 : 0);
+if (typeof panCameraSmoothTo === "function") {
+panCameraSmoothTo(p.x, ty);
+} else {
 camCenter.x = p.x;
-camCenter.y = -p.y - (drawerOpen ? 90 : 0);
+camCenter.y = ty;
 if (typeof applyCam === "function") applyCam();
+}
 }
 function setAct(i, t, show, on, owned = false, selectedFurn = false) {
 const b = actBtns[i];
@@ -14527,17 +14532,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 116;
-const APP_VERSION_NAME = "1.10.2";
+const APP_VERSION_CODE = 117;
+const APP_VERSION_NAME = "1.10.3";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.3",
+title: "Yumuşak kamera odağı geçişi",
+latest: true,
+notes: "• 🎥 Akıcı Kamera Geçişi: Bir odaya veya parsele dokunduğunuzda kamera anında ışınlanmak yerine yumuşak kayma animasyonuyla odaklanır; parmakla sürükleme veya yakınlaştırma yaptığınızda geçiş anında kontrolü size bırakır."
+},
+{
 ver: "v1.10.2",
 title: "Uzaklaştırma (zoom out) performans iyileştirmesi",
-latest: true,
+latest: false,
 notes: "• 🔍 Akıcı Zoom Out & Pinch: Haritayı uzaklaştırırken mevcut parsel önbellekleri sıfırlanıp tüm harita her kare sıfırdan çizilmek yerine mevcut bitmap'ler ölçeklenerek çizilir; parmak bırakıldığında ise kare bütçesi korunarak net çözünürlüğe kademeli yükseltilir."
 },
 {
@@ -15757,23 +15768,73 @@ const b = slotIsoBox(fIdx, sIdx);
 if (!b) return true;
 return isIsoBoxVisible(b.u0, b.v0, b.u1, b.v1, b.z0 - (fIdx >= 1 ? 14 : 6), b.z1 + 75, 75, cw, ch);
 }
-function focusIsoSlot(s) {
+let _camGlide = null;
+function cancelCameraGlide() {
+_camGlide = null;
+}
+function panCameraSmoothTo(tx, ty) {
+const cx = clamp(tx, -1380, 1020);
+const cy = clamp(ty, -1420, 20);
+if (Math.hypot(cx - camCenter.x, cy - camCenter.y) < 1.5) {
+camCenter.x = cx;
+camCenter.y = cy;
+_camGlide = null;
+applyCam();
+return;
+}
+_camGlide = { x: cx, y: cy };
+}
+function updateCameraGlide(dt) {
+if (!_camGlide) return;
+if (typeof dragged !== "undefined" && dragged) {
+_camGlide = null;
+return;
+}
+const dx = _camGlide.x - camCenter.x;
+const dy = _camGlide.y - camCenter.y;
+const dist = Math.hypot(dx, dy);
+if (dist < 0.8) {
+camCenter.x = _camGlide.x;
+camCenter.y = _camGlide.y;
+_camGlide = null;
+applyCam();
+return;
+}
+const step = 1 - Math.exp(-10.5 * Math.min(dt || 0.016, 0.05));
+camCenter.x += dx * step;
+camCenter.y += dy * step;
+applyCam();
+}
+function focusIsoSlot(s, instant = false) {
 if (!s) return;
 viewFloor = s.floor.idx;
 const b = slotIsoBox(viewFloor, s.idx);
 const p = iso((b.u0 + b.u1) * 0.5, (b.v0 + b.v1) * 0.5, b.z0 + 40);
+const ty = -p.y - (drawerOpen ? 90 : 0);
+if (instant) {
+_camGlide = null;
 camCenter.x = p.x;
-camCenter.y = -p.y - (drawerOpen ? 90 : 0);
+camCenter.y = ty;
+applyCam();
+return;
 }
-function focusIsoTarget(mode) {
+panCameraSmoothTo(p.x, ty);
+}
+function focusIsoTarget(mode, instant = false) {
 const found = allSlots.find(s => s.type === mode && s.floor.state === "Built");
 if (found) {
-focusIsoSlot(found);
+focusIsoSlot(found, instant);
 return;
 }
 const p = iso(720, 480, 40);
+if (instant) {
+_camGlide = null;
 camCenter.x = p.x;
 camCenter.y = -p.y;
+applyCam();
+return;
+}
+panCameraSmoothTo(p.x, -p.y);
 }
 function _hideIfBelowViewFloor(uvz, pawn) {
 if (!pawn || !uvz || uvz.hidden) return uvz;
@@ -16036,6 +16097,7 @@ camCenter.x = clamp(camCenter.x, -1380, 1020);
 camCenter.y = clamp(camCenter.y, -1420, 20);
 }
 function fitMenuCamera() {
+cancelCameraGlide();
 const vw = viewport.clientWidth || 800, vh = viewport.clientHeight || 600;
 const isPortrait = vw <= 540 || vh > vw * 1.05;
 if (isPortrait) {
@@ -16051,6 +16113,7 @@ camCenter = { x: p.x - Math.round(vw * shiftFrac / zoom), y: -p.y + 10 };
 applyCam();
 }
 function fitView() {
+cancelCameraGlide();
 if (typeof inMenu !== "undefined" && inMenu) {
 fitMenuCamera();
 return;
@@ -16062,7 +16125,7 @@ const p = iso(720, 480, 40);
 camCenter = { x: p.x, y: -p.y - 30 };
 applyCam();
 }
-function zoomBy(f) { zoom *= f; applyCam(); }
+function zoomBy(f) { cancelCameraGlide(); zoom *= f; applyCam(); }
 const ptrs = new Map();
 let lastPinch = -1, downPos = null, dragged = false;
 let _osTouchCount = 0;
@@ -16140,6 +16203,7 @@ lastPinch = -1;
 } else if (ptrs.size >= 2) {
 lastPinch = getPinchDist();
 dragged = true;
+if (typeof cancelCameraGlide === "function") cancelCameraGlide();
 }
 });
 window.addEventListener("pointermove", e => {
@@ -16153,6 +16217,7 @@ const cur = clientToAppCoords(e.clientX, e.clientY);
 ptrs.set(e.pointerId, { x: cur.x, y: cur.y, type: prev.type, lastAt: Date.now() });
 if (downPos && Math.hypot(cur.x - downPos.x, cur.y - downPos.y) > 8) dragged = true;
 if (ptrs.size >= 2) {
+if (typeof cancelCameraGlide === "function") cancelCameraGlide();
 const dist = getPinchDist();
 if (lastPinch > 1 && dist > 1) {
 zoom *= clamp(dist / lastPinch, 0.5, 2.0);
@@ -16160,6 +16225,7 @@ applyCam();
 }
 lastPinch = dist;
 } else if (dragged) {
+if (typeof cancelCameraGlide === "function") cancelCameraGlide();
 camCenter.x -= (cur.x - prev.x) / zoom;
 camCenter.y += (cur.y - prev.y) / zoom;
 applyCam();
@@ -29037,6 +29103,7 @@ lastTime = now;
 timeNow += dt;
 if (typeof recordFrameDprCheck === "function") recordFrameDprCheck(rawFrameMs, !!inMenu);
 if (!camInit && viewport.clientWidth > 10) { camInit = true; fitView(); }
+if (typeof updateCameraGlide === "function") updateCameraGlide(dt);
 updateCarsAndBirds(dt);
 if (typeof updateHotelMascot === "function") updateHotelMascot(dt);
 if (typeof updateAmbientAnimals === "function") updateAmbientAnimals(dt);
