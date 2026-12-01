@@ -14532,17 +14532,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 117;
-const APP_VERSION_NAME = "1.10.3";
+const APP_VERSION_CODE = 118;
+const APP_VERSION_NAME = "1.10.4";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.4",
+title: "Kapsamlı çizim önceliği (Z-order) düzeltmesi",
+latest: true,
+notes: "• 🎨 İzometrik Derinlik Düzeltmeleri (Paket A): Oda kesit duvarları, kolonlar ve balkon korkulukları artık iç mobilyalar ve eşyalardan sonra doğru ön-arka sırasıyla çiziliyor; dolap-yatak-banyo arasındaki çoklu hücre sıralama hataları tam 2B topolojik sıralamayla giderildi.\n• 🏨 Yapı & Dış Mekân Katmanları: Bina gölgeleri ağaç, çeşme, kamelya ve Tenis Kulübü'nü ezmeden zemine düşüyor; Asansör kabini ve halatları çerçeve içinde, Kafe barmeni ve müşterileri tezgâhla doğru katmanda, Depo/Yatakhanede iç eşyalar duvarların önünde görünüyor.\n• 🌳 Park & Çevre: Gölet, ördekler, büfe satıcısı, otobüs durağı bankı ve Tenis Kulübü inşaat/harabe şeritleri derinlik sırasına alındı."
+},
+{
 ver: "v1.10.3",
 title: "Yumuşak kamera odağı geçişi",
-latest: true,
+latest: false,
 notes: "• 🎥 Akıcı Kamera Geçişi: Bir odaya veya parsele dokunduğunuzda kamera anında ışınlanmak yerine yumuşak kayma animasyonuyla odaklanır; parmakla sürükleme veya yakınlaştırma yaptığınızda geçiş anında kontrolü size bırakır."
 },
 {
@@ -18335,10 +18341,10 @@ ctx.restore();
 }
 function drawTransitShelter(u, v, z, scale = 1.0, isNight = false) {
 isoBox(u, v - 40, u + 52, v + 40, z, z + 4, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.4);
+isoBox(u + 26, v - 24, u + 42, v + 24, z + 4, z + 16, "#d97706", "#b45309", "#92400e", OUTLINE_COL, 1.3);
 isoBox(u + 46, v - 38, u + 50, v + 38, z + 4, z + 56, "rgba(203, 213, 225, 0.45)", "#475569", "#334155", OUTLINE_COL, 1.2);
 isoBox(u + 47, v - 32, u + 49, v - 12, z + 18, z + 46, "#ffffff", "#f8fafc", "#e2e8f0", OUTLINE_COL, 1);
 isoLabel("🚌 GRAND HOTEL RESORT", u + 49, v - 22, z + 48, 6.5, "#0f172a", "#fef08a", 4, 1);
-isoBox(u + 26, v - 24, u + 42, v + 24, z + 4, z + 16, "#d97706", "#b45309", "#92400e", OUTLINE_COL, 1.3);
 isoBox(u - 4, v - 44, u + 56, v + 44, z + 56, z + 60, "rgba(186, 230, 253, 0.65)", "#38bdf8", "#0284c7", OUTLINE_COL, 1.4);
 const tp = iso(u - 2, v + 46, z + 4);
 ctx.save();
@@ -18360,15 +18366,22 @@ ctx.restore();
 ctx.restore();
 }
 function drawParkKiosk(u, v, z, scale = 1.0) {
-isoBox(u, v - 28, u + 52, v + 28, z, z + 36, "#fef3c7", "#fde68a", "#f59e0b", OUTLINE_COL, 1.6);
-isoBox(u - 4, v - 24, u + 2, v + 24, z + 16, z + 20, "#92400e", "#78350f", "#451a03", OUTLINE_COL, 1.2);
+isoBox(u, v - 28, u + 52, v + 28, z, z + 4, "#f59e0b", "#d97706", "#b45309", OUTLINE_COL, 1.3);
+isoBox(u, v - 28, u + 8, v + 28, z + 4, z + 36, "#fef3c7", "#fde68a", "#f59e0b", OUTLINE_COL, 1.4);
+isoBox(u, v - 28, u + 52, v - 20, z + 4, z + 36, "#fef3c7", "#fde68a", "#f59e0b", OUTLINE_COL, 1.4);
+isoBox(u - 4, v - 24, u + 2, v + 24, z + 16, z + 20, "#92400e", "#78350f", "#451a03", OUTLINE_COL, 1.1);
+drawMiniChibi(u + 22, v, z + 4, "#fcd9b8", "#78350f", "#ef4444", 0.72, 1, "#ffffff");
+isoBox(u + 44, v - 28, u + 52, v + 28, z + 4, z + 18, "#fef3c7", "#fde68a", "#f59e0b", OUTLINE_COL, 1.5);
+isoBox(u + 44, v - 28, u + 52, v - 20, z + 18, z + 36, "#fef3c7", "#fde68a", "#f59e0b", OUTLINE_COL, 1.3);
+isoBox(u + 44, v + 20, u + 52, v + 28, z + 18, z + 36, "#fef3c7", "#fde68a", "#f59e0b", OUTLINE_COL, 1.3);
+isoBox(u + 42, v - 26, u + 55, v + 26, z + 16, z + 20, "#92400e", "#78350f", "#451a03", OUTLINE_COL, 1.2);
+isoBox(u + 8, v + 20, u + 44, v + 28, z + 4, z + 18, "#fef3c7", "#fde68a", "#f59e0b", OUTLINE_COL, 1.3);
 const awningH = z + 46;
 isoBox(u - 8, v - 32, u + 56, v + 32, z + 36, awningH, "#ef4444", "#dc2626", "#b91c1c", OUTLINE_COL, 1.5);
 for (let iv = v - 28; iv < v + 28; iv += 14) {
 isoQuad(u - 8.5, iv, u + 56.5, iv + 7, awningH + 0.1, "#ffffff", null, 0);
 }
 isoLabel("☕ KAHVE & 🍦 DONDURMA", u - 6, v, z + 52, 7.5, "#78350f", "#fef3c7", 5, 2);
-drawMiniChibi(u + 24, v, z + 2, "#fcd9b8", "#78350f", "#ef4444", 0.72, 1, "#ffffff");
 }
 function drawParkShadeTree(u, v, z, scale = 1.0, season = 0) {
 const p = iso(u, v, z);
@@ -18444,11 +18457,13 @@ const v1 = vCenter + 45;
 const stoneCol = season === 3 ? "#94a3b8" : "#64748b";
 const stoneDark = season === 3 ? "#64748b" : "#475569";
 const stoneLight = season === 3 ? "#cbd5e1" : "#94a3b8";
+isoBox(u0 - 55, vCenter - 25, u0, vCenter + 25, 0, 48, stoneLight, stoneCol, stoneDark, OUTLINE_COL, 1.4);
+isoBox(u0 + 40, v0 + 10, u1 - 40, v1 - 10, 0, 66, "#030712", "#090d16", "#0f172a", OUTLINE_COL, 1.8);
 isoBox(u0, v0, u0 + 40, v1, 0, 78, stoneLight, stoneCol, stoneDark, OUTLINE_COL, 2.2);
 isoBox(u1 - 40, v0, u1, v1, 0, 78, stoneLight, stoneCol, stoneDark, OUTLINE_COL, 2.2);
 isoBox(u0 - 5, v0 - 5, u1 + 5, v1 + 5, 66, 92, stoneLight, stoneCol, stoneDark, OUTLINE_COL, 2.4);
 isoBox(u0 - 8, v0 - 8, u1 + 8, v1 + 8, 92, 102, "#cbd5e1", stoneLight, stoneCol, OUTLINE_COL, 1.5);
-isoBox(u0 + 40, v0 + 10, u1 - 40, v1 - 10, 0, 66, "#030712", "#090d16", "#0f172a", OUTLINE_COL, 1.8);
+isoBox(u1, vCenter - 25, u1 + 55, vCenter + 25, 0, 48, stoneLight, stoneCol, stoneDark, OUTLINE_COL, 1.4);
 const lampU = (u0 + u1) * 0.5;
 for (const dv of [-15, 15]) {
 const lp = iso(lampU, vCenter + dv, 64);
@@ -18497,8 +18512,6 @@ ctx.fillStyle = flash ? "#facc15" : "#713f12";
 ctx.beginPath(); ctx.arc(-signW * 0.5 + 7, -signH - 10, 3.5, 0, Math.PI * 2); ctx.fill();
 ctx.beginPath(); ctx.arc(signW * 0.5 - 7, -signH - 10, 3.5, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
-isoBox(u0 - 55, vCenter - 25, u0, vCenter + 25, 0, 48, stoneLight, stoneCol, stoneDark, OUTLINE_COL, 1.4);
-isoBox(u1, vCenter - 25, u1 + 55, vCenter + 25, 0, 48, stoneLight, stoneCol, stoneDark, OUTLINE_COL, 1.4);
 }
 function drawItalianCypress(u, v, z = 0, scale = 1.0, season = 0) {
 const p = iso(u, v, z);
@@ -19981,6 +19994,7 @@ ctx.restore();
 });
 ctx.save();
 applyCamTransform();
+drawBuildingShadows();
 if (typeof drawItalianCypress === "function") {
 const hasVis = typeof isIsoBoxVisible === "function";
 for (let cv = -120; cv <= 1220; cv += 140) {
@@ -20142,7 +20156,12 @@ drawVictorianStreetLamp(oppSwU0 + 8, lv, 0, isNight, streetGlow);
 }
 }
 });
-drawBuildingShadows();
+for (let i = 0; i < WORLD_PALM_SPOTS.length; i++) {
+const ps = WORLD_PALM_SPOTS[i];
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(ps.u - 70, ps.v - 70, ps.u + 70, ps.v + 70, 0, 150, 90, cw, ch)) {
+drawPalmTree(ps.u, ps.v, 0, ps.sc, ps.flip);
+}
+}
 const showBuildGrid = (drawerOpen && activeDock === "build") || (sel === "Slot" && selSlot && selSlot.type === "Empty");
 for (let sum = 0; sum <= 11; sum++) {
 for (let gu = 0; gu < 6; gu++) {
@@ -20173,12 +20192,6 @@ drawParcelCached(s, f, idx, canB, showBuildGrid, true);
 }
 }
 }
-}
-}
-for (let i = 0; i < WORLD_PALM_SPOTS.length; i++) {
-const ps = WORLD_PALM_SPOTS[i];
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(ps.u - 70, ps.v - 70, ps.u + 70, ps.v + 70, 0, 150, 90, cw, ch)) {
-drawPalmTree(ps.u, ps.v, 0, ps.sc, ps.flip);
 }
 }
 const frontDecorItems = (typeof getKnownPlacedDecorInZones === "function") ? getKnownPlacedDecorInZones(["front", "right"]) : [];
@@ -20293,30 +20306,23 @@ if (typeof drawWroughtIronParkFence === "function") {
 drawWroughtIronParkFence(oppSwU1 + 2, -750, 1950, oppRecCenterV - 52, oppRecCenterV + 52);
 }
 });
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(1800, 240, 2180, 880, 0, 50, 120, cw, ch)) {
-if (typeof drawParkLake === "function") {
-drawParkLake(si);
-}
-if (typeof drawAmbientParkDucks === "function") {
-drawAmbientParkDucks(si);
-}
-}
 const parkShKey = isNight ? 0 : Math.round(((typeof shadowIntensity === "function") ? shadowIntensity() : 1) * 4);
 drawCachedLayer("parkProps", `${si}|${isNight}|${parkShKey}|${oppRecCenterV}`, () => {
 const hasVis = typeof isIsoBoxVisible === "function";
 if (hasVis && !isIsoBoxVisible(oppSwU1 - 20, oppRecCenterV - 680, oppSwU1 + 220, oppRecCenterV + 880, 0, 180, 140, cw, ch)) return;
+const items = [];
 if (typeof drawTransitShelter === "function" && (!hasVis || isIsoBoxVisible(oppSwU1 - 10, oppRecCenterV - 70, oppSwU1 + 70, oppRecCenterV + 70, 0, 80, 100, cw, ch))) {
-drawTransitShelter(oppSwU1 + 10, oppRecCenterV, 0, 1.0, isNight);
+items.push({ uv: (oppSwU1 + 10) + oppRecCenterV, fn: () => drawTransitShelter(oppSwU1 + 10, oppRecCenterV, 0, 1.0, isNight) });
 }
 if (typeof drawParkBench === "function") {
 for (const bv of [oppRecCenterV - 190, oppRecCenterV + 190, oppRecCenterV - 540, oppRecCenterV + 640]) {
 if (!hasVis || isIsoBoxVisible(oppSwU1, bv - 45, oppSwU1 + 40, bv + 45, 0, 35, 80, cw, ch)) {
-drawParkBench(oppSwU1 + 14, bv, 0, 1.0);
+items.push({ uv: (oppSwU1 + 14) + bv, fn: () => drawParkBench(oppSwU1 + 14, bv, 0, 1.0) });
 }
 }
 }
 if (typeof drawParkKiosk === "function" && (!hasVis || isIsoBoxVisible(oppSwU1 + 20, oppRecCenterV + 340, oppSwU1 + 110, oppRecCenterV + 420, 0, 70, 100, cw, ch))) {
-drawParkKiosk(oppSwU1 + 38, oppRecCenterV + 380, 0, 1.0);
+items.push({ uv: (oppSwU1 + 38) + (oppRecCenterV + 380), fn: () => drawParkKiosk(oppSwU1 + 38, oppRecCenterV + 380, 0, 1.0) });
 }
 if (typeof drawParkShadeTree === "function") {
 for (const [du, dv, sc] of [
@@ -20325,7 +20331,7 @@ for (const [du, dv, sc] of [
 ]) {
 const tu = oppSwU1 + du, tv = oppRecCenterV + dv;
 if (!hasVis || isIsoBoxVisible(tu - 80, tv - 80, tu + 80, tv + 80, 0, 160, 100, cw, ch)) {
-drawParkShadeTree(tu, tv, 0, sc, si);
+items.push({ uv: tu + tv, fn: () => drawParkShadeTree(tu, tv, 0, sc, si) });
 }
 }
 }
@@ -20336,11 +20342,21 @@ for (const [du, dv, sc, typ] of [
 ]) {
 const bu = oppSwU1 + du, bv = oppRecCenterV + dv;
 if (!hasVis || isIsoBoxVisible(bu - 35, bv - 35, bu + 35, bv + 35, 0, 50, 80, cw, ch)) {
-drawLushBush(bu, bv, 0, sc, typ, si);
+items.push({ uv: bu + bv, fn: () => drawLushBush(bu, bv, 0, sc, typ, si) });
 }
 }
 }
+items.sort((a, b) => a.uv - b.uv);
+for (let i = 0; i < items.length; i++) items[i].fn();
 });
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(1800, 240, 2180, 880, 0, 50, 120, cw, ch)) {
+if (typeof drawParkLake === "function") {
+drawParkLake(si);
+}
+if (typeof drawAmbientParkDucks === "function") {
+drawAmbientParkDucks(si);
+}
+}
 if (typeof drawHighwayTunnelPortal === "function") {
 if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(1240, roadV0 - 60, 1640, roadV0 + 60, 0, 155, 110, cw, ch)) {
 drawHighwayTunnelPortal(1440, roadV0, true, si);
@@ -20801,21 +20817,32 @@ const period = (typeof getCafeTimePeriod === "function") ? getCafeTimePeriod() :
 const isBar = period === "bar" || (typeof isNight !== "undefined" && !!isNight);
 drawMiniChibi(b.u0 + 40, b.v0 + 96, b.z0 + 2, bp.skin || "#fcd9b8", bp.hair || "#2b1b12", "#1e293b", 0.82, 1, isBar ? (P.cafeNeon || "#fbbf24") : "#ffffff", idleB);
 if (typeof drawCafeCounterFront === "function") drawCafeCounterFront(b.u0, b.v0, b.z0, P);
+if (typeof drawCafeStoolStation === "function" && typeof _findCafeStationGuest === "function") {
+const lv = Math.max(1, Math.min(3, cafeSlot.cafeLevel || 1));
+const busyArr = Array.isArray(cafeSlot.cafeBusy) ? cafeSlot.cafeBusy : [false, false, false];
+const stoolVs = [66, 96, 126];
+for (let k = 0; k < lv; k++) {
+if (!busyArr[k]) continue;
+const gk = _findCafeStationGuest(cafeSlot, k);
+drawCafeStoolStation(b.u0 + 104, b.v0 + stoolVs[k], b.z0, true, gk ? gk.pawn : null, isBar, P);
+}
+}
 }
 }
 }
 function drawLiveCounterLabels() {
 if (typeof isParcelInViewport === "function") {
+if (viewFloor === 0) {
 const recSlot = floors[0] && floors[0].slots.find(s => s.type === "Reception");
 if (recSlot && isParcelInViewport(0, recSlot.idx) && typeof drawReceptionParcelLabel === "function") {
 drawReceptionParcelLabel(slotIsoBox(0, recSlot.idx));
 }
-for (let f = 0; f <= viewFloor; f++) {
-const fl = floors[f];
-if (!fl || fl.state !== "Built") continue;
+}
+const fl = floors[viewFloor];
+if (fl && fl.state === "Built") {
 for (const s of fl.slots) {
-if (s && s.type === "Cafe" && !(typeof isSlotBuilding === "function" && isSlotBuilding(s)) && isParcelInViewport(f, s.idx) && typeof drawCafeParcelLabel === "function") {
-drawCafeParcelLabel(s, slotIsoBox(f, s.idx));
+if (s && s.type === "Cafe" && !(typeof isSlotBuilding === "function" && isSlotBuilding(s)) && isParcelInViewport(viewFloor, s.idx) && typeof drawCafeParcelLabel === "function") {
+drawCafeParcelLabel(s, slotIsoBox(viewFloor, s.idx));
 }
 }
 }
@@ -20838,19 +20865,21 @@ if (queue.length > 0) { syncFront(); refreshGuest(); }
 });
 isoBox(u0, v0, u1, v1, Math.max(0, z0 - (fIdx >= 1 ? 14 : 4)), z0, pal.roofSlabTop, pal.roofSlabL, pal.roofSlabR, isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.2);
 isoQuad(u0 + 6, v0 + 6, u1 - 6, v1 - 6, z0 + 0.3, pal.ruinFloorA || "#cbd5e1", "rgba(70,58,48,0.28)", 0.8);
+const pU0 = u0 + 4, pU1 = u1 - 4, pV0 = v0 + 4, pV1 = v1 - 4;
+if (typeof _drawHazardTapeSegment === "function") {
+_drawHazardTapeSegment(pU0, pV0, pU1, pV0, z0 + 10);
+_drawHazardTapeSegment(pU0, pV0, pU0, pV1, z0 + 10);
+}
+isoBox(wU0, wV0, wU0 + 9, wV1, z0, zWallTop, wTop, wL, wR, OUTLINE_COL, 1.4);
+isoBox(wU0 + 9, wV0, wU1, wV0 + 9, z0, zWallTop, wTop, wL, wR, OUTLINE_COL, 1.4);
 const palU = wU0 + 22, palV = wV0 + 24;
 isoBox(palU, palV, palU + 38, palV + 34, z0 + 0.4, z0 + 5, "#c98b56", "#8c5830", "#6b3e1b", OUTLINE_COL, 1.0);
 isoBox(palU + 3, palV + 3, palU + 19, palV + 18, z0 + 5, z0 + 19, "#c2410c", "#9a3412", "#7c2d12", OUTLINE_COL, 1.0);
 isoBox(palU + 20, palV + 4, palU + 35, palV + 30, z0 + 5, z0 + 16, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.0);
-isoBox(wU0, wV0, wU0 + 9, wV1, z0, zWallTop, wTop, wL, wR, OUTLINE_COL, 1.4);
-isoBox(wU0 + 9, wV0, wU1, wV0 + 9, z0, zWallTop, wTop, wL, wR, OUTLINE_COL, 1.4);
 if (step >= 2) {
 isoBox(wU1 - 9, wV0 + 9, wU1, wV1, z0, Math.min(zWallTop, z0 + 30), wTop, wL, wR, OUTLINE_COL, 1.2);
 }
 if (typeof _drawHazardTapeSegment === "function") {
-const pU0 = u0 + 4, pU1 = u1 - 4, pV0 = v0 + 4, pV1 = v1 - 4;
-_drawHazardTapeSegment(pU0, pV0, pU1, pV0, z0 + 10);
-_drawHazardTapeSegment(pU0, pV0, pU0, pV1, z0 + 10);
 _drawHazardTapeSegment(pU0, pV1, pU1, pV1, z0 + 10);
 _drawHazardTapeSegment(pU1, pV0, pU1, pV1, z0 + 10);
 }
@@ -20918,14 +20947,16 @@ drawParcelSpa(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, door
 } else if (s.type === "Cafe") {
 drawParcelCafe(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall);
 } else {
-const roomPoly = drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall);
-drawParcelRoomContents(s, u0, v0, u1, v1, z0, z1, isSel, doorWall, roomPoly);
+const roomPoly = drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall, true);
+drawParcelRoomContents(s, u0, v0, u1, v1, z0, z1, isSel, doorWall, roomPoly, true);
 }
+if (s.type !== "TennisClub") {
 if (typeof drawParcelLowerFloorFacade === "function") {
 drawParcelLowerFloorFacade(s, fIdx, sIdx, u0, v0, u1, v1, z0, z1, isSel, leftSlot, rightSlot, backSlot, frontSlot);
 }
 if (typeof drawParcelRoofSlab === "function") {
 drawParcelRoofSlab(s, fIdx, sIdx, u0, v0, u1, v1, z1);
+}
 }
 }
 function drawParcelEmpty(s, fIdx, sIdx, canBuildHere, showBuildGrid, gu, gv, u0, v0, u1, v1, z0, isSel) {
@@ -21062,8 +21093,10 @@ const poly = isoQuad(u0, v0, u1, v1, z0, null, isSel ? "#ff8c00" : OUTLINE_COL, 
 if (gu === 5 && fIdx === 0) {
 isoBox(u1, v0 + 45, u1 + 24, v1 - 45, 0, z0, recepStepTop, floorMarbleEdgeL, floorMarbleEdgeR, OUTLINE_COL, 1.8);
 isoQuad(u1 - 28, v0 + 55, u1 - 2, v1 - 55, z0 + 0.5, doormat, OUTLINE_COL, 1.5);
+if (typeof viewFloor !== "number" || viewFloor <= fIdx) {
 isoBox(u1 - 4, v0 + 40, u1 + 4, v1 - 40, z0 + 68, z0 + 78, recepMarqueeTop, recepMarqueeL, recepMarqueeR, OUTLINE_COL, 1.5);
 isoLabel("★ RESEPSİYON ★", u1, (v0 + v1) * 0.5, z0 + 73, 9, goldTop, null, 0, 0);
+}
 }
 const hasBackCorr = !!(backSlot && backSlot.type === "Corridor");
 if (!hasBackCorr) {
@@ -21106,15 +21139,6 @@ isoBox(u0 + 38, v0 - 1, u1 - 38, v0 + 11, z0 + 64, z0 + 68, trimTop, trimL, trim
 isoBox(u0, v0, u1, v0 + 10, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.8);
 isoBox(u0, v0 + 9, u1, v0 + 12, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.1);
 }
-if (rightSlot && rightSlot.type === "Corridor") {
-isoBox(u0, v1 - 10, u0 + 40, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
-isoBox(u1 - 40, v1 - 10, u1, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
-isoBox(u0 + 40, v1 - 10, u1 - 40, v1, z0 + 66, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.6);
-isoBox(u0 + 38, v1 - 11, u1 - 38, v1 + 1, z0 + 64, z0 + 68, trimTop, trimL, trimR, OUTLINE_COL, 1.1);
-} else {
-isoBox(u0, v1 - 10, u1, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
-isoBox(u0, v1 - 12, u1, v1 - 9, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.1);
-}
 drawReceptionDeskFront(u0, v0, z0, pal);
 const offerPt = iso(u0 + 95, v0 + 82, z0 + 0.35);
 ctx.save();
@@ -21135,9 +21159,18 @@ isoQuad(u0 + 95, v0 + 95, u1 - 25, v1 - 25, z0 + 0.6, lobbyRug, OUTLINE_COL, 1.5
 if (lobbyRugInner) {
 isoQuad(u0 + 101, v0 + 101, u1 - 31, v1 - 31, z0 + 0.65, lobbyRug, lobbyRugInner, 1.4);
 }
+drawPottedPlant(u0 + 40, v1 - 35, z0, 0.9);
 isoBox(u0 + 105, v0 + 105, u1 - 35, v0 + 145, z0 + 1, z0 + 18, sofaTop, sofaL, sofaR, OUTLINE_COL, 1.6);
 isoBox(u0 + 118, v0 + 155, u1 - 45, v1 - 35, z0 + 1, z0 + 14, railTop, railR, railL, OUTLINE_COL, 1.2);
-drawPottedPlant(u0 + 40, v1 - 35, z0, 0.9);
+if (rightSlot && rightSlot.type === "Corridor") {
+isoBox(u0, v1 - 10, u0 + 40, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
+isoBox(u1 - 40, v1 - 10, u1, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
+isoBox(u0 + 40, v1 - 10, u1 - 40, v1, z0 + 66, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.6);
+isoBox(u0 + 38, v1 - 11, u1 - 38, v1 + 1, z0 + 64, z0 + 68, trimTop, trimL, trimR, OUTLINE_COL, 1.1);
+} else {
+isoBox(u0, v1 - 10, u1, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
+isoBox(u0, v1 - 12, u1, v1 - 9, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.1);
+}
 addHitPoly(poly, () => {
 selectSlot(s);
 if (queue.length > 0) {
@@ -21166,11 +21199,11 @@ const poly = isoBox(u0, v0, u1, v1, kfSlabBot, z0, kfTop, kfL, kfR, isSel ? "#ff
 drawPartitionWallWithCorridor(u0, v0, u1, z0, z1, leftConnected, kwTop, kwL, kwR, false, false, 0);
 isoBox(u0, v0, u0 + 12, v1, z0, z1, kwTop, kwR, kwL, OUTLINE_COL, 2);
 isoBox(u0 + 18, v0 + 18, u0 + 62, v1 - 24, z0, z0 + 34, kcTop, cL, cR, OUTLINE_COL, 1.8);
+if (isOpen && activeCount >= 1) {
+drawMiniChibi(u0 + 92, v0 + 68, z0 + 2, "#fcd9b8", "#59331a", "#74b859", 0.74, 1);
+}
 for (const tv of [v0 + 45, v0 + 125]) {
 isoBox(u0 + 105, tv, u0 + 158, tv + 46, z0, z0 + 24, ktTop, ktL, ktR, OUTLINE_COL, 1.8);
-}
-if (isOpen && activeCount >= 1) {
-drawMiniChibi(u0 + 130, v0 + 55, z0 + 6, "#fcd9b8", "#59331a", "#74b859", 0.74, 1);
 }
 isoLabel("🍳 RESTORAN & MUTFAK", u0 + 52, v0 + 52, z0 + 88, 11, "#5c2e0b", "#fff3e0", 6, 2.5);
 addHitPoly(poly, () => {
@@ -21199,15 +21232,15 @@ isoQuad(u0 + 26, v0 + 54, u1 - 21, v1 - 21, z0 + 1.2, mosaic, mosaicStroke, 1.2)
 isoQuad(u0 + 28, v0 + 56, u1 - 23, v1 - 23, z0 + 1.5, water, mosaic, 1.5);
 isoQuad(u0 + 38, v0 + 66, u1 - 33, v1 - 33, z0 + 1.8, shimA, null, 0);
 isoQuad(u0 + 48, v0 + 76, u1 - 43, v1 - 43, z0 + 2.0, shimB, null, 0);
+drawSunLounger(u0 + 28, v0 + 14, z0 + 1, isOpen && activeCount >= 1, towelW);
+isoBox(u0 + 76, v0 + 18, u0 + 88, v0 + 30, z0 + 1, z0 + 12, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1);
+isoBox(u0 + 80, v0 + 22, u0 + 84, v0 + 26, z0 + 12, z0 + 18, "#ef4444", "#f87171", "#b91c1c", null, 0);
 isoBox(u0 + 32, v0 + 54, u0 + 36, v0 + 64, z0 + 1, z0 + 18, "#94a3b8", "#cbd5e1", "#f1f5f9", OUTLINE_COL, 1);
 isoBox(u0 + 44, v0 + 54, u0 + 48, v0 + 64, z0 + 1, z0 + 18, "#94a3b8", "#cbd5e1", "#f1f5f9", OUTLINE_COL, 1);
 isoBox(u0 + 32, v0 + 56, u0 + 48, v0 + 60, z0 + 6, z0 + 8, "#e2e8f0", "#94a3b8", "#64748b", null, 0);
 isoBox(u0 + 32, v0 + 56, u0 + 48, v0 + 60, z0 + 12, z0 + 14, "#e2e8f0", "#94a3b8", "#64748b", null, 0);
-drawSunLounger(u0 + 28, v0 + 14, z0 + 1, isOpen && activeCount >= 1, towelW);
 drawSunLounger(u0 + 92, v0 + 14, z0 + 1, isOpen && activeCount >= 2, towelC);
 drawIsoUmbrella(u0 + 165, v0 + 25, z0 + 2, umbCol, 0.9);
-isoBox(u0 + 76, v0 + 18, u0 + 88, v0 + 30, z0 + 1, z0 + 12, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1);
-isoBox(u0 + 80, v0 + 22, u0 + 84, v0 + 26, z0 + 12, z0 + 18, "#ef4444", "#f87171", "#b91c1c", null, 0);
 isoBox(u1 - 12, v0 + 30, u1 - 8, v0 + 34, z0 + 1, z0 + 35, "#ffffff", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1);
 isoBox(u1 - 14, v0 + 28, u1 - 6, v0 + 36, z0 + 22, z0 + 32, "#ef4444", "#ffffff", "#dc2626", OUTLINE_COL, 1);
 const pSt = (typeof getPoolStatus === "function") ? getPoolStatus(s) : { open: true, reason: "Açık", served: Math.max(0, s.servedToday || 0), cap: LeisureDailyCap };
@@ -21250,12 +21283,12 @@ isoBox(swU - 2, swV + 42, swU + 8, swV + 60, z0 + 11, z0 + 14, "#eab308", "#ca8a
 const slU = u0 + 120, slV = v0 + 45;
 isoBox(slU, slV, slU + 16, slV + 16, z0, z0 + 26, "#3b82f6", "#2563eb", "#1d4ed8", OUTLINE_COL, 1.2);
 isoBox(slU + 16, slV + 2, slU + 48, slV + 14, z0 + 1, z0 + 24, "#ef4444", "#f87171", "#dc2626", OUTLINE_COL, 1.2);
-drawParkBench(u0 + 135, v0 + 145, z0, 0.9);
 if (typeof drawLushBush === "function") {
 drawLushBush(u0 + 25, v1 - 35, z0, 0.9, "normal", 0);
 drawLushBush(u0 + 45, v1 - 25, z0, 0.85, "flower", 0);
 drawLushBush(u0 + 160, v0 + 110, z0, 0.85, "flower", 0);
 }
+drawParkBench(u0 + 135, v0 + 145, z0, 0.9);
 const pkSt = (typeof getParkStatus === "function") ? getParkStatus(s) : { open: true, reason: "Açık", served: Math.max(0, s.servedToday || 0), cap: LeisureDailyCap };
 if (pkSt.reason === "Dolu") {
 isoLabel("🟠 PARK (" + pkSt.served + "/" + pkSt.cap + " Dolu)", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 54, 10.5, "#9a3412", "#fff7ed", 6, 2.5);
@@ -21286,7 +21319,18 @@ isoQuad(swU0 - 8, v0 + 30, swU0 - 2, v1 - 30, 0.4, "#facc15", "#eab308", 0.8);
 }
 isoBox(u0, v0, u0 + 12, v1, z0, z1, swTop, swL, swR, OUTLINE_COL, 2);
 isoBox(u0, v0, u1, v0 + 10, z0, z1, swTop, swL, swR, OUTLINE_COL, 1.8);
-isoBox(u0, v1 - 10, u1, v1, z0, z1, swTop, swR, swL, OUTLINE_COL, 1.8);
+const total = sumArr(stock);
+const crateN = Math.min(6, Math.max(2, total));
+const crates = [];
+for (let i = 0; i < crateN; i++) {
+const bu = u0 + 32 + (i % 3) * 52, bv = v0 + 36 + Math.floor(i / 3) * 62;
+crates.push({ uv: bu + bv, bu, bv });
+}
+crates.sort((a, b) => a.uv - b.uv);
+for (const c of crates) {
+isoBox(c.bu, c.bv, c.bu + 38, c.bv + 36, z0, z0 + 24, crTop, crL, crR, OUTLINE_COL, 1.6);
+}
+isoBox(u0, v1 - 10, u1, v1, z0, z0 + 14, swTop, swL, swR, OUTLINE_COL, 1.6);
 if (gu === 5) {
 isoBox(u1 - 4, v0 + 35, u1, v1 - 35, z0, z0 + 58, stD1, stD2, stD3, OUTLINE_COL, 1.6);
 for (let sz = z0 + 10; sz < z0 + 54; sz += 10) {
@@ -21294,11 +21338,6 @@ isoBox(u1 - 4.5, v0 + 37, u1 + 0.5, v1 - 37, sz, sz + 2, stM4, stD1, stD2, null,
 }
 isoBox(u1 - 5, (v0 + v1) * 0.5 - 38, u1 + 1, (v0 + v1) * 0.5 + 38, z0 + 64, z0 + 76, stD2, stD3, stD4, OUTLINE_COL, 1.2);
 isoLabel("📦 MAL KABUL & DEPO", u1, (v0 + v1) * 0.5, z0 + 70, 7.5, "#ffd700", null, 0, 0);
-}
-const total = sumArr(stock);
-for (let i = 0; i < Math.min(6, Math.max(2, total)); i++) {
-const bu = u0 + 32 + (i % 3) * 52, bv = v0 + 36 + Math.floor(i / 3) * 62;
-isoBox(bu, bv, bu + 38, bv + 36, z0, z0 + 24, crTop, crL, crR, OUTLINE_COL, 1.6);
 }
 isoLabel("📦 DEPO Sv." + storageLevel + " (" + total + "/" + storageCap() + ")", u0 + 52, v0 + 52, z0 + 88, 11, "#1e293b", "#f1f5f9", 6, 2.5);
 addHitPoly(poly, () => {
@@ -21331,19 +21370,23 @@ isoQuad(u0 + iu * du, v0 + iv * dv, u0 + (iu + 1) * du, v0 + (iv + 1) * dv, z0, 
 }
 drawPartitionWallWithCorridor(u0, v0, u1, z0, z1, leftConnected, dwTop, dwL, dwR, false, false, 0);
 isoBox(u0, v0, u0 + 12, v1, z0, z1, dwTop, dwR, dwL, OUTLINE_COL, 2);
+if (dormLevel >= 2) {
+isoBox(u0 + 22, v0 + 20, u0 + 28, v0 + 26, z0, z0 + 50, tDark, tMid, tLight, null, 0);
+isoBox(u0 + 102, v0 + 20, u0 + 108, v0 + 26, z0, z0 + 50, tDark, tMid, tLight, null, 0);
+}
 isoBox(u0 + 24, v0 + 22, u0 + 106, v0 + 74, z0, z0 + 18, shTop, b1M, b1D, OUTLINE_COL, 1.5);
 isoBox(u0 + 24, v0 + 22, u0 + 44, v0 + 74, z0 + 18, z0 + 24, shTop, pilL, pilR, OUTLINE_COL, 1.2);
 if (dormLevel >= 2) {
 isoBox(u0 + 24, v0 + 22, u0 + 106, v0 + 74, z0 + 36, z0 + 48, shTop, b1L, b1M, OUTLINE_COL, 1.3);
-isoBox(u0 + 22, v0 + 20, u0 + 28, v0 + 26, z0, z0 + 50, tDark, tMid, tLight, null, 0);
-isoBox(u0 + 102, v0 + 20, u0 + 108, v0 + 26, z0, z0 + 50, tDark, tMid, tLight, null, 0);
+}
+if (dormLevel >= 3) {
+isoBox(u0 + 22, v0 + 100, u0 + 28, v0 + 106, z0, z0 + 50, tDark, tMid, tLight, null, 0);
+isoBox(u0 + 102, v0 + 100, u0 + 108, v0 + 106, z0, z0 + 50, tDark, tMid, tLight, null, 0);
 }
 isoBox(u0 + 24, v0 + 102, u0 + 106, v0 + 154, z0, z0 + 18, shTop, b2M, b2D, OUTLINE_COL, 1.5);
 isoBox(u0 + 24, v0 + 102, u0 + 44, v0 + 154, z0 + 18, z0 + 24, shTop, pilL, pilR, OUTLINE_COL, 1.2);
 if (dormLevel >= 3) {
 isoBox(u0 + 24, v0 + 102, u0 + 106, v0 + 154, z0 + 36, z0 + 48, shTop, b2L, b2M, OUTLINE_COL, 1.3);
-isoBox(u0 + 22, v0 + 100, u0 + 28, v0 + 106, z0, z0 + 50, tDark, tMid, tLight, null, 0);
-isoBox(u0 + 102, v0 + 100, u0 + 108, v0 + 106, z0, z0 + 50, tDark, tMid, tLight, null, 0);
 }
 isoBox(u0 + 128, v0 + 20, u0 + 168, v0 + 64, z0, z0 + 44, lkTop, lkL, lkR, OUTLINE_COL, 1.4);
 isoBox(u0 + 128, v0 + 41, u0 + 168, v0 + 43, z0, z0 + 44, stD2, stD3, stD4, null, 0);
@@ -21371,9 +21414,9 @@ isoBox(u0, v0, u1, v0 + 10, z0, z0 + 22, parTop, parL, parR, OUTLINE_COL, 1.6);
 isoBox(u0, v0, u0 + 10, v1, z0, z0 + 22, parTop, parL, parR, OUTLINE_COL, 1.6);
 isoBox(u0 + 22, v0 + 22, u0 + 82, v0 + 115, z0, z0 + 30, barTop, barL, barR, OUTLINE_COL, 1.8);
 drawSunLounger(u0 + 110, v0 + 35, z0, isOpen && activeCount >= 1, towel1, "#e6b84d");
-drawSunLounger(u0 + 110, v0 + 125, z0, isOpen && activeCount >= 2, towel2, "#59331a");
-drawIsoUmbrella(u0 + 135, v0 + 90, z0, umbCol, 0.9);
 drawPottedPlant(u0 + 28, v1 - 28, z0, 0.85);
+drawIsoUmbrella(u0 + 135, v0 + 90, z0, umbCol, 0.9);
+drawSunLounger(u0 + 110, v0 + 125, z0, isOpen && activeCount >= 2, towel2, "#59331a");
 const tSt = (typeof getTerraceStatus === "function") ? getTerraceStatus(s) : { open: true, reason: "Açık", served: Math.max(0, s.servedToday || 0), cap: LeisureDailyCap };
 if (tSt.reason === "Koridora bağlı değil") {
 isoLabel("⚠️ TERAS (Bağlı değil)", u0 + 52, v0 + 52, z0 + 80, 10.5, "#991b1b", "#fef2f2", 6, 2);
@@ -21556,6 +21599,10 @@ const col = doneTile ? (((tu + tv) % 2 === 0) ? pal.floorMarble : pal.floorMarbl
 isoQuad(cu0, cv0, cu0 + tileSize - 1, cv0 + tileSize - 1, z0 + 0.3, col, "rgba(70,58,48,0.28)", 0.7);
 }
 }
+if (!isSel) drawPoly2D([p00, p10, p11, p01], null, OUTLINE_COL, 2.4);
+const pU0 = u0 + 3, pU1 = u1 - 3, pV0 = v0 + 3, pV1 = v1 - 3;
+_drawHazardTapeSegment(pU0, pV0, pU1, pV0, z0 + 12);
+_drawHazardTapeSegment(pU0, pV0, pU0, pV1, z0 + 12);
 if (step <= 1) {
 _drawRubblePile(wU0 + 132, wV1 - 36, z0, pal);
 }
@@ -21604,21 +21651,18 @@ drawPoly2D([iso(scU + 1, wV0 + 10, z0 + 14), iso(scU + 1, wV1 - 6, z0 + 14), iso
 "rgba(249, 115, 22, 0.24)", "#ea580c", 1.1);
 drawPoly2D([iso(wU0 + 10, scV + 1, z0 + 14), iso(wU1 - 6, scV + 1, z0 + 14), iso(wU1 - 6, scV + 1, z0 + 62), iso(wU0 + 10, scV + 1, z0 + 62)],
 "rgba(34, 197, 94, 0.22)", "#16a34a", 1.1);
-const pU0 = u0 + 3, pU1 = u1 - 3, pV0 = v0 + 3, pV1 = v1 - 3;
-_drawHazardTapeSegment(pU0, pV0, pU1, pV0, z0 + 12);
-_drawHazardTapeSegment(pU0, pV0, pU0, pV1, z0 + 12);
 _drawHazardTapeSegment(pU0, pV1, pU1, pV1, z0 + 12);
 _drawHazardTapeSegment(pU1, pV0, pU1, pV1, z0 + 12);
 isoBox(u1 + 1, v0 + 50, u1 + 6, v1 - 14, z0 + 43, z0 + 57, "#f59e0b", "#d97706", "#b45309", OUTLINE_COL, 1.1);
 _drawIsoWallLabel("🔧 ONARIMDA (" + (step * 25) + "%)", u1 + 6.4, v0 + 52, u1 + 6.4, v1 - 16, z0 + 50, 7.0, "#1e293b");
-drawPoly2D([p00, p10, p11, p01], null, isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.4);
+if (isSel) drawPoly2D([p00, p10, p11, p01], null, "#ff8c00", 4);
 ctx.restore();
 }
 function _drawTennisClubBuilt(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, tState) {
 const pal = (typeof getRoomPalette === "function") ? getRoomPalette() : THEME.room;
 const isNightMode = (typeof isNight !== "undefined" && isNight);
 const isOpenActive = (tState === "Open") && ((typeof isTennisClubConnected === "function") ? isTennisClubConnected() : true);
-const isGroundView = (typeof viewFloor !== "number" || viewFloor <= fIdx);
+const isGroundView = true;
 const wU0 = u0 + 4, wU1 = u1 - 4, wV0 = v0 + 4, wV1 = v1 - 4;
 const zWallTop = z1 - 14;
 const wallFL = pal.wallFrontL || pal.wallL;
@@ -21631,6 +21675,7 @@ if (typeof selectSlot === "function") selectSlot(s);
 ctx.save();
 const p00 = iso(u0, v0, z0), p10 = iso(u1, v0, z0), p11 = iso(u1, v1, z0), p01 = iso(u0, v1, z0);
 isoBox(u0, v0, u1, v1, Math.max(0, z0 - 4), z0, pal.roofSlabTop, pal.roofSlabL, pal.roofSlabR, OUTLINE_COL, 1.6);
+if (!isSel) drawPoly2D([p00, p10, p11, p01], null, OUTLINE_COL, 2.4);
 isoBox(wU0, wV0, wU1, wV1, z0, zWallTop, pal.wallTop, wallFL, wallFR, strokeCol, lw);
 isoBox(wU0 - 0.5, wV0 - 0.5, wU1 + 0.6, wV1 + 0.6, z0, z0 + 7, pal.trimAltTop, pal.trimAltL, pal.trimAltR, OUTLINE_COL, 1.0);
 isoBox(wU0 - 0.8, wV0 - 0.8, wU1 + 0.8, wV1 + 0.8, zWallTop - 4, zWallTop, pal.trimTop, pal.trimL, pal.trimR, OUTLINE_COL, 1.1);
@@ -21666,9 +21711,9 @@ isoBox(pDoorU0 + 2, wV1 - 0.5, pDoorU1 - 2, wV1 + 1.6, z0 + 1, z0 + 56,
 isOpenActive ? (isNightMode ? "#fde047" : "#38bdf8") : pal.doorTop,
 isOpenActive ? "#1e293b" : pal.doorL,
 isOpenActive ? "#0f172a" : pal.doorR, OUTLINE_COL, 1.0);
-isoBox(pDoorU0 - 3, wV1, pDoorU1 + 3, wV1 + 11, z0 + 55, z0 + 61, "#15803d", "#f8fafc", "#166534", OUTLINE_COL, 1.1);
 isoBox(pDoorU0 + 4, wV1 + 1.2, pDoorU1 - 4, wV1 + 2.8, z0 + 38, z0 + 50, badgeBg, badgeL, badgeR, OUTLINE_COL, 1.0);
 _drawIsoWallLabel(badgeLabel, pDoorU0 + 6, wV1 + 3.1, pDoorU1 - 6, wV1 + 3.1, z0 + 44, 6.2, badgeTxtCol);
+isoBox(pDoorU0 - 3, wV1, pDoorU1 + 3, wV1 + 11, z0 + 55, z0 + 61, "#15803d", "#f8fafc", "#166534", OUTLINE_COL, 1.1);
 isoBox(u0 + 40, wV1 - 1, u1 - 24, wV1 + 6, z0 + 63, z0 + 76, pal.brassTop, sBoardL, sBoardR, OUTLINE_COL, 1.1);
 _drawIsoWallLabel("🎾 TENİS KULÜBÜ", u0 + 42, wV1 + 6.4, u1 - 26, wV1 + 6.4, z0 + 69.5, 6.8, sTextCol);
 const sconceCol = (isOpenActive && isNightMode) ? "#fef08a" : "#cbd5e1";
@@ -21691,7 +21736,7 @@ drawPoly2D([poleTop, tipPt, poleMid], isOpenActive ? "#16a34a" : "#94a3b8", OUTL
 _drawClubPlanter(u1 + 2, v0 + 28, z0, "#f43f5e", pal);
 _drawClubPlanter(u1 + 2, v1 - 28, z0, "#f59e0b", pal);
 _drawClubPlanter(u1 - 24, v1 + 2, z0, "#ec4899", pal);
-drawPoly2D([p00, p10, p11, p01], null, isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.4);
+if (isSel) drawPoly2D([p00, p10, p11, p01], null, "#ff8c00", 4);
 ctx.restore();
 }
 function drawParcelTennisClub(s, fIdx, sIdx, u0, v0, u1, v1, z0, z1, isSel) {
@@ -21747,6 +21792,13 @@ ctx.stroke();
 const wU0 = u0 + 14, wU1 = u1 - 14;
 const wV0 = v0 + 14, wV1 = v1 - 14;
 const wT = 9;
+if (!isSel) drawPoly2D([p00, p10, p11, p01], null, OUTLINE_COL, 2.4);
+const pU0 = u0 + 5, pU1 = u1 - 5, pV0 = v0 + 5, pV1 = v1 - 5;
+for (const [pu, pv] of [[pU0, pV0], [(pU0 + pU1) * 0.5, pV0], [pU0, (pV0 + pV1) * 0.5]]) {
+isoBox(pu - 2, pv - 2, pu + 2, pv + 2, z0, z0 + 16, "#785233", "#5c3d24", "#422a17", OUTLINE_COL, 1.0);
+}
+_drawHazardTapeSegment(pU0, pV0, pU1, pV0, z0 + 12);
+_drawHazardTapeSegment(pU0, pV0, pU0, pV1, z0 + 12);
 _drawBrokenWallSegment(wU0, wV0, wU0 + wT, wV0 + 54, z0, 48, 28, "v", pal.ruinWallTop, pal.ruinWallL, pal.ruinWallR);
 isoBox(wU0, wV0 + 54, wU0 + wT, wV0 + 104, z0, z0 + 16, pal.ruinWallTop, pal.ruinWallL, pal.ruinWallR, OUTLINE_COL, 1.3);
 isoBox(wU0 + 2, wV0 + 56, wU0 + wT - 2, wV0 + 60, z0 + 16, z0 + 34, pal.ruinTimberDark, pal.ruinTimber, pal.ruinTimberDark, OUTLINE_COL, 1.0);
@@ -21823,21 +21875,17 @@ ctx.textBaseline = "middle";
 ctx.fillText("TENİS KULÜBÜ", 0, 0);
 ctx.restore();
 }
-const pU0 = u0 + 5, pU1 = u1 - 5, pV0 = v0 + 5, pV1 = v1 - 5;
-const posts = [
-[pU0, pV0], [pU1, pV0], [pU1, pV1], [pU0, pV1],
-[(pU0 + pU1) * 0.5, pV0], [(pU0 + pU1) * 0.5, pV1],
-[pU0, (pV0 + pV1) * 0.5], [pU1, (pV0 + pV1) * 0.5]
+const frontPosts = [
+[pU1, pV0], [pU1, pV1], [pU0, pV1],
+[(pU0 + pU1) * 0.5, pV1], [pU1, (pV0 + pV1) * 0.5]
 ];
-for (let i = 0; i < posts.length; i++) {
-const pu = posts[i][0], pv = posts[i][1];
+for (let i = 0; i < frontPosts.length; i++) {
+const pu = frontPosts[i][0], pv = frontPosts[i][1];
 isoBox(pu - 2, pv - 2, pu + 2, pv + 2, z0, z0 + 16, "#785233", "#5c3d24", "#422a17", OUTLINE_COL, 1.0);
 }
-_drawHazardTapeSegment(pU0, pV0, pU1, pV0, z0 + 12);
-_drawHazardTapeSegment(pU0, pV0, pU0, pV1, z0 + 12);
 _drawHazardTapeSegment(pU0, pV1, pU1, pV1, z0 + 12);
 _drawHazardTapeSegment(pU1, pV0, pU1, pV1, z0 + 12);
-drawPoly2D([p00, p10, p11, p01], null, isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.4);
+if (isSel) drawPoly2D([p00, p10, p11, p01], null, "#ff8c00", 4);
 ctx.restore();
 }
 function _findSpaStationGuest(spaSlot, stationIdx) {
@@ -21942,11 +21990,11 @@ const sx0 = u0 + 16, sy0 = v0 + 138, sx1 = u0 + 62, sy1 = v0 + 182;
 isoBox(sx0, sy0, sx1, sy1, z0 + 0.5, z0 + 3, wTop, wL, wR, OUTLINE_COL, 1.2);
 isoBox(sx0, sy0, sx0 + 4, sy1, z0 + 3, z0 + 44, wTop, wL, wR, OUTLINE_COL, 1.4);
 isoBox(sx0, sy0, sx1, sy0 + 4, z0 + 3, z0 + 44, wTop, wL, wR, OUTLINE_COL, 1.4);
-isoBox(sx0, sy1 - 4, sx1, sy1, z0 + 3, z0 + 36, wTop, wL, wR, OUTLINE_COL, 1.3);
 isoBox(sx0 + 5, sy0 + 6, sx0 + 18, sy1 - 5, z0 + 3, z0 + 14, "#e6b87a", wL, wR, OUTLINE_COL, 1.1);
 isoBox(sx0 + 5, sy0 + 6, sx0 + 13, sy1 - 5, z0 + 14, z0 + 23, "#efc78e", wL, wR, OUTLINE_COL, 1.1);
 isoBox(sx1 - 16, sy1 - 16, sx1 - 5, sy1 - 5, z0 + 3, z0 + 17, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.2);
 isoQuad(sx1 - 15, sy1 - 15, sx1 - 6, sy1 - 6, z0 + 17.3, "#f97316", "#ea580c", 1.0);
+isoBox(sx0, sy1 - 4, sx1, sy1, z0 + 3, z0 + 36, wTop, wL, wR, OUTLINE_COL, 1.3);
 isoBox(sx0 - 1, sy0 - 1, sx1 + 1, sy0 + 5, z0 + 42, z0 + 46, wTop, wL, wR, OUTLINE_COL, 1.2);
 isoBox(sx1 - 3, sy0 + 6, sx1, sy0 + 24, z0 + 3, z0 + 38, "rgba(186,230,253,0.45)", "rgba(125,211,252,0.4)", "rgba(56,189,248,0.4)", OUTLINE_COL, 1.1);
 }
@@ -21967,7 +22015,7 @@ drawSpaGuestRelaxPose(u + 21, v + 11.5, z + 20.5, guestPawn, true);
 }
 function drawParcelSpa(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall) {
 const P = (typeof getRoomPalette === "function") ? getRoomPalette() : THEME.room;
-const roomPoly = drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall);
+const roomPoly = drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall, true);
 const lv = Math.max(1, Math.min(3, s.spaLevel || 1));
 const busyArr = Array.isArray(s.spaBusy) ? s.spaBusy : [false, false, false];
 const busyCnt = busyArr.slice(0, lv).filter(Boolean).length;
@@ -21985,6 +22033,10 @@ if (doorWall !== "left") {
 isoBox(u0 + 14, v0 + 10, u1 - 12, v0 + 12.5, z0 + 12, z0 + 36, tileTop, tileL, tileR, null, 0);
 }
 drawSpaKurna(u0, v0, z0, P);
+if (lv >= 3) {
+const g2 = busyArr[2] ? _findSpaStationGuest(s, 2) : null;
+drawSpaMassageBed(u0 + 26, v0 + 58, z0, !!busyArr[2], g2 ? g2.pawn : null, P);
+}
 drawSpaGobekTasi(u0, v0, z0, P);
 const g0 = busyArr[0] ? _findSpaStationGuest(s, 0) : null;
 drawSpaLoungerStation(u0 + 138, v0 + 22, z0, !!busyArr[0], g0 ? g0.pawn : null, "#ccfbf1", P);
@@ -21993,9 +22045,8 @@ drawSpaSaunaCabin(u0, v0, z0, P);
 const g1 = busyArr[1] ? _findSpaStationGuest(s, 1) : null;
 drawSpaLoungerStation(u0 + 138, v0 + 142, z0, !!busyArr[1], g1 ? g1.pawn : null, "#fef3c7", P);
 }
-if (lv >= 3) {
-const g2 = busyArr[2] ? _findSpaStationGuest(s, 2) : null;
-drawSpaMassageBed(u0 + 26, v0 + 58, z0, !!busyArr[2], g2 ? g2.pawn : null, P);
+if (typeof drawParcelRoomForeground === "function") {
+drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, rightSlot, doorWall);
 }
 if (!conn) {
 isoLabel("⚠️ SPA (Kapalı)", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 78, 10.5, "#991b1b", "#fef2f2", 5, 2.2);
@@ -22019,7 +22070,7 @@ const maxFloor = (typeof viewFloor === "number") ? viewFloor : 0;
 const tNow = (typeof timeNow === "number") ? timeNow : 0;
 for (let i = 0; i < allSlots.length; i++) {
 const s = allSlots[i];
-if (!s || s.type !== "Spa" || !s.floor || s.floor.state !== "Built" || s.floor.idx > maxFloor) continue;
+if (!s || s.type !== "Spa" || !s.floor || s.floor.state !== "Built" || s.floor.idx !== maxFloor) continue;
 if (typeof isSpaConnected === "function" && !isSpaConnected(s)) continue;
 if (typeof isParcelInViewport === "function" && !isParcelInViewport(s.floor.idx, s.idx)) continue;
 const b = slotIsoBox(s.floor.idx, s.idx);
@@ -22114,11 +22165,14 @@ const cL = P.cafeCounterL || "#5c280b";
 const cR = P.cafeCounterR || "#3b1705";
 const neon = P.cafeNeon || "#fbbf24";
 isoBox(u0 + 13, v0 + 46, u0 + 27, v0 + 146, z0 + 26, z0 + 30, wTop, wL, wR, OUTLINE_COL, 1.3);
-isoBox(u0 + 13, v0 + 46, u0 + 27, v0 + 146, z0 + 44, z0 + 48, wTop, wL, wR, OUTLINE_COL, 1.3);
 const bottleCols = ["#16a34a", "#f59e0b", "#dc2626", "#38bdf8", "#a855f7", "#eab308"];
 for (let bIdx = 0; bIdx < 6; bIdx++) {
 const bv = v0 + 54 + bIdx * 15;
 isoBox(u0 + 16, bv, u0 + 22, bv + 6, z0 + 30, z0 + 40, bottleCols[bIdx], bottleCols[bIdx], "#1e293b", OUTLINE_COL, 0.9);
+}
+isoBox(u0 + 13, v0 + 46, u0 + 27, v0 + 146, z0 + 44, z0 + 48, wTop, wL, wR, OUTLINE_COL, 1.3);
+for (let bIdx = 0; bIdx < 6; bIdx++) {
+const bv = v0 + 54 + bIdx * 15;
 isoBox(u0 + 17, bv + 1, u0 + 21, bv + 5, z0 + 48, z0 + 55, "#e0f2fe", "#bae6fd", "#7dd3fc", OUTLINE_COL, 0.8);
 }
 const lampLit = conn && hired && (isBarMode || (typeof isNight !== "undefined" && isNight));
@@ -22164,7 +22218,7 @@ isoBox(u0 + 136, v0 + 22, u0 + 148, v0 + 34, z0 + 6, z0 + 26, "#334155", "#1e293
 }
 function drawParcelCafe(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall) {
 const P = (typeof getRoomPalette === "function") ? getRoomPalette() : THEME.room;
-const roomPoly = drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall);
+const roomPoly = drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall, true);
 const lv = Math.max(1, Math.min(3, s.cafeLevel || 1));
 const busyArr = Array.isArray(s.cafeBusy) ? s.cafeBusy : [false, false, false];
 const busyCnt = busyArr.slice(0, lv).filter(Boolean).length;
@@ -22187,6 +22241,9 @@ drawCafeStoolStation(u0 + 104, v0 + stoolVs[k], z0, !!busyArr[k], gk ? gk.pawn :
 }
 if (lv >= 2) drawCafeLoungeCorner(u0, v0, z0, P);
 if (lv >= 3) drawCafeMusicStage(u0, v0, z0, P);
+if (typeof drawParcelRoomForeground === "function") {
+drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, rightSlot, doorWall);
+}
 addHitPoly(roomPoly, () => {
 if (pending && s.Ready && !s.guest && !s.onFire) {
 selSlot = s;
@@ -22228,7 +22285,7 @@ const tNow = (typeof timeNow === "number") ? timeNow : 0;
 const hired = (typeof barmenHired !== "undefined") && !!barmenHired;
 for (let i = 0; i < allSlots.length; i++) {
 const s = allSlots[i];
-if (!s || s.type !== "Cafe" || !s.floor || s.floor.state !== "Built" || s.floor.idx > maxFloor) continue;
+if (!s || s.type !== "Cafe" || !s.floor || s.floor.state !== "Built" || s.floor.idx !== maxFloor) continue;
 if (!hired) continue;
 if (typeof isCafeConnected === "function" && !isCafeConnected(s)) continue;
 if (typeof isParcelInViewport === "function" && !isParcelInViewport(s.floor.idx, s.idx)) continue;
@@ -22492,6 +22549,8 @@ isoBox(u0, v0, u0 + 45, v0 + 10, z0, z1, wTop, wL, wR, OUTLINE_COL, 1.8);
 isoBox(u1 - 45, v0, u1, v0 + 10, z0, z1, wTop, wL, wR, OUTLINE_COL, 1.8);
 isoBox(u0 + 45, v0, u1 - 45, v0 + 10, z0 + 68, z1, wTop, wL, wR, OUTLINE_COL, 1.6);
 isoBox(u0 + 43, v0 - 1, u1 - 43, v0 + 11, z0 + 66, z0 + 70, tTop, tL, tR, OUTLINE_COL, 1.1);
+isoBox((u0 + u1) * 0.5 - 18, v0 + 9, (u0 + u1) * 0.5 + 18, v0 + 12, z0 + 75, z0 + 83, P.elevSteelDark3 || "#1e293b", P.elevSteelDark4 || "#0f172a", "#000000", OUTLINE_COL, 1);
+isoLabel("▲ " + (fIdx + 1) + " ▼", (u0 + u1) * 0.5, v0 + 12.5, z0 + 79, 8, "#22c55e", null, 0, 0);
 } else if (leftHasDoorToCorr) {
 const ud0 = u0 + 95, ud1 = u0 + 135;
 isoBox(u0, v0, ud0, v0 + 10, z0, z0 + 14, wTop, wL, wR, OUTLINE_COL, 1.2);
@@ -22544,13 +22603,14 @@ isoBox(u0 + 58, v1 - 14, u0 + 137, v1 - 8, z0 + 36, z0 + 39, taTop, taL, taR, OU
 isoBox(u0, v1 - 10, u1, v1, z0, z0 + 14, wTop, wL, wR, OUTLINE_COL, 1.2);
 isoBox(u0, v1 - 12, u1, v1 - 9, z0 + 12, z0 + 15, tTop, tL, tR, null, 0);
 }
-if (!backHasDoorToCorr && !backIsOutdoorAmenity) {
-isoBox(u0 + 16, v0 + 35, u0 + 46, v0 + 75, z0, z0 + 18, bTop, bL, bR, OUTLINE_COL, 1.5);
-isoBox(u0 + 16, v0 + 35, u0 + 22, v0 + 75, z0 + 18, z0 + 32, bbTop, bbL, bbR, OUTLINE_COL, 1.3);
+const backCorrOrElev = !!(backSlot && (backSlot.type === "Corridor" || backSlot.type === "Elevator"));
+if (!backHasDoorToCorr && !backIsOutdoorAmenity && !backCorrOrElev) {
 isoBox(u0 + 18, v0 + 37, u0 + 21, v0 + 40, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
 isoBox(u0 + 41, v0 + 37, u0 + 44, v0 + 40, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
 isoBox(u0 + 18, v0 + 70, u0 + 21, v0 + 73, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
 isoBox(u0 + 41, v0 + 70, u0 + 44, v0 + 73, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
+isoBox(u0 + 16, v0 + 35, u0 + 46, v0 + 75, z0 + 4, z0 + 18, bTop, bL, bR, OUTLINE_COL, 1.5);
+isoBox(u0 + 16, v0 + 35, u0 + 22, v0 + 75, z0 + 18, z0 + 32, bbTop, bbL, bbR, OUTLINE_COL, 1.3);
 }
 isoBox(u0 + 94, v0 + 94, u0 + 101, v0 + 101, z1 - 18, z1, gaTop, gaL, gaR, null, 0);
 isoBox(u0 + 88, v0 + 88, u0 + 107, v0 + 107, z1 - 28, z1 - 18, lpCapGlow, lpL, lpR, OUTLINE_COL, 1.2);
@@ -22609,14 +22669,11 @@ isoQuad(u0 + iu * du, v0 + iv * dv, u0 + (iu + 1) * du, v0 + (iv + 1) * dv, z0, 
 }
 }
 const colW = 10;
-for (const [cu, cv] of [[u0, v0], [u0, v1 - colW], [u1 - colW, v0], [u1 - colW, v1 - colW]]) {
+const drawElevCol = (cu, cv) => {
 isoBox(cu, cv, cu + colW, cv + colW, z0, z1, sd1, sd2, sd3, OUTLINE_COL, 1.2);
 isoBox(cu + 1, cv + 1, cu + 3, cv + 3, z0, z1, goldAltTop, goldAltL, goldAltR, null, 0);
-}
-isoBox(u0, v0, u1, v1, z1 - 14, z1, sd2, sd3, sd4, OUTLINE_COL, 1.5);
-isoBox(u0 + 5, v0 + 5, u1 - 5, v1 - 5, z1 - 10, z1 - 6, sd1, sd2, sd3, OUTLINE_COL, 1.2);
-isoBox(u0 + 4, v0 + 4, u1 - 4, v1 - 4, z1 - 14, z1 - 12, goldAltTop, goldAltL, goldAltR, null, 0);
-isoBox(u0 + 40, v0 + 40, u1 - 40, v1 - 40, z1 - 6, z1 - 2, sd3, sd4, "#000000", OUTLINE_COL, 1);
+};
+drawElevCol(u0, v0);
 const eDoorWall = getElevatorDoorWall(s);
 if (eDoorWall === "back") {
 isoBox(u0, v0, u0 + 10, v0 + 55, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.8);
@@ -22643,6 +22700,7 @@ isoBox(u0, v0 + colW, u0 + 8, v1 - colW, z0, z0 + 10, sd2, sd3, sd4, OUTLINE_COL
 isoBox(u0, v0 + colW, u0 + 6, v1 - colW, z0 + 10, z1 - 14, gWall, sm2, sm3, OUTLINE_COL, 1.1);
 isoBox(u0 - 1, v0 + colW, u0 + 7, v1 - colW, z0 + 42, z0 + 44, sm3, sm4, sd1, null, 0);
 }
+drawElevCol(u0, v1 - colW);
 if (eDoorWall === "left") {
 isoBox(u0, v0, u0 + 55, v0 + 10, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
 isoBox(u1 - 55, v0, u1, v0 + 10, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
@@ -22660,6 +22718,17 @@ isoBox(u0, v0, u1, v0 + 10, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
 isoBox(u0 + colW, v0, u1 - colW, v0 + 8, z0, z0 + 10, sd2, sd3, sd4, OUTLINE_COL, 1.1);
 isoBox(u0 + colW, v0, u1 - colW, v0 + 6, z0 + 10, z1 - 14, gWall, sm2, sm3, OUTLINE_COL, 1.1);
 isoBox(u0 + colW, v0 - 1, u1 - colW, v0 + 7, z0 + 42, z0 + 44, sm3, sm4, sd1, null, 0);
+}
+drawElevCol(u1 - colW, v0);
+const cu0 = u0 + 46, cv0 = v0 + 46, cu1 = u1 - 46, cv1 = v1 - 46;
+isoBox(cu0, cv0, cu1, cv1, z0 + 5, z0 + 10, sd1, sd2, sd3, OUTLINE_COL, 1.2);
+isoBox(cu0 - 1, cv0 - 1, cu1 + 1, cv1 + 1, z0 + 8, z0 + 10, goldAltTop, goldAltL, goldAltR, null, 0);
+isoBox(cu0 + 3, cv0 + 3, cu1 - 3, cv1 - 3, z0 + 10, z0 + 60, gCab, sm1, sm2, OUTLINE_COL, 1.2);
+isoBox(cu0 + 6, cv0 + 6, cu1 - 6, cv1 - 6, z0 + 26, z0 + 29, goldAltTop, goldAltL, goldAltR, null, 0);
+isoBox(cu0 - 1, cv0 - 1, cu1 + 1, cv1 + 1, z0 + 58, z0 + 62, sd1, sd2, sd3, OUTLINE_COL, 1.2);
+isoQuad(cu0 + 10, cv0 + 10, cu1 - 10, cv1 - 10, z0 + 62.1, cabLight, goldL, 0.8);
+for (const hu of [u0 + 82, u0 + 112]) {
+isoBox(hu, (v0 + v1) * 0.5 - 2, hu + 3, (v0 + v1) * 0.5 + 2, z0 + 64, z1 - 14, sm1, sm2, sm3, null, 0);
 }
 if (eDoorWall === "right") {
 isoBox(u0, v1 - 10, u0 + 55, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
@@ -22694,16 +22763,11 @@ isoLabel("▲ " + (fIdx + 1) + " ▼", u1 - 6, (v0 + v1) * 0.5, z0 + 79, 8, "#22
 isoBox(u1 - 8, v0 + colW, u1, v1 - colW, z0, z0 + 10, sd2, sd3, sd4, OUTLINE_COL, 1.1);
 isoBox(u1 - 6, v0 + colW, u1, v1 - colW, z0 + 10, z0 + 44, gFront, sm2, sm3, OUTLINE_COL, 1.1);
 }
-const cu0 = u0 + 46, cv0 = v0 + 46, cu1 = u1 - 46, cv1 = v1 - 46;
-isoBox(cu0, cv0, cu1, cv1, z0 + 5, z0 + 10, sd1, sd2, sd3, OUTLINE_COL, 1.2);
-isoBox(cu0 - 1, cv0 - 1, cu1 + 1, cv1 + 1, z0 + 8, z0 + 10, goldAltTop, goldAltL, goldAltR, null, 0);
-isoBox(cu0 + 3, cv0 + 3, cu1 - 3, cv1 - 3, z0 + 10, z0 + 60, gCab, sm1, sm2, OUTLINE_COL, 1.2);
-isoBox(cu0 + 6, cv0 + 6, cu1 - 6, cv1 - 6, z0 + 26, z0 + 29, goldAltTop, goldAltL, goldAltR, null, 0);
-isoBox(cu0 - 1, cv0 - 1, cu1 + 1, cv1 + 1, z0 + 58, z0 + 62, sd1, sd2, sd3, OUTLINE_COL, 1.2);
-isoQuad(cu0 + 10, cv0 + 10, cu1 - 10, cv1 - 10, z0 + 62.1, cabLight, goldL, 0.8);
-for (const hu of [u0 + 82, u0 + 112]) {
-isoBox(hu, (v0 + v1) * 0.5 - 2, hu + 3, (v0 + v1) * 0.5 + 2, z0 + 64, z1 - 14, sm1, sm2, sm3, null, 0);
-}
+drawElevCol(u1 - colW, v1 - colW);
+isoBox(u0, v0, u1, v1, z1 - 14, z1, sd2, sd3, sd4, OUTLINE_COL, 1.5);
+isoBox(u0 + 5, v0 + 5, u1 - 5, v1 - 5, z1 - 10, z1 - 6, sd1, sd2, sd3, OUTLINE_COL, 1.2);
+isoBox(u0 + 4, v0 + 4, u1 - 4, v1 - 4, z1 - 14, z1 - 12, goldAltTop, goldAltL, goldAltR, null, 0);
+isoBox(u0 + 40, v0 + 40, u1 - 40, v1 - 40, z1 - 6, z1 - 2, sd3, sd4, "#000000", OUTLINE_COL, 1);
 isoLabel("🛗 ASANSÖR", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 88, 11, "#3a281f", "#fffdf5", 6, 2.5);
 addHitPoly(poly, () => {
 selectSlot(s);
@@ -22860,57 +22924,82 @@ outer = [bu0, bv0, bu0 + rw, bv1];
 potPos = [bu0 + 16, bm];
 posts = [[bu0, bv0], [bu0, bm - 2], [bu0, bv1 - rw]];
 }
+const drawPost = (pu, pv) => {
+isoBox(pu, pv, pu + rw, pv + rw, deckZ1, deckZ1 + 22, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.0);
+};
 const drawOuter = () => {
 _drawBalconyRailSegment(outer[0], outer[1], outer[2], outer[3], deckZ1, pal);
-for (const [pu, pv] of posts) {
-isoBox(pu, pv, pu + rw, pv + rw, deckZ1, deckZ1 + 22, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.0);
-}
+for (const [pu, pv] of posts) drawPost(pu, pv);
 };
-if (backFirst) drawOuter();
 const hitPoly = isoBox(deckBox[0], deckBox[1], deckBox[2], deckBox[3], deckZ0, deckZ1, bTop, bL, bR, OUTLINE_COL, 1.5);
 isoQuad(deckBox[0] + 3, deckBox[1] + 3, deckBox[2] - 3, deckBox[3] - 3, deckZ1 + 0.15, "rgba(255, 250, 240, 0.28)", "rgba(120, 90, 60, 0.25)", 0.8);
+if (backFirst) {
+_drawBalconyRailSegment(outer[0], outer[1], outer[2], outer[3], deckZ1, pal);
+drawPost(posts[0][0], posts[0][1]);
+drawPost(posts[1][0], posts[1][1]);
 _drawBalconyRailSegment(sideA[0], sideA[1], sideA[2], sideA[3], deckZ1, pal);
 _drawBalconyPlanter(potPos[0], potPos[1], deckZ1);
-if (!backFirst) drawOuter();
 _drawBalconyRailSegment(sideB[0], sideB[1], sideB[2], sideB[3], deckZ1, pal);
+drawPost(posts[2][0], posts[2][1]);
+} else {
+_drawBalconyRailSegment(sideA[0], sideA[1], sideA[2], sideA[3], deckZ1, pal);
+_drawBalconyPlanter(potPos[0], potPos[1], deckZ1);
+_drawBalconyRailSegment(sideB[0], sideB[1], sideB[2], sideB[3], deckZ1, pal);
+drawOuter();
+}
 if (s && typeof pending !== "undefined" && !pending) {
 addHitPoly(hitPoly, () => selectSlot(s));
 }
 }
-function drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall) {
+function _getRoomShellPalInfo(s) {
 const P = THEME.room;
-const fWood = P.floorWood, fWoodAlt = P.floorWoodAlt;
-const fEdgeL = P.floorEdgeL, fEdgeR = P.floorEdgeR;
-const fToilet = P.floorToilet, fGym = P.floorGym, fGas = P.floorGas;
-const wTop = P.wallTop, wL = P.wallL, wR = P.wallR;
-const waTop = P.wallAltTop, waL = P.wallAltL, waR = P.wallAltR;
-const tTop = P.trimTop, tL = P.trimL, tR = P.trimR;
-const taTop = P.trimAltTop, taL = P.trimAltL, taR = P.trimAltR;
-const rTop = P.railTop, rL = P.railL, rR = P.railR;
-const gTop = P.goldTop, gL = P.goldL, gR = P.goldR;
-const gaTop = P.goldAltTop, gaL = P.goldAltL, gaR = P.goldAltR;
-const brTop = P.brassTop, brL = P.brassL, brR = P.brassR;
-const colTop = P.columnTop, colL = P.columnL, colR = P.columnR;
-const thr = P.threshold, thrL = P.thresholdLine;
-const dTop = P.doorTop, dL = P.doorL, dR = P.doorR;
-const tdTop = P.toiletDoorTop, tdL = P.toiletDoorL, tdR = P.toiletDoorR;
-const gsTop = P.gymSubTop, gsL = P.gymSubL, gsR = P.gymSubR;
-const swTop = P.spaWoodTop || dTop, swL = P.spaWoodL || dL, swR = P.spaWoodR || dR;
-const stTop = P.spaTileTop || "#14b8a6", stBg = P.spaSignBg || "#0f766e", stR = P.spaTileR || "#115e59";
-const stFg = P.spaSignFg || "#ecfeff";
-const fSpa = P.spaFloorA || fToilet, fSpaB = P.spaFloorB || "#dfece9", fSpaLine = P.spaFloorLine || "rgba(15, 118, 110, 0.22)";
-const fCafeA = P.cafeFloorA || "#e8d5bc", fCafeB = P.cafeFloorB || "#cfa97e";
-const cwTop = P.cafeWoodTop || dTop, cwL = P.cafeWoodL || dL, cwR = P.cafeWoodR || dR;
 const cBarMode = (typeof getCafeTimePeriod === "function" && getCafeTimePeriod() === "bar") || (typeof isNight !== "undefined" && !!isNight);
-const cSignTop = cBarMode ? "#4c0519" : (P.cafeAwningA || "#b91c1c");
-const cSignFg = cBarMode ? (P.cafeNeon || "#fde047") : "#fffbeb";
-const cSignTxt = cBarMode ? "BAR 🍸" : "KAFE ☕";
+const dTop = P.doorTop, dL = P.doorL, dR = P.doorR;
+const cwTop = P.cafeWoodTop || dTop, cwL = P.cafeWoodL || dL, cwR = P.cafeWoodR || dR;
+return {
+P,
+fWood: P.floorWood, fWoodAlt: P.floorWoodAlt,
+fEdgeL: P.floorEdgeL, fEdgeR: P.floorEdgeR,
+fToilet: P.floorToilet, fGym: P.floorGym, fGas: P.floorGas,
+wTop: P.wallTop, wL: P.wallL, wR: P.wallR,
+waTop: P.wallAltTop, waL: P.wallAltL, waR: P.wallAltR,
+tTop: P.trimTop, tL: P.trimL, tR: P.trimR,
+taTop: P.trimAltTop, taL: P.trimAltL, taR: P.trimAltR,
+rTop: P.railTop, rL: P.railL, rR: P.railR,
+gTop: P.goldTop, gL: P.goldL, gR: P.goldR,
+gaTop: P.goldAltTop, gaL: P.goldAltL, gaR: P.goldAltR,
+brTop: P.brassTop, brL: P.brassL, brR: P.brassR,
+colTop: P.columnTop, colL: P.columnL, colR: P.columnR,
+thr: P.threshold, thrL: P.thresholdLine,
+dTop, dL, dR,
+tdTop: P.toiletDoorTop, tdL: P.toiletDoorL, tdR: P.toiletDoorR,
+gsTop: P.gymSubTop, gsL: P.gymSubL, gsR: P.gymSubR,
+swTop: P.spaWoodTop || dTop, swL: P.spaWoodL || dL, swR: P.spaWoodR || dR,
+stTop: P.spaTileTop || "#14b8a6", stBg: P.spaSignBg || "#0f766e", stR: P.spaTileR || "#115e59",
+stFg: P.spaSignFg || "#ecfeff",
+fSpa: P.spaFloorA || P.floorToilet, fSpaB: P.spaFloorB || "#dfece9", fSpaLine: P.spaFloorLine || "rgba(15, 118, 110, 0.22)",
+fCafeA: P.cafeFloorA || "#e8d5bc", fCafeB: P.cafeFloorB || "#cfa97e",
+cwTop, cwL, cwR,
+cSignTop: cBarMode ? "#4c0519" : (P.cafeAwningA || "#b91c1c"),
+cSignFg: cBarMode ? (P.cafeNeon || "#fde047") : "#fffbeb",
+cSignTxt: cBarMode ? "BAR 🍸" : "KAFE ☕",
+balWall: (s.type === "Room" && s.hasBalcony && typeof getRoomBalconyWall === "function") ? getRoomBalconyWall(s) : null
+};
+}
+function drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall, deferFg = false) {
+const {
+P, fWood, fWoodAlt, fEdgeL, fEdgeR, fToilet, fGym, fGas,
+wTop, wL, wR, waTop, waL, waR, tTop, tL, tR, taTop, taL, taR, rTop, rL, rR,
+gTop, gL, gR, gaTop, gaL, gaR, brTop, brL, brR, colTop, colL, colR, thr, thrL,
+dTop, dL, dR, tdTop, tdL, tdR, gsTop, gsL, gsR, swTop, swL, swR,
+stTop, stBg, stR, stFg, fSpa, fSpaB, fSpaLine, fCafeA, fCafeB, cwTop, cwL, cwR,
+cSignTop, cSignFg, cSignTxt, balWall
+} = _getRoomShellPalInfo(s);
 const floorCol = s.type === "Toilet" ? fToilet :
 s.type === "Gym" ? fGym :
 s.type === "Gas" ? fGas :
 s.type === "Spa" ? fSpa :
 s.type === "Cafe" ? fCafeA : fWood;
-const balWall = (s.type === "Room" && s.hasBalcony && typeof getRoomBalconyWall === "function") ? getRoomBalconyWall(s) : null;
 if (balWall === "back" || balWall === "left") {
 drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, P, balWall, s);
 }
@@ -23074,6 +23163,32 @@ isoQuad(ud0, v0 - 1, ud1, v0 + wallThick + 1, z0 + 0.3, thr, thrL, 0.9);
 isoBox(u0, v0, u1, v0 + wallThick, z0, z1, waTop, waL, waR, OUTLINE_COL, 1.8);
 isoBox(u0, v0 + wallThick - 1, u1, v0 + wallThick + 2, z0, z0 + 7, taTop, taL, taR, OUTLINE_COL, 1.1);
 }
+if (s.type === "Room" || s.type === "Toilet" || s.type === "Gym" || s.type === "Spa" || s.type === "Cafe") {
+const colSize = 7;
+isoBox(u0, v0, u0 + colSize, v0 + colSize, z0, z1, colTop, colL, colR, OUTLINE_COL, 1.1);
+isoBox(u0 - 0.5, v0 - 0.5, u0 + colSize + 0.5, v0 + colSize + 0.5, z0, z0 + 5, brTop, brL, brR, OUTLINE_COL, 1);
+isoBox(u0 - 0.5, v0 - 0.5, u0 + colSize + 0.5, v0 + colSize + 0.5, z1 - 5, z1, brTop, brL, brR, OUTLINE_COL, 1);
+isoBox(u0, v0, u0 + 5, v1, z1 - 5, z1, waTop, waL, waR, OUTLINE_COL, 1.1);
+isoBox(u0, v0, u1, v0 + 5, z1 - 5, z1, waTop, waL, waR, OUTLINE_COL, 1.1);
+}
+if (!deferFg) {
+drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, rightSlot, doorWall);
+}
+return roomPoly;
+}
+function drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, rightSlot, doorWall) {
+if (rightSlot === undefined && typeof slotAtGrid === "function" && typeof slotGrid === "function" && s && s.floor) {
+const g = slotGrid(s.idx);
+rightSlot = slotAtGrid(s.floor, g.gu, g.gv + 1);
+}
+const wallThick = 10;
+const {
+wTop, wL, wR, waTop, waL, waR, tTop, tL, tR, taTop, taL, taR,
+gTop, gL, gR, gaTop, gaL, gaR, brTop, brL, brR, colTop, colL, colR, thr, thrL,
+dTop, dL, dR, tdTop, tdL, tdR, gsTop, gsL, gsR, swTop, swL, swR,
+stTop, stBg, stR, stFg, cwTop, cwL, cwR,
+cSignTop, cSignFg, cSignTxt, balWall
+} = _getRoomShellPalInfo(s);
 if (doorWall === "right") {
 const ud0 = u0 + 95, ud1 = u0 + 135;
 isoBox(u0, v1 - wallThick, ud0, v1, z0, z0 + 14, wTop, wL, wR, OUTLINE_COL, 1.2);
@@ -23177,22 +23292,18 @@ isoBox(u1 - 5, v0, u1 + 1, v1, z0 + 12, z0 + 15, tTop, tL, tR, null, 0);
 }
 if (s.type === "Room" || s.type === "Toilet" || s.type === "Gym" || s.type === "Spa" || s.type === "Cafe") {
 const colSize = 7;
-const backCorners = [
-[u0, v0],
+const sideCorners = [
 [u0, v1 - colSize],
 [u1 - colSize, v0]
 ];
-for (const [cu, cv] of backCorners) {
+for (const [cu, cv] of sideCorners) {
 isoBox(cu, cv, cu + colSize, cv + colSize, z0, z1, colTop, colL, colR, OUTLINE_COL, 1.1);
 isoBox(cu - 0.5, cv - 0.5, cu + colSize + 0.5, cv + colSize + 0.5, z0, z0 + 5, brTop, brL, brR, OUTLINE_COL, 1);
 isoBox(cu - 0.5, cv - 0.5, cu + colSize + 0.5, cv + colSize + 0.5, z1 - 5, z1, brTop, brL, brR, OUTLINE_COL, 1);
 }
 isoBox(u1 - colSize, v1 - colSize, u1, v1, z0, z0 + 15, colTop, colL, colR, OUTLINE_COL, 1.1);
 isoBox(u1 - colSize - 0.5, v1 - colSize - 0.5, u1 + 0.5, v1 + 0.5, z0, z0 + 4, brTop, brL, brR, OUTLINE_COL, 1);
-isoBox(u0, v0, u0 + 5, v1, z1 - 5, z1, waTop, waL, waR, OUTLINE_COL, 1.1);
-isoBox(u0, v0, u1, v0 + 5, z1 - 5, z1, waTop, waL, waR, OUTLINE_COL, 1.1);
 }
-return roomPoly;
 }
 function handleRoomFurnCellTap(s, ru, rv) {
 if (!s || s.type !== "Room") return;
@@ -23250,7 +23361,7 @@ return;
 }
 }
 }
-function drawParcelRoomContents(s, u0, v0, u1, v1, z0, z1, isSel, doorWall, roomPoly) {
+function drawParcelRoomContents(s, u0, v0, u1, v1, z0, z1, isSel, doorWall, roomPoly, deferFg = false) {
 if (s.type === "Room") {
 ensureRoomFurnLayout(s);
 const cellU = PARCEL_SIZE / 4;
@@ -23317,9 +23428,13 @@ selectSlot(s);
 });
 }
 drawRoomFurnitureOn4x4(s, u0, v0, u1, v1, z0, z1, cellU, cellV, !!(isSel && furnEditMode && !pending));
+if (deferFg) {
+drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
+}
 if (s.hasBalcony) {
 const balWall = (typeof getRoomBalconyWall === "function") ? getRoomBalconyWall(s) : "right";
-if (balWall === "front" || balWall === "right") {
+const lowerHasFacadeBal = (typeof viewFloor === "number" && s && s.floor && viewFloor > s.floor.idx);
+if ((balWall === "front" || balWall === "right") && !lowerHasFacadeBal) {
 drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, getRoomPalette(), balWall, s);
 }
 }
@@ -23346,6 +23461,7 @@ if (!isSel) addHitPoly(lblPoly, () => selectSlot(s));
 for (let k = 0; k < s.gymLevel; k++) {
 drawGymEquipment(u0 + 28 + k * 56, v0 + 45, u0 + 72 + k * 56, v0 + 115, z0, k % 3);
 }
+if (deferFg) drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 const gymConn = (typeof isGymConnected === "function") ? isGymConnected(s) : true;
 if (!gymConn) {
 isoLabel("⚠️ SPOR (Kapalı)", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 72, 10.5, "#991b1b", "#fef2f2", 5, 2.2);
@@ -23368,6 +23484,7 @@ drawToiletCabin(u0 + 114, v0 + 26, u0 + 184, v0 + 96, z0);
 isoBox(u0 + 16, v0 + 118, u0 + 34, v0 + 166, z0 + 2, z0 + 24, p.porcelainTop, p.porcelainL, p.porcelainR, OUTLINE_COL, 1.3);
 isoBox(u0 + 18, v0 + 139, u0 + 23, v0 + 144, z0 + 24, z0 + 29, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
 isoBox(u0 + 11, v0 + 124, u0 + 13, v0 + 160, z0 + 32, z0 + 52, p.toiletMirrorTop, p.toiletMirrorL, p.toiletMirrorR, OUTLINE_COL, 1);
+if (deferFg) drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 const toiletConn = (typeof isToiletConnected === "function") ? isToiletConnected(s) : true;
 if (!toiletConn) {
 isoLabel("⚠️ WC (Kapalı)", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 76, 10.5, "#991b1b", "#fef2f2", 5, 2.2);
@@ -23385,6 +23502,7 @@ selectSlot(s);
 });
 } else if (s.type === "Gas") {
 drawGasUnit(u0, v0, z0);
+if (deferFg) drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 isoLabel(gasLeak ? "🚨 GAZ KAÇAĞI!" : ("🔥 DOĞALGAZ (" + (gasOn ? "Açık" : "Kapalı") + ")"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 76, 11, "#fff8eb", gasLeak ? "#d92626" : "#4a5568");
 addHitPoly(roomPoly, () => {
 if (pending && s.Ready && !s.guest && !s.onFire) {
@@ -23429,22 +23547,24 @@ isoBox(gx0 + 15, gy1 - 14, gx1 - 15, gy1 - 8, z0 + 2, z0 + 12, gsTop, gsL, gsR, 
 isoBox(gx0 + 13, gy0 + 8, gx1 - 13, gy1 - 6, z0 + 12, z0 + 17, gpTop, gpL, gpR, OUTLINE_COL, 1.3);
 isoBox(gx0 + 7, gy0 + 14, gx0 + 11, gy0 + 19, z0 + 2, z0 + 31, guTop, guL, guR, OUTLINE_COL, 1);
 isoBox(gx1 - 11, gy0 + 14, gx1 - 7, gy0 + 19, z0 + 2, z0 + 31, guTop, guL, guR, OUTLINE_COL, 1);
-isoBox(gx0 + 2, gy0 + 15.5, gx1 - 2, gy0 + 17.5, z0 + 29, z0 + 31.5, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
 isoBox(gx0 + 1, gy0 + 10, gx0 + 5, gy0 + 23, z0 + 23, z0 + 37, gmTop, gmL, gmR, OUTLINE_COL, 1.1);
+isoBox(gx0 + 2, gy0 + 15.5, gx1 - 2, gy0 + 17.5, z0 + 29, z0 + 31.5, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
 isoBox(gx1 - 5, gy0 + 10, gx1 - 1, gy0 + 23, z0 + 23, z0 + 37, gmTop, gmL, gmR, OUTLINE_COL, 1.1);
 } else {
 isoBox(gx0 + 4, gy0 + 10, gx0 + 9, gy1 - 10, z0 + 2, z0 + 31, gmTop, gmL, gmR, OUTLINE_COL, 1.2);
-isoBox(gx1 - 9, gy0 + 10, gx1 - 4, gy1 - 10, z0 + 2, z0 + 31, gmTop, gmL, gmR, OUTLINE_COL, 1.2);
-isoBox(gx0 + 7, gy0 + 12, gx1 - 7, gy1 - 12, z0 + 14, z0 + 17, gsTop, gsL, gsR, OUTLINE_COL, 1.1);
-isoBox(gx0 + 7, gy0 + 12, gx1 - 7, gy1 - 12, z0 + 27, z0 + 30, gsTop, gsL, gsR, OUTLINE_COL, 1.1);
-for (const rz of [z0 + 17, z0 + 30]) {
+const drawDumbellRow = (rz) => {
 for (let d = 0; d < 3; d++) {
 const dv = gy0 + 18 + d * 13;
-isoBox(gx0 + 11, dv, gx1 - 11, dv + 4, rz + 1, rz + 4, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
 isoBox(gx0 + 10, dv - 1, gx0 + 15, dv + 5, rz, rz + 5, gdTop, gdL, gdR, OUTLINE_COL, 0.9);
+isoBox(gx0 + 11, dv, gx1 - 11, dv + 4, rz + 1, rz + 4, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
 isoBox(gx1 - 15, dv - 1, gx1 - 10, dv + 5, rz, rz + 5, gdTop, gdL, gdR, OUTLINE_COL, 0.9);
 }
-}
+};
+isoBox(gx0 + 7, gy0 + 12, gx1 - 7, gy1 - 12, z0 + 14, z0 + 17, gsTop, gsL, gsR, OUTLINE_COL, 1.1);
+drawDumbellRow(z0 + 17);
+isoBox(gx0 + 7, gy0 + 12, gx1 - 7, gy1 - 12, z0 + 27, z0 + 30, gsTop, gsL, gsR, OUTLINE_COL, 1.1);
+drawDumbellRow(z0 + 30);
+isoBox(gx1 - 9, gy0 + 10, gx1 - 4, gy1 - 10, z0 + 2, z0 + 31, gmTop, gmL, gmR, OUTLINE_COL, 1.2);
 }
 }
 function drawToiletCabin(cu0, cv0, cu1, cv1, z0) {
@@ -23461,9 +23581,9 @@ isoBox(uMid - 8, cv0 + 14, uMid + 8, cv0 + 32, z0 + 2, z0 + 13, porTop, porL, po
 isoBox(uMid - 7, cv0 + 15, uMid + 7, cv0 + 30, z0 + 13, z0 + 15, p.toiletLidTop, porR, p.toiletDoorR, OUTLINE_COL, 1);
 isoBox(cu1 - 3, cv0 + 3, cu1, cv1 - 3, z0 + 2, z0 + 22, twTop, twR, twL, OUTLINE_COL, 1.2);
 isoBox(cu0 + 3, cv1 - 3, cu0 + 14, cv1, z0 + 2, z0 + 32, twTop, twL, twR, OUTLINE_COL, 1.2);
-isoBox(cu1 - 14, cv1 - 3, cu1, cv1, z0 + 2, z0 + 32, twTop, twL, twR, OUTLINE_COL, 1.2);
 isoBox(cu0 + 14, cv1 - 20, cu0 + 17, cv1 - 1, z0 + 4, z0 + 31, cdTop, cdL, cdR, OUTLINE_COL, 1.2);
 isoBox(cu0 + 15, cv1 - 17, cu0 + 18, cv1 - 14, z0 + 16, z0 + 18, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+isoBox(cu1 - 14, cv1 - 3, cu1, cv1, z0 + 2, z0 + 32, twTop, twL, twR, OUTLINE_COL, 1.2);
 }
 function drawGasUnit(u0, v0, z0) {
 const p = getRoomPalette();
@@ -23770,7 +23890,7 @@ isoBox(u1 - cW - 0.5, v1 - cW - 0.5, u1 + 1.6, v1 + 1.6, zWallTop - 5, zWallTop,
 if (s.type === "Room" && s.hasBalcony && typeof drawRoomBalconyDeckAndRail === "function") {
 const balWall = (typeof getRoomBalconyWall === "function") ? getRoomBalconyWall(s) : "right";
 if ((balWall === "front" && frontOpen) || (balWall === "right" && rightOpen)) {
-drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, pal, balWall, null);
+drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, pal, balWall, s);
 }
 }
 }
@@ -23787,8 +23907,6 @@ const hi = furnSelectedKey === 9 ? "#ff8c00" : OUTLINE_COL;
 isoQuad(bu0, bv0, bu1, bv1, z0 + 1, bathTile, hi, furnSelectedKey === 9 ? 3 : 1.5);
 isoBox(bu0, bv0, bu1, bv0 + 5, z0 + 2, z0 + 64, bathWallTop, bathWallL, bathWallR, hi, 1.3);
 isoBox(bu0, bv0, bu0 + 5, bv1, z0 + 2, z0 + 64, bathWallTop, bathWallR, bathWallL, hi, 1.3);
-const shPoly = [iso(bu1, bv0, z0 + 2), iso(bu1, bv1, z0 + 2), iso(bu1, bv1, z0 + 56), iso(bu1, bv0, z0 + 56)];
-drawPoly2D(shPoly, bathGlass, hi, 1.4);
 isoBox(bu0 + 4, bv0 + 4, bu0 + 10, bv0 + 10, z0 + 44, z0 + 56, "#e2e8f0", "#cbd5e1", "#94a3b8", null, 0);
 isoBox(bu0 + 4, bv0 + 10, bu0 + 16, bv0 + 14, z0 + 54, z0 + 57, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
 if (sp.du >= 2) {
@@ -23798,6 +23916,8 @@ isoBox(bu0 + (bu1 - bu0) * 0.58, bv0 + 5, bu1 - 6, bv0 + 7, z0 + 30, z0 + 48, "#
 isoBox(bu0 + 4, bv0 + (bv1 - bv0) * 0.52, bu1 - 4, bv1 - 4, z0 + 2, z0 + 24, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1.2);
 isoBox(bu0 + 5, bv0 + (bv1 - bv0) * 0.58, bu0 + 7, bv1 - 6, z0 + 30, z0 + 48, "#38bdf8", "#93c5fd", "#60a5fa", OUTLINE_COL, 1);
 }
+const shPoly = [iso(bu1, bv0, z0 + 2), iso(bu1, bv1, z0 + 2), iso(bu1, bv1, z0 + 56), iso(bu1, bv0, z0 + 56)];
+drawPoly2D(shPoly, bathGlass, hi, 1.4);
 }
 function drawFurnYatak(s, bedPos, sp, u0, v0, u1, v1, z0, cellU, cellV) {
 const pal = THEME.room;
@@ -23837,6 +23957,21 @@ const rLvl = (typeof getRoomLevel === "function") ? getRoomLevel(s) : (hasLuxBed
 const coverIdx = rLvl >= 3 ? (s.roomNo % 2 === 1 ? 3 : 4) : (rLvl === 2 ? (s.roomNo % 2 === 1 ? 1 : 2) : 0);
 const blanketCol = coverCols[coverIdx];
 const blanketSide = coverSides[coverIdx];
+const sideFree = (du, dv) => {
+const tr = bedPos.ru + du, tv = bedPos.rv + dv;
+if (tr < 0 || tr >= 3 || tv < 0 || tv >= 4) return false;
+return typeof findFloorItemAtCell !== "function" || findFloorItemAtCell(s, tr, tv, 4) === null;
+};
+const backNightstand = !bedPos.rot ? (by0 > v0 + 16 && sideFree(0, -1)) : (bx0 > u0 + 16 && sideFree(-1, 0));
+if (backNightstand) {
+if (!bedPos.rot) {
+isoBox(bx0 + 2, by0 - 16, bx0 + 18, by0 - 2, z0, z0 + 10, wlT, wlL, wlR, OUTLINE_COL, 1.2);
+isoBox(bx0 + 8, by0 - 11, bx0 + 12, by0 - 7, z0 + 10, z0 + 18, lampT, lampL, lampR, OUTLINE_COL, 1.1);
+} else {
+isoBox(bx0 - 16, by0 + 2, bx0 - 2, by0 + 18, z0, z0 + 10, wlT, wlL, wlR, OUTLINE_COL, 1.2);
+isoBox(bx0 - 11, by0 + 8, bx0 - 7, by0 + 12, z0 + 10, z0 + 18, lampT, lampL, lampR, OUTLINE_COL, 1.1);
+}
+}
 isoBox(bx0, by0, bx1, by1, z0, z0 + 5, wlT, wlL, wlR, hi, furnSelectedKey === 4 ? 3 : 1.4);
 isoBox(bx0 + 2, by0 + 2, bx1 - 2, by1 - 2, z0 + 5, z0 + 13, shT, shL, shR, OUTLINE_COL, 1.3);
 if (!bedPos.rot) {
@@ -23865,15 +24000,7 @@ isoBox(bx1 - 16, by0 + 0.5, bx1 - 3, by1 - 0.5, z0 + 11.2, z0 + 15.3, bT, bL, bR
 isoBox(bx1 - 13, by0 + 1.2, bx1 - 6, by1 - 1.2, z0 + 15.3, z0 + 15.6, cvT, cvL, cvR, null, 0);
 isoQuad(bx1 - 12, by0 + 2.5, bx1 - 7, by1 - 2.5, z0 + 15.7, acc3F, acc3S, 0.8);
 }
-const sideFree = (du, dv) => {
-const tr = bedPos.ru + du, tv = bedPos.rv + dv;
-if (tr < 0 || tr >= 3 || tv < 0 || tv >= 4) return false;
-return typeof findFloorItemAtCell !== "function" || findFloorItemAtCell(s, tr, tv, 4) === null;
-};
-if (by0 > v0 + 16 && sideFree(0, -1)) {
-isoBox(bx0 + 2, by0 - 16, bx0 + 18, by0 - 2, z0, z0 + 10, wlT, wlL, wlR, OUTLINE_COL, 1.2);
-isoBox(bx0 + 8, by0 - 11, bx0 + 12, by0 - 7, z0 + 10, z0 + 18, lampT, lampL, lampR, OUTLINE_COL, 1.1);
-} else if (by1 < v1 - 16 && sideFree(0, 1)) {
+if (!backNightstand && by1 < v1 - 16 && sideFree(0, 1)) {
 isoBox(bx0 + 2, by1 + 2, bx0 + 18, by1 + 16, z0, z0 + 10, wlT, wlL, wlR, OUTLINE_COL, 1.2);
 isoBox(bx0 + 8, by1 + 7, bx0 + 12, by1 + 11, z0 + 10, z0 + 18, lampT, lampL, lampR, OUTLINE_COL, 1.1);
 }
@@ -23903,15 +24030,7 @@ isoBox(bx0 + 0.5, by1 - 16, bx1 - 0.5, by1 - 3, z0 + 11.2, z0 + 15.3, bT, bL, bR
 isoBox(bx0 + 1.2, by1 - 13, bx1 - 1.2, by1 - 6, z0 + 15.3, z0 + 15.6, cvT, cvL, cvR, null, 0);
 isoQuad(bx0 + 2.5, by1 - 12, bx1 - 2.5, by1 - 7, z0 + 15.7, acc3F, acc3S, 0.8);
 }
-const sideFree = (du, dv) => {
-const tr = bedPos.ru + du, tv = bedPos.rv + dv;
-if (tr < 0 || tr >= 3 || tv < 0 || tv >= 4) return false;
-return typeof findFloorItemAtCell !== "function" || findFloorItemAtCell(s, tr, tv, 4) === null;
-};
-if (bx0 > u0 + 16 && sideFree(-1, 0)) {
-isoBox(bx0 - 16, by0 + 2, bx0 - 2, by0 + 18, z0, z0 + 10, wlT, wlL, wlR, OUTLINE_COL, 1.2);
-isoBox(bx0 - 11, by0 + 8, bx0 - 7, by0 + 12, z0 + 10, z0 + 18, lampT, lampL, lampR, OUTLINE_COL, 1.1);
-} else if (bx1 < u1 - 16 && sideFree(1, 0)) {
+if (!backNightstand && bx1 < u1 - 16 && sideFree(1, 0)) {
 isoBox(bx1 + 2, by0 + 2, bx1 + 16, by0 + 18, z0, z0 + 10, wlT, wlL, wlR, OUTLINE_COL, 1.2);
 isoBox(bx1 + 7, by0 + 8, bx1 + 11, by0 + 12, z0 + 10, z0 + 18, lampT, lampL, lampR, OUTLINE_COL, 1.1);
 }
@@ -24254,8 +24373,46 @@ if (s.items[IMasa] && layout[IMasa]) pushFurn(IMasa, layout[IMasa], 5, z0 + 2, z
 if (s.items[IBebek] && layout[IBebek]) pushFurn(IBebek, layout[IBebek], 6, z0 + 2, z0 + 28, (e) => drawFurnBebek(e.p, u0, v0, z0, cellU, cellV));
 if (s.items[ITv] && layout[ITv]) pushFurn(ITv, layout[ITv], 8, z0 + 2, z0 + 46, (e) => drawFurnTv(e.p, u0, v0, z0, cellU, cellV));
 if (s.items[IBuz] && layout[IBuz]) pushFurn(IBuz, layout[IBuz], 8, z0 + 2, z0 + 44, (e) => drawFurnBuzdolabi(e.p, u0, v0, z0, cellU, cellV));
-itemsToDraw.sort((a, b) => (a.depth !== b.depth) ? (a.depth - b.depth) : (a.key - b.key));
-for (const entry of itemsToDraw) {
+const cmpItem = (a, b) => (a.depth !== b.depth) ? (a.depth - b.depth) : (a.key - b.key);
+const n = itemsToDraw.length;
+const inDeg = new Array(n).fill(0);
+const adj = Array.from({ length: n }, () => []);
+for (let i = 0; i < n; i++) {
+const a = itemsToDraw[i];
+const aU0 = a.p.ru, aU1 = a.p.ru + a.sp.du, aV0 = a.p.rv, aV1 = a.p.rv + a.sp.dv;
+for (let j = 0; j < n; j++) {
+if (i === j) continue;
+const b = itemsToDraw[j];
+const bU0 = b.p.ru, bU1 = b.p.ru + b.sp.du, bV0 = b.p.rv, bV1 = b.p.rv + b.sp.dv;
+if ((aU1 <= bU0 && aV0 < bV1 && bV0 < aV1) || (aV1 <= bV0 && aU0 < bU1 && bU0 < aU1)) {
+adj[i].push(j);
+inDeg[j]++;
+}
+}
+}
+const drawn = new Array(n).fill(false);
+const sortedItems = [];
+const ready = [];
+for (let i = 0; i < n; i++) {
+if (inDeg[i] === 0) ready.push(i);
+}
+while (ready.length > 0) {
+ready.sort((i, j) => cmpItem(itemsToDraw[i], itemsToDraw[j]));
+const cur = ready.shift();
+drawn[cur] = true;
+sortedItems.push(itemsToDraw[cur]);
+for (const nxt of adj[cur]) {
+inDeg[nxt]--;
+if (inDeg[nxt] === 0) ready.push(nxt);
+}
+}
+if (sortedItems.length < n) {
+const rem = [];
+for (let i = 0; i < n; i++) if (!drawn[i]) rem.push(itemsToDraw[i]);
+rem.sort(cmpItem);
+sortedItems.push(...rem);
+}
+for (const entry of sortedItems) {
 entry.drawFn(entry);
 if (canPick3DFloor) {
 const k = entry.key;
