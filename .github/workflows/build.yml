@@ -395,6 +395,11 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public int getApkVersionCode() {
+                      return BUILTIN_VERSION;
+                  }
+
+                  @JavascriptInterface
                   public void playSound(final String name) {
                       playNativePcm(name);
                   }

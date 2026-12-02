@@ -795,6 +795,11 @@ display: none; width: 100%; padding: 8px; background: #8ce099;
 border: 2px solid #3a281f; border-radius: 7px; font-size: clamp(11.5px, 3vw, 14px);
 font-weight: 900; color: #3a281f; cursor: pointer;
 }
+#muc-apk-btn {
+display: none; width: 100%; padding: 8px; background: #ffd27d;
+border: 2px solid #3a281f; border-radius: 7px; font-size: clamp(11.5px, 3vw, 14px);
+font-weight: 900; color: #3a281f; cursor: pointer;
+}
 .menu-btns {
 width: 100%; display: flex; flex-direction: column; gap: 6px;
 border-left: 2.5px solid rgba(90, 62, 38, 0.38); padding-left: 15px;
@@ -910,12 +915,13 @@ border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 
 font-size: 12.5px; color: #3a281f; background: #f0f4fa;
 border: 1.5px solid #b8c7e6; border-radius: 6px; padding: 10px; white-space: pre-line; max-height: 160px; overflow-y: auto;
 }
-.update-actions { display: flex; gap: 8px; }
+.update-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .update-btn {
 flex: 1; padding: 10px 8px; border: 2px solid #3a281f; border-radius: 6px;
 font-size: 13px; font-weight: 800; color: #3a281f; cursor: pointer;
 }
 #btn-do-update { background: #8ce099; }
+#btn-do-apk-update { display: none; background: #ffd27d; }
 #btn-close-update { background: #e6e6eb; }
 @media (max-width: 640px), (max-height: 500px) {
 #app { --lhb-base: 74px; --ba-base: 62px; }
@@ -2608,6 +2614,7 @@ height: 86px;
         </div>
         <div id="muc-notes"></div>
         <button id="muc-install-btn">⬇ YENİ GÜNCELLEMEYİ İNDİR VE KUR</button>
+        <button id="muc-apk-btn">📱 YENİ APK İNDİR (ÜZERİNE KUR)</button>
       </div>
 
       <div class="menu-btns">
@@ -2680,6 +2687,7 @@ height: 86px;
       <div class="update-notes" id="upd-notes"></div>
       <div class="update-actions">
         <button id="btn-do-update" class="update-btn">İndir ve Kur</button>
+        <button id="btn-do-apk-update" class="update-btn">📱 APK İndir</button>
         <button id="btn-close-update" class="update-btn">Daha Sonra</button>
       </div>
     </div>
@@ -14532,17 +14540,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 121;
-const APP_VERSION_NAME = "1.10.7";
+const APP_VERSION_CODE = 122;
+const APP_VERSION_NAME = "1.10.8";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.8",
+title: "Uygulama içi APK güncelleme bildirimi",
+latest: true,
+notes: "• 📱 Tek Dokunuşla APK Güncellemesi: İkon veya Android tarafı güncellendiğinde oyun içindeki menü kartından ve güncelleme penceresinden yeni Release APK indirme bağlantısı otomatik sunulur; mevcut kayıtların silinmeden üzerine kurulum yapılabilir."
+},
+{
 ver: "v1.10.7",
 title: "Güncelleme SHA-256 doğrulama & HTTPS güvenliği",
-latest: true,
+latest: false,
 notes: "• 🔒 SHA-256 Bütünlük Kontrolü: Güncelleme bildirimi (version.json) artık paketin SHA-256 özetini içerir; hem uygulama içi güncelleyici hem Android katmanı indirme sonrasında özeti ve </html> bütünlüğünü doğrulayıp atomik dosya yazımı yaparak yarım/bozuk dosya kaynaklı kilitlenmeleri önler.\n• 🛡️ HTTPS Zorunluluğu: Android manifestte şifresiz HTTP trafiği (usesCleartextTraffic) kapatıldı.\n• 📦 APK Boyutu Optimizasyonu: Android başlatıcı ikonları hedef yoğunluklara (48–192 px) ölçeklenerek APK boyutu ~900 KB bandına indirildi."
 },
 {
@@ -15081,6 +15095,7 @@ const clContent = document.getElementById("cl-content");
 const btnCloseCl = document.getElementById("btn-close-cl");
 const mucNotes = document.getElementById("muc-notes");
 const mucInstallBtn = document.getElementById("muc-install-btn");
+const mucApkBtn = document.getElementById("muc-apk-btn");
 const btnStartGame = document.getElementById("btn-start-game");
 const btnNewGame = document.getElementById("btn-new-game");
 const btnConfirmNewGame = document.getElementById("btn-confirm-newgame");
@@ -15098,6 +15113,7 @@ const updTitle = document.getElementById("upd-title");
 const updVer = document.getElementById("upd-ver");
 const updNotes = document.getElementById("upd-notes");
 const btnDoUpdate = document.getElementById("btn-do-update");
+const btnDoApkUpdate = document.getElementById("btn-do-apk-update");
 const btnCloseUpdate = document.getElementById("btn-close-update");
 let latestUpdateData = null;
 menuVerBadge.textContent = "Sürüm v" + APP_VERSION_NAME;
@@ -15431,8 +15447,10 @@ clContent.innerHTML = CHANGELOG_HISTORY.map(item => `
 `).join("");
 }
 mucInstallBtn.onclick = () => { play("tap"); if (latestUpdateData) installUpdate(latestUpdateData); };
+if (mucApkBtn) mucApkBtn.onclick = () => { play("tap"); if (latestUpdateData) openApkUpdate(latestUpdateData); };
 btnCloseUpdate.onclick = () => { play("tap"); updateModal.style.display = "none"; };
 btnDoUpdate.onclick = () => { play("tap"); if (latestUpdateData) installUpdate(latestUpdateData); };
+if (btnDoApkUpdate) btnDoApkUpdate.onclick = () => { play("tap"); if (latestUpdateData) openApkUpdate(latestUpdateData); };
 function getCurrentVersionCode() {
 let v = (typeof APP_VERSION_CODE !== "undefined") ? APP_VERSION_CODE : 25;
 if (window.AndroidUpdater && typeof window.AndroidUpdater.getInstalledVersion === "function") {
@@ -15454,6 +15472,33 @@ const svn = localStorage.getItem("installed_version_name");
 if (svn && getCurrentVersionCode() > ((typeof APP_VERSION_CODE !== "undefined") ? APP_VERSION_CODE : 0)) vn = svn;
 } catch (_) {}
 return vn;
+}
+function isAndroidApp() {
+return !!(window.AndroidUpdater && typeof window.AndroidUpdater.openExternalUrl === "function");
+}
+function getCurrentApkVersionCode() {
+if (!isAndroidApp()) return Infinity;
+if (typeof window.AndroidUpdater.getApkVersionCode === "function") {
+try {
+const av = window.AndroidUpdater.getApkVersionCode();
+if (typeof av === "number" && av > 0) return av;
+} catch (_) {}
+}
+return Math.min(121, getCurrentVersionCode());
+}
+function openApkUpdate(data) {
+const rawUrl = (data && typeof data.apkUrl === "string") ? data.apkUrl.trim() : "";
+const apkUrl = /^https:\/\//i.test(rawUrl)
+? rawUrl
+: "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk";
+saveGame();
+if (typeof triggerCloudSyncNow === "function") triggerCloudSyncNow("apk_update");
+if (window.AndroidUpdater && typeof window.AndroidUpdater.openExternalUrl === "function") {
+window.AndroidUpdater.openExternalUrl(apkUrl);
+} else {
+window.open(apkUrl, "_blank", "noopener");
+}
+log("📱 APK indirme bağlantısı açıldı; indirilen dosyaya dokunup mevcut oyunun üzerine güncelleyebilirsin.");
 }
 async function fetchManifest() {
 const ts = Date.now();
@@ -15478,35 +15523,102 @@ return;
 }
 const curCode = getCurrentVersionCode();
 const curName = getCurrentVersionName();
-if (data.versionCode > curCode) {
+const hasHtmlUpdate = data.versionCode > curCode;
+const apkUrl = (typeof data.apkUrl === "string" && /^https:\/\//i.test(data.apkUrl.trim())) ? data.apkUrl.trim() : "";
+const targetApkCode = (typeof data.apkVersionCode === "number" && data.apkVersionCode > 0) ? data.apkVersionCode : 0;
+const curApkCode = getCurrentApkVersionCode();
+const hasApkUpdate = isAndroidApp() && !!apkUrl && targetApkCode > curApkCode;
+const apkVerStr = "v" + (data.apkVersionName || data.versionName || targetApkCode);
+const apkNoteText = (typeof data.apkNotes === "string" && data.apkNotes.trim())
+? data.apkNotes.trim()
+: "Yeni uygulama ikonu veya Android iyileştirmeleri mevcut. Mevcut kayıtların silinmeden üzerine kurulur.";
+if (hasHtmlUpdate || hasApkUpdate) {
 latestUpdateData = data;
 const newVerStr = "v" + (data.versionName || data.versionCode);
-mucStatus.textContent = "🔔 Yeni Güncelleme Var! (" + newVerStr + ")";
+const htmlNotes = data.notes || "Yeni özellikler ve iyileştirmeler.";
+if (hasHtmlUpdate && hasApkUpdate) {
+mucStatus.textContent = "🔔 Yeni Oyun & APK Güncellemesi! (" + newVerStr + ")";
 mucStatus.style.color = "#d93333";
 mucNotes.style.display = "block";
-mucNotes.textContent = "Yenilikler (" + newVerStr + "):\n" + (data.notes || "Yeni özellikler ve iyileştirmeler.");
+mucNotes.textContent = "Yenilikler (" + newVerStr + "):\n" + htmlNotes + "\n\n📱 APK Güncellemesi:\n" + apkNoteText;
 mucInstallBtn.style.display = "block";
 mucInstallBtn.disabled = false;
 mucInstallBtn.textContent = "⬇ GÜNCELLEMEYİ İNDİR VE KUR (" + newVerStr + ")";
+if (typeof mucApkBtn !== "undefined" && mucApkBtn) {
+mucApkBtn.style.display = "block";
+mucApkBtn.disabled = false;
+mucApkBtn.textContent = "📱 YENİ APK İNDİR — ÜZERİNE KUR (" + apkVerStr + ")";
+}
+updTitle.textContent = "🔔 Yeni Oyun & APK Güncellemesi!";
+updVer.textContent = "Mevcut: v" + curName + "  →  Yeni: " + newVerStr;
+updNotes.textContent = (data.notes || "Yeni özellikler ve iyileştirmeler eklendi.") + "\n\n📱 APK Güncellemesi:\n" + apkNoteText;
+btnDoUpdate.style.display = "block";
+btnDoUpdate.disabled = false;
+btnDoUpdate.textContent = "İndir ve Kur";
+if (typeof btnDoApkUpdate !== "undefined" && btnDoApkUpdate) {
+btnDoApkUpdate.style.display = "block";
+btnDoApkUpdate.disabled = false;
+btnDoApkUpdate.textContent = "📱 APK İndir";
+}
+btnUpdate.style.background = "#ffe666";
+btnUpdate.textContent = "YENİ!\n" + newVerStr;
+log("Yeni oyun ve APK güncellemesi bulundu: " + newVerStr);
+} else if (hasHtmlUpdate) {
+mucStatus.textContent = "🔔 Yeni Güncelleme Var! (" + newVerStr + ")";
+mucStatus.style.color = "#d93333";
+mucNotes.style.display = "block";
+mucNotes.textContent = "Yenilikler (" + newVerStr + "):\n" + htmlNotes;
+mucInstallBtn.style.display = "block";
+mucInstallBtn.disabled = false;
+mucInstallBtn.textContent = "⬇ GÜNCELLEMEYİ İNDİR VE KUR (" + newVerStr + ")";
+if (typeof mucApkBtn !== "undefined" && mucApkBtn) mucApkBtn.style.display = "none";
 updTitle.textContent = "🔔 Yeni Güncelleme Var!";
 updVer.textContent = "Mevcut: v" + curName + "  →  Yeni: " + newVerStr;
 updNotes.textContent = data.notes || "Yeni özellikler ve iyileştirmeler eklendi.";
 btnDoUpdate.style.display = "block";
 btnDoUpdate.disabled = false;
 btnDoUpdate.textContent = "İndir ve Kur";
+if (typeof btnDoApkUpdate !== "undefined" && btnDoApkUpdate) btnDoApkUpdate.style.display = "none";
 btnUpdate.style.background = "#ffe666";
 btnUpdate.textContent = "YENİ!\n" + newVerStr;
-play("bell");
 log("Yeni güncelleme bulundu: " + newVerStr);
+} else {
+mucStatus.textContent = "📱 Yeni APK Güncellemesi Var! (" + apkVerStr + ")";
+mucStatus.style.color = "#b35900";
+mucNotes.style.display = "block";
+mucNotes.textContent = "APK Güncellemesi (" + apkVerStr + "):\n" + apkNoteText;
+mucInstallBtn.style.display = "none";
+if (typeof mucApkBtn !== "undefined" && mucApkBtn) {
+mucApkBtn.style.display = "block";
+mucApkBtn.disabled = false;
+mucApkBtn.textContent = "📱 YENİ APK İNDİR — ÜZERİNE KUR (" + apkVerStr + ")";
+}
+updTitle.textContent = "📱 Yeni APK Güncellemesi Var!";
+updVer.textContent = "Mevcut APK: #" + curApkCode + "  →  Yeni APK: #" + targetApkCode + " (" + apkVerStr + ")";
+updNotes.textContent = apkNoteText;
+btnDoUpdate.style.display = "none";
+if (typeof btnDoApkUpdate !== "undefined" && btnDoApkUpdate) {
+btnDoApkUpdate.style.display = "block";
+btnDoApkUpdate.disabled = false;
+btnDoApkUpdate.textContent = "📱 APK İndir";
+}
+btnUpdate.style.background = "#ffd27d";
+btnUpdate.textContent = "APK!\n" + apkVerStr;
+log("Yeni APK güncellemesi bulundu: " + apkVerStr);
+}
+play("bell");
+if (manual && !inMenu && updateModal) updateModal.style.display = "flex";
 } else {
 mucStatus.textContent = "✅ Oyun Güncel (v" + curName + ")";
 mucStatus.style.color = "#1a8c26";
 mucNotes.style.display = "none";
 mucInstallBtn.style.display = "none";
+if (typeof mucApkBtn !== "undefined" && mucApkBtn) mucApkBtn.style.display = "none";
 updTitle.textContent = "✅ Oyununuz Güncel!";
 updVer.textContent = "Sürüm: v" + curName;
 updNotes.textContent = "En son özellikleri ve iyileştirmeleri kullanıyorsunuz.";
 btnDoUpdate.style.display = "none";
+if (typeof btnDoApkUpdate !== "undefined" && btnDoApkUpdate) btnDoApkUpdate.style.display = "none";
 btnUpdate.style.background = "";
 btnUpdate.textContent = "Güncelle\nv" + curName;
 if (manual) {
