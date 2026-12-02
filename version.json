@@ -1,11 +1,11 @@
 {
-  "versionCode": 122,
-  "versionName": "1.10.8",
-  "apkVersionCode": 122,
+  "versionCode": 123,
+  "versionName": "1.10.9",
+  "apkVersionCode": 123,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
-  "apkNotes": "Yeni uygulama ikonu, ~800 KB küçültülmüş APK boyutu, SHA-256 güvenlik doğrulaması ve kalıcı Release imzası. Eski debug sürümden geçerken önce mevcut uygulamayı kaldırıp bu APK'yı kur (bulut kaydın varsa kayıtların korunur).",
-  "notes": "Uygulama içi APK güncelleme bildirimi (ikon/Android değişikliklerinde tek tıkla üzerine kurulum) eklendi",
-  "sha256": "bcbcbb303495a57199e29348232088249ca592f81cbaea9a120225812a7bb75f"
+  "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
+  "notes": "Android 11+ (Xiaomi/HyperOS dahil) açılışta tam ekran çökme hatası düzeltildi",
+  "sha256": "e3b05ba9aa21bab716048ba7b0bc5c90d8291cc55ddce425c1e7db8195c1753a"
 }

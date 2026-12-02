@@ -189,6 +189,7 @@ jobs:
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
+          import android.util.Log;
           import android.view.View;
           import android.view.Window;
           import android.view.WindowInsets;
@@ -201,6 +202,8 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
           import android.widget.Toast;
           import java.io.ByteArrayInputStream;
           import java.io.File;
@@ -231,40 +234,56 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  setVolumeControlStream(AudioManager.STREAM_MUSIC);
-                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                  applyFullscreen();
+                  try {
+                      setVolumeControlStream(AudioManager.STREAM_MUSIC);
+                      getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-                  initNativeSounds();
+                      try {
+                          initNativeSounds();
+                      } catch (Throwable ignored) {}
 
-                  webView = new WebView(this);
-                  webView.setBackgroundColor(0xFF4A9E2F);
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setDatabaseEnabled(true);
-                  settings.setAllowFileAccess(true);
-                  settings.setAllowContentAccess(true);
-                  settings.setAllowFileAccessFromFileURLs(true);
-                  settings.setAllowUniversalAccessFromFileURLs(true);
-                  settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
-                  settings.setMediaPlaybackRequiresUserGesture(false);
+                      webView = new WebView(this);
+                      webView.setBackgroundColor(0xFF4A9E2F);
+                      WebSettings settings = webView.getSettings();
+                      settings.setJavaScriptEnabled(true);
+                      settings.setDomStorageEnabled(true);
+                      settings.setDatabaseEnabled(true);
+                      settings.setAllowFileAccess(true);
+                      settings.setAllowContentAccess(true);
+                      settings.setAllowFileAccessFromFileURLs(true);
+                      settings.setAllowUniversalAccessFromFileURLs(true);
+                      settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+                      settings.setMediaPlaybackRequiresUserGesture(false);
 
-                  webView.addJavascriptInterface(new AndroidUpdater(this), "AndroidUpdater");
-                  webView.setWebViewClient(new WebViewClient() {
-                      @Override
-                      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                          Uri uri = request != null ? request.getUrl() : null;
-                          if (uri != null && APP_ORIGIN_HOST.equalsIgnoreCase(uri.getHost())) {
-                              return handleLocalAppRequest(uri.getPath());
+                      webView.addJavascriptInterface(new AndroidUpdater(this), "AndroidUpdater");
+                      webView.setWebViewClient(new WebViewClient() {
+                          @Override
+                          public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                              Uri uri = request != null ? request.getUrl() : null;
+                              if (uri != null && APP_ORIGIN_HOST.equalsIgnoreCase(uri.getHost())) {
+                                  return handleLocalAppRequest(uri.getPath());
+                              }
+                              return super.shouldInterceptRequest(view, request);
                           }
-                          return super.shouldInterceptRequest(view, request);
-                      }
-                  });
-                  webView.setWebChromeClient(new WebChromeClient());
-                  setContentView(webView);
+                      });
+                      webView.setWebChromeClient(new WebChromeClient());
+                      setContentView(webView);
+                      applyFullscreen();
+                      webView.post(this::applyFullscreen);
 
-                  loadCurrentGame();
+                      loadCurrentGame();
+                  } catch (Throwable t) {
+                      try {
+                          ScrollView sv = new ScrollView(this);
+                          TextView tv = new TextView(this);
+                          tv.setText("HoteLore baslatma hatasi:\n\n" + Log.getStackTraceString(t));
+                          tv.setTextColor(0xFFFFFFFF);
+                          tv.setBackgroundColor(0xFF8B0000);
+                          tv.setPadding(32, 48, 32, 48);
+                          sv.addView(tv);
+                          setContentView(sv);
+                      } catch (Throwable ignored) {}
+                  }
               }
 
               private short[] synthPcm(double[] freqs, double step, double noteLen, double decay, double vol) {
@@ -517,34 +536,41 @@ jobs:
               }
 
               private void applyFullscreen() {
-                  Window w = getWindow();
-                  w.setBackgroundDrawable(new ColorDrawable(0xFF4A9E2F));
-                  w.setStatusBarColor(0x00000000);
-                  w.setNavigationBarColor(0x00000000);
-                  if (Build.VERSION.SDK_INT >= 28) {
-                      WindowManager.LayoutParams lp = w.getAttributes();
-                      lp.layoutInDisplayCutoutMode = (Build.VERSION.SDK_INT >= 30)
-                          ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                          : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                      w.setAttributes(lp);
-                  }
-                  if (Build.VERSION.SDK_INT >= 30) {
-                      w.setDecorFitsSystemWindows(false);
-                      WindowInsetsController ic = w.getInsetsController();
-                      if (ic != null) {
-                          ic.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
-                          ic.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                  try {
+                      Window w = getWindow();
+                      if (w == null) return;
+                      w.setBackgroundDrawable(new ColorDrawable(0xFF4A9E2F));
+                      w.setStatusBarColor(0x00000000);
+                      w.setNavigationBarColor(0x00000000);
+                      if (Build.VERSION.SDK_INT >= 28) {
+                          WindowManager.LayoutParams lp = w.getAttributes();
+                          if (lp != null) {
+                              lp.layoutInDisplayCutoutMode = (Build.VERSION.SDK_INT >= 30)
+                                  ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                                  : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                              w.setAttributes(lp);
+                          }
                       }
-                  } else {
-                      w.getDecorView().setSystemUiVisibility(
-                          View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                          | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                          | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                          | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                          | View.SYSTEM_UI_FLAG_FULLSCREEN
-                          | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                      );
-                  }
+                      View decor = w.getDecorView();
+                      if (decor == null) return;
+                      if (Build.VERSION.SDK_INT >= 30) {
+                          w.setDecorFitsSystemWindows(false);
+                          WindowInsetsController ic = decor.getWindowInsetsController();
+                          if (ic != null) {
+                              ic.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                              ic.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                          }
+                      } else {
+                          decor.setSystemUiVisibility(
+                              View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                              | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                              | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                              | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                              | View.SYSTEM_UI_FLAG_FULLSCREEN
+                              | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                          );
+                      }
+                  } catch (Throwable ignored) {}
               }
 
               @Override

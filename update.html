@@ -14540,17 +14540,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 122;
-const APP_VERSION_NAME = "1.10.8";
+const APP_VERSION_CODE = 123;
+const APP_VERSION_NAME = "1.10.9";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.9",
+title: "Android 11+ açılışta tam ekran çökme düzeltmesi",
+latest: true,
+notes: "• 🛠️ Android 11+ (Xiaomi/HyperOS dahil) Açılış Düzeltmesi: Bazı cihazlarda uygulama açılır açılmaz kapanmaya neden olan tam ekran WindowInsetsController zamanlama hatası giderildi ve açılış hata koruması eklendi."
+},
+{
 ver: "v1.10.8",
 title: "Uygulama içi APK güncelleme bildirimi",
-latest: true,
+latest: false,
 notes: "• 📱 Tek Dokunuşla APK Güncellemesi: İkon veya Android tarafı güncellendiğinde oyun içindeki menü kartından ve güncelleme penceresinden yeni Release APK indirme bağlantısı otomatik sunulur; mevcut kayıtların silinmeden üzerine kurulum yapılabilir."
 },
 {
