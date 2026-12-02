@@ -1,11 +1,11 @@
 {
-  "versionCode": 128,
-  "versionName": "1.10.14",
+  "versionCode": 129,
+  "versionName": "1.10.15",
   "apkVersionCode": 123,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
-  "notes": "Resepsiyon ve lobi Grand Hotel tarzında yeniden tasarlandı (anahtar panosu, bagaj arabası, lambri banko, damalı zemin)",
-  "sha256": "c94993b6b173b91147aaddf45ff01de73786dd921e078df939ae422e4373b2bc"
+  "notes": "Cadde trafiği yenilendi: 6 farklı araç tipi (Sedan, Taksi, SUV, Cabrio, VIP Limuzin, Otel Servisi), detaylı kargo kamyonu ve gece farları",
+  "sha256": "79349ca5209d71defd5048e610ad281c7e875c4480f24a61633c2f97bfa3c5a5"
 }

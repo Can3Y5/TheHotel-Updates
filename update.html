@@ -3590,18 +3590,28 @@ const clouds = [];
 for (let i = 0; i < 5; i++) clouds.push({ x: -1300 + i * 700, y: 1500 + (i % 2) * 220 });
 const cars = [], birds = [];
 let carTimer = 1.5, birdTimer = 1.0;
-const CarColors = ["#d93636", "#2b6ed9", "#f2f4f7", "#38a65c", "#e67326", "#6c47b8", "#334155"];
+const CarColors = ["#d93636", "#2b6ed9", "#f2f4f7", "#38a65c", "#e67326", "#6c47b8", "#334155", "#1d8a99"];
+const SportCarColors = ["#e11d48", "#2563eb", "#f97316", "#f8fafc", "#10b981", "#eab308"];
+const VanColors = ["#2ca6a4", "#e0634e", "#4f9d69", "#3b74c7", "#d99b26"];
 function spawnCar(initialX) {
 const dir = Math.random() < 0.5 ? 1 : -1;
-const kindRand = Math.random();
-const kind = kindRand < 0.22 ? 1 : kindRand < 0.55 ? 0 : 2;
-const col = kind === 1 ? "#ffd426" : pick(CarColors);
+const r = Math.random();
+const kind = r < 0.28 ? 0 : r < 0.48 ? 1 : r < 0.66 ? 2 : r < 0.80 ? 3 : r < 0.88 ? 4 : 5;
+const col = kind === 1 ? "#ffd426"
+: kind === 3 ? pick(SportCarColors)
+: kind === 4 ? "#1e2430"
+: kind === 5 ? pick(VanColors)
+: pick(CarColors);
+const speed = kind === 3 ? rnd(330, 440)
+: kind === 4 ? rnd(235, 310)
+: (kind === 2 || kind === 5) ? rnd(245, 340)
+: rnd(280, 390);
 const y = dir === 1 ? -102 : -54;
 const startX = typeof initialX === "number" ? initialX : (dir === 1 ? -2100 : TotalW + 2100);
-if (cars.some(c => c.dir === dir && Math.abs(c.x - startX) < 420)) return;
+if (cars.some(c => c.dir === dir && Math.abs(c.x - startX) < 520)) return;
 cars.push({
 x: startX, y, dir, kind, col,
-speed: rnd(260, 410),
+speed,
 wheelRot: 0
 });
 }
@@ -14540,8 +14550,8 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 128;
-const APP_VERSION_NAME = "1.10.14";
+const APP_VERSION_CODE = 129;
+const APP_VERSION_NAME = "1.10.15";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
@@ -20730,10 +20740,11 @@ fn: () => drawVictorianStreetLamp(uFar, lv, 0, isNight, streetGlow)
 if (!isVisit) {
 for (const car of cars) {
 const pos = (typeof getIsoCarPos === "function") ? getIsoCarPos(car) : { u: car.dir === 1 ? 1395 : 1485, v: -1150 + ((car.x + 2100) / Math.max(1, TotalW + 4200)) * 3400 };
+const halfL = (typeof getIsoCarHalfLen === "function") ? getIsoCarHalfLen(car) : 42;
 if (pos.v <= roadV0 + 5 || pos.v >= roadV1 - 10) continue;
-if (hasVisExt && !isIsoBoxVisible(pos.u - 25, pos.v - 45, pos.u + 25, pos.v + 45, 0, 36, 45, cw, ch)) continue;
+if (hasVisExt && !isIsoBoxVisible(pos.u - 28, pos.v - halfL - 12, pos.u + 28, pos.v + halfL + 12, 0, 44, 55, cw, ch)) continue;
 streetItems.push({
-u0: pos.u - 22, u1: pos.u + 22, v0: pos.v - 42, v1: pos.v + 42,
+u0: pos.u - 22, u1: pos.u + 22, v0: pos.v - halfL, v1: pos.v + halfL,
 depth: (pos.u + pos.v) * 0.5,
 fn: () => drawIsoCar(car)
 });
@@ -20741,9 +20752,9 @@ fn: () => drawIsoCar(car)
 for (const tr of trucks) {
 const pos = (typeof getIsoTruckPos === "function") ? getIsoTruckPos(tr) : { u: 1390, v: -1150 + ((tr.x + 2100) / Math.max(1, TotalW + 4200)) * 3400 };
 if (pos.v <= roadV0 + 5 || pos.v >= roadV1 - 30) continue;
-if (hasVisExt && !isIsoBoxVisible(pos.u - 30, pos.v - 70, pos.u + 30, pos.v + 75, 0, 50, 55, cw, ch)) continue;
+if (hasVisExt && !isIsoBoxVisible(pos.u - 30, pos.v - 70, pos.u + 30, pos.v + 75, 0, 54, 60, cw, ch)) continue;
 streetItems.push({
-u0: pos.u - 28, u1: pos.u + 28, v0: pos.v - 65, v1: pos.v + 70,
+u0: pos.u - 28, u1: pos.u + 28, v0: pos.v - 66, v1: pos.v + 70,
 depth: (pos.u + pos.v) * 0.5,
 fn: () => drawIsoTruck(tr)
 });
@@ -25885,19 +25896,524 @@ const v = -1150 + prog * 3400;
 const u = car.dir === 1 ? 1395 : 1485;
 return { u, v };
 }
+function getIsoCarHalfLen(car) {
+const k = car && car.kind ? car.kind : 0;
+if (k === 4) return 66;
+if (k === 5) return 48;
+if (k === 2) return 44;
+if (k === 3) return 43;
+return 42;
+}
+const _vehShadeCache = new Map();
+function _shadeVehicleHex(hex, factor) {
+const key = hex + "_" + factor.toFixed(2);
+let cached = _vehShadeCache.get(key);
+if (cached) return cached;
+if (typeof hex !== "string" || hex[0] !== "#" || hex.length !== 7) return hex || "#94a3b8";
+const r = clamp(Math.round(parseInt(hex.slice(1, 3), 16) * factor), 0, 255);
+const g = clamp(Math.round(parseInt(hex.slice(3, 5), 16) * factor), 0, 255);
+const b = clamp(Math.round(parseInt(hex.slice(5, 7), 16) * factor), 0, 255);
+cached = "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+_vehShadeCache.set(key, cached);
+return cached;
+}
+function _vehTones(hex) {
+if (hex === "#1e2430") {
+return { top: "#343e52", side: "#242b38", end: "#171c26", dark: "#11151d" };
+}
+return {
+top: _shadeVehicleHex(hex, 1.08),
+side: _shadeVehicleHex(hex, 0.90),
+end: _shadeVehicleHex(hex, 0.74),
+dark: _shadeVehicleHex(hex, 0.56)
+};
+}
+function _isIsoPolyFrontFacing(pts) {
+if (!pts || pts.length < 3) return false;
+const cross = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) - (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
+return cross > 0.5;
+}
+function _drawVehicleShadow(u0, v0, u1, v1) {
+isoQuad(u0 - 2.5, v0 - 3, u1 + 4.5, v1 + 4.5, 0.4, "rgba(15, 20, 30, 0.34)", null, 0);
+}
+function _drawHeadlightCones(u, vFront, dir, halfW) {
+if (typeof isNight === "undefined" || !isNight) return;
+const vTip = vFront + dir * 86;
+const lampOff = halfW * 0.56;
+for (const sgn of [-1, 1]) {
+const lu = u + sgn * lampOff;
+const pStart = iso(lu, vFront, 2);
+const pEnd = iso(lu + sgn * 7, vTip, 0.8);
+const grad = ctx.createLinearGradient(pStart.x, pStart.y, pEnd.x, pEnd.y);
+grad.addColorStop(0, "rgba(255, 245, 190, 0.36)");
+grad.addColorStop(0.55, "rgba(255, 242, 175, 0.14)");
+grad.addColorStop(1, "rgba(255, 240, 165, 0)");
+const pts = [
+iso(lu - 3.5, vFront, 2.5),
+iso(lu + 3.5, vFront, 2.5),
+iso(lu + sgn * 7 + 12, vTip, 0.8),
+iso(lu + sgn * 7 - 12, vTip, 0.8)
+];
+drawPoly2D(pts, grad, null, 0);
+}
+}
+function _drawIsoWheel(uSide, vCenter, rV, rZ, wheelRot, rimCol = "#cbd5e1") {
+const archPts = [];
+for (let i = 0; i <= 8; i++) {
+const a = (i / 8) * Math.PI;
+archPts.push(iso(uSide + 0.3, vCenter + Math.cos(a) * (rV + 1.8), rZ + Math.sin(a) * (rZ + 1.6)));
+}
+archPts.push(iso(uSide + 0.3, vCenter - (rV + 1.8), 1.5));
+archPts.push(iso(uSide + 0.3, vCenter + (rV + 1.8), 1.5));
+drawPoly2D(archPts, "#161a21", OUTLINE_COL, 1.1);
+const uW = uSide + 1.3;
+const tirePts = [];
+for (let i = 0; i < 12; i++) {
+const a = (i / 12) * Math.PI * 2;
+tirePts.push(iso(uW, vCenter + Math.cos(a) * rV, rZ + Math.sin(a) * rZ));
+}
+drawPoly2D(tirePts, "#232832", OUTLINE_COL, 1.5);
+const rimPts = [];
+const rrV = rV * 0.54, rrZ = rZ * 0.54;
+for (let i = 0; i < 10; i++) {
+const a = (i / 10) * Math.PI * 2;
+rimPts.push(iso(uW + 0.3, vCenter + Math.cos(a) * rrV, rZ + Math.sin(a) * rrZ));
+}
+drawPoly2D(rimPts, rimCol, "#475569", 1.0);
+const rot = wheelRot || 0;
+ctx.save();
+ctx.strokeStyle = "#64748b";
+ctx.lineWidth = 1.05;
+for (let k = 0; k < 2; k++) {
+const a = rot + k * Math.PI * 0.5;
+const pA = iso(uW + 0.4, vCenter + Math.cos(a) * rrV * 0.85, rZ + Math.sin(a) * rrZ * 0.85);
+const pB = iso(uW + 0.4, vCenter - Math.cos(a) * rrV * 0.85, rZ - Math.sin(a) * rrZ * 0.85);
+ctx.beginPath();
+ctx.moveTo(pA.x, pA.y);
+ctx.lineTo(pB.x, pB.y);
+ctx.stroke();
+}
+ctx.restore();
+}
+function _drawIsoQuad3D(p0, p1, p2, p3, fill, stroke = OUTLINE_COL, lw = 1.5) {
+drawPoly2D([p0, p1, p2, p3], fill, stroke, lw);
+}
+function _drawIsoSlopedCabin(u0, u1, vBot0, vBot1, vTop0, vTop1, z0, z1, roofCol, sideCol, endCol, glassCol, glassDarkCol, dividerVs = [], lw = 1.8) {
+const dz = z1 - z0;
+const farFace = [
+iso(u0, vBot0, z0),
+iso(u0, vTop0, z1),
+iso(u1, vTop0, z1),
+iso(u1, vBot0, z0)
+];
+if (_isIsoPolyFrontFacing(farFace)) {
+drawPoly2D(farFace, endCol, OUTLINE_COL, lw);
+const du = u1 - u0;
+const uIn = Math.min(2.6, du * 0.12);
+const vBIn = vBot0 + (vTop0 - vBot0) * 0.18;
+const vTIn = vTop0 - (vTop0 - vBot0) * 0.14;
+const zBIn = z0 + dz * 0.18;
+const zTIn = z1 - dz * 0.14;
+drawPoly2D([
+iso(u0 + uIn, vBIn, zBIn),
+iso(u0 + uIn, vTIn, zTIn),
+iso(u1 - uIn, vTIn, zTIn),
+iso(u1 - uIn, vBIn, zBIn)
+], glassDarkCol, OUTLINE_COL, 1.0);
+}
+const sideFace = [
+iso(u1, vBot0, z0),
+iso(u1, vBot1, z0),
+iso(u1, vTop1, z1),
+iso(u1, vTop0, z1)
+];
+drawPoly2D(sideFace, sideCol, OUTLINE_COL, lw);
+const zG0 = z0 + dz * 0.16;
+const zG1 = z1 - dz * 0.16;
+const t0 = 0.16, t1 = 0.84;
+const vb0 = vBot0 + (vTop0 - vBot0) * t0 + 2.2;
+const vb1 = vBot1 + (vTop1 - vBot1) * t0 - 2.2;
+const vt0 = vBot0 + (vTop0 - vBot0) * t1 + 2.0;
+const vt1 = vBot1 + (vTop1 - vBot1) * t1 - 2.0;
+if (vb1 > vb0 + 3 && vt1 > vt0 + 3) {
+drawPoly2D([
+iso(u1 + 0.2, vb0, zG0),
+iso(u1 + 0.2, vb1, zG0),
+iso(u1 + 0.2, vt1, zG1),
+iso(u1 + 0.2, vt0, zG1)
+], glassCol, OUTLINE_COL, 1.0);
+const shineV = vb0 + (vb1 - vb0) * 0.34;
+ctx.save();
+ctx.strokeStyle = "rgba(255,255,255,0.45)";
+ctx.lineWidth = 1.6;
+const sp0 = iso(u1 + 0.3, shineV, zG0 + 1.5);
+const sp1 = iso(u1 + 0.3, shineV + 4, zG1 - 1.5);
+ctx.beginPath();
+ctx.moveTo(sp0.x, sp0.y);
+ctx.lineTo(sp1.x, sp1.y);
+ctx.stroke();
+ctx.restore();
+for (const pv of dividerVs) {
+drawPoly2D([
+iso(u1 + 0.35, pv - 1.2, zG0 - 0.3),
+iso(u1 + 0.35, pv + 1.2, zG0 - 0.3),
+iso(u1 + 0.35, pv + 1.0, zG1 + 0.3),
+iso(u1 + 0.35, pv - 1.0, zG1 + 0.3)
+], sideCol, OUTLINE_COL, 0.8);
+}
+}
+const nearFace = [
+iso(u0, vBot1, z0),
+iso(u1, vBot1, z0),
+iso(u1, vTop1, z1),
+iso(u0, vTop1, z1)
+];
+drawPoly2D(nearFace, endCol, OUTLINE_COL, lw);
+{
+const du = u1 - u0;
+const uIn = Math.min(2.6, du * 0.12);
+const vBIn = vBot1 + (vTop1 - vBot1) * 0.16;
+const vTIn = vTop1 - (vTop1 - vBot1) * 0.14;
+const zBIn = z0 + dz * 0.16;
+const zTIn = z1 - dz * 0.14;
+drawPoly2D([
+iso(u0 + uIn, vBIn, zBIn),
+iso(u1 - uIn, vBIn, zBIn),
+iso(u1 - uIn, vTIn, zTIn),
+iso(u0 + uIn, vTIn, zTIn)
+], glassDarkCol, OUTLINE_COL, 1.0);
+ctx.save();
+ctx.strokeStyle = "rgba(255,255,255,0.42)";
+ctx.lineWidth = 1.5;
+const gp0 = iso(u0 + uIn + 3, vBIn, zBIn + 1.5);
+const gp1 = iso(u0 + uIn + 10, vTIn, zTIn - 1.2);
+ctx.beginPath();
+ctx.moveTo(gp0.x, gp0.y);
+ctx.lineTo(gp1.x, gp1.y);
+ctx.stroke();
+ctx.restore();
+}
+isoQuad(u0, vTop0, u1, vTop1, z1, roofCol, OUTLINE_COL, lw);
+}
+function _drawEndLightsAndBumper(u0, u1, vEnd, zBot, zTop, isFront, isNightMode, isChrome = false) {
+const w = u1 - u0;
+const h = zTop - zBot;
+const uMid = (u0 + u1) * 0.5;
+const bumperCol = isChrome ? "#cbd5e1" : "#242933";
+const bumperStroke = isChrome ? "#475569" : OUTLINE_COL;
+_drawIsoQuad3D(
+iso(u0 + 1, vEnd + 0.4, zBot),
+iso(u1 - 1, vEnd + 0.4, zBot),
+iso(u1 - 1, vEnd + 0.4, zBot + Math.min(3.5, h * 0.3)),
+iso(u0 + 1, vEnd + 0.4, zBot + Math.min(3.5, h * 0.3)),
+bumperCol, bumperStroke, 1.2
+);
+const zL0 = zBot + h * 0.40;
+const zL1 = zBot + h * 0.74;
+const lampW = Math.max(4.5, w * 0.16);
+if (isFront) {
+const gw = w * 0.34;
+_drawIsoQuad3D(
+iso(uMid - gw * 0.5, vEnd + 0.3, zL0 - 0.5),
+iso(uMid + gw * 0.5, vEnd + 0.3, zL0 - 0.5),
+iso(uMid + gw * 0.5, vEnd + 0.3, zL1 + 0.5),
+iso(uMid - gw * 0.5, vEnd + 0.3, zL1 + 0.5),
+isChrome ? "#94a3b8" : "#1e222b", OUTLINE_COL, 1.0
+);
+ctx.save();
+ctx.strokeStyle = isChrome ? "#f8fafc" : "#64748b";
+ctx.lineWidth = 0.9;
+const zMid = (zL0 + zL1) * 0.5;
+const g0 = iso(uMid - gw * 0.42, vEnd + 0.4, zMid);
+const g1 = iso(uMid + gw * 0.42, vEnd + 0.4, zMid);
+ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke();
+ctx.restore();
+const headFill = isNightMode ? "#fff7a8" : "#fefce8";
+for (const lu of [u0 + 2.5, u1 - 2.5 - lampW]) {
+_drawIsoQuad3D(
+iso(lu, vEnd + 0.4, zL0),
+iso(lu + lampW, vEnd + 0.4, zL0),
+iso(lu + lampW, vEnd + 0.4, zL1),
+iso(lu, vEnd + 0.4, zL1),
+headFill, OUTLINE_COL, 1.0
+);
+if (isNightMode) {
+const cp = iso(lu + lampW * 0.5, vEnd + 0.6, (zL0 + zL1) * 0.5);
+ctx.save();
+ctx.fillStyle = "rgba(255, 245, 170, 0.55)";
+ctx.beginPath(); ctx.arc(cp.x, cp.y, 4.8, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+}
+} else {
+const pw = w * 0.24;
+_drawIsoQuad3D(
+iso(uMid - pw * 0.5, vEnd + 0.3, zL0),
+iso(uMid + pw * 0.5, vEnd + 0.3, zL0),
+iso(uMid + pw * 0.5, vEnd + 0.3, zL1),
+iso(uMid - pw * 0.5, vEnd + 0.3, zL1),
+"#f8fafc", "#475569", 0.9
+);
+const tailFill = isNightMode ? "#ff4747" : "#dc2626";
+for (const lu of [u0 + 2.2, u1 - 2.2 - lampW]) {
+_drawIsoQuad3D(
+iso(lu, vEnd + 0.4, zL0),
+iso(lu + lampW, vEnd + 0.4, zL0),
+iso(lu + lampW, vEnd + 0.4, zL1),
+iso(lu, vEnd + 0.4, zL1),
+tailFill, OUTLINE_COL, 1.0
+);
+if (isNightMode) {
+const cp = iso(lu + lampW * 0.5, vEnd + 0.6, (zL0 + zL1) * 0.5);
+ctx.save();
+ctx.fillStyle = "rgba(255, 65, 65, 0.5)";
+ctx.beginPath(); ctx.arc(cp.x, cp.y, 4.2, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+}
+}
+}
+function _drawSideCornerTicks(uSide, v0, v1, dir, z0, z1, nightMode) {
+const frontCol = nightMode ? "#fff7a8" : "#fde68a";
+const rearCol = nightMode ? "#ff4747" : "#dc2626";
+const colV0 = dir === 1 ? rearCol : frontCol;
+const colV1 = dir === 1 ? frontCol : rearCol;
+_drawIsoQuad3D(
+iso(uSide + 0.25, v0 + 0.6, z0),
+iso(uSide + 0.25, v0 + 4.2, z0),
+iso(uSide + 0.25, v0 + 4.2, z1),
+iso(uSide + 0.25, v0 + 0.6, z1),
+colV0, OUTLINE_COL, 0.85
+);
+_drawIsoQuad3D(
+iso(uSide + 0.25, v1 - 4.2, z0),
+iso(uSide + 0.25, v1 - 0.6, z0),
+iso(uSide + 0.25, v1 - 0.6, z1),
+iso(uSide + 0.25, v1 - 4.2, z1),
+colV1, OUTLINE_COL, 0.85
+);
+}
+function _drawDoorLineAndMirror(uSide, vCenter, vMirror, zBot, zBelt, mirrorCol) {
+ctx.save();
+ctx.strokeStyle = "rgba(30, 22, 18, 0.45)";
+ctx.lineWidth = 1.1;
+const p0 = iso(uSide + 0.2, vCenter, zBot + 1.5);
+const p1 = iso(uSide + 0.2, vCenter, zBelt - 1);
+ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+const h0 = iso(uSide + 0.25, vCenter - 3.5, zBelt - 2.6);
+const h1 = iso(uSide + 0.25, vCenter + 0.8, zBelt - 2.6);
+ctx.lineWidth = 1.7;
+ctx.beginPath(); ctx.moveTo(h0.x, h0.y); ctx.lineTo(h1.x, h1.y); ctx.stroke();
+ctx.restore();
+isoBox(uSide, vMirror - 2, uSide + 4.2, vMirror + 2, zBelt + 0.5, zBelt + 3.5, mirrorCol, mirrorCol, mirrorCol, OUTLINE_COL, 1.1);
+}
 function drawIsoCar(car) {
 const { u, v } = getIsoCarPos(car);
 const alphaN = clamp((v + 1145) / 40, 0, 1);
 const alphaS = clamp((2240 - v) / 38, 0, 1);
 const alpha = Math.min(alphaN, alphaS);
 if (alpha <= 0.01) return;
-if (alpha < 0.999) {
+const nightMode = typeof isNight !== "undefined" && isNight;
+const kind = car.kind || 0;
+const dir = car.dir === -1 ? -1 : 1;
+const halfL = getIsoCarHalfLen(car);
+const halfW = kind === 2 ? 22 : (kind === 4 || kind === 5) ? 21 : 20;
+const v0 = v - halfL, v1 = v + halfL;
+const u0 = u - halfW, u1 = u + halfW;
+const vFront = dir === 1 ? v1 : v0;
+const tones = _vehTones(car.col || "#d93636");
 ctx.save();
-ctx.globalAlpha *= alpha;
+if (alpha < 0.999) ctx.globalAlpha *= alpha;
+_drawVehicleShadow(u0, v0, u1, v1);
+if (dir === -1) _drawHeadlightCones(u, vFront, dir, halfW);
+if (kind === 0 || kind === 1) {
+isoBox(u0, v0, u1, v1, 4, 17, tones.top, tones.side, tones.end, OUTLINE_COL, 1.9);
+_drawEndLightsAndBumper(u0, u1, v1, 4, 17, dir === 1, nightMode, false);
+_drawSideCornerTicks(u1, v0, v1, dir, 9.5, 14.5, nightMode);
+_drawDoorLineAndMirror(u1, v - dir * 2, v + dir * 13, 5, 17, tones.side);
+if (kind === 1) {
+const zS0 = 11.5, zS1 = 14.3;
+const step = 4.2;
+let idx = 0;
+for (let cv = v0 + 7; cv < v1 - 9; cv += step) {
+const colChk = (idx % 2 === 0) ? "#18181b" : "#ffffff";
+_drawIsoQuad3D(
+iso(u1 + 0.25, cv, zS0),
+iso(u1 + 0.25, Math.min(cv + step, v1 - 7), zS0),
+iso(u1 + 0.25, Math.min(cv + step, v1 - 7), zS1),
+iso(u1 + 0.25, cv, zS1),
+colChk, OUTLINE_COL, 0.55
+);
+idx++;
 }
-isoBox(u - 22, v - 42, u + 22, v + 42, 0, 20, car.col, car.col, car.col, OUTLINE_COL, 2);
-isoBox(u - 18, v - 22, u + 18, v + 22, 20, 34, "#d9f0ff", "#b3ddf5", "#99cce8", OUTLINE_COL, 1.8);
-if (alpha < 0.999) ctx.restore();
+}
+const vb0 = dir === 1 ? v - 26 : v - 16;
+const vb1 = dir === 1 ? v + 16 : v + 26;
+const vt0 = dir === 1 ? v - 18 : v - 2;
+const vt1 = dir === 1 ? v + 2  : v + 18;
+_drawIsoSlopedCabin(u0 + 3, u1 - 3, vb0, vb1, vt0, vt1, 17, 30, tones.top, tones.side, tones.end, "#bfe6ff", "#8cc7eb", [v - dir * 3], 1.7);
+if (kind === 1) {
+const vSignC = (vt0 + vt1) * 0.5;
+const signCol = nightMode ? "#fff7a3" : "#ffe55c";
+if (nightMode) {
+const gp = iso(u, vSignC, 34);
+ctx.save();
+ctx.fillStyle = "rgba(255, 240, 130, 0.32)";
+ctx.beginPath(); ctx.arc(gp.x, gp.y, 12, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+isoBox(u - 6.5, vSignC - 4, u + 6.5, vSignC + 4, 30, 35.5, signCol, "#f5c418", "#d9a60e", OUTLINE_COL, 1.3);
+if (typeof isoWallLabel === "function") {
+isoWallLabel("TAXI", u + 6.7, vSignC, 32.8, 4.4, "#18181b", "v", 7.2);
+}
+}
+_drawIsoWheel(u1, v - 24, 8.5, 7.2, car.wheelRot);
+_drawIsoWheel(u1, v + 24, 8.5, 7.2, car.wheelRot);
+} else if (kind === 2) {
+isoBox(u0, v0, u1, v1, 5, 9.5, "#374151", "#2b333b", "#1f242c", OUTLINE_COL, 1.8);
+isoBox(u0, v0, u1, v1, 9.5, 21, tones.top, tones.side, tones.end, OUTLINE_COL, 1.9);
+_drawEndLightsAndBumper(u0, u1, v1, 5, 21, dir === 1, nightMode, false);
+_drawSideCornerTicks(u1, v0, v1, dir, 13, 18, nightMode);
+_drawDoorLineAndMirror(u1, v - dir * 1, v + dir * 15, 9.5, 21, "#2b333b");
+const vb0 = dir === 1 ? v - 37 : v - 17;
+const vb1 = dir === 1 ? v + 17 : v + 37;
+const vt0 = dir === 1 ? v - 32 : v - 6;
+const vt1 = dir === 1 ? v + 6  : v + 32;
+_drawIsoSlopedCabin(u0 + 2.5, u1 - 2.5, vb0, vb1, vt0, vt1, 21, 35.5, tones.top, tones.side, tones.end, "#bfe6ff", "#8cc7eb", [v - dir * 16, v + dir * 1], 1.7);
+isoBox(u0 + 5, vt0 + 3, u0 + 7.5, vt1 - 3, 35.5, 38.5, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.1);
+isoBox(u1 - 7.5, vt0 + 3, u1 - 5, vt1 - 3, 35.5, 38.5, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.1);
+isoBox(u0 + 5, vt0 + 6, u1 - 5, vt0 + 8.5, 36.2, 38.2, "#64748b", "#475569", "#334155", OUTLINE_COL, 0.9);
+isoBox(u0 + 5, vt1 - 8.5, u1 - 5, vt1 - 6, 36.2, 38.2, "#64748b", "#475569", "#334155", OUTLINE_COL, 0.9);
+if (dir === -1) {
+isoBox(u - 7.5, v1, u + 7.5, v1 + 5.5, 11, 26, "#272c36", "#1e232b", "#181c22", OUTLINE_COL, 1.5);
+_drawIsoQuad3D(
+iso(u - 4.2, v1 + 5.7, 14.5),
+iso(u + 4.2, v1 + 5.7, 14.5),
+iso(u + 4.2, v1 + 5.7, 22.5),
+iso(u - 4.2, v1 + 5.7, 22.5),
+tones.side, OUTLINE_COL, 1.0
+);
+}
+_drawIsoWheel(u1, v - 26, 9.5, 8.2, car.wheelRot, "#d1d5db");
+_drawIsoWheel(u1, v + 26, 9.5, 8.2, car.wheelRot, "#d1d5db");
+} else if (kind === 3) {
+isoBox(u0, v0, u1, v1, 4, 15, tones.top, tones.side, tones.end, OUTLINE_COL, 1.9);
+_drawEndLightsAndBumper(u0, u1, v1, 4, 15, dir === 1, nightMode, false);
+_drawSideCornerTicks(u1, v0, v1, dir, 8.5, 13, nightMode);
+const stripeCol = (car.col === "#f8fafc" || car.col === "#f2f4f7") ? "#1e293b" : "#f8fafc";
+isoQuad(u - 2.6, v0 + 2, u + 2.6, v1 - 2, 15.2, stripeCol, null, 0);
+const tub0 = dir === 1 ? v - 19 : v - 14;
+const tub1 = dir === 1 ? v + 14 : v + 19;
+isoQuad(u0 + 4.5, tub0, u1 - 4.5, tub1, 15.3, "#1e232c", OUTLINE_COL, 1.3);
+_drawDoorLineAndMirror(u1, v, v + dir * 13, 4.5, 15, tones.side);
+const vRearSp = dir === 1 ? v0 + 4.5 : v1 - 4.5;
+const vSeats = dir === 1 ? tub0 + 6 : tub1 - 6;
+const vDriver = dir === 1 ? vSeats + 4 : vSeats - 4;
+const vWind = dir === 1 ? tub1 - 2 : tub0 + 2;
+const drawSpoiler = () => {
+isoBox(u0 + 5, vRearSp - 2.5, u0 + 7.5, vRearSp + 2.5, 15, 19.2, "#1f2937", "#111827", "#111827", OUTLINE_COL, 1.0);
+isoBox(u1 - 7.5, vRearSp - 2.5, u1 - 5, vRearSp + 2.5, 15, 19.2, "#1f2937", "#111827", "#111827", OUTLINE_COL, 1.0);
+isoBox(u0 + 2, vRearSp - 3.5, u1 - 2, vRearSp + 3.5, 19, 21.2, tones.top, tones.side, tones.end, OUTLINE_COL, 1.3);
+};
+const drawSeatsAndDriver = () => {
+const s0 = Math.min(vSeats - 3, vSeats + 3);
+const s1 = Math.max(vSeats - 3, vSeats + 3);
+isoBox(u - 11, s0, u - 3, s1, 15, 22, "#92400e", "#78350f", "#60290a", OUTLINE_COL, 1.1);
+isoBox(u + 3, s0, u + 11, s1, 15, 22, "#92400e", "#78350f", "#60290a", OUTLINE_COL, 1.1);
+const drvU = dir === 1 ? u - 7 : u + 7;
+isoBox(drvU - 3.8, vDriver - 2.5, drvU + 3.8, vDriver + 2.5, 15.5, 21, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 1.0);
+const hp = iso(drvU, vDriver, 24);
+ctx.save();
+ctx.fillStyle = "#f4c7a1";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.arc(hp.x, hp.y, 4.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#1f1815";
+ctx.beginPath(); ctx.arc(hp.x, hp.y - 1.3, 3.8, Math.PI, Math.PI * 2); ctx.fill();
+ctx.restore();
+};
+const drawWindshield = () => {
+const wb = vWind;
+const wt = vWind - dir * 8;
+drawPoly2D([
+iso(u0 + 4, wb, 15),
+iso(u1 - 4, wb, 15),
+iso(u1 - 4.5, wt, 25.5),
+iso(u0 + 4.5, wt, 25.5)
+], "rgba(182, 232, 255, 0.78)", OUTLINE_COL, 1.6);
+ctx.save();
+ctx.strokeStyle = "#cbd5e1";
+ctx.lineWidth = 1.7;
+const a0 = iso(u0 + 4.2, wb, 15), a1 = iso(u0 + 4.6, wt, 25.5);
+const b0 = iso(u1 - 4.2, wb, 15), b1 = iso(u1 - 4.6, wt, 25.5);
+ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
+ctx.restore();
+};
+if (dir === 1) {
+drawSpoiler();
+drawSeatsAndDriver();
+drawWindshield();
+} else {
+drawWindshield();
+drawSeatsAndDriver();
+drawSpoiler();
+}
+_drawIsoWheel(u1, v - 25, 8.5, 7.0, car.wheelRot, "#e2e8f0");
+_drawIsoWheel(u1, v + 25, 8.5, 7.0, car.wheelRot, "#e2e8f0");
+} else if (kind === 4) {
+isoBox(u0, v0, u1, v1, 4, 17, tones.top, tones.side, tones.end, OUTLINE_COL, 1.9);
+_drawEndLightsAndBumper(u0, u1, v1, 4, 17, dir === 1, nightMode, true);
+_drawSideCornerTicks(u1, v0, v1, dir, 9.5, 14.5, nightMode);
+_drawIsoQuad3D(
+iso(u1 + 0.25, v0 + 6, 10.6),
+iso(u1 + 0.25, v1 - 6, 10.6),
+iso(u1 + 0.25, v1 - 6, 12.1),
+iso(u1 + 0.25, v0 + 6, 12.1),
+"#cbd5e1", "#475569", 0.7
+);
+_drawDoorLineAndMirror(u1, v - 16, v + dir * 24, 5, 17, tones.side);
+_drawDoorLineAndMirror(u1, v + 16, v + dir * 24, 5, 17, tones.side);
+const vb0 = dir === 1 ? v - 45 : v - 36;
+const vb1 = dir === 1 ? v + 36 : v + 45;
+const vt0 = dir === 1 ? v - 37 : v - 20;
+const vt1 = dir === 1 ? v + 20 : v + 37;
+_drawIsoSlopedCabin(u0 + 3, u1 - 3, vb0, vb1, vt0, vt1, 17, 30.5, tones.top, tones.side, tones.end, "#334155", "#1e293b", [v - 15, v + 15], 1.7);
+const antV = dir === 1 ? vt0 + 4 : vt1 - 4;
+const antBase = iso(u, antV, 30.5);
+const antTip = iso(u, antV - dir * 3, 40);
+ctx.save();
+ctx.strokeStyle = "#cbd5e1";
+ctx.lineWidth = 1.4;
+ctx.beginPath(); ctx.moveTo(antBase.x, antBase.y); ctx.lineTo(antTip.x, antTip.y); ctx.stroke();
+ctx.restore();
+_drawIsoWheel(u1, v - 44, 8.8, 7.3, car.wheelRot, "#f1f5f9");
+_drawIsoWheel(u1, v + 44, 8.8, 7.3, car.wheelRot, "#f1f5f9");
+} else {
+isoBox(u0, v0, u1, v1, 5, 18.5, tones.top, tones.side, tones.end, OUTLINE_COL, 1.9);
+_drawEndLightsAndBumper(u0, u1, v1, 5, 18.5, dir === 1, nightMode, true);
+_drawSideCornerTicks(u1, v0, v1, dir, 10, 15.5, nightMode);
+_drawDoorLineAndMirror(u1, v - dir * 8, v + dir * 32, 5.5, 18.5, "#f5efe0");
+_drawIsoQuad3D(
+iso(u1 + 0.25, v0 + 2, 16.4),
+iso(u1 + 0.25, v1 - 2, 16.4),
+iso(u1 + 0.25, v1 - 2, 18.6),
+iso(u1 + 0.25, v0 + 2, 18.6),
+"#f8f4e8", OUTLINE_COL, 0.8
+);
+const vb0 = v0 + 2.5, vb1 = v1 - 2.5;
+const vt0 = dir === 1 ? vb0 + 3 : vb0 + 10;
+const vt1 = dir === 1 ? vb1 - 10 : vb1 - 3;
+_drawIsoSlopedCabin(u0 + 2, u1 - 2, vb0, vb1, vt0, vt1, 18.5, 35, "#fffaf0", "#efe7d6", "#dfd4bf", "#bfe6ff", "#8cc7eb", [v - 14, v + 10], 1.7);
+const rk0 = (vt0 + vt1) * 0.5 - 16;
+const rk1 = (vt0 + vt1) * 0.5 + 16;
+isoBox(u0 + 6, rk0, u1 - 6, rk1, 35, 36.8, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.0);
+isoBox(u - 7, rk0 + 3, u + 7, rk0 + 13, 36.8, 41.5, "#b45309", "#92400e", "#78350f", OUTLINE_COL, 1.1);
+isoBox(u - 6, rk0 + 16, u + 6, rk0 + 26, 36.8, 40.8, "#e11d48", "#be123c", "#9f1239", OUTLINE_COL, 1.1);
+_drawIsoWheel(u1, v - 29, 8.8, 7.6, car.wheelRot, "#f5efe0");
+_drawIsoWheel(u1, v + 29, 8.8, 7.6, car.wheelRot, "#f5efe0");
+}
+if (dir === 1) _drawHeadlightCones(u, vFront, dir, halfW);
+ctx.restore();
 }
 function getIsoTruckPos(t) {
 const prog = (t.x + 2100) / Math.max(1, TotalW + 4200);
@@ -25909,13 +26425,48 @@ const alphaN = clamp((v + 1145) / 40, 0, 1);
 const alphaS = clamp((2220 - v) / 38, 0, 1);
 const alpha = Math.min(alphaN, alphaS);
 if (alpha <= 0.01) return;
-if (alpha < 0.999) {
+const nightMode = typeof isNight !== "undefined" && isNight;
 ctx.save();
-ctx.globalAlpha *= alpha;
+if (alpha < 0.999) ctx.globalAlpha *= alpha;
+_drawVehicleShadow(u - 28, v - 66, u + 28, v + 70);
+isoBox(u - 24, v - 62, u + 24, v + 66, 5.5, 11.5, "#334155", "#262c36", "#1a1f27", OUTLINE_COL, 1.7);
+isoBox(u - 28, v - 66, u + 28, v + 28, 11.5, 50, "#ffffff", "#e6edf5", "#cfdbe8", OUTLINE_COL, 2.0);
+ctx.save();
+ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
+ctx.lineWidth = 1.1;
+for (let cv = v - 54; cv <= v + 18; cv += 14) {
+const p0 = iso(u + 28.2, cv, 14);
+const p1 = iso(u + 28.2, cv, 47);
+ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
 }
-isoBox(u - 28, v - 65, u + 28, v + 35, 0, 48, "#ffffff", "#e6edf5", "#cfdbe8", OUTLINE_COL, 2.2);
-isoBox(u - 26, v + 35, u + 26, v + 70, 0, 36, "#2b6ed9", "#2258b0", "#194387", OUTLINE_COL, 2.2);
-if (alpha < 0.999) ctx.restore();
+ctx.restore();
+_drawIsoQuad3D(
+iso(u + 28.25, v - 64, 24.5),
+iso(u + 28.25, v + 26, 24.5),
+iso(u + 28.25, v + 26, 31.5),
+iso(u + 28.25, v - 64, 31.5),
+"#1e4d9b", OUTLINE_COL, 0.8
+);
+_drawIsoQuad3D(
+iso(u + 28.3, v - 64, 23.2),
+iso(u + 28.3, v + 26, 23.2),
+iso(u + 28.3, v + 26, 24.5),
+iso(u + 28.3, v - 64, 24.5),
+"#f5b82e", null, 0
+);
+isoBox(u - 25, v + 30, u + 25, v + 70, 8, 25, "#3a7ef0", "#2b6ed9", "#1f53ad", OUTLINE_COL, 2.0);
+_drawEndLightsAndBumper(u - 25, u + 25, v + 70, 8, 25, true, nightMode, true);
+_drawIsoSlopedCabin(u - 23, u + 23, v + 31, v + 67, v + 32, v + 58, 25, 41, "#3a7ef0", "#2b6ed9", "#1f53ad", "#bfe6ff", "#8cc7eb", [], 1.8);
+_drawDoorLineAndMirror(u + 25, v + 45, v + 60, 9.5, 25, "#1f53ad");
+const roofLightCol = nightMode ? "#ffbe3b" : "#f59e0b";
+for (const lu of [u - 10, u, u + 10]) {
+isoBox(lu - 1.8, v + 54, lu + 1.8, v + 57.5, 41, 43, roofLightCol, roofLightCol, "#d97706", OUTLINE_COL, 0.9);
+}
+_drawIsoWheel(u + 26, v - 44, 10.2, 8.8, t.wheelRot, "#cbd5e1");
+_drawIsoWheel(u + 26, v - 20, 10.2, 8.8, t.wheelRot, "#cbd5e1");
+_drawIsoWheel(u + 26, v + 49, 10.2, 8.8, t.wheelRot, "#cbd5e1");
+_drawHeadlightCones(u, v + 70, 1, 25);
+ctx.restore();
 }
 function updateCarsAndBirds(dt) {
 carTimer -= dt;
@@ -25925,9 +26476,24 @@ carTimer = rnd(3.8, 8.5) * (isNight ? 1.5 : 1.0);
 }
 for (let i = cars.length - 1; i >= 0; i--) {
 const c = cars[i];
-const blocked = trucks.some(t => t.state === "unloading" && c.dir === 1 && c.x < t.x && t.x - c.x < 300);
-if (!blocked) c.x += c.dir * c.speed * dt;
-c.wheelRot += c.speed * 0.05 * dt;
+const truckBlocked = trucks.some(t => t.state === "unloading" && c.dir === 1 && c.x < t.x && t.x - c.x < 300);
+let moveSpeed = truckBlocked ? 0 : c.speed;
+if (moveSpeed > 0) {
+const cLen = getIsoCarHalfLen(c);
+for (let j = 0; j < cars.length; j++) {
+if (i === j) continue;
+const o = cars[j];
+if (o.dir !== c.dir) continue;
+const dx = (o.x - c.x) * c.dir;
+const minGap = (cLen + getIsoCarHalfLen(o)) * 2.2 + 80;
+if (dx > 0 && dx < minGap) {
+moveSpeed = Math.min(moveSpeed, o.speed * 0.92);
+if (dx < minGap * 0.75) moveSpeed = 0;
+}
+}
+}
+c.x += c.dir * moveSpeed * dt;
+c.wheelRot += moveSpeed * 0.05 * dt;
 if ((c.dir === 1 && c.x > TotalW + 2400) || (c.dir === -1 && c.x < -2400)) {
 cars.splice(i, 1);
 }
