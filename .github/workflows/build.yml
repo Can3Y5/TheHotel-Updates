@@ -570,13 +570,6 @@ jobs:
           rm -f app/release.jks
           cp "$APK_OUT" ../OtelOyunu-Android.apk
 
-      - name: APK Dosyasını Yükle (Artifacts)
-        uses: actions/upload-artifact@v4
-        with:
-          name: OtelOyunu-Android-APK
-          path: OtelOyunu-Android.apk
-          retention-days: 1
-
       - name: GitHub Releases Kısmına APK Yayınla
         uses: softprops/action-gh-release@v2
         with:
@@ -607,8 +600,8 @@ jobs:
               git push origin ":refs/tags/$tag" || true
             fi
           done
-          # Önceki workflow çalışmalarından kalan eski artifact'leri temizle (500 MB kotasını boşalt)
-          for art_id in $(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq ".artifacts[] | select(.workflow_run.id != ${{ github.run_id }}) | .id"); do
+          # Depodaki tüm eski artifact'leri temizle (500 MB kotasını boşalt)
+          for art_id in $(gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq ".artifacts[].id"); do
             echo "Eski artifact siliniyor: $art_id"
             gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$art_id" || true
           done
