@@ -715,7 +715,8 @@ body.in-start-menu #left-hud-bottom,
 body.in-start-menu #right-hud,
 body.in-start-menu #bottom-dock,
 body.in-start-menu #log-text,
-body.in-start-menu #in-game-theme-panel {
+body.in-start-menu #in-game-theme-panel,
+body.in-start-menu #in-game-audio-panel {
 display: none !important;
 }
 #start-screen {
@@ -839,6 +840,11 @@ border: 1.5px solid rgba(90,62,38,0.22); font-size: clamp(11px, 1.5vw, 12px); pa
 }
 .menu-row-2 .m-btn:hover { background: rgba(255,255,255,0.92); transform: none; }
 .menu-row-2 .m-btn.is-muted { background: rgba(218, 222, 230, 0.78); color: #5c6472; }
+.menu-bgm-theme-btn {
+justify-content: center; background: rgba(255,255,255,0.74);
+border: 1.5px solid rgba(90,62,38,0.22); font-size: clamp(10.5px, 1.45vw, 11.5px); padding: 5px 8px;
+}
+.menu-bgm-theme-btn:hover { background: rgba(255,255,255,0.92); transform: none; }
 .theme-select-row .theme-btn {
 justify-content: center; background: rgba(255,255,255,0.74);
 border: 1.5px solid rgba(90,62,38,0.26); padding: 5px 4px; font-size: 11px;
@@ -1036,7 +1042,8 @@ border-radius: 3px;
 border: 1.5px solid #3a281f;
 font-style: normal;
 }
-#in-game-theme-panel {
+#in-game-theme-panel,
+#in-game-audio-panel {
 position: absolute;
 top: calc(52px + var(--sat));
 right: 170px;
@@ -1049,6 +1056,41 @@ padding: 8px 10px;
 box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
 pointer-events: auto;
 }
+#in-game-audio-panel {
+width: 242px;
+top: calc(82px + var(--sat));
+right: 120px;
+}
+.iga-toggles {
+display: flex;
+gap: 6px;
+margin-bottom: 7px;
+}
+.iga-toggle-btn {
+flex: 1;
+padding: 5px 4px;
+border-radius: 8px;
+border: 1.8px solid #785a40;
+background: linear-gradient(180deg, #ffffff 0%, #f7efe2 100%);
+color: #3a281f;
+font-size: 10.5px;
+font-weight: 800;
+white-space: nowrap;
+cursor: pointer;
+}
+.iga-toggle-btn.is-muted {
+background: #e2e6ee;
+color: #5c6472;
+border-color: #94a3b8;
+}
+.iga-sub-lbl {
+font-size: 10.5px;
+font-weight: 900;
+color: #6b4e37;
+margin: 2px 0 5px;
+text-transform: uppercase;
+letter-spacing: 0.4px;
+}
 .igt-header {
 display: flex;
 align-items: center;
@@ -1058,7 +1100,8 @@ font-weight: 900;
 color: #3a281f;
 margin-bottom: 7px;
 }
-#btn-close-theme-panel {
+#btn-close-theme-panel,
+#btn-close-audio-panel {
 width: 28px;
 height: 28px;
 border-radius: 7px;
@@ -1097,10 +1140,11 @@ background: linear-gradient(180deg, #fff6db 0%, #ffe6ad 100%);
 border-color: #ff8c00;
 }
 @media (max-width: 900px) {
-#in-game-theme-panel {
+#in-game-theme-panel,
+#in-game-audio-panel {
 top: calc(50px + var(--sat));
 right: 106px;
-width: 185px;
+width: 190px;
 padding: 6px 8px;
 }
 .igt-btn { padding: 5px 7px; font-size: 11px; }
@@ -1935,6 +1979,7 @@ body.is-visiting-mode #right-hud,
 body.is-visiting-mode #bottom-dock,
 body.is-visiting-mode #bottom-area,
 body.is-visiting-mode #in-game-theme-panel,
+body.is-visiting-mode #in-game-audio-panel,
 body.is-visiting-mode #log-text,
 body.is-visiting-mode #ach-popup {
 display: none !important;
@@ -2429,6 +2474,7 @@ height: 86px;
       </div>
       <div class="hud-sub-pill">
         <button class="sub-icon-btn" id="hud-rotate-btn" title="Yatay / Dikey Görünüm">🔄</button>
+        <button class="sub-icon-btn" id="hud-music-btn" title="Müzik &amp; Ses Ayarları">🎵</button>
         <button class="sub-icon-btn" id="hud-theme-btn" title="Otel Teması">🎨</button>
         <button class="sub-icon-btn" id="hud-friends-btn" title="Arkadaşlar">👥<span class="fr-badge fr-hud-badge" id="fr-hud-badge" style="display:none;">0</span></button>
         <button class="sub-icon-btn" id="hud-gear-btn" title="Menü & Ayarlar">⚙️</button>
@@ -2455,6 +2501,26 @@ height: 86px;
         <span class="theme-swatches" data-theme-swatches="seaside"><i style="background:#7ad3e6"></i><i style="background:#f2dfb4"></i><i style="background:#0284c7"></i></span>
         <span class="theme-lbl">Deniz Kenarı</span>
       </button>
+    </div>
+  </div>
+
+  <!-- OYUN İÇİ MÜZİK & SES PANELİ -->
+  <div id="in-game-audio-panel" style="display:none;">
+    <div class="igt-header">
+      <span>🎵 Müzik &amp; Ses</span>
+      <button type="button" id="btn-close-audio-panel" title="Kapat">✕</button>
+    </div>
+    <div class="iga-toggles">
+      <button type="button" id="ig-btn-sfx" class="iga-toggle-btn">🔊 Ses: AÇIK</button>
+      <button type="button" id="ig-btn-bgm" class="iga-toggle-btn">🎵 Müzik: AÇIK</button>
+    </div>
+    <div class="iga-sub-lbl">Tema Müziği</div>
+    <div class="igt-list">
+      <button type="button" class="igt-btn iga-theme-btn" data-bgm-theme="auto"><span>🔄 Otomatik (Gündüz/Gece)</span></button>
+      <button type="button" class="igt-btn iga-theme-btn" data-bgm-theme="bossa"><span>☀️ Grand Hotel Lounge</span></button>
+      <button type="button" class="igt-btn iga-theme-btn" data-bgm-theme="jazz"><span>🌙 Gece Lobisi Caz</span></button>
+      <button type="button" class="igt-btn iga-theme-btn" data-bgm-theme="resort"><span>🌴 Tatil &amp; Teras</span></button>
+      <button type="button" class="igt-btn iga-theme-btn" data-bgm-theme="classic"><span>🎹 Klasik Lobi</span></button>
     </div>
   </div>
 
@@ -2657,6 +2723,7 @@ height: 86px;
           <button id="btn-toggle-sfx" class="m-btn">🔊 Ses: AÇIK</button>
           <button id="btn-toggle-bgm" class="m-btn">🎵 Müzik: AÇIK</button>
         </div>
+        <button id="btn-bgm-theme" class="m-btn menu-bgm-theme-btn">🎼 Tema: 🔄 Otomatik (Gündüz/Gece)</button>
         <div class="menu-row-2">
           <button id="btn-how-to" class="m-btn">❓ Nasıl Oynanır?</button>
           <button id="btn-reset-save" class="m-btn">🗑️ Kaydı Sil</button>
@@ -3377,6 +3444,654 @@ osc.stop(now + 0.5);
 }
 }
 window.addEventListener("pointerdown", () => initAudio(), { passive: true });
+const _AUDIO_PREFS_KEY = "hotel_audio_prefs_v1";
+const BGM_THEMES = [
+{ id: "auto",    icon: "🔄", name: "Otomatik (Gündüz/Gece)", short: "Otomatik" },
+{ id: "bossa",   icon: "☀️", name: "Grand Hotel Lounge",     short: "Lounge" },
+{ id: "jazz",    icon: "🌙", name: "Gece Lobisi Caz",        short: "Gece Caz" },
+{ id: "resort",  icon: "🌴", name: "Tatil & Teras",          short: "Tatil" },
+{ id: "classic", icon: "🎹", name: "Klasik Lobi",            short: "Klasik" }
+];
+let bgmTheme = "auto";
+const SOUND_LIST = [
+"open", "close", "bell", "coin", "build", "done", "alarm", "tap", "clean", "reject", "place", "meow", "bark",
+"vip", "checkout", "achievement", "upgrade", "truck_horn", "crate", "cafe", "spa", "tennis", "pool",
+"extinguish", "police", "newspaper", "dawn", "night"
+];
+(function _loadAudioPrefs() {
+try {
+if (typeof localStorage === "undefined") return;
+const raw = localStorage.getItem(_AUDIO_PREFS_KEY);
+if (!raw) return;
+const data = JSON.parse(raw);
+if (data && typeof data === "object") {
+if (typeof data.sfxEnabled === "boolean") sfxEnabled = data.sfxEnabled;
+if (typeof data.bgmEnabled === "boolean") bgmEnabled = data.bgmEnabled;
+if (typeof data.bgmTheme === "string" && BGM_THEMES.some(t => t.id === data.bgmTheme)) {
+bgmTheme = data.bgmTheme;
+}
+}
+} catch (_) {}
+})();
+function saveAudioPrefs() {
+try {
+if (typeof localStorage === "undefined") return;
+localStorage.setItem(_AUDIO_PREFS_KEY, JSON.stringify({
+sfxEnabled: !!sfxEnabled,
+bgmEnabled: !!bgmEnabled,
+bgmTheme: bgmTheme || "auto"
+}));
+} catch (_) {}
+}
+function getBgmThemeMeta(id) {
+return BGM_THEMES.find(t => t.id === id) || BGM_THEMES[0];
+}
+function getActiveBgmTrackId() {
+if (bgmTheme === "auto") {
+try {
+return (typeof isNight !== "undefined" && isNight) ? "jazz" : "bossa";
+} catch (_) {
+return "bossa";
+}
+}
+return _BGM_TRACKS[bgmTheme] ? bgmTheme : "bossa";
+}
+let _graphCtx = null;
+let _masterComp = null;
+let _sfxGain = null;
+let _bgmGain = null;
+let _bgmLPF = null;
+let _reverbDelay = null;
+let _reverbWet = null;
+let _noiseBuf = null;
+const _baseInitAudio = typeof initAudio === "function" ? initAudio : null;
+function _ensureAudioGraph() {
+if (_baseInitAudio) _baseInitAudio();
+if (!audioCtx) return false;
+if (_graphCtx !== audioCtx) {
+_graphCtx = audioCtx;
+try {
+_masterComp = audioCtx.createDynamicsCompressor();
+_masterComp.threshold.value = -14;
+_masterComp.knee.value = 18;
+_masterComp.ratio.value = 4;
+_masterComp.attack.value = 0.005;
+_masterComp.release.value = 0.16;
+_masterComp.connect(audioCtx.destination);
+_sfxGain = audioCtx.createGain();
+_sfxGain.gain.value = 0.88;
+_sfxGain.connect(_masterComp);
+_bgmGain = audioCtx.createGain();
+_bgmGain.gain.value = 0.65;
+_bgmGain.connect(_masterComp);
+_bgmLPF = audioCtx.createBiquadFilter();
+_bgmLPF.type = "lowpass";
+_bgmLPF.frequency.value = 3000;
+_bgmLPF.Q.value = 0.65;
+_bgmLPF.connect(_bgmGain);
+_reverbDelay = audioCtx.createDelay(0.5);
+_reverbDelay.delayTime.value = 0.175;
+const revLPF = audioCtx.createBiquadFilter();
+revLPF.type = "lowpass";
+revLPF.frequency.value = 1750;
+const revFb = audioCtx.createGain();
+revFb.gain.value = 0.18;
+_reverbWet = audioCtx.createGain();
+_reverbWet.gain.value = 0.15;
+_bgmLPF.connect(_reverbDelay);
+_reverbDelay.connect(revLPF);
+revLPF.connect(revFb);
+revFb.connect(_reverbDelay);
+revLPF.connect(_reverbWet);
+_reverbWet.connect(_bgmGain);
+const nLen = Math.floor(audioCtx.sampleRate * 0.35);
+_noiseBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+const ch = _noiseBuf.getChannelData(0);
+for (let i = 0; i < nLen; i++) ch[i] = Math.random() * 2 - 1;
+} catch (_) {}
+}
+return !!(_sfxGain && _bgmLPF);
+}
+initAudio = function () {
+_ensureAudioGraph();
+if (audioCtx && audioCtx.state === "suspended") {
+audioCtx.resume().catch(() => {});
+}
+};
+if (typeof document !== "undefined") {
+document.addEventListener("visibilitychange", () => {
+if (!audioCtx) return;
+try {
+if (document.hidden && audioCtx.state === "running") {
+audioCtx.suspend().catch(() => {});
+} else if (!document.hidden && audioCtx.state === "suspended" && (sfxEnabled || bgmEnabled)) {
+audioCtx.resume().catch(() => {});
+}
+} catch (_) {}
+});
+}
+const _mtofCache = {};
+function _mtof(midi) {
+if (!midi) return 0;
+let f = _mtofCache[midi];
+if (!f) {
+f = 440 * Math.pow(2, (midi - 69) / 12);
+_mtofCache[midi] = f;
+}
+return f;
+}
+function _playTone(freq, start, dur, vol, type, dest, freqEnd, attack = 0.008) {
+if (!audioCtx || !freq || freq <= 0) return;
+try {
+const osc = audioCtx.createOscillator();
+const g = audioCtx.createGain();
+osc.type = type || "sine";
+osc.frequency.setValueAtTime(freq, start);
+if (freqEnd && freqEnd > 0) {
+osc.frequency.exponentialRampToValueAtTime(freqEnd, start + Math.max(0.02, dur));
+}
+const peak = Math.max(0.0015, vol);
+g.gain.setValueAtTime(0.0005, start);
+g.gain.linearRampToValueAtTime(peak, start + attack);
+g.gain.exponentialRampToValueAtTime(0.0004, start + dur);
+osc.connect(g);
+g.connect(dest || _sfxGain || audioCtx.destination);
+osc.start(start);
+osc.stop(start + dur + 0.02);
+} catch (_) {}
+}
+function _playRhodes(freq, start, dur, vol, dest) {
+if (!audioCtx || !freq) return;
+try {
+const out = dest || _bgmLPF || audioCtx.destination;
+const osc1 = audioCtx.createOscillator();
+const osc2 = audioCtx.createOscillator();
+const g1 = audioCtx.createGain();
+const g2 = audioCtx.createGain();
+osc1.type = "sine";
+osc2.type = "triangle";
+osc1.frequency.setValueAtTime(freq, start);
+osc2.frequency.setValueAtTime(freq * 2, start);
+g1.gain.setValueAtTime(0.0005, start);
+g1.gain.linearRampToValueAtTime(vol, start + 0.015);
+g1.gain.exponentialRampToValueAtTime(0.0004, start + dur);
+g2.gain.setValueAtTime(0.0005, start);
+g2.gain.linearRampToValueAtTime(vol * 0.20, start + 0.006);
+g2.gain.exponentialRampToValueAtTime(0.0004, start + Math.min(dur * 0.45, 0.22));
+osc1.connect(g1); g1.connect(out);
+osc2.connect(g2); g2.connect(out);
+osc1.start(start); osc2.start(start);
+osc1.stop(start + dur + 0.02);
+osc2.stop(start + Math.min(dur * 0.5, 0.25));
+} catch (_) {}
+}
+function _playMarimba(freq, start, dur, vol, dest) {
+if (!audioCtx || !freq) return;
+const out = dest || _bgmLPF || audioCtx.destination;
+_playTone(freq, start, dur, vol, "triangle", out, null, 0.005);
+_playTone(freq * 4, start, Math.min(0.032, dur * 0.35), vol * 0.22, "sine", out, null, 0.002);
+}
+function _playPluck(freq, start, dur, vol, dest) {
+if (!audioCtx || !freq) return;
+const out = dest || _bgmLPF || audioCtx.destination;
+_playTone(freq, start, dur, vol, "triangle", out, null, 0.004);
+_playTone(freq * 2, start, dur * 0.4, vol * 0.25, "sine", out, null, 0.003);
+}
+function _playBass(freq, start, dur, vol, dest) {
+if (!audioCtx || !freq) return;
+try {
+const out = dest || _bgmGain || audioCtx.destination;
+const osc = audioCtx.createOscillator();
+const lpf = audioCtx.createBiquadFilter();
+const g = audioCtx.createGain();
+osc.type = "triangle";
+osc.frequency.setValueAtTime(freq, start);
+lpf.type = "lowpass";
+lpf.frequency.setValueAtTime(460, start);
+lpf.frequency.exponentialRampToValueAtTime(190, start + dur);
+g.gain.setValueAtTime(0.0005, start);
+g.gain.linearRampToValueAtTime(vol, start + 0.012);
+g.gain.exponentialRampToValueAtTime(0.0004, start + dur);
+osc.connect(lpf); lpf.connect(g); g.connect(out);
+osc.start(start);
+osc.stop(start + dur + 0.02);
+} catch (_) {}
+}
+function _playNoiseBurst(start, dur, filterType, freq, q, vol, dest, freqEnd) {
+if (!audioCtx || !_noiseBuf) return;
+try {
+const src = audioCtx.createBufferSource();
+src.buffer = _noiseBuf;
+src.loop = true;
+const flt = audioCtx.createBiquadFilter();
+flt.type = filterType || "bandpass";
+flt.frequency.setValueAtTime(freq || 2400, start);
+if (freqEnd && freqEnd > 0) {
+flt.frequency.exponentialRampToValueAtTime(freqEnd, start + dur);
+}
+flt.Q.value = q || 1.2;
+const g = audioCtx.createGain();
+g.gain.setValueAtTime(0.0005, start);
+g.gain.linearRampToValueAtTime(vol, start + Math.min(0.012, dur * 0.2));
+g.gain.exponentialRampToValueAtTime(0.0004, start + dur);
+src.connect(flt); flt.connect(g); g.connect(dest || _sfxGain || audioCtx.destination);
+src.start(start);
+src.stop(start + dur + 0.02);
+} catch (_) {}
+}
+function _playBrush(start, accent, vol, dest) {
+_playNoiseBurst(start, accent ? 0.065 : 0.042, "bandpass", accent ? 4800 : 5600, 1.4, vol, dest || _bgmGain);
+}
+const _BGM_TRACKS = {
+bossa: {
+stepSec: 0.278,
+steps: 32,
+leadInst: "marimba",
+chordVol: 0.022,
+bassVol: 0.046,
+leadVol: 0.044,
+brushVol: 0.014,
+chords: {
+0:  [60, 64, 67, 71], 3:  [60, 64, 67, 71],
+6:  [57, 60, 64, 67], 8:  [57, 60, 64, 67], 11: [57, 60, 64, 67],
+14: [62, 65, 69, 72], 16: [62, 65, 69, 72], 19: [62, 65, 69, 72],
+22: [55, 59, 62, 65], 24: [59, 64, 67, 71], 27: [57, 61, 64, 69],
+30: [55, 59, 62, 65]
+},
+bass: [
+36, 0, 43, 0,  33, 0, 40, 43,
+38, 0, 45, 0,  31, 0, 38, 35,
+40, 0, 47, 0,  33, 0, 40, 0,
+38, 0, 45, 0,  31, 0, 38, 43
+],
+melody: [
+76, 0, 79, 81,  79, 0, 76, 72,
+74, 0, 76, 77,  76, 0, 74, 0,
+79, 0, 83, 81,  79, 0, 76, 74,
+72, 74, 76, 0,  74, 0, 71, 0
+],
+brush: [
+1, 0, 2, 1,  1, 0, 2, 1,
+1, 0, 2, 1,  1, 0, 2, 1,
+1, 0, 2, 1,  1, 0, 2, 1,
+1, 0, 2, 1,  1, 0, 2, 2
+]
+},
+jazz: {
+stepSec: 0.365,
+steps: 32,
+leadInst: "rhodes",
+chordVol: 0.025,
+bassVol: 0.044,
+leadVol: 0.036,
+brushVol: 0.011,
+chords: {
+0:  [53, 57, 60, 64], 3:  [53, 57, 60, 64],
+4:  [52, 55, 59, 62],
+8:  [50, 53, 57, 60, 64], 11: [50, 53, 57, 60],
+12: [48, 52, 55, 59],
+16: [57, 60, 64, 67], 19: [57, 60, 64, 67],
+20: [50, 54, 57, 60, 64],
+24: [55, 58, 62, 65],
+28: [48, 52, 55, 58, 62]
+},
+bass: [
+41, 0, 40, 0,  38, 0, 36, 0,
+38, 0, 41, 0,  36, 0, 35, 0,
+33, 0, 36, 0,  38, 0, 42, 0,
+43, 0, 38, 0,  36, 0, 43, 0
+],
+melody: [
+81, 0, 79, 0,  76, 0, 72, 0,
+0, 74, 76, 79,  76, 0, 0, 0,
+83, 0, 81, 0,  78, 0, 74, 0,
+77, 0, 76, 74,  72, 0, 0, 0
+],
+brush: [
+0, 0, 2, 0,  0, 0, 2, 0,
+0, 0, 2, 0,  0, 0, 2, 0,
+0, 0, 2, 0,  0, 0, 2, 0,
+0, 0, 2, 0,  0, 0, 2, 1
+]
+},
+resort: {
+stepSec: 0.256,
+steps: 32,
+leadInst: "pluck",
+chordVol: 0.020,
+bassVol: 0.042,
+leadVol: 0.044,
+brushVol: 0.015,
+chords: {
+0:  [55, 59, 62, 66], 4:  [55, 59, 62, 66],
+8:  [50, 54, 57, 61], 12: [50, 54, 57, 61],
+16: [52, 55, 59, 62], 20: [52, 55, 59, 62],
+24: [48, 52, 55, 59], 28: [50, 54, 57, 60]
+},
+bass: [
+43, 0, 38, 43,  43, 0, 42, 0,
+38, 0, 45, 38,  38, 0, 40, 0,
+40, 0, 47, 40,  40, 0, 38, 0,
+36, 0, 43, 36,  38, 0, 45, 38
+],
+melody: [
+79, 83, 86, 0,  83, 79, 81, 0,
+78, 81, 85, 0,  81, 78, 79, 0,
+76, 79, 83, 0,  86, 83, 79, 0,
+84, 83, 81, 79, 81, 0, 74, 0
+],
+brush: [
+1, 1, 2, 0,  1, 1, 2, 0,
+1, 1, 2, 0,  1, 1, 2, 0,
+1, 1, 2, 0,  1, 1, 2, 0,
+1, 1, 2, 1,  1, 1, 2, 2
+]
+},
+classic: {
+stepSec: 0.48,
+steps: 24,
+leadInst: "rhodes",
+chordVol: 0.018,
+bassVol: 0.036,
+leadVol: 0.042,
+brushVol: 0,
+chords: {
+0:  [60, 64, 67, 71],
+6:  [62, 65, 69, 72],
+12: [59, 64, 67, 71],
+18: [60, 64, 67, 72]
+},
+bass: [
+36, 0, 0, 43, 0, 0,
+38, 0, 0, 45, 0, 0,
+35, 0, 0, 43, 0, 0,
+36, 0, 0, 43, 0, 0
+],
+melody: [
+60, 64, 67, 71, 67, 64,
+62, 65, 69, 72, 69, 65,
+59, 64, 67, 71, 67, 64,
+60, 64, 67, 72, 67, 64
+],
+brush: []
+}
+};
+let _curTrackId = "bossa";
+let _bgmStep = 0;
+bgmTimer = 0.25;
+updateBgm = function (dt) {
+if (!bgmEnabled || (typeof inMenu !== "undefined" && inMenu)) return;
+const safeDt = Math.min(Math.max(Number(dt) || 0, 0), 0.1);
+const wantTrack = getActiveBgmTrackId();
+if (wantTrack !== _curTrackId) {
+_curTrackId = wantTrack;
+_bgmStep = 0;
+bgmTimer = Math.min(bgmTimer, 0.12);
+}
+const tr = _BGM_TRACKS[_curTrackId] || _BGM_TRACKS.bossa;
+bgmTimer -= safeDt;
+if (bgmTimer > 0) return;
+bgmTimer = tr.stepSec;
+const step = _bgmStep % tr.steps;
+_bgmStep = (step + 1) % tr.steps;
+if (!audioCtx || audioCtx.state !== "running") return;
+_ensureAudioGraph();
+const now = audioCtx.currentTime;
+try {
+const ch = tr.chords[step];
+if (ch) {
+const chDur = tr.stepSec * 2.6;
+for (let i = 0; i < ch.length; i++) {
+_playRhodes(_mtof(ch[i]), now + i * 0.012, chDur, tr.chordVol, _bgmLPF);
+}
+}
+const bMidi = tr.bass[step];
+if (bMidi > 0) {
+_playBass(_mtof(bMidi), now, tr.stepSec * 1.45, tr.bassVol, _bgmGain);
+}
+const mMidi = tr.melody[step];
+if (mMidi > 0) {
+const mFreq = _mtof(mMidi);
+const mDur = tr.stepSec * 1.65;
+if (tr.leadInst === "marimba") _playMarimba(mFreq, now, mDur, tr.leadVol, _bgmLPF);
+else if (tr.leadInst === "pluck") _playPluck(mFreq, now, mDur, tr.leadVol, _bgmLPF);
+else _playRhodes(mFreq, now, mDur, tr.leadVol, _bgmLPF);
+}
+const br = tr.brush && tr.brush[step];
+if (br && tr.brushVol > 0) {
+_playBrush(now, br === 2, tr.brushVol * (br === 2 ? 1.1 : 0.75), _bgmGain);
+}
+} catch (_) {}
+};
+function previewBgmTheme(themeId) {
+initAudio();
+if (!audioCtx || audioCtx.state !== "running") return;
+_ensureAudioGraph();
+const trackId = themeId === "auto"
+? ((typeof isNight !== "undefined" && isNight) ? "jazz" : "bossa")
+: (themeId || getActiveBgmTrackId());
+const now = audioCtx.currentTime;
+const motifs = {
+bossa:   { chord: [60, 64, 67, 71], notes: [76, 79, 81, 83], inst: "marimba", step: 0.11 },
+jazz:    { chord: [53, 57, 60, 64], notes: [81, 79, 76, 74], inst: "rhodes",  step: 0.14 },
+resort:  { chord: [55, 59, 62, 66], notes: [79, 83, 86, 91], inst: "pluck",   step: 0.10 },
+classic: { chord: [60, 64, 67],     notes: [60, 64, 67, 72], inst: "rhodes",  step: 0.13 }
+};
+const m = motifs[trackId] || motifs.bossa;
+for (let i = 0; i < m.chord.length; i++) {
+_playRhodes(_mtof(m.chord[i]), now + i * 0.015, 0.75, 0.028, _bgmLPF);
+}
+for (let i = 0; i < m.notes.length; i++) {
+const f = _mtof(m.notes[i]);
+const t = now + i * m.step;
+if (m.inst === "marimba") _playMarimba(f, t, 0.34, 0.055, _bgmLPF);
+else if (m.inst === "pluck") _playPluck(f, t, 0.34, 0.055, _bgmLPF);
+else _playRhodes(f, t, 0.38, 0.052, _bgmLPF);
+}
+}
+function setBgmTheme(id, doPreview = true) {
+const valid = BGM_THEMES.some(t => t.id === id) ? id : "auto";
+bgmTheme = valid;
+_curTrackId = getActiveBgmTrackId();
+_bgmStep = 0;
+bgmTimer = 0.15;
+saveAudioPrefs();
+if (doPreview && (bgmEnabled || sfxEnabled)) previewBgmTheme(valid);
+}
+function cycleBgmTheme() {
+const idx = BGM_THEMES.findIndex(t => t.id === bgmTheme);
+const next = BGM_THEMES[(idx + 1) % BGM_THEMES.length];
+setBgmTheme(next.id, true);
+return next;
+}
+function setSfxEnabled(val) {
+sfxEnabled = !!val;
+saveAudioPrefs();
+}
+function setBgmEnabled(val) {
+bgmEnabled = !!val;
+saveAudioPrefs();
+}
+function _playSynthSfx(name) {
+if (!audioCtx || audioCtx.state !== "running") return false;
+_ensureAudioGraph();
+const t = audioCtx.currentTime;
+const out = _sfxGain || audioCtx.destination;
+switch (name) {
+case "tap":
+_playMarimba(740, t, 0.055, 0.16, out);
+return true;
+case "open": {
+const notes = [523.25, 659.25, 783.99, 1046.5];
+notes.forEach((f, i) => _playMarimba(f, t + i * 0.085, 0.42, 0.18, out));
+_playTone(1318.5, t + 0.25, 0.55, 0.08, "sine", out, null, 0.01);
+return true;
+}
+case "close": {
+const notes = [783.99, 659.25, 523.25, 392.0];
+notes.forEach((f, i) => _playRhodes(f, t + i * 0.10, 0.42, 0.15, out));
+return true;
+}
+case "bell":
+_playTone(1318.5, t, 0.65, 0.20, "sine", out, null, 0.002);
+_playTone(1318.5 * 2.756, t, 0.26, 0.08, "sine", out, null, 0.002);
+_playTone(1760.0, t + 0.09, 0.55, 0.14, "sine", out, null, 0.002);
+return true;
+case "coin":
+_playTone(987.77, t, 0.14, 0.16, "sine", out, null, 0.002);
+_playTone(1975.5, t, 0.09, 0.05, "sine", out, null, 0.002);
+_playTone(1318.5, t + 0.065, 0.26, 0.18, "sine", out, null, 0.002);
+_playTone(2637.0, t + 0.065, 0.14, 0.05, "sine", out, null, 0.002);
+return true;
+case "build":
+_playTone(145, t, 0.14, 0.28, "triangle", out, 68, 0.003);
+_playNoiseBurst(t, 0.06, "lowpass", 900, 1.0, 0.18, out);
+_playTone(115, t + 0.11, 0.16, 0.22, "triangle", out, 58, 0.003);
+return true;
+case "place":
+_playMarimba(523.25, t, 0.14, 0.16, out);
+_playMarimba(659.25, t + 0.055, 0.16, 0.16, out);
+_playMarimba(783.99, t + 0.11, 0.24, 0.18, out);
+return true;
+case "clean":
+[659.25, 783.99, 987.77, 1318.5].forEach((f, i) =>
+_playTone(f, t + i * 0.045, 0.18, 0.12, "sine", out, f * 1.04, 0.003)
+);
+_playNoiseBurst(t, 0.14, "highpass", 3600, 1.1, 0.08, out);
+return true;
+case "done":
+[523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+_playMarimba(f, t + i * 0.072, 0.36, 0.17, out)
+);
+return true;
+case "reject":
+_playTone(215, t, 0.12, 0.18, "triangle", out, 175, 0.004);
+_playTone(165, t + 0.10, 0.18, 0.18, "triangle", out, 130, 0.004);
+return true;
+case "alarm":
+[0, 0.16, 0.32].forEach((off, idx) => {
+const f = idx % 2 === 0 ? 520 : 410;
+_playTone(f, t + off, 0.14, 0.17, "sawtooth", _bgmLPF || out, f * 0.92, 0.005);
+});
+return true;
+case "meow":
+_playTone(680, t, 0.14, 0.15, "triangle", out, 980, 0.015);
+_playTone(980, t + 0.12, 0.18, 0.13, "sine", out, 620, 0.01);
+return true;
+case "bark":
+_playTone(360, t, 0.085, 0.18, "triangle", out, 210, 0.003);
+_playTone(430, t + 0.095, 0.085, 0.15, "triangle", out, 240, 0.003);
+return true;
+case "vip":
+[523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) =>
+_playRhodes(f, t + i * 0.055, 0.48, 0.16, out)
+);
+_playTone(1567.98, t + 0.24, 0.45, 0.09, "sine", out, null, 0.01);
+return true;
+case "checkout":
+_playTone(1174.66, t, 0.22, 0.16, "sine", out, null, 0.003);
+_playTone(1567.98, t + 0.06, 0.28, 0.17, "sine", out, null, 0.003);
+_playTone(2093.0, t + 0.13, 0.32, 0.14, "sine", out, null, 0.003);
+return true;
+case "achievement":
+[523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) =>
+_playMarimba(f, t + i * 0.065, 0.45, 0.17, out)
+);
+[523.25, 659.25, 783.99].forEach(f => _playRhodes(f, t + 0.30, 0.75, 0.09, out));
+return true;
+case "upgrade":
+[392.0, 493.88, 587.33, 783.99, 987.77].forEach((f, i) =>
+_playPluck(f, t + i * 0.055, 0.32, 0.17, out)
+);
+_playBass(196.0, t, 0.35, 0.16, out);
+return true;
+case "truck_horn":
+[0, 0.15].forEach((off, idx) => {
+const len = idx === 0 ? 0.11 : 0.19;
+_playTone(185, t + off, len, 0.13, "sawtooth", _bgmLPF || out, 180, 0.008);
+_playTone(233, t + off, len, 0.12, "triangle", _bgmLPF || out, 228, 0.008);
+});
+return true;
+case "crate":
+_playTone(155, t, 0.11, 0.22, "triangle", out, 78, 0.004);
+_playNoiseBurst(t, 0.05, "bandpass", 1100, 1.2, 0.14, out);
+_playMarimba(783.99, t + 0.07, 0.22, 0.14, out);
+return true;
+case "cafe":
+_playTone(2349.3, t, 0.24, 0.10, "sine", out, null, 0.002);
+_playTone(3135.9, t + 0.045, 0.28, 0.09, "sine", out, null, 0.002);
+_playNoiseBurst(t + 0.02, 0.16, "bandpass", 3400, 2.0, 0.055, out, 5200);
+return true;
+case "spa":
+_playTone(432, t, 0.72, 0.14, "sine", out, null, 0.03);
+_playTone(864, t, 0.55, 0.06, "sine", out, null, 0.03);
+_playTone(620, t + 0.18, 0.16, 0.10, "sine", out, 980, 0.006);
+return true;
+case "tennis":
+_playTone(240, t, 0.085, 0.20, "triangle", out, 95, 0.002);
+_playNoiseBurst(t, 0.045, "bandpass", 1600, 2.2, 0.15, out, 900);
+_playTone(340, t + 0.12, 0.07, 0.10, "sine", out, 220, 0.002);
+return true;
+case "pool":
+_playNoiseBurst(t, 0.24, "bandpass", 1500, 1.1, 0.14, out, 520);
+_playTone(460, t + 0.05, 0.12, 0.10, "sine", out, 780, 0.005);
+_playMarimba(880, t + 0.09, 0.20, 0.11, out);
+return true;
+case "extinguish":
+_playNoiseBurst(t, 0.34, "bandpass", 2800, 0.9, 0.17, out, 900);
+_playMarimba(659.25, t + 0.22, 0.26, 0.13, out);
+_playMarimba(783.99, t + 0.30, 0.32, 0.15, out);
+return true;
+case "police":
+_playTone(680, t, 0.14, 0.14, "triangle", out, 940, 0.008);
+_playTone(940, t + 0.14, 0.14, 0.14, "triangle", out, 680, 0.008);
+_playTone(680, t + 0.28, 0.14, 0.12, "triangle", out, 960, 0.008);
+return true;
+case "newspaper":
+_playNoiseBurst(t, 0.13, "highpass", 2600, 1.0, 0.13, out);
+_playTone(1480, t + 0.06, 0.20, 0.12, "sine", out, null, 0.002);
+_playTone(1975.5, t + 0.12, 0.22, 0.11, "sine", out, null, 0.002);
+return true;
+case "dawn":
+_playTone(1318.5, t, 0.10, 0.09, "sine", out, 1567.98, 0.01);
+_playTone(1567.98, t + 0.11, 0.11, 0.10, "sine", out, 1975.5, 0.01);
+_playTone(1760.0, t + 0.24, 0.18, 0.08, "sine", out, 2093.0, 0.01);
+return true;
+case "night":
+[659.25, 587.33, 523.25, 440.0].forEach((f, i) =>
+_playRhodes(f, t + i * 0.095, 0.45, 0.11, out)
+);
+return true;
+default:
+return false;
+}
+}
+play = function (name) {
+if (!sfxEnabled) return;
+initAudio();
+if (audioCtx && audioCtx.state === "running") {
+if (_playSynthSfx(name)) return;
+if (sounds[name]) {
+try {
+const src = audioCtx.createBufferSource();
+src.buffer = sounds[name];
+src.connect(_sfxGain || audioCtx.destination);
+src.start();
+return;
+} catch (_) {}
+}
+}
+if (_NATIVE_APK_SOUNDS[name] && window.AndroidUpdater && typeof window.AndroidUpdater.playSound === "function") {
+try { window.AndroidUpdater.playSound(name); return; } catch (_) {}
+}
+if (wavUrls[name]) {
+try {
+const a = new Audio(wavUrls[name]);
+a.volume = 0.85;
+a.play().catch(() => {});
+} catch (_) {}
+}
+};
 const floors = [];
 const allSlots = [];
 for (let f = 0; f < FloorCount; f++) {
@@ -4112,7 +4827,7 @@ el.textContent = text;
 el.style.display = "flex";
 }
 achTimer = 3.0;
-if (typeof play === "function") play("done");
+if (typeof play === "function") play("achievement");
 }
 function enqueueAchPopupItems(entries) {
 if (!entries || entries.length === 0) return;
@@ -4998,9 +5713,11 @@ if (parts[i].y < -0.05) { parts[i].x = Math.random(); parts[i].y = 1.05; }
 }
 function onNightStart() {
 for (const g of guests) if (g.state === "InRoom") goToBed(g);
+if (typeof inMenu !== "undefined" && !inMenu && typeof play === "function") play("night");
 }
 function onDawn() {
 for (const g of guests) if (g.state === "Sleeping" || g.state === "ToBed") wakeUp(g);
+if (typeof inMenu !== "undefined" && !inMenu && typeof play === "function") play("dawn");
 }
 function goToBed(g) {
 if (!g.room || g.role === "Vampire") return;
@@ -7482,6 +8199,7 @@ g.pawn.isThief = true;
 } else if (g.isVip) {
 g.pawn = makePawn({ x: waitX(), y: floors[0].WalkY }, pick(Skins), "#e6bf59", "#b3246b");
 g.pawn.isVip = true;
+if (typeof play === "function") play("vip");
 } else {
 g.pawn = makeRandomPawn({ x: waitX(), y: floors[0].WalkY });
 }
@@ -7824,7 +8542,7 @@ p.onIsoArrive = () => {
 p.iso = null;
 onGuestInRoom(g);
 };
-play("place");
+play(g.isVip ? "vip" : "place");
 if (g.type === "Needy") {
 reputation += 20;
 floatText(room.X0 + SlotW * 0.5, room.floor.BaseY + FloorH * 0.65, "+20 İtibar (Depremzede)", "#1a8c26");
@@ -7957,7 +8675,7 @@ killerCaughtWeek = 1;
 killersCaught++;
 reputation += 25;
 money += 200;
-play("done");
+play("police");
 floatText(g.pawn.pos.x, g.pawn.pos.y + 135, "🚓 SERİ KATİL YAKALANDI! +200 TL", "#1a8c26");
 log("🚓 MÜTHİŞ DEDEKTİFLİK! Polise ihbar ettiğin " + g.name + " aranan SERİ KATİL çıktı! (+200 TL ödül, +25 İtibar)");
 if (typeof checkAchievements === "function") checkAchievements();
@@ -7965,7 +8683,7 @@ if (typeof checkAchievements === "function") checkAchievements();
 const roleTr = g.role === "Vampire" ? "VAMPİR" : "HIRSIZ";
 reputation += 15;
 money += 50;
-play("done");
+play("police");
 floatText(g.pawn.pos.x, g.pawn.pos.y + 130, "🎯 " + roleTr + " Kovuldu! +15 İtibar", "#1a8c26");
 log("🎯 Bravo! Kovduğun " + g.name + " gizli bir " + roleTr + " çıktı! (+50 TL ödül, +15 İtibar)");
 } else {
@@ -8112,6 +8830,7 @@ reasons.push("spa & hamamdan çok rahatladı");
 }
 const words = ["", "Berbat", "Kötü", "İdare eder", "Güzeldi", "Harika"];
 applyRating(st);
+play(st >= 3 ? "checkout" : "reject");
 const extra = reasons.length > 0 ? " (" + reasons.join(", ") + ")" : "";
 log(g.name + " çıktı: " + st + "/5 " + words[st] + extra);
 const col = st >= 4 ? "#1a8c26" : st === 3 ? "#b3800d" : "#bf2626";
@@ -8468,7 +9187,7 @@ const uvz = logicalToIsoUVZ(g.pawn.pos.x, g.pawn.pos.y, g.pawn);
 const pt = iso(uvz.u, uvz.v, uvz.z);
 floatText(pt.x, -pt.y + 55, "+" + fee + " TL (tenis)", "#1a8c26");
 }
-play("coin");
+play("tennis");
 freeTennisSlot(g);
 g.tennisIdx = keepIdx;
 if (typeof checkAchievements === "function") checkAchievements();
@@ -8716,7 +9435,7 @@ g.spaRelaxed = true;
 if (s && s.floor) {
 floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.58, "+" + fee + " TL (spa)", "#0f766e");
 }
-play("coin");
+play("spa");
 freeSpaSlot(g);
 g._returnSpaSlot = s;
 g.spaInFlow = true;
@@ -8877,7 +9596,7 @@ else g.cafeDay = true;
 if (s && s.floor) {
 floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.58, "+" + earned + " TL (" + (isBar ? "bar" : "kafe") + ")", isBar ? "#b45309" : "#78350f");
 }
-play("coin");
+play("cafe");
 freeCafeSlot(g);
 g._returnCafeSlot = s;
 g.cafeInFlow = true;
@@ -9056,6 +9775,7 @@ p.visible = true;
 p.wander = false;
 p.sleeping = false;
 p.iso = { u: stationIso.u, v: stationIso.v, z: stationIso.z };
+if (cfg.type === "Pool" && typeof play === "function") play("pool");
 _refreshPanelIfFacilityOpen(cfg.type);
 };
 _refreshPanelIfFacilityOpen(cfg.type);
@@ -9167,7 +9887,7 @@ s.maintenance = Math.max(0, s.maintenance - 25);
 sabotaged = true;
 }
 if ((s.items[IKamera] && !sabotaged) || securityLevel >= 2) {
-play("done");
+play("police");
 money += 100;
 reputation += 15;
 const byWho = securityLevel >= 2 ? "Güvenlik Görevlisine (Sv." + securityLevel + ")" : "Güvenlik Kamerasına";
@@ -9298,7 +10018,7 @@ killerCaughtWeek = 1;
 killersCaught++;
 reputation += 25;
 money += 200;
-play("done");
+play("police");
 floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, "🕶️ KORUMA SERİ KATİLİ YAKALADI! +200 TL", "#1a8c26");
 log("🕶️ KAHRAMAN KORUMA! " + victim.name + " odasına sızan Seri Katil " + g.name + " yatağın başında suçüstü yakalandı! (+200 TL ödül, +25 İtibar)");
 if (typeof checkAchievements === "function") checkAchievements();
@@ -9376,7 +10096,7 @@ returnCriminalToRoom(g, s, vSlot);
 return;
 }
 if ((vSlot.items[IKamera] && vSlot.items[IAmpul]) || securityLevel >= 3) {
-play("done");
+play("police");
 const bonusRep = securityLevel >= 3 ? 20 : 15;
 reputation += bonusRep;
 floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, "🧛 Vampir Kaçtı! +" + bonusRep + " İtibar", "#1a8c26");
@@ -9456,7 +10176,7 @@ if (tools >= 1) tools--;
 else if (!pay(FireCost)) return;
 s.onFire = false;
 firesExtinguished++;
-play("done");
+play("extinguish");
 log(s.roomNo + ". odadaki yangın söndürüldü.");
 floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, "Söndü!", "#1a80cc");
 if (typeof checkAchievements === "function") checkAchievements();
@@ -10385,7 +11105,7 @@ refresh(); saveGame();
 function upgradeStorage() {
 if (!hasStorage() || storageLevel >= 3) return;
 if (!pay(StorageUpCost[storageLevel + 1])) return;
-storageLevel++; play("done"); log("📦 Depo binası Seviye " + storageLevel + " oldu (kapasite " + StorageCap[storageLevel] + ")."); refresh(); saveGame();
+storageLevel++; play("upgrade"); log("📦 Depo binası Seviye " + storageLevel + " oldu (kapasite " + StorageCap[storageLevel] + ")."); refresh(); saveGame();
 }
 function getStorageDeliveryPos() {
 const dep = allSlots.find(s => s.type === "Storage" && s.floor && s.floor.idx === 0);
@@ -10407,7 +11127,7 @@ return { stopX: TruckStopX, centerV: 350, crateU: 1280, crateV: 350 };
 }
 function spawnTruck(sh) {
 trucks.push({ x: -2100, y: -102, dir: 1, state: "driving", timer: 0, wheelRot: 0, speed: 380, sh });
-play("bell");
+play("truck_horn");
 log("🚚 Kargo kamyonu Depo binasına yaklaşıyor!");
 }
 function updateDeliveries(dt) {
@@ -10433,7 +11153,7 @@ t.timer -= dt;
 if (t.timer <= 0) {
 for (let k = 0; k < ItemCount; k++) crateItems[k] += t.sh.items[k];
 t.sh = null; t.state = "leaving";
-play("done");
+play("crate");
 floatText(dPos.stopX + 40, SlabH + 140, "📦 Teslimat Depo Önünde! Dokun", "#1a5ccc");
 log("📦 Sipariş kolileri Depo teslimat rampasına bırakıldı. Depoya aktarmak için dokun.");
 saveGame();
@@ -10449,7 +11169,7 @@ const n = sumArr(crateItems);
 if (n === 0) return;
 if (!hasStorage()) { log("Kolileri koyacak bir Depo yok!"); return; }
 for (let k = 0; k < ItemCount; k++) { stock[k] += crateItems[k]; crateItems[k] = 0; }
-play("coin");
+play("crate");
 const dPos = getStorageDeliveryPos();
 floatText(dPos.stopX + 40, SlabH + 140, "+" + n + " eşya Depoya alındı", "#1a8c26");
 log("📦 " + n + " eşya Depo stoklarına yerleştirildi.");
@@ -11169,7 +11889,7 @@ eventDaysLeft = 2;
 vipSpawnedThisEvent = false;
 tennisGuestsThisEvent = 0;
 nextEventDay = 0;
-play("done");
+play("achievement");
 floatText(ElevX + 360, floors[0].WalkY + 180, "🎉 ETKİNLİK: " + EventTitles[activeEvent], "#d97706");
 log("🎉 ETKİNLİK BAŞLADI (" + EventTitles[activeEvent] + " - 2 Gün)! Detaylar için 📰 Gazete'ye bak.");
 }
@@ -11188,6 +11908,7 @@ if (paid) play("coin");
 if ((day - 1) % 7 === 0) {
 prepareWeeklyNewspaper(true);
 spawnPaperboy();
+play("newspaper");
 }
 refresh();
 saveGame();
@@ -14550,8 +15271,8 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 129;
-const APP_VERSION_NAME = "1.10.15";
+const APP_VERSION_CODE = 130;
+const APP_VERSION_NAME = "1.10.16";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
@@ -15228,12 +15949,63 @@ updateThemeButtons();
 const inGameThemePanel = document.getElementById("in-game-theme-panel");
 const hudThemeBtn = document.getElementById("hud-theme-btn");
 const btnCloseThemePanel = document.getElementById("btn-close-theme-panel");
+const inGameAudioPanel = document.getElementById("in-game-audio-panel");
+const hudMusicBtn = document.getElementById("hud-music-btn");
+const btnCloseAudioPanel = document.getElementById("btn-close-audio-panel");
+const btnBgmTheme = document.getElementById("btn-bgm-theme");
+const igBtnSfx = document.getElementById("ig-btn-sfx");
+const igBtnBgm = document.getElementById("ig-btn-bgm");
+function syncAudioUi() {
+const sfxTxt = sfxEnabled ? "🔊 Ses: AÇIK" : "🔇 Ses: KAPALI";
+const bgmTxt = bgmEnabled ? "🎵 Müzik: AÇIK" : "🎵 Müzik: KAPALI";
+if (btnToggleSfx) {
+btnToggleSfx.textContent = sfxTxt;
+btnToggleSfx.classList.toggle("is-muted", !sfxEnabled);
+}
+if (btnToggleBgm) {
+btnToggleBgm.textContent = bgmTxt;
+btnToggleBgm.classList.toggle("is-muted", !bgmEnabled);
+}
+if (igBtnSfx) {
+igBtnSfx.textContent = sfxTxt;
+igBtnSfx.classList.toggle("is-muted", !sfxEnabled);
+}
+if (igBtnBgm) {
+igBtnBgm.textContent = bgmTxt;
+igBtnBgm.classList.toggle("is-muted", !bgmEnabled);
+}
+const meta = (typeof getBgmThemeMeta === "function" && typeof bgmTheme !== "undefined")
+? getBgmThemeMeta(bgmTheme)
+: { id: "auto", icon: "🔄", name: "Otomatik (Gündüz/Gece)" };
+if (btnBgmTheme) {
+btnBgmTheme.textContent = "🎼 Tema: " + meta.icon + " " + meta.name;
+}
+document.querySelectorAll("[data-bgm-theme]").forEach(btn => {
+btn.classList.toggle("is-active", btn.dataset.bgmTheme === meta.id);
+});
+if (hudMusicBtn) {
+hudMusicBtn.textContent = bgmEnabled ? "🎵" : "🔇";
+}
+}
 function toggleInGameThemePanel(force) {
 if (!inGameThemePanel) return;
 const isShown = inGameThemePanel.style.display === "block";
 const next = (force !== undefined) ? !!force : !isShown;
 inGameThemePanel.style.display = next ? "block" : "none";
-if (next) updateThemeButtons();
+if (next) {
+if (inGameAudioPanel) inGameAudioPanel.style.display = "none";
+updateThemeButtons();
+}
+}
+function toggleInGameAudioPanel(force) {
+if (!inGameAudioPanel) return;
+const isShown = inGameAudioPanel.style.display === "block";
+const next = (force !== undefined) ? !!force : !isShown;
+inGameAudioPanel.style.display = next ? "block" : "none";
+if (next) {
+if (inGameThemePanel) inGameThemePanel.style.display = "none";
+syncAudioUi();
+}
 }
 if (hudThemeBtn) {
 hudThemeBtn.onclick = (e) => {
@@ -15242,20 +16014,69 @@ if (typeof play === "function") play("tap");
 toggleInGameThemePanel();
 };
 }
+if (hudMusicBtn) {
+hudMusicBtn.onclick = (e) => {
+e.stopPropagation();
+if (typeof play === "function") play("tap");
+toggleInGameAudioPanel();
+};
+}
 if (btnCloseThemePanel) {
 btnCloseThemePanel.onclick = () => {
 if (typeof play === "function") play("tap");
 toggleInGameThemePanel(false);
 };
 }
+if (btnCloseAudioPanel) {
+btnCloseAudioPanel.onclick = () => {
+if (typeof play === "function") play("tap");
+toggleInGameAudioPanel(false);
+};
+}
+if (btnBgmTheme) {
+btnBgmTheme.onclick = () => {
+if (typeof cycleBgmTheme === "function") cycleBgmTheme();
+syncAudioUi();
+};
+}
+if (igBtnSfx) {
+igBtnSfx.onclick = () => {
+if (typeof setSfxEnabled === "function") setSfxEnabled(!sfxEnabled);
+else sfxEnabled = !sfxEnabled;
+syncAudioUi();
+if (sfxEnabled) play("tap");
+};
+}
+if (igBtnBgm) {
+igBtnBgm.onclick = () => {
+if (typeof setBgmEnabled === "function") setBgmEnabled(!bgmEnabled);
+else bgmEnabled = !bgmEnabled;
+syncAudioUi();
+play("tap");
+};
+}
+document.querySelectorAll("[data-bgm-theme]").forEach(btn => {
+btn.onclick = () => {
+if (typeof setBgmTheme === "function") setBgmTheme(btn.dataset.bgmTheme, true);
+syncAudioUi();
+};
+});
 if (typeof document !== "undefined") {
 document.addEventListener("pointerdown", (e) => {
-if (!inGameThemePanel || inGameThemePanel.style.display !== "block") return;
-if (inGameThemePanel.contains(e.target) || (hudThemeBtn && hudThemeBtn.contains(e.target))) return;
+if (inGameThemePanel && inGameThemePanel.style.display === "block") {
+if (!inGameThemePanel.contains(e.target) && !(hudThemeBtn && hudThemeBtn.contains(e.target))) {
 toggleInGameThemePanel(false);
+}
+}
+if (inGameAudioPanel && inGameAudioPanel.style.display === "block") {
+if (!inGameAudioPanel.contains(e.target) && !(hudMusicBtn && hudMusicBtn.contains(e.target))) {
+toggleInGameAudioPanel(false);
+}
+}
 });
 }
 updateThemeButtons();
+syncAudioUi();
 function setStartMenuActive(active) {
 inMenu = !!active;
 if (typeof document !== "undefined" && document.body) {
@@ -15374,15 +16195,15 @@ showWeeklyNewspaper(false);
 }, 100);
 }
 btnToggleSfx.onclick = () => {
-sfxEnabled = !sfxEnabled;
-btnToggleSfx.textContent = sfxEnabled ? "🔊 Ses: AÇIK" : "🔇 Ses: KAPALI";
-btnToggleSfx.classList.toggle("is-muted", !sfxEnabled);
+if (typeof setSfxEnabled === "function") setSfxEnabled(!sfxEnabled);
+else sfxEnabled = !sfxEnabled;
+if (typeof syncAudioUi === "function") syncAudioUi();
 if (sfxEnabled) play("tap");
 };
 btnToggleBgm.onclick = () => {
-bgmEnabled = !bgmEnabled;
-btnToggleBgm.textContent = bgmEnabled ? "🎵 Müzik: AÇIK" : "🎵 Müzik: KAPALI";
-btnToggleBgm.classList.toggle("is-muted", !bgmEnabled);
+if (typeof setBgmEnabled === "function") setBgmEnabled(!bgmEnabled);
+else bgmEnabled = !bgmEnabled;
+if (typeof syncAudioUi === "function") syncAudioUi();
 play("tap");
 };
 btnHowTo.onclick = () => {
