@@ -1,11 +1,11 @@
 {
-  "versionCode": 126,
-  "versionName": "1.10.12",
+  "versionCode": 127,
+  "versionName": "1.10.13",
   "apkVersionCode": 123,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
-  "notes": "Koridor kapıları, izometrik kapı tabelaları ve resepsiyon geçiş kemeri düzeltildi",
-  "sha256": "18eeb4d202b3032e3cfbb25f9a1b6e75e0efb65f56df873035304c60b70b022c"
+  "notes": "Kapı/kemer üstü dikey kesikler ve çıkıntılı beyaz pervaz kaldırıldı, Resepsiyon etiketi temizlendi",
+  "sha256": "e27433c78ede1a3ea1a6deb4df74df29b8635fe7a67dedcc86eb7451035f2a64"
 }
