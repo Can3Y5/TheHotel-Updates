@@ -14532,17 +14532,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 118;
-const APP_VERSION_NAME = "1.10.4";
+const APP_VERSION_CODE = 119;
+const APP_VERSION_NAME = "1.10.5";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.5",
+title: "Trafik, sokak lambaları ve yaya derinlik sıralaması (Paket B)",
+latest: true,
+notes: "• 🚗 Trafik & Sokak Katmanı Birleştirildi: Arabalar, kargo kamyonları, yakın/uzak kaldırım sokak lambaları, yaya geçidi ve karşı kaldırım yayaları, köpek gezdiren kişi, teslimat kolileri ve kuzey/güney otoyol tünelleri tek bir 2B topolojik Z-sıralamasında birleştirildi.\n• 🚦 Doğru Örtüşme: Kamyonlar artık ön şeritteki arabaların üstüne binmiyor, arabalar karşı kaldırımdaki yayaların veya ön sokak lambalarının üzerinden geçmiyor ve araçlar tünel ağızlarında yumuşak geçişle belirip kayboluyor.\n• 💬 Balon Sıralaması: Müşteri konuşma ve 'Süre doldu!' balonları ekran derinliğine göre arkadan öne sıralanarak üst üste binişlerde doğru öncelikte çiziliyor."
+},
+{
 ver: "v1.10.4",
 title: "Kapsamlı çizim önceliği (Z-order) düzeltmesi",
-latest: true,
+latest: false,
 notes: "• 🎨 İzometrik Derinlik Düzeltmeleri (Paket A): Oda kesit duvarları, kolonlar ve balkon korkulukları artık iç mobilyalar ve eşyalardan sonra doğru ön-arka sırasıyla çiziliyor; dolap-yatak-banyo arasındaki çoklu hücre sıralama hataları tam 2B topolojik sıralamayla giderildi.\n• 🏨 Yapı & Dış Mekân Katmanları: Bina gölgeleri ağaç, çeşme, kamelya ve Tenis Kulübü'nü ezmeden zemine düşüyor; Asansör kabini ve halatları çerçeve içinde, Kafe barmeni ve müşterileri tezgâhla doğru katmanda, Depo/Yatakhanede iç eşyalar duvarların önünde görünüyor.\n• 🌳 Park & Çevre: Gölet, ördekler, büfe satıcısı, otobüs durağı bankı ve Tenis Kulübü inşaat/harabe şeritleri derinlik sırasına alındı."
 },
 {
@@ -16132,6 +16138,47 @@ camCenter = { x: p.x, y: -p.y - 30 };
 applyCam();
 }
 function zoomBy(f) { cancelCameraGlide(); zoom *= f; applyCam(); }
+function sortIsoBoxesTopo(items, getBoxFn, cmpFn) {
+const n = items.length;
+if (n <= 1) return items.slice();
+const boxes = items.map(getBoxFn);
+const inDeg = new Array(n).fill(0);
+const adj = Array.from({ length: n }, () => []);
+for (let i = 0; i < n; i++) {
+const a = boxes[i];
+for (let j = 0; j < n; j++) {
+if (i === j) continue;
+const b = boxes[j];
+if ((a.u1 <= b.u0 && a.v0 < b.v1 && b.v0 < a.v1) || (a.v1 <= b.v0 && a.u0 < b.u1 && b.u0 < a.u1)) {
+adj[i].push(j);
+inDeg[j]++;
+}
+}
+}
+const drawn = new Array(n).fill(false);
+const sorted = [];
+const ready = [];
+for (let i = 0; i < n; i++) {
+if (inDeg[i] === 0) ready.push(i);
+}
+while (ready.length > 0) {
+ready.sort((i, j) => cmpFn(items[i], items[j]));
+const cur = ready.shift();
+drawn[cur] = true;
+sorted.push(items[cur]);
+for (const nxt of adj[cur]) {
+inDeg[nxt]--;
+if (inDeg[nxt] === 0) ready.push(nxt);
+}
+}
+if (sorted.length < n) {
+const rem = [];
+for (let i = 0; i < n; i++) if (!drawn[i]) rem.push(items[i]);
+rem.sort(cmpFn);
+sorted.push(...rem);
+}
+return sorted;
+}
 const ptrs = new Map();
 let lastPinch = -1, downPos = null, dragged = false;
 let _osTouchCount = 0;
@@ -20065,7 +20112,7 @@ gridFlags += (s0 && !s0.parcelBuilt && s0.type === "Empty") ? "1" : "0";
 }
 }
 const streetGlow = decorGlow;
-drawCachedLayer("street", `${si}|${isNight}|${streetGlow}|${gridFlags}|${recSlotForPath.idx}`, () => {
+drawCachedLayer("street", `${si}|${gridFlags}|${recSlotForPath.idx}`, () => {
 for (let gu = 0; gu < 6; gu++) {
 const vMin = (gu === 5) ? -1 : 0;
 const vMax = (gu === 5) ? 6 : 5;
@@ -20137,11 +20184,6 @@ if (si === 3) {
 isoQuad(oppSwU1 - 6, -800, oppSwU1, 2000, 0.3, "rgba(245,250,255,0.85)", null, 0);
 }
 isoQuad(oppSwU0 - 4, -800, oppSwU0, 2000, -0.5, "#6b7280", OUTLINE_COL, 1.2);
-for (const lv of STREET_LAMP_VS_NEAR) {
-if (typeof drawVictorianStreetLamp === "function" && (!hasVisSt || isIsoBoxVisible(swU1 - 85, lv - 85, swU1 + 70, lv + 85, 0, 80, 90, cw, ch))) {
-drawVictorianStreetLamp(swU1 - 8, lv, 0, isNight, streetGlow);
-}
-}
 for (const pv of WORLD_GARDEN_PLANTER_VS) {
 if (typeof drawFlowerPlanterBox === "function" && (!hasVisSt || isIsoBoxVisible(swU0 - 50, pv - 40, swU0, pv + 40, 0, 30, 80, cw, ch))) {
 drawFlowerPlanterBox(swU0 - 24, pv, 0, 46, 14);
@@ -20149,11 +20191,6 @@ drawFlowerPlanterBox(swU0 - 24, pv, 0, 46, 14);
 }
 if (!hasVisSt || isIsoBoxVisible(recBox.u1 - 10, recCenterV - 60, swU0 + 10, recCenterV + 60, 0, 10, 80, cw, ch)) {
 drawEntranceStonePath(recBox.u1, swU0, recCenterV - 50, recCenterV + 50);
-}
-for (const lv of STREET_LAMP_VS_FAR) {
-if (typeof drawVictorianStreetLamp === "function" && (!hasVisSt || isIsoBoxVisible(oppSwU0 - 70, lv - 85, oppSwU0 + 85, lv + 85, 0, 80, 90, cw, ch))) {
-drawVictorianStreetLamp(oppSwU0 + 8, lv, 0, isNight, streetGlow);
-}
 }
 });
 for (let i = 0; i < WORLD_PALM_SPOTS.length; i++) {
@@ -20228,49 +20265,52 @@ addHitPoly([
 ], () => cleanDirt(d));
 }
 const isVisit = (typeof window !== "undefined" && !!window.visitMode);
-if (!isVisit) {
-drawIsoCrates();
-if (unreadNewspaper) {
-drawIsoNewspaper();
+const interiorPawns = [];
+const streetItems = [];
+const halfCw = cw * 0.5, halfCh = ch * 0.5;
+const hasVisExt = typeof isIsoBoxVisible === "function";
+const pushPawnMapped = (mp) => {
+if (!mp || !mp.uvz || mp.uvz.hidden) return;
+if (mp.uvz.u < 1255) {
+interiorPawns.push(mp);
+return;
 }
+const sx = halfCw + (mp.pt.x - camCenter.x) * zoom;
+const sy = halfCh + (mp.pt.y + camCenter.y) * zoom;
+if (sx < -90 || sx > cw + 90 || sy < -60 || sy > ch + 150) return;
+const u = mp.uvz.u, v = mp.uvz.v;
+streetItems.push({
+u0: u - 6, u1: u + 6, v0: v - 6, v1: v + 6,
+depth: (u + v) * 0.5,
+fn: () => drawIsoPawn(mp.p, mp.pt, mp.uvz)
+});
+};
+if (!isVisit) {
+if (unreadNewspaper) drawIsoNewspaper();
 if (typeof drawLiveCounterStaff === "function") drawLiveCounterStaff();
-const mappedPawns = [];
+const crateCnt = sumArr(crateItems);
+if (crateCnt > 0) {
+const dPos = (typeof getStorageDeliveryPos === "function") ? getStorageDeliveryPos() : { crateU: 1280, crateV: 350 };
+const cu = dPos.crateU, cv0 = dPos.crateV - 30;
+const showCnt = Math.min(4, crateCnt);
+streetItems.push({
+u0: cu - 18, u1: cu + 12, v0: cv0, v1: cv0 + (showCnt - 1) * 26 + 22,
+depth: (cu - 3 + cv0 + showCnt * 13) * 0.5,
+fn: drawIsoCrates
+});
+}
 for (let i = 0; i < pawns.length; i++) {
 const p = pawns[i];
 if (!p || p.dead || !p.visible) continue;
 const uvz = logicalToIsoUVZ(p.pos.x, p.pos.y, p);
-if (uvz.hidden) continue;
-mappedPawns.push({ p, uvz, pt: iso(uvz.u, uvz.v, uvz.z) });
+if (!uvz || uvz.hidden) continue;
+pushPawnMapped({ p, uvz, pt: iso(uvz.u, uvz.v, uvz.z) });
 }
 if (typeof inMenu !== "undefined" && inMenu && typeof getMenuAmbientMappedPawns === "function") {
 const amb = getMenuAmbientMappedPawns();
-for (let i = 0; i < amb.length; i++) mappedPawns.push(amb[i]);
+for (let i = 0; i < amb.length; i++) pushPawnMapped(amb[i]);
 }
-if (typeof getMascotMappedPawn === "function") {
-const mc = getMascotMappedPawn();
-if (mc) mappedPawns.push(mc);
-}
-if (typeof getAmbientDogWalkerMappedPawns === "function") {
-const dw = getAmbientDogWalkerMappedPawns();
-for (let i = 0; i < dw.length; i++) mappedPawns.push(dw[i]);
-}
-mappedPawns.sort((a, b) => a.pt.y - b.pt.y);
-const halfCw = cw * 0.5, halfCh = ch * 0.5;
-for (let i = 0; i < mappedPawns.length; i++) {
-const mp = mappedPawns[i];
-const sx = halfCw + (mp.pt.x - camCenter.x) * zoom;
-const sy = halfCh + (mp.pt.y + camCenter.y) * zoom;
-if (sx < -90 || sx > cw + 90 || sy < -60 || sy > ch + 150) continue;
-drawIsoPawn(mp.p, mp.pt, mp.uvz);
-}
-if (typeof drawLiveCounterLabels === "function") drawLiveCounterLabels();
-drawLiveTennisBall();
-if (typeof drawLiveSpaSteam === "function") drawLiveSpaSteam();
-if (typeof drawLiveCafeSteam === "function") drawLiveCafeSteam();
-for (const car of cars) drawIsoCar(car);
-for (const t of trucks) drawIsoTruck(t);
 } else {
-const visitAnimalPawns = [];
 if (viewFloor === 0 && typeof cookLevel !== "undefined" && cookLevel > 0) {
 const visitKitchenSlot = (typeof floors !== "undefined" && floors[0])
 ? floors[0].slots.find(sl => sl && sl.type === "Kitchen")
@@ -20278,25 +20318,101 @@ const visitKitchenSlot = (typeof floors !== "undefined" && floors[0])
 if (visitKitchenSlot) {
 const kb = slotIsoBox(0, visitKitchenSlot.idx);
 const uvzCook = { u: kb.u0 + 75, v: kb.v0 + 95, z: kb.z0 + 4, inPool: false };
-visitAnimalPawns.push({
+pushPawnMapped({
 p: { isCook: true, skin: "#fcd9b8", hair: "#3a281f", shirt: "#f8fafc", mood: "happy", facing: 1, scale: 1, animT: 0, moving: false },
 uvz: uvzCook,
 pt: iso(uvzCook.u, uvzCook.v, uvzCook.z)
 });
 }
 }
+}
 if (typeof getMascotMappedPawn === "function") {
 const mc = getMascotMappedPawn();
-if (mc) visitAnimalPawns.push(mc);
+if (mc) pushPawnMapped(mc);
 }
 if (typeof getAmbientDogWalkerMappedPawns === "function") {
 const dw = getAmbientDogWalkerMappedPawns();
-for (let i = 0; i < dw.length; i++) visitAnimalPawns.push(dw[i]);
+for (let i = 0; i < dw.length; i++) pushPawnMapped(dw[i]);
 }
-visitAnimalPawns.sort((a, b) => a.pt.y - b.pt.y);
-for (const mp of visitAnimalPawns) {
+interiorPawns.sort((a, b) => a.pt.y - b.pt.y);
+for (let i = 0; i < interiorPawns.length; i++) {
+const mp = interiorPawns[i];
+const sx = halfCw + (mp.pt.x - camCenter.x) * zoom;
+const sy = halfCh + (mp.pt.y + camCenter.y) * zoom;
+if (sx < -90 || sx > cw + 90 || sy < -60 || sy > ch + 150) continue;
 drawIsoPawn(mp.p, mp.pt, mp.uvz);
 }
+if (!isVisit) {
+if (typeof drawLiveCounterLabels === "function") drawLiveCounterLabels();
+drawLiveTennisBall();
+if (typeof drawLiveSpaSteam === "function") drawLiveSpaSteam();
+if (typeof drawLiveCafeSteam === "function") drawLiveCafeSteam();
+}
+if (typeof drawVictorianStreetLamp === "function") {
+const uNear = swU1 - 8;
+for (const lv of STREET_LAMP_VS_NEAR) {
+if (!hasVisExt || isIsoBoxVisible(swU1 - 85, lv - 85, swU1 + 70, lv + 85, 0, 80, 90, cw, ch)) {
+streetItems.push({
+u0: uNear - 6, u1: uNear + 6, v0: lv - 6, v1: lv + 6,
+depth: (uNear + lv) * 0.5,
+fn: () => drawVictorianStreetLamp(uNear, lv, 0, isNight, streetGlow)
+});
+}
+}
+const uFar = oppSwU0 + 8;
+for (const lv of STREET_LAMP_VS_FAR) {
+if (!hasVisExt || isIsoBoxVisible(oppSwU0 - 70, lv - 85, oppSwU0 + 85, lv + 85, 0, 80, 90, cw, ch)) {
+streetItems.push({
+u0: uFar - 6, u1: uFar + 6, v0: lv - 6, v1: lv + 6,
+depth: (uFar + lv) * 0.5,
+fn: () => drawVictorianStreetLamp(uFar, lv, 0, isNight, streetGlow)
+});
+}
+}
+}
+if (!isVisit) {
+for (const car of cars) {
+const pos = (typeof getIsoCarPos === "function") ? getIsoCarPos(car) : { u: car.dir === 1 ? 1395 : 1485, v: -1150 + ((car.x + 2100) / Math.max(1, TotalW + 4200)) * 3400 };
+if (pos.v <= roadV0 + 5 || pos.v >= roadV1 - 10) continue;
+if (hasVisExt && !isIsoBoxVisible(pos.u - 25, pos.v - 45, pos.u + 25, pos.v + 45, 0, 36, 45, cw, ch)) continue;
+streetItems.push({
+u0: pos.u - 22, u1: pos.u + 22, v0: pos.v - 42, v1: pos.v + 42,
+depth: (pos.u + pos.v) * 0.5,
+fn: () => drawIsoCar(car)
+});
+}
+for (const tr of trucks) {
+const pos = (typeof getIsoTruckPos === "function") ? getIsoTruckPos(tr) : { u: 1390, v: -1150 + ((tr.x + 2100) / Math.max(1, TotalW + 4200)) * 3400 };
+if (pos.v <= roadV0 + 5 || pos.v >= roadV1 - 30) continue;
+if (hasVisExt && !isIsoBoxVisible(pos.u - 30, pos.v - 70, pos.u + 30, pos.v + 75, 0, 50, 55, cw, ch)) continue;
+streetItems.push({
+u0: pos.u - 28, u1: pos.u + 28, v0: pos.v - 65, v1: pos.v + 70,
+depth: (pos.u + pos.v) * 0.5,
+fn: () => drawIsoTruck(tr)
+});
+}
+}
+if (typeof drawHighwayTunnelPortal === "function") {
+if (!hasVisExt || isIsoBoxVisible(1240, roadV0 - 60, 1640, roadV0 + 60, 0, 155, 110, cw, ch)) {
+streetItems.push({
+u0: 1310, u1: 1570, v0: roadV0 - 45, v1: roadV0 + 35,
+depth: (1310 + roadV0) * 0.5,
+fn: () => drawHighwayTunnelPortal(1440, roadV0, true, si)
+});
+}
+if (!hasVisExt || isIsoBoxVisible(1240, roadV1 - 60, 1640, roadV1 + 60, 0, 155, 110, cw, ch)) {
+streetItems.push({
+u0: 1310, u1: 1570, v0: roadV1 - 15, v1: roadV1 + 45,
+depth: (1650 + roadV1) * 0.5,
+fn: () => drawHighwayTunnelPortal(1440, roadV1, false, si)
+});
+}
+}
+const sortedStreetItems = (typeof sortIsoBoxesTopo === "function")
+? sortIsoBoxesTopo(streetItems, (x) => x, (a, b) => a.depth - b.depth)
+: streetItems.slice().sort((a, b) => a.depth - b.depth);
+for (let i = 0; i < sortedStreetItems.length; i++) {
+sortedStreetItems[i].fn();
 }
 const oppRecSlot = allSlots.find(s => s.type === "Reception" && s.floor.idx === 0) || floors[0].slots[32];
 const oppRecBox = slotIsoBox(0, oppRecSlot.idx);
@@ -20357,23 +20473,25 @@ if (typeof drawAmbientParkDucks === "function") {
 drawAmbientParkDucks(si);
 }
 }
-if (typeof drawHighwayTunnelPortal === "function") {
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(1240, roadV0 - 60, 1640, roadV0 + 60, 0, 155, 110, cw, ch)) {
-drawHighwayTunnelPortal(1440, roadV0, true, si);
-}
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(1240, roadV1 - 60, 1640, roadV1 + 60, 0, 155, 110, cw, ch)) {
-drawHighwayTunnelPortal(1440, roadV1, false, si);
-}
-}
+const guestBubbles = [];
 for (const g of guests) {
 if (!g.pawn || g.pawn.dead) continue;
 const uvz = logicalToIsoUVZ(g.pawn.pos.x, g.pawn.pos.y, g.pawn);
 if (!uvz || uvz.hidden) continue;
 if (g.expired) {
-const poly = isoLabel("⏰ Süre doldu!\nTıkla: Gönder", uvz.u, uvz.v, uvz.z + 78, 12.5, "#3a281f", "#ffe875", 9, 5, false);
-addHitPoly(poly, () => sendOff(g));
-} else if (g.hasBubble && g.state !== 'Sleeping') {
-isoLabel((g.bubbleLines || []).join("\n"), uvz.u, uvz.v, uvz.z + 72, 11.5, "#3a281f", "#ffffff", 7, 4, false);
+guestBubbles.push({ g, uvz, zOff: 78, y: iso(uvz.u, uvz.v, uvz.z + 78).y, isExpired: true });
+} else if (g.hasBubble && g.state !== "Sleeping") {
+guestBubbles.push({ g, uvz, zOff: 72, y: iso(uvz.u, uvz.v, uvz.z + 72).y, isExpired: false });
+}
+}
+guestBubbles.sort((a, b) => a.y - b.y);
+for (let i = 0; i < guestBubbles.length; i++) {
+const b = guestBubbles[i];
+if (b.isExpired) {
+const poly = isoLabel("⏰ Süre doldu!\nTıkla: Gönder", b.uvz.u, b.uvz.v, b.uvz.z + b.zOff, 12.5, "#3a281f", "#ffe875", 9, 5, false);
+addHitPoly(poly, () => sendOff(b.g));
+} else {
+isoLabel((b.g.bubbleLines || []).join("\n"), b.uvz.u, b.uvz.v, b.uvz.z + b.zOff, 11.5, "#3a281f", "#ffffff", 7, 4, false);
 }
 }
 for (const f of floaties) {
@@ -24374,44 +24492,13 @@ if (s.items[IBebek] && layout[IBebek]) pushFurn(IBebek, layout[IBebek], 6, z0 + 
 if (s.items[ITv] && layout[ITv]) pushFurn(ITv, layout[ITv], 8, z0 + 2, z0 + 46, (e) => drawFurnTv(e.p, u0, v0, z0, cellU, cellV));
 if (s.items[IBuz] && layout[IBuz]) pushFurn(IBuz, layout[IBuz], 8, z0 + 2, z0 + 44, (e) => drawFurnBuzdolabi(e.p, u0, v0, z0, cellU, cellV));
 const cmpItem = (a, b) => (a.depth !== b.depth) ? (a.depth - b.depth) : (a.key - b.key);
-const n = itemsToDraw.length;
-const inDeg = new Array(n).fill(0);
-const adj = Array.from({ length: n }, () => []);
-for (let i = 0; i < n; i++) {
-const a = itemsToDraw[i];
-const aU0 = a.p.ru, aU1 = a.p.ru + a.sp.du, aV0 = a.p.rv, aV1 = a.p.rv + a.sp.dv;
-for (let j = 0; j < n; j++) {
-if (i === j) continue;
-const b = itemsToDraw[j];
-const bU0 = b.p.ru, bU1 = b.p.ru + b.sp.du, bV0 = b.p.rv, bV1 = b.p.rv + b.sp.dv;
-if ((aU1 <= bU0 && aV0 < bV1 && bV0 < aV1) || (aV1 <= bV0 && aU0 < bU1 && bU0 < aU1)) {
-adj[i].push(j);
-inDeg[j]++;
-}
-}
-}
-const drawn = new Array(n).fill(false);
-const sortedItems = [];
-const ready = [];
-for (let i = 0; i < n; i++) {
-if (inDeg[i] === 0) ready.push(i);
-}
-while (ready.length > 0) {
-ready.sort((i, j) => cmpItem(itemsToDraw[i], itemsToDraw[j]));
-const cur = ready.shift();
-drawn[cur] = true;
-sortedItems.push(itemsToDraw[cur]);
-for (const nxt of adj[cur]) {
-inDeg[nxt]--;
-if (inDeg[nxt] === 0) ready.push(nxt);
-}
-}
-if (sortedItems.length < n) {
-const rem = [];
-for (let i = 0; i < n; i++) if (!drawn[i]) rem.push(itemsToDraw[i]);
-rem.sort(cmpItem);
-sortedItems.push(...rem);
-}
+const sortedItems = (typeof sortIsoBoxesTopo === "function")
+? sortIsoBoxesTopo(
+itemsToDraw,
+(a) => ({ u0: a.p.ru, u1: a.p.ru + a.sp.du, v0: a.p.rv, v1: a.p.rv + a.sp.dv }),
+cmpItem
+)
+: itemsToDraw.slice().sort(cmpItem);
 for (const entry of sortedItems) {
 entry.drawFn(entry);
 if (canPick3DFloor) {
@@ -24994,19 +25081,43 @@ isoBox(u - 18, v + i * 26, u + 12, v + 22 + i * 26, 0, 20, "#e0ad63", "#c98f42",
 const poly = isoLabel("📦 " + n + " Koli\n(Dokun Al!)", u - 8, v + 32, 46, 12, "#3a281f", "#ffe875", 7, 3.5, false);
 addHitPoly(poly, () => collectCrate());
 }
-function drawIsoCar(car) {
-const t = (car.x + 2100) / Math.max(1, TotalW + 4200);
-const v = -1150 + t * 3400;
+function getIsoCarPos(car) {
+const prog = (car.x + 2100) / Math.max(1, TotalW + 4200);
+const v = -1150 + prog * 3400;
 const u = car.dir === 1 ? 1395 : 1485;
+return { u, v };
+}
+function drawIsoCar(car) {
+const { u, v } = getIsoCarPos(car);
+const alphaN = clamp((v + 1145) / 40, 0, 1);
+const alphaS = clamp((2240 - v) / 38, 0, 1);
+const alpha = Math.min(alphaN, alphaS);
+if (alpha <= 0.01) return;
+if (alpha < 0.999) {
+ctx.save();
+ctx.globalAlpha *= alpha;
+}
 isoBox(u - 22, v - 42, u + 22, v + 42, 0, 20, car.col, car.col, car.col, OUTLINE_COL, 2);
 isoBox(u - 18, v - 22, u + 18, v + 22, 20, 34, "#d9f0ff", "#b3ddf5", "#99cce8", OUTLINE_COL, 1.8);
+if (alpha < 0.999) ctx.restore();
+}
+function getIsoTruckPos(t) {
+const prog = (t.x + 2100) / Math.max(1, TotalW + 4200);
+return { u: 1390, v: -1150 + prog * 3400 };
 }
 function drawIsoTruck(t) {
-const prog = (t.x + 2100) / Math.max(1, TotalW + 4200);
-const v = -1150 + prog * 3400;
-const u = 1390;
+const { u, v } = getIsoTruckPos(t);
+const alphaN = clamp((v + 1145) / 40, 0, 1);
+const alphaS = clamp((2220 - v) / 38, 0, 1);
+const alpha = Math.min(alphaN, alphaS);
+if (alpha <= 0.01) return;
+if (alpha < 0.999) {
+ctx.save();
+ctx.globalAlpha *= alpha;
+}
 isoBox(u - 28, v - 65, u + 28, v + 35, 0, 48, "#ffffff", "#e6edf5", "#cfdbe8", OUTLINE_COL, 2.2);
 isoBox(u - 26, v + 35, u + 26, v + 70, 0, 36, "#2b6ed9", "#2258b0", "#194387", OUTLINE_COL, 2.2);
+if (alpha < 0.999) ctx.restore();
 }
 function updateCarsAndBirds(dt) {
 carTimer -= dt;
