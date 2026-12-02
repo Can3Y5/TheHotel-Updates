@@ -14540,17 +14540,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 123;
-const APP_VERSION_NAME = "1.10.9";
+const APP_VERSION_CODE = 124;
+const APP_VERSION_NAME = "1.10.10";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.10",
+title: "3B izometrik koridor saksı bitkisi",
+latest: true,
+notes: "• 🪴 İzometrik Saksı Yenilemesi: Koridor, resepsiyon ve terastaki düz 2B saksı görselleri; pirinç şeritli 3B izometrik seramik saksı, zemin gölgesi ve katmanlı botanik yapraklarla oyunun sanat stiline tam uyumlu hale getirildi."
+},
+{
 ver: "v1.10.9",
 title: "Android 11+ açılışta tam ekran çökme düzeltmesi",
-latest: true,
+latest: false,
 notes: "• 🛠️ Android 11+ (Xiaomi/HyperOS dahil) Açılış Düzeltmesi: Bazı cihazlarda uygulama açılır açılmaz kapanmaya neden olan tam ekran WindowInsetsController zamanlama hatası giderildi ve açılış hata koruması eklendi."
 },
 {
@@ -18395,18 +18401,62 @@ ctx.restore();
 }
 }
 function drawPottedPlant(u, v, z, scale = 1.0) {
+const s = Math.max(0.5, scale || 1.0);
 const p = iso(u, v, z);
 ctx.save();
-ctx.translate(p.x, p.y);
-ctx.scale(scale, scale);
-ctx.fillStyle = "#b5693d"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.8;
+ctx.fillStyle = "rgba(18, 24, 16, 0.22)";
 ctx.beginPath();
-ctx.moveTo(-8, 0); ctx.lineTo(-11, -14); ctx.lineTo(11, -14); ctx.lineTo(8, 0);
-ctx.closePath(); ctx.fill(); ctx.stroke();
-for (const lf of [{ x: -7, y: -21, r: 8, c: "#439e2d" }, { x: 7, y: -21, r: 8, c: "#439e2d" }, { x: 0, y: -26, r: 9.5, c: "#5ec441" }]) {
-ctx.beginPath(); ctx.arc(lf.x, lf.y, lf.r, 0, Math.PI * 2);
-ctx.fillStyle = lf.c; ctx.fill(); ctx.stroke();
+ctx.ellipse(p.x + 1.5 * s, p.y + 1.0 * s, 12 * s, 6 * s, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+isoBox(u - 6.5 * s, v - 6.5 * s, u + 6.5 * s, v + 6.5 * s, z, z + 2.8 * s, "#8f4b26", "#743a1a", "#582a11", OUTLINE_COL, 1.3);
+isoBox(u - 7.5 * s, v - 7.5 * s, u + 7.5 * s, v + 7.5 * s, z + 2.8 * s, z + 12.2 * s, "#cc7a49", "#b26235", "#8c4923", OUTLINE_COL, 1.4);
+isoBox(u - 7.8 * s, v - 7.8 * s, u + 7.8 * s, v + 7.8 * s, z + 9.0 * s, z + 10.5 * s, "#efd06a", "#cfa333", "#a37b1d", null, 0);
+isoBox(u - 8.7 * s, v - 8.7 * s, u + 8.7 * s, v + 8.7 * s, z + 12.2 * s, z + 15.5 * s, "#dc8b59", "#bf6e3e", "#965128", OUTLINE_COL, 1.4);
+isoQuad(u - 6.7 * s, v - 6.7 * s, u + 6.7 * s, v + 6.7 * s, z + 15.6 * s, "#4b311d", "#2e1d10", 0.9);
+const topP = iso(u, v, z + 15.6 * s);
+ctx.save();
+ctx.translate(topP.x, topP.y);
+ctx.scale(s, s);
+ctx.strokeStyle = "#5c3a1e";
+ctx.lineWidth = 2.0;
+ctx.lineCap = "round";
+for (const st of [[-2.5, -1, -4, -9], [2.5, -1, 4, -9], [0, 0, 0, -11]]) {
+ctx.beginPath();
+ctx.moveTo(st[0], st[1]);
+ctx.lineTo(st[2], st[3]);
+ctx.stroke();
 }
+const drawLeaf = (ox, oy, tipX, tipY, ctrlX, ctrlY, w, fillCol) => {
+const dx = tipX - ox, dy = tipY - oy;
+const len = Math.hypot(dx, dy) || 1;
+const nx = -dy / len * w, ny = dx / len * w;
+ctx.beginPath();
+ctx.moveTo(ox, oy);
+ctx.quadraticCurveTo(ctrlX + nx, ctrlY + ny, tipX, tipY);
+ctx.quadraticCurveTo(ctrlX - nx, ctrlY - ny, ox, oy);
+ctx.closePath();
+ctx.fillStyle = fillCol;
+ctx.fill();
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.5;
+ctx.stroke();
+ctx.strokeStyle = "rgba(255, 255, 255, 0.26)";
+ctx.lineWidth = 1.0;
+ctx.beginPath();
+ctx.moveTo(ox + dx * 0.12, oy + dy * 0.12);
+ctx.quadraticCurveTo(ctrlX, ctrlY, ox + dx * 0.85, oy + dy * 0.85);
+ctx.stroke();
+};
+drawLeaf(-1, -6, -13, -17, -9, -15, 3.6, "#246b1e");
+drawLeaf(1, -6, 13, -17, 9, -15, 3.6, "#2e7d24");
+drawLeaf(0, -8, 0, -25, -2, -18, 4.0, "#2e7d24");
+drawLeaf(-2, -4, -17, -10, -11, -11, 3.8, "#3d992b");
+drawLeaf(2, -4, 17, -10, 11, -11, 3.8, "#49ad34");
+drawLeaf(-1, -7, -9, -23, -7, -17, 3.6, "#49ad34");
+drawLeaf(1, -7, 9, -22, 7, -17, 3.6, "#61c742");
+drawLeaf(0, -5, 1, -26, 2.5, -17, 3.8, "#7adb59");
+drawLeaf(0, -3, -8, -13, -5, -11, 3.2, "#61c742");
 ctx.restore();
 }
 function drawMiniChibi(u, v, z, skin = "#fcd9b8", hair = "#59331a", shirt = "#4d8cd9", scale = 0.78, facing = 1, hatCol = null, idle = null) {
