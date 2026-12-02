@@ -14532,17 +14532,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 120;
-const APP_VERSION_NAME = "1.10.6";
+const APP_VERSION_CODE = 121;
+const APP_VERSION_NAME = "1.10.7";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.7",
+title: "Güncelleme SHA-256 doğrulama & HTTPS güvenliği",
+latest: true,
+notes: "• 🔒 SHA-256 Bütünlük Kontrolü: Güncelleme bildirimi (version.json) artık paketin SHA-256 özetini içerir; hem uygulama içi güncelleyici hem Android katmanı indirme sonrasında özeti ve </html> bütünlüğünü doğrulayıp atomik dosya yazımı yaparak yarım/bozuk dosya kaynaklı kilitlenmeleri önler.\n• 🛡️ HTTPS Zorunluluğu: Android manifestte şifresiz HTTP trafiği (usesCleartextTraffic) kapatıldı.\n• 📦 APK Boyutu Optimizasyonu: Android başlatıcı ikonları hedef yoğunluklara (48–192 px) ölçeklenerek APK boyutu ~900 KB bandına indirildi."
+},
+{
 ver: "v1.10.6",
 title: "Parsel içi karakter ve kesit duvarı derinlik sıralaması (Paket C)",
-latest: true,
+latest: false,
 notes: "• 🚶 Oda & Tesis İçi Derinlik Bölünmesi: Odalar, Tuvalet, Spor Salonu, Spa, Kafe, Resepsiyon, Koridor, Mutfak, Depo ve Lojman içinde yürüyen/uyuyan karakterler artık iç eşya ve mobilyalarla 2B topolojik Z-sırasına giriyor ve ön/sağ kesit duvarlarının arkasında kalıyor.\n• 🛗 Asansör Kabini: Asansöre binen karakterler artık asansör çatısının üzerine çıkmak yerine cam kabin içine çiziliyor.\n• 🏖️ Havuz, Park & Çatı Terası: Şemsiye, salıncak, kaydırak ve şezlong arkasından geçen misafir/çocuklar ilgili objelerin arkasında doğru katmanda görünüyor."
 },
 {
@@ -15509,6 +15515,19 @@ if (!inMenu) floatText(camCenter.x, camCenter.y, "Sürüm güncel (v" + curName 
 }
 }
 }
+async function computeSha256Hex(text) {
+if (typeof crypto === "undefined" || !crypto.subtle || typeof TextEncoder === "undefined") {
+return null;
+}
+const bytes = new TextEncoder().encode(text);
+const digest = await crypto.subtle.digest("SHA-256", bytes);
+const arr = new Uint8Array(digest);
+let hex = "";
+for (let i = 0; i < arr.length; i++) {
+hex += arr[i].toString(16).padStart(2, "0");
+}
+return hex;
+}
 async function installUpdate(data) {
 if (!data) return;
 saveGame();
@@ -15521,20 +15540,34 @@ try {
 const res = await fetch(targetUrl + "?t=" + Date.now(), { cache: "no-store" });
 if (!res.ok) throw new Error("HTTP " + res.status);
 const htmlContent = await res.text();
-if (!htmlContent || htmlContent.length < 500 || !htmlContent.includes("<html")) {
-throw new Error("Geçersiz güncelleme paketi");
+if (!htmlContent || htmlContent.length < 500 || !/<html[\s>]/i.test(htmlContent) || !/<\/html>/i.test(htmlContent)) {
+throw new Error("Geçersiz veya eksik güncelleme paketi");
+}
+const expectedHash = (typeof data.sha256 === "string") ? data.sha256.trim().toLowerCase() : "";
+if (/^[0-9a-f]{64}$/.test(expectedHash)) {
+const actualHash = await computeSha256Hex(htmlContent);
+if (actualHash && actualHash !== expectedHash) {
+throw new Error("Paket bütünlüğü doğrulanamadı (SHA-256)");
+}
 }
 saveGame();
-try {
-localStorage.setItem("installed_version_code", String(data.versionCode));
-localStorage.setItem("installed_version_name", String(data.versionName || data.versionCode));
-} catch (_) {}
-if (window.AndroidUpdater && typeof window.AndroidUpdater.applyUpdate === "function") {
+const verName = String(data.versionName || data.versionCode);
+if (window.AndroidUpdater && (typeof window.AndroidUpdater.applyUpdateWithHash === "function" || typeof window.AndroidUpdater.applyUpdate === "function")) {
 btnDoUpdate.textContent = "Kuruluyor...";
 mucInstallBtn.textContent = "⚙️ Kuruluyor...";
-const ok = window.AndroidUpdater.applyUpdate(htmlContent, data.versionCode, String(data.versionName || data.versionCode));
+const ok = (typeof window.AndroidUpdater.applyUpdateWithHash === "function")
+? window.AndroidUpdater.applyUpdateWithHash(htmlContent, data.versionCode, verName, expectedHash)
+: window.AndroidUpdater.applyUpdate(htmlContent, data.versionCode, verName);
 if (!ok) throw new Error("Kurulum başarısız");
+try {
+localStorage.setItem("installed_version_code", String(data.versionCode));
+localStorage.setItem("installed_version_name", verName);
+} catch (_) {}
 } else {
+try {
+localStorage.setItem("installed_version_code", String(data.versionCode));
+localStorage.setItem("installed_version_name", verName);
+} catch (_) {}
 document.open();
 document.write(htmlContent);
 document.close();

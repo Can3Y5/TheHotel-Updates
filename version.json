@@ -1,8 +1,9 @@
 {
-  "versionCode": 120,
-  "versionName": "1.10.6",
+  "versionCode": 121,
+  "versionName": "1.10.7",
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
-  "notes": "Parsel içi karakterler, kesit duvarları, asansör ve havuz/park/teras derinlik sıralaması (Paket C) düzeltildi"
+  "notes": "Güncelleme güvenliği için SHA-256 doğrulama, atomik kurulum ve HTTPS zorunluluğu eklendi",
+  "sha256": "9fc657521f37defa2f96376e4e468d247d22ab124affdc7274fbcc80bd112ef6"
 }

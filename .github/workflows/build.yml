@@ -128,7 +128,7 @@ jobs:
                   android:icon="@mipmap/ic_launcher"
                   android:roundIcon="@mipmap/ic_launcher_round"
                   android:hardwareAccelerated="true"
-                  android:usesCleartextTraffic="true"
+                  android:usesCleartextTraffic="false"
                   android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
                   <activity
                       android:name=".MainActivity"
@@ -180,6 +180,7 @@ jobs:
           import java.io.FileOutputStream;
           import java.io.InputStream;
           import java.nio.charset.StandardCharsets;
+          import java.security.MessageDigest;
           import java.util.HashMap;
           import java.util.Map;
           import java.util.concurrent.ExecutorService;
@@ -388,16 +389,49 @@ jobs:
                       }
                   }
 
-                  @JavascriptInterface
-                  public boolean applyUpdate(final String htmlContent, final int versionCode, final String versionName) {
+                  private String sha256Hex(byte[] data) throws Exception {
+                      MessageDigest md = MessageDigest.getInstance("SHA-256");
+                      byte[] digest = md.digest(data);
+                      StringBuilder sb = new StringBuilder(digest.length * 2);
+                      for (byte b : digest) {
+                          sb.append(String.format("%02x", b & 0xff));
+                      }
+                      return sb.toString();
+                  }
+
+                  private boolean installVerifiedHtml(final String htmlContent, final int versionCode, final String versionName, final String expectedSha256) {
+                      File tmpFile = null;
                       try {
-                          if (htmlContent == null || htmlContent.length() < 500 || !htmlContent.contains("<html")) {
+                          if (htmlContent == null || htmlContent.length() < 500) {
                               return false;
                           }
-                          File updateFile = new File(ctx.getFilesDir(), UPDATE_FILE);
-                          try (FileOutputStream fos = new FileOutputStream(updateFile, false)) {
-                              fos.write(htmlContent.getBytes(StandardCharsets.UTF_8));
+                          String low = htmlContent.toLowerCase();
+                          if (!low.contains("<html") || !low.contains("</html>")) {
+                              return false;
+                          }
+                          byte[] bytes = htmlContent.getBytes(StandardCharsets.UTF_8);
+                          if (expectedSha256 != null && !expectedSha256.trim().isEmpty()) {
+                              if (!sha256Hex(bytes).equalsIgnoreCase(expectedSha256.trim())) {
+                                  return false;
+                              }
+                          }
+                          File filesDir = ctx.getFilesDir();
+                          tmpFile = new File(filesDir, UPDATE_FILE + ".tmp");
+                          try (FileOutputStream fos = new FileOutputStream(tmpFile, false)) {
+                              fos.write(bytes);
                               fos.flush();
+                          }
+                          if (tmpFile.length() != bytes.length) {
+                              tmpFile.delete();
+                              return false;
+                          }
+                          File updateFile = new File(filesDir, UPDATE_FILE);
+                          if (!tmpFile.renameTo(updateFile)) {
+                              if (updateFile.exists()) updateFile.delete();
+                              if (!tmpFile.renameTo(updateFile)) {
+                                  tmpFile.delete();
+                                  return false;
+                              }
                           }
                           SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
                           prefs.edit()
@@ -411,8 +445,19 @@ jobs:
                           });
                           return true;
                       } catch (Exception e) {
+                          if (tmpFile != null && tmpFile.exists()) tmpFile.delete();
                           return false;
                       }
+                  }
+
+                  @JavascriptInterface
+                  public boolean applyUpdateWithHash(final String htmlContent, final int versionCode, final String versionName, final String expectedSha256) {
+                      return installVerifiedHtml(htmlContent, versionCode, versionName, expectedSha256);
+                  }
+
+                  @JavascriptInterface
+                  public boolean applyUpdate(final String htmlContent, final int versionCode, final String versionName) {
+                      return installVerifiedHtml(htmlContent, versionCode, versionName, null);
                   }
 
                   @JavascriptInterface
