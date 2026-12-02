@@ -14540,17 +14540,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 124;
-const APP_VERSION_NAME = "1.10.10";
+const APP_VERSION_CODE = 125;
+const APP_VERSION_NAME = "1.10.11";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.11",
+title: "Koridor tavan avizesi temizliği",
+latest: true,
+notes: "• ✨ Temiz Koridor Görünümü: İzometrik kesitte havada asılı sarı blok gibi görünen koridor tavan avizesi kaldırılarak görüş alanı ve yolluk görünümü sadeleştirildi."
+},
+{
 ver: "v1.10.10",
 title: "3B izometrik koridor saksı bitkisi",
-latest: true,
+latest: false,
 notes: "• 🪴 İzometrik Saksı Yenilemesi: Koridor, resepsiyon ve terastaki düz 2B saksı görselleri; pirinç şeritli 3B izometrik seramik saksı, zemin gölgesi ve katmanlı botanik yapraklarla oyunun sanat stiline tam uyumlu hale getirildi."
 },
 {
@@ -23279,8 +23285,6 @@ isoBox(u0 + 58, v1 - 14, u0 + 137, v1 - 8, z0 + 36, z0 + 39, taTop, taL, taR, OU
 isoBox(u0, v1 - 10, u1, v1, z0, z0 + 14, wTop, wL, wR, OUTLINE_COL, 1.2);
 isoBox(u0, v1 - 12, u1, v1 - 9, z0 + 12, z0 + 15, tTop, tL, tR, null, 0);
 }
-isoBox(u0 + 94, v0 + 94, u0 + 101, v0 + 101, z1 - 18, z1, gaTop, gaL, gaR, null, 0);
-isoBox(u0 + 88, v0 + 88, u0 + 107, v0 + 107, z1 - 28, z1 - 18, lpCapGlow, lpL, lpR, OUTLINE_COL, 1.2);
 const hitPoly = (rawBackDrop > 0.05)
 ? [iso(u0 + 12, v0, z0), iso(u0 + 12, v1, z0), iso(u1, v1, z0), iso(u1, v0, z0)]
 : poly;
