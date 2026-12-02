@@ -1,8 +1,8 @@
 {
-  "versionCode": 119,
-  "versionName": "1.10.5",
+  "versionCode": 120,
+  "versionName": "1.10.6",
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
-  "notes": "Trafik, sokak lambaları, yayalar, tüneller ve konuşma balonları derinlik sıralaması (Paket B) düzeltildi"
+  "notes": "Parsel içi karakterler, kesit duvarları, asansör ve havuz/park/teras derinlik sıralaması (Paket C) düzeltildi"
 }

@@ -14532,17 +14532,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 119;
-const APP_VERSION_NAME = "1.10.5";
+const APP_VERSION_CODE = 120;
+const APP_VERSION_NAME = "1.10.6";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.6",
+title: "Parsel içi karakter ve kesit duvarı derinlik sıralaması (Paket C)",
+latest: true,
+notes: "• 🚶 Oda & Tesis İçi Derinlik Bölünmesi: Odalar, Tuvalet, Spor Salonu, Spa, Kafe, Resepsiyon, Koridor, Mutfak, Depo ve Lojman içinde yürüyen/uyuyan karakterler artık iç eşya ve mobilyalarla 2B topolojik Z-sırasına giriyor ve ön/sağ kesit duvarlarının arkasında kalıyor.\n• 🛗 Asansör Kabini: Asansöre binen karakterler artık asansör çatısının üzerine çıkmak yerine cam kabin içine çiziliyor.\n• 🏖️ Havuz, Park & Çatı Terası: Şemsiye, salıncak, kaydırak ve şezlong arkasından geçen misafir/çocuklar ilgili objelerin arkasında doğru katmanda görünüyor."
+},
+{
 ver: "v1.10.5",
 title: "Trafik, sokak lambaları ve yaya derinlik sıralaması (Paket B)",
-latest: true,
+latest: false,
 notes: "• 🚗 Trafik & Sokak Katmanı Birleştirildi: Arabalar, kargo kamyonları, yakın/uzak kaldırım sokak lambaları, yaya geçidi ve karşı kaldırım yayaları, köpek gezdiren kişi, teslimat kolileri ve kuzey/güney otoyol tünelleri tek bir 2B topolojik Z-sıralamasında birleştirildi.\n• 🚦 Doğru Örtüşme: Kamyonlar artık ön şeritteki arabaların üstüne binmiyor, arabalar karşı kaldırımdaki yayaların veya ön sokak lambalarının üzerinden geçmiyor ve araçlar tünel ağızlarında yumuşak geçişle belirip kayboluyor.\n• 💬 Balon Sıralaması: Müşteri konuşma ve 'Süre doldu!' balonları ekran derinliğine göre arkadan öne sıralanarak üst üste binişlerde doğru öncelikte çiziliyor."
 },
 {
@@ -16179,6 +16185,28 @@ sorted.push(...rem);
 }
 return sorted;
 }
+function drawIsoPropsAndPawnsTopo(propItems, slotPawns, baseKey = 1000) {
+const items = propItems ? propItems.slice() : [];
+if (slotPawns && slotPawns.length) {
+for (let i = 0; i < slotPawns.length; i++) {
+const mp = slotPawns[i];
+if (!mp || !mp.uvz) continue;
+const u = mp.uvz.u, v = mp.uvz.v;
+items.push({
+u0: u - 6, u1: u + 6, v0: v - 6, v1: v + 6,
+depth: (u + v) * 0.5,
+key: baseKey + i,
+fn: () => drawIsoPawn(mp.p, mp.pt, mp.uvz)
+});
+}
+}
+const sorted = sortIsoBoxesTopo(
+items,
+(a) => a,
+(a, b) => (a.depth !== b.depth) ? (a.depth - b.depth) : ((a.key || 0) - (b.key || 0))
+);
+for (let i = 0; i < sorted.length; i++) sorted[i].fn();
+}
 const ptrs = new Map();
 let lastPinch = -1, downPos = null, dragged = false;
 let _osTouchCount = 0;
@@ -17734,7 +17762,8 @@ if (!isParcelInViewport(fIdx, sIdx)) return;
 }
 const wallDropping = s && s.type === "Corridor" && typeof isCorridorWallDropping === "function" && isCorridorWallDropping(s);
 const isBuildingSlot = !!(s && s.type !== "Empty" && typeof isSlotBuilding === "function" && isSlotBuilding(s));
-if (!PARCEL_CACHE_ON || wallDropping || isBuildingSlot || ctx === PC_REC) { drawIsoModularParcel(s, fIdx, sIdx, canBuildHere, showBuildGrid); return; }
+const hasActivePawns = typeof _pcHasActiveSlotPawns === "function" && _pcHasActiveSlotPawns(fIdx, sIdx);
+if (!PARCEL_CACHE_ON || wallDropping || isBuildingSlot || hasActivePawns || ctx === PC_REC) { drawIsoModularParcel(s, fIdx, sIdx, canBuildHere, showBuildGrid); return; }
 const real = ctx;
 const m = real.getTransform();
 const zoomKey = canvas.width + "x" + canvas.height + "|" + m.a + "," + m.d;
@@ -19857,6 +19886,43 @@ ctx.beginPath(); ctx.moveTo(-0.5, -0.5); ctx.lineTo(-2.5, -2.5 + wing * 0.6); ct
 ctx.restore();
 }
 const WORLD_STATIC_CACHE_VER = "e3_decor_v2";
+const _slotPawnsMap = new Map();
+let _drewReceptionLiveThisFrame = false;
+const _drewCafeLiveSlots = new Set();
+function _pcHasActiveSlotPawns(fIdx, sIdx) {
+return _slotPawnsMap.has(fIdx * 64 + sIdx);
+}
+function getActiveSlotPawns(s) {
+return (s && s.floor) ? (_slotPawnsMap.get(s.floor.idx * 64 + s.idx) || null) : null;
+}
+function _markReceptionLiveDrawn() {
+_drewReceptionLiveThisFrame = true;
+}
+function _markCafeLiveDrawn(s) {
+if (s) _drewCafeLiveSlots.add(s);
+}
+function _findRenderParcelKeyForUVZ(uvz, cw, ch) {
+if (!uvz || typeof floors === "undefined" || !Array.isArray(floors)) return -1;
+const maxF = (typeof viewFloor === "number") ? viewFloor : 0;
+const pf = (typeof FLOOR_Z === "number")
+? Math.max(0, Math.min(maxF, Math.floor(Math.max(0, (uvz.z || 0) - 2) / FLOOR_Z)))
+: 0;
+if (pf > maxF || !floors[pf] || floors[pf].state !== "Built") return -1;
+const gu = Math.floor(uvz.u / PARCEL_SIZE);
+const gv = Math.floor(uvz.v / PARCEL_SIZE);
+let pIdx = -1;
+if (gu >= 0 && gu <= 5 && gv >= 0 && gv <= 5) pIdx = gu * 6 + gv;
+else if (pf === 0 && gu === 5 && gv === -1) pIdx = 36;
+else if (pf === 0 && gu === 5 && gv === 6) pIdx = 37;
+else if (pf === 0 && gu === 4 && gv === 6) pIdx = 38;
+if (pIdx < 0) return -1;
+const ps = floors[pf].slots && floors[pf].slots[pIdx];
+if (!ps || ps.type === "Empty" || ps.type === "TennisClub") return -1;
+if (typeof isSlotBuilding === "function" && isSlotBuilding(ps)) return -1;
+const isPsSel = (typeof sel === "string" && sel === "Slot" && typeof selSlot !== "undefined" && selSlot === ps);
+if (!isPsSel && typeof isParcelInViewport === "function" && !isParcelInViewport(pf, pIdx, cw, ch)) return -1;
+return pf * 64 + pIdx;
+}
 const _GRASS_TUFTS = [
 [-180, 80], [-120, 240], [-80, 420], [-150, 780], [-100, 960],
 [120, -180], [240, -120], [420, -150], [600, -100], [780, -140],
@@ -20199,6 +20265,71 @@ if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(ps.u - 70, ps.v - 7
 drawPalmTree(ps.u, ps.v, 0, ps.sc, ps.flip);
 }
 }
+_slotPawnsMap.clear();
+_drewReceptionLiveThisFrame = false;
+_drewCafeLiveSlots.clear();
+const isVisit = (typeof window !== "undefined" && !!window.visitMode);
+const gardenPawns = [];
+const streetItems = [];
+const halfCw = cw * 0.5, halfCh = ch * 0.5;
+const hasVisExt = typeof isIsoBoxVisible === "function";
+const pushPawnRouted = (mp) => {
+if (!mp || !mp.uvz || mp.uvz.hidden) return;
+if (mp.uvz.u >= 1255) {
+const sx = halfCw + (mp.pt.x - camCenter.x) * zoom;
+const sy = halfCh + (mp.pt.y + camCenter.y) * zoom;
+if (sx < -90 || sx > cw + 90 || sy < -60 || sy > ch + 150) return;
+const u = mp.uvz.u, v = mp.uvz.v;
+streetItems.push({
+u0: u - 6, u1: u + 6, v0: v - 6, v1: v + 6,
+depth: (u + v) * 0.5,
+fn: () => drawIsoPawn(mp.p, mp.pt, mp.uvz)
+});
+return;
+}
+const pKey = _findRenderParcelKeyForUVZ(mp.uvz, cw, ch);
+if (pKey >= 0) {
+let arr = _slotPawnsMap.get(pKey);
+if (!arr) { arr = []; _slotPawnsMap.set(pKey, arr); }
+arr.push(mp);
+} else {
+gardenPawns.push(mp);
+}
+};
+if (!isVisit) {
+for (let i = 0; i < pawns.length; i++) {
+const p = pawns[i];
+if (!p || p.dead || !p.visible) continue;
+const uvz = logicalToIsoUVZ(p.pos.x, p.pos.y, p);
+if (!uvz || uvz.hidden) continue;
+pushPawnRouted({ p, uvz, pt: iso(uvz.u, uvz.v, uvz.z) });
+}
+if (typeof inMenu !== "undefined" && inMenu && typeof getMenuAmbientMappedPawns === "function") {
+const amb = getMenuAmbientMappedPawns();
+for (let i = 0; i < amb.length; i++) pushPawnRouted(amb[i]);
+}
+} else if (viewFloor === 0 && typeof cookLevel !== "undefined" && cookLevel > 0) {
+const visitKitchenSlot = (typeof floors !== "undefined" && floors[0])
+? floors[0].slots.find(sl => sl && sl.type === "Kitchen")
+: null;
+if (visitKitchenSlot) {
+const kb = slotIsoBox(0, visitKitchenSlot.idx);
+const uvzCook = { u: kb.u0 + 75, v: kb.v0 + 95, z: kb.z0 + 4, inPool: false };
+pushPawnRouted({
+p: { isCook: true, skin: "#fcd9b8", hair: "#3a281f", shirt: "#f8fafc", mood: "happy", facing: 1, scale: 1, animT: 0, moving: false },
+uvz: uvzCook,
+pt: iso(uvzCook.u, uvzCook.v, uvzCook.z)
+});
+}
+}
+if (typeof getMascotMappedPawn === "function") {
+const mc = getMascotMappedPawn();
+if (mc) pushPawnRouted(mc);
+}
+if (typeof getAmbientDogWalkerMappedPawns === "function") {
+const dw = getAmbientDogWalkerMappedPawns();
+for (let i = 0; i < dw.length; i++) pushPawnRouted(dw[i]);
+}
 const showBuildGrid = (drawerOpen && activeDock === "build") || (sel === "Slot" && selSlot && selSlot.type === "Empty");
 for (let sum = 0; sum <= 11; sum++) {
 for (let gu = 0; gu < 6; gu++) {
@@ -20264,27 +20395,6 @@ addHitPoly([
 { x: dp.x - 26, y: dp.y + 16 }
 ], () => cleanDirt(d));
 }
-const isVisit = (typeof window !== "undefined" && !!window.visitMode);
-const interiorPawns = [];
-const streetItems = [];
-const halfCw = cw * 0.5, halfCh = ch * 0.5;
-const hasVisExt = typeof isIsoBoxVisible === "function";
-const pushPawnMapped = (mp) => {
-if (!mp || !mp.uvz || mp.uvz.hidden) return;
-if (mp.uvz.u < 1255) {
-interiorPawns.push(mp);
-return;
-}
-const sx = halfCw + (mp.pt.x - camCenter.x) * zoom;
-const sy = halfCh + (mp.pt.y + camCenter.y) * zoom;
-if (sx < -90 || sx > cw + 90 || sy < -60 || sy > ch + 150) return;
-const u = mp.uvz.u, v = mp.uvz.v;
-streetItems.push({
-u0: u - 6, u1: u + 6, v0: v - 6, v1: v + 6,
-depth: (u + v) * 0.5,
-fn: () => drawIsoPawn(mp.p, mp.pt, mp.uvz)
-});
-};
 if (!isVisit) {
 if (unreadNewspaper) drawIsoNewspaper();
 if (typeof drawLiveCounterStaff === "function") drawLiveCounterStaff();
@@ -20299,44 +20409,10 @@ depth: (cu - 3 + cv0 + showCnt * 13) * 0.5,
 fn: drawIsoCrates
 });
 }
-for (let i = 0; i < pawns.length; i++) {
-const p = pawns[i];
-if (!p || p.dead || !p.visible) continue;
-const uvz = logicalToIsoUVZ(p.pos.x, p.pos.y, p);
-if (!uvz || uvz.hidden) continue;
-pushPawnMapped({ p, uvz, pt: iso(uvz.u, uvz.v, uvz.z) });
 }
-if (typeof inMenu !== "undefined" && inMenu && typeof getMenuAmbientMappedPawns === "function") {
-const amb = getMenuAmbientMappedPawns();
-for (let i = 0; i < amb.length; i++) pushPawnMapped(amb[i]);
-}
-} else {
-if (viewFloor === 0 && typeof cookLevel !== "undefined" && cookLevel > 0) {
-const visitKitchenSlot = (typeof floors !== "undefined" && floors[0])
-? floors[0].slots.find(sl => sl && sl.type === "Kitchen")
-: null;
-if (visitKitchenSlot) {
-const kb = slotIsoBox(0, visitKitchenSlot.idx);
-const uvzCook = { u: kb.u0 + 75, v: kb.v0 + 95, z: kb.z0 + 4, inPool: false };
-pushPawnMapped({
-p: { isCook: true, skin: "#fcd9b8", hair: "#3a281f", shirt: "#f8fafc", mood: "happy", facing: 1, scale: 1, animT: 0, moving: false },
-uvz: uvzCook,
-pt: iso(uvzCook.u, uvzCook.v, uvzCook.z)
-});
-}
-}
-}
-if (typeof getMascotMappedPawn === "function") {
-const mc = getMascotMappedPawn();
-if (mc) pushPawnMapped(mc);
-}
-if (typeof getAmbientDogWalkerMappedPawns === "function") {
-const dw = getAmbientDogWalkerMappedPawns();
-for (let i = 0; i < dw.length; i++) pushPawnMapped(dw[i]);
-}
-interiorPawns.sort((a, b) => a.pt.y - b.pt.y);
-for (let i = 0; i < interiorPawns.length; i++) {
-const mp = interiorPawns[i];
+gardenPawns.sort((a, b) => a.pt.y - b.pt.y);
+for (let i = 0; i < gardenPawns.length; i++) {
+const mp = gardenPawns[i];
 const sx = halfCw + (mp.pt.x - camCenter.x) * zoom;
 const sy = halfCh + (mp.pt.y + camCenter.y) * zoom;
 if (sx < -90 || sx > cw + 90 || sy < -60 || sy > ch + 150) continue;
@@ -20912,7 +20988,7 @@ writeT: t * 4.4 + seed
 function drawLiveCounterStaff() {
 if (typeof drawMiniChibi !== "function") return;
 const t = timeNow || 0;
-if (viewFloor === 0 && typeof receptionistLevel !== "undefined" && receptionistLevel >= 1) {
+if (!_drewReceptionLiveThisFrame && viewFloor === 0 && typeof receptionistLevel !== "undefined" && receptionistLevel >= 1) {
 const recSlot = floors[0] && floors[0].slots.find(s => s.type === "Reception");
 if (recSlot) {
 const b = slotIsoBox(0, recSlot.idx);
@@ -20925,7 +21001,7 @@ if (typeof drawReceptionDeskFront === "function") drawReceptionDeskFront(b.u0, b
 if (typeof barmenHired !== "undefined" && barmenHired && floors[viewFloor] && floors[viewFloor].state === "Built") {
 const cafeSlot = floors[viewFloor].slots.find(s => s.type === "Cafe" && !(typeof isSlotBuilding === "function" && isSlotBuilding(s)));
 const conn = !!(cafeSlot && (typeof isCafeConnected !== "function" || isCafeConnected(cafeSlot)));
-if (cafeSlot && conn) {
+if (cafeSlot && conn && !_drewCafeLiveSlots.has(cafeSlot)) {
 const b = slotIsoBox(cafeSlot.floor.idx, cafeSlot.idx);
 const busyCnt = Array.isArray(cafeSlot.cafeBusy) ? cafeSlot.cafeBusy.filter(Boolean).length : 0;
 const idleB = _computeCounterIdleAnim(t, busyCnt > 0, 2.3);
@@ -21257,7 +21333,6 @@ isoBox(u0 + 38, v0 - 1, u1 - 38, v0 + 11, z0 + 64, z0 + 68, trimTop, trimL, trim
 isoBox(u0, v0, u1, v0 + 10, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.8);
 isoBox(u0, v0 + 9, u1, v0 + 12, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.1);
 }
-drawReceptionDeskFront(u0, v0, z0, pal);
 const offerPt = iso(u0 + 95, v0 + 82, z0 + 0.35);
 ctx.save();
 ctx.fillStyle = "rgba(37, 99, 235, 0.22)";
@@ -21277,9 +21352,44 @@ isoQuad(u0 + 95, v0 + 95, u1 - 25, v1 - 25, z0 + 0.6, lobbyRug, OUTLINE_COL, 1.5
 if (lobbyRugInner) {
 isoQuad(u0 + 101, v0 + 101, u1 - 31, v1 - 31, z0 + 0.65, lobbyRug, lobbyRugInner, 1.4);
 }
-drawPottedPlant(u0 + 40, v1 - 35, z0, 0.9);
-isoBox(u0 + 105, v0 + 105, u1 - 35, v0 + 145, z0 + 1, z0 + 18, sofaTop, sofaL, sofaR, OUTLINE_COL, 1.6);
-isoBox(u0 + 118, v0 + 155, u1 - 45, v1 - 35, z0 + 1, z0 + 14, railTop, railR, railL, OUTLINE_COL, 1.2);
+const slotPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+const hasLobbyPawns = !!(slotPawns && slotPawns.length > 0);
+const drawDeskFn = () => {
+if (hasLobbyPawns && fIdx === 0 && typeof drawMiniChibi === "function" && typeof receptionistLevel !== "undefined" && receptionistLevel >= 1) {
+const hasQ = (typeof queue !== "undefined" && Array.isArray(queue) && queue.length > 0);
+const idle = (typeof _computeCounterIdleAnim === "function") ? _computeCounterIdleAnim(timeNow || 0, hasQ, 0.7) : null;
+drawMiniChibi(u0 + 48, v0 + 54, z0 + 4, "#fcd9b8", "#3a281f", "#b04868", 0.82, 1, null, idle);
+if (typeof _markReceptionLiveDrawn === "function") _markReceptionLiveDrawn();
+}
+drawReceptionDeskFront(u0, v0, z0, pal);
+};
+const recepProps = [
+{
+u0: u0 + 42, u1: u0 + 142, v0: v0 + 26, v1: v0 + 66,
+depth: ((u0 + 92) + (v0 + 46)) * 0.5, key: 1,
+fn: drawDeskFn
+},
+{
+u0: u0 + 30, u1: u0 + 50, v0: v1 - 45, v1: v1 - 25,
+depth: ((u0 + 40) + (v1 - 35)) * 0.5, key: 2,
+fn: () => drawPottedPlant(u0 + 40, v1 - 35, z0, 0.9)
+},
+{
+u0: u0 + 105, u1: u1 - 35, v0: v0 + 105, v1: v0 + 145,
+depth: (((u0 + 105 + u1 - 35) + (v0 + 105 + v0 + 145)) * 0.25), key: 3,
+fn: () => isoBox(u0 + 105, v0 + 105, u1 - 35, v0 + 145, z0 + 1, z0 + 18, sofaTop, sofaL, sofaR, OUTLINE_COL, 1.6)
+},
+{
+u0: u0 + 118, u1: u1 - 45, v0: v0 + 155, v1: v1 - 35,
+depth: (((u0 + 118 + u1 - 45) + (v0 + 155 + v1 - 35)) * 0.25), key: 4,
+fn: () => isoBox(u0 + 118, v0 + 155, u1 - 45, v1 - 35, z0 + 1, z0 + 14, railTop, railR, railL, OUTLINE_COL, 1.2)
+}
+];
+if (typeof drawIsoPropsAndPawnsTopo === "function") {
+drawIsoPropsAndPawnsTopo(recepProps, slotPawns);
+} else {
+for (const pr of recepProps) pr.fn();
+}
 if (rightSlot && rightSlot.type === "Corridor") {
 isoBox(u0, v1 - 10, u0 + 40, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
 isoBox(u1 - 40, v1 - 10, u1, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
@@ -21316,13 +21426,30 @@ const kfSlabBot = Math.max(0, z0 - ((s && s.floor && s.floor.idx >= 1) ? 14 : 4)
 const poly = isoBox(u0, v0, u1, v1, kfSlabBot, z0, kfTop, kfL, kfR, isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.4);
 drawPartitionWallWithCorridor(u0, v0, u1, z0, z1, leftConnected, kwTop, kwL, kwR, false, false, 0);
 isoBox(u0, v0, u0 + 12, v1, z0, z1, kwTop, kwR, kwL, OUTLINE_COL, 2);
-isoBox(u0 + 18, v0 + 18, u0 + 62, v1 - 24, z0, z0 + 34, kcTop, cL, cR, OUTLINE_COL, 1.8);
+const kitchenProps = [
+{
+u0: u0 + 18, u1: u0 + 62, v0: v0 + 18, v1: v1 - 24,
+depth: ((u0 + 40) + (v0 + 18 + v1 - 24) * 0.5) * 0.5, key: 1,
+fn: () => isoBox(u0 + 18, v0 + 18, u0 + 62, v1 - 24, z0, z0 + 34, kcTop, cL, cR, OUTLINE_COL, 1.8)
+}
+];
 if (isOpen && activeCount >= 1) {
-drawMiniChibi(u0 + 92, v0 + 68, z0 + 2, "#fcd9b8", "#59331a", "#74b859", 0.74, 1);
+kitchenProps.push({
+u0: u0 + 86, u1: u0 + 98, v0: v0 + 62, v1: v0 + 74,
+depth: ((u0 + 92) + (v0 + 68)) * 0.5, key: 2,
+fn: () => drawMiniChibi(u0 + 92, v0 + 68, z0 + 2, "#fcd9b8", "#59331a", "#74b859", 0.74, 1)
+});
 }
-for (const tv of [v0 + 45, v0 + 125]) {
-isoBox(u0 + 105, tv, u0 + 158, tv + 46, z0, z0 + 24, ktTop, ktL, ktR, OUTLINE_COL, 1.8);
-}
+[v0 + 45, v0 + 125].forEach((tv, ti) => {
+kitchenProps.push({
+u0: u0 + 105, u1: u0 + 158, v0: tv, v1: tv + 46,
+depth: ((u0 + 131.5) + (tv + 23)) * 0.5, key: 3 + ti,
+fn: () => isoBox(u0 + 105, tv, u0 + 158, tv + 46, z0, z0 + 24, ktTop, ktL, ktR, OUTLINE_COL, 1.8)
+});
+});
+const kitchenPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(kitchenProps, kitchenPawns);
+else for (const kp of kitchenProps) kp.fn();
 isoLabel("🍳 RESTORAN & MUTFAK", u0 + 52, v0 + 52, z0 + 88, 11, "#5c2e0b", "#fff3e0", 6, 2.5);
 addHitPoly(poly, () => {
 selectSlot(s);
@@ -21350,17 +21477,52 @@ isoQuad(u0 + 26, v0 + 54, u1 - 21, v1 - 21, z0 + 1.2, mosaic, mosaicStroke, 1.2)
 isoQuad(u0 + 28, v0 + 56, u1 - 23, v1 - 23, z0 + 1.5, water, mosaic, 1.5);
 isoQuad(u0 + 38, v0 + 66, u1 - 33, v1 - 33, z0 + 1.8, shimA, null, 0);
 isoQuad(u0 + 48, v0 + 76, u1 - 43, v1 - 43, z0 + 2.0, shimB, null, 0);
-drawSunLounger(u0 + 28, v0 + 14, z0 + 1, isOpen && activeCount >= 1, towelW);
+const poolProps = [
+{
+u0: u0 + 28, u1: u0 + 76, v0: v0 + 14, v1: v0 + 42,
+depth: ((u0 + 52) + (v0 + 28)) * 0.5, key: 1,
+fn: () => drawSunLounger(u0 + 28, v0 + 14, z0 + 1, isOpen && activeCount >= 1, towelW)
+},
+{
+u0: u0 + 76, u1: u0 + 88, v0: v0 + 18, v1: v0 + 30,
+depth: ((u0 + 82) + (v0 + 24)) * 0.5, key: 2,
+fn: () => {
 isoBox(u0 + 76, v0 + 18, u0 + 88, v0 + 30, z0 + 1, z0 + 12, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1);
 isoBox(u0 + 80, v0 + 22, u0 + 84, v0 + 26, z0 + 12, z0 + 18, "#ef4444", "#f87171", "#b91c1c", null, 0);
+}
+},
+{
+u0: u0 + 32, u1: u0 + 48, v0: v0 + 54, v1: v0 + 64,
+depth: ((u0 + 40) + (v0 + 59)) * 0.5, key: 3,
+fn: () => {
 isoBox(u0 + 32, v0 + 54, u0 + 36, v0 + 64, z0 + 1, z0 + 18, "#94a3b8", "#cbd5e1", "#f1f5f9", OUTLINE_COL, 1);
 isoBox(u0 + 44, v0 + 54, u0 + 48, v0 + 64, z0 + 1, z0 + 18, "#94a3b8", "#cbd5e1", "#f1f5f9", OUTLINE_COL, 1);
 isoBox(u0 + 32, v0 + 56, u0 + 48, v0 + 60, z0 + 6, z0 + 8, "#e2e8f0", "#94a3b8", "#64748b", null, 0);
 isoBox(u0 + 32, v0 + 56, u0 + 48, v0 + 60, z0 + 12, z0 + 14, "#e2e8f0", "#94a3b8", "#64748b", null, 0);
-drawSunLounger(u0 + 92, v0 + 14, z0 + 1, isOpen && activeCount >= 2, towelC);
-drawIsoUmbrella(u0 + 165, v0 + 25, z0 + 2, umbCol, 0.9);
+}
+},
+{
+u0: u0 + 92, u1: u0 + 140, v0: v0 + 14, v1: v0 + 42,
+depth: ((u0 + 116) + (v0 + 28)) * 0.5, key: 4,
+fn: () => drawSunLounger(u0 + 92, v0 + 14, z0 + 1, isOpen && activeCount >= 2, towelC)
+},
+{
+u0: u0 + 153, u1: u0 + 177, v0: v0 + 13, v1: v0 + 37,
+depth: ((u0 + 165) + (v0 + 25)) * 0.5, key: 5,
+fn: () => drawIsoUmbrella(u0 + 165, v0 + 25, z0 + 2, umbCol, 0.9)
+},
+{
+u0: u1 - 14, u1: u1 - 6, v0: v0 + 28, v1: v0 + 36,
+depth: ((u1 - 10) + (v0 + 32)) * 0.5, key: 6,
+fn: () => {
 isoBox(u1 - 12, v0 + 30, u1 - 8, v0 + 34, z0 + 1, z0 + 35, "#ffffff", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1);
 isoBox(u1 - 14, v0 + 28, u1 - 6, v0 + 36, z0 + 22, z0 + 32, "#ef4444", "#ffffff", "#dc2626", OUTLINE_COL, 1);
+}
+}
+];
+const poolPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(poolProps, poolPawns);
+else for (const pp of poolProps) pp.fn();
 const pSt = (typeof getPoolStatus === "function") ? getPoolStatus(s) : { open: true, reason: "Açık", served: Math.max(0, s.servedToday || 0), cap: LeisureDailyCap };
 if (pSt.reason === "Koridora bağlı değil") {
 isoLabel("⚠️ HAVUZ (Bağlı değil)", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 54, 10.5, "#991b1b", "#fef2f2", 6, 2.5);
@@ -21389,6 +21551,12 @@ isoQuad(u0 + 15, v0 + 90, u0 + 65, v0 + 130, z0 + 0.5, stoneFill, stoneStroke, 1
 isoQuad(u0 + 60, v0 + 115, u0 + 125, v0 + 155, z0 + 0.5, stoneFill, stoneStroke, 1.2);
 isoQuad(u0 + 120, v0 + 140, u1 - 15, v1 - 35, z0 + 0.5, stoneFill, stoneStroke, 1.2);
 const swU = u0 + 45, swV = v0 + 35;
+const slU = u0 + 120, slV = v0 + 45;
+const parkProps = [
+{
+u0: swU - 2, u1: swU + 8, v0: swV - 4, v1: swV + 77,
+depth: ((swU + 3) + (swV + 36.5)) * 0.5, key: 1,
+fn: () => {
 isoBox(swU, swV, swU + 6, swV + 8, z0, z0 + 44, wDark, wMid, wLight, OUTLINE_COL, 1.2);
 isoBox(swU, swV + 65, swU + 6, swV + 73, z0, z0 + 44, wDark, wMid, wLight, OUTLINE_COL, 1.2);
 isoBox(swU - 2, swV - 4, swU + 8, swV + 77, z0 + 42, z0 + 48, wMid, wLight, wBright, OUTLINE_COL, 1.3);
@@ -21398,15 +21566,39 @@ isoBox(swU - 2, swV + 16, swU + 8, swV + 34, z0 + 11, z0 + 14, "#ef4444", "#dc26
 isoBox(swU + 2, swV + 44, swU + 4, swV + 46, z0 + 14, z0 + 42, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
 isoBox(swU + 2, swV + 58, swU + 4, swV + 60, z0 + 14, z0 + 42, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
 isoBox(swU - 2, swV + 42, swU + 8, swV + 60, z0 + 11, z0 + 14, "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1);
-const slU = u0 + 120, slV = v0 + 45;
+}
+},
+{
+u0: slU, u1: slU + 48, v0: slV, v1: slV + 16,
+depth: ((slU + 24) + (slV + 8)) * 0.5, key: 2,
+fn: () => {
 isoBox(slU, slV, slU + 16, slV + 16, z0, z0 + 26, "#3b82f6", "#2563eb", "#1d4ed8", OUTLINE_COL, 1.2);
 isoBox(slU + 16, slV + 2, slU + 48, slV + 14, z0 + 1, z0 + 24, "#ef4444", "#f87171", "#dc2626", OUTLINE_COL, 1.2);
-if (typeof drawLushBush === "function") {
-drawLushBush(u0 + 25, v1 - 35, z0, 0.9, "normal", 0);
-drawLushBush(u0 + 45, v1 - 25, z0, 0.85, "flower", 0);
-drawLushBush(u0 + 160, v0 + 110, z0, 0.85, "flower", 0);
 }
-drawParkBench(u0 + 135, v0 + 145, z0, 0.9);
+},
+{
+u0: u0 + 123, u1: u0 + 147, v0: v0 + 133, v1: v0 + 157,
+depth: ((u0 + 135) + (v0 + 145)) * 0.5, key: 6,
+fn: () => drawParkBench(u0 + 135, v0 + 145, z0, 0.9)
+}
+];
+if (typeof drawLushBush === "function") {
+const bushes = [
+[u0 + 25, v1 - 35, 0.9, "normal", 3],
+[u0 + 45, v1 - 25, 0.85, "flower", 4],
+[u0 + 160, v0 + 110, 0.85, "flower", 5]
+];
+for (const [bu, bv, sc, typ, bk] of bushes) {
+parkProps.push({
+u0: bu - 11, u1: bu + 11, v0: bv - 11, v1: bv + 11,
+depth: (bu + bv) * 0.5, key: bk,
+fn: () => drawLushBush(bu, bv, z0, sc, typ, 0)
+});
+}
+}
+const parkPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(parkProps, parkPawns);
+else for (const kp of parkProps) kp.fn();
 const pkSt = (typeof getParkStatus === "function") ? getParkStatus(s) : { open: true, reason: "Açık", served: Math.max(0, s.servedToday || 0), cap: LeisureDailyCap };
 if (pkSt.reason === "Dolu") {
 isoLabel("🟠 PARK (" + pkSt.served + "/" + pkSt.cap + " Dolu)", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 54, 10.5, "#9a3412", "#fff7ed", 6, 2.5);
@@ -21439,15 +21631,18 @@ isoBox(u0, v0, u0 + 12, v1, z0, z1, swTop, swL, swR, OUTLINE_COL, 2);
 isoBox(u0, v0, u1, v0 + 10, z0, z1, swTop, swL, swR, OUTLINE_COL, 1.8);
 const total = sumArr(stock);
 const crateN = Math.min(6, Math.max(2, total));
-const crates = [];
+const storageProps = [];
 for (let i = 0; i < crateN; i++) {
 const bu = u0 + 32 + (i % 3) * 52, bv = v0 + 36 + Math.floor(i / 3) * 62;
-crates.push({ uv: bu + bv, bu, bv });
+storageProps.push({
+u0: bu, u1: bu + 38, v0: bv, v1: bv + 36,
+depth: ((bu + 19) + (bv + 18)) * 0.5, key: i + 1,
+fn: () => isoBox(bu, bv, bu + 38, bv + 36, z0, z0 + 24, crTop, crL, crR, OUTLINE_COL, 1.6)
+});
 }
-crates.sort((a, b) => a.uv - b.uv);
-for (const c of crates) {
-isoBox(c.bu, c.bv, c.bu + 38, c.bv + 36, z0, z0 + 24, crTop, crL, crR, OUTLINE_COL, 1.6);
-}
+const storagePawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(storageProps, storagePawns);
+else for (const sp of storageProps) sp.fn();
 isoBox(u0, v1 - 10, u1, v1, z0, z0 + 14, swTop, swL, swR, OUTLINE_COL, 1.6);
 if (gu === 5) {
 isoBox(u1 - 4, v0 + 35, u1, v1 - 35, z0, z0 + 58, stD1, stD2, stD3, OUTLINE_COL, 1.6);
@@ -21488,6 +21683,11 @@ isoQuad(u0 + iu * du, v0 + iv * dv, u0 + (iu + 1) * du, v0 + (iv + 1) * dv, z0, 
 }
 drawPartitionWallWithCorridor(u0, v0, u1, z0, z1, leftConnected, dwTop, dwL, dwR, false, false, 0);
 isoBox(u0, v0, u0 + 12, v1, z0, z1, dwTop, dwR, dwL, OUTLINE_COL, 2);
+const dormProps = [
+{
+u0: u0 + 22, u1: u0 + 108, v0: v0 + 20, v1: v0 + 74,
+depth: ((u0 + 65) + (v0 + 47)) * 0.5, key: 1,
+fn: () => {
 if (dormLevel >= 2) {
 isoBox(u0 + 22, v0 + 20, u0 + 28, v0 + 26, z0, z0 + 50, tDark, tMid, tLight, null, 0);
 isoBox(u0 + 102, v0 + 20, u0 + 108, v0 + 26, z0, z0 + 50, tDark, tMid, tLight, null, 0);
@@ -21497,6 +21697,12 @@ isoBox(u0 + 24, v0 + 22, u0 + 44, v0 + 74, z0 + 18, z0 + 24, shTop, pilL, pilR, 
 if (dormLevel >= 2) {
 isoBox(u0 + 24, v0 + 22, u0 + 106, v0 + 74, z0 + 36, z0 + 48, shTop, b1L, b1M, OUTLINE_COL, 1.3);
 }
+}
+},
+{
+u0: u0 + 22, u1: u0 + 108, v0: v0 + 100, v1: v0 + 154,
+depth: ((u0 + 65) + (v0 + 127)) * 0.5, key: 2,
+fn: () => {
 if (dormLevel >= 3) {
 isoBox(u0 + 22, v0 + 100, u0 + 28, v0 + 106, z0, z0 + 50, tDark, tMid, tLight, null, 0);
 isoBox(u0 + 102, v0 + 100, u0 + 108, v0 + 106, z0, z0 + 50, tDark, tMid, tLight, null, 0);
@@ -21506,11 +21712,29 @@ isoBox(u0 + 24, v0 + 102, u0 + 44, v0 + 154, z0 + 18, z0 + 24, shTop, pilL, pilR
 if (dormLevel >= 3) {
 isoBox(u0 + 24, v0 + 102, u0 + 106, v0 + 154, z0 + 36, z0 + 48, shTop, b2L, b2M, OUTLINE_COL, 1.3);
 }
+}
+},
+{
+u0: u0 + 128, u1: u0 + 168, v0: v0 + 20, v1: v0 + 64,
+depth: ((u0 + 148) + (v0 + 42)) * 0.5, key: 3,
+fn: () => {
 isoBox(u0 + 128, v0 + 20, u0 + 168, v0 + 64, z0, z0 + 44, lkTop, lkL, lkR, OUTLINE_COL, 1.4);
 isoBox(u0 + 128, v0 + 41, u0 + 168, v0 + 43, z0, z0 + 44, stD2, stD3, stD4, null, 0);
+}
+},
+{
+u0: u0 + 124, u1: u0 + 164, v0: v0 + 102, v1: v0 + 152,
+depth: ((u0 + 144) + (v0 + 127)) * 0.5, key: 4,
+fn: () => {
 isoBox(u0 + 124, v0 + 102, u0 + 164, v0 + 152, z0, z0 + 20, tBright, tLight, tMid, OUTLINE_COL, 1.4);
 isoBox(u0 + 138, v0 + 115, u0 + 148, v0 + 125, z0 + 20, z0 + 28, "#f8fafc", "#ef4444", "#dc2626", null, 0);
 isoBox(u0 + 136, v0 + 132, u0 + 152, v0 + 146, z0 + 20, z0 + 29, stD2, stD1, stM4, null, 0);
+}
+}
+];
+const dormPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(dormProps, dormPawns);
+else for (const dp of dormProps) dp.fn();
 isoLabel("🏠 LOJMAN Sv." + dormLevel + " (" + totalStaffCount() + "/" + staffCap() + ")", u0 + 52, v0 + 52, z0 + 88, 11, "#3b1e54", "#f3e8ff", 6, 2.5);
 addHitPoly(poly, () => {
 selectSlot(s);
@@ -21530,11 +21754,36 @@ const deckSlabBot = Math.max(0, z0 - ((s && s.floor && s.floor.idx >= 1) ? 14 : 
 const poly = isoBox(u0, v0, u1, v1, deckSlabBot, z0, deckTop, deckL, deckR, isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.2);
 isoBox(u0, v0, u1, v0 + 10, z0, z0 + 22, parTop, parL, parR, OUTLINE_COL, 1.6);
 isoBox(u0, v0, u0 + 10, v1, z0, z0 + 22, parTop, parL, parR, OUTLINE_COL, 1.6);
-isoBox(u0 + 22, v0 + 22, u0 + 82, v0 + 115, z0, z0 + 30, barTop, barL, barR, OUTLINE_COL, 1.8);
-drawSunLounger(u0 + 110, v0 + 35, z0, isOpen && activeCount >= 1, towel1, "#e6b84d");
-drawPottedPlant(u0 + 28, v1 - 28, z0, 0.85);
-drawIsoUmbrella(u0 + 135, v0 + 90, z0, umbCol, 0.9);
-drawSunLounger(u0 + 110, v0 + 125, z0, isOpen && activeCount >= 2, towel2, "#59331a");
+const terraceProps = [
+{
+u0: u0 + 22, u1: u0 + 82, v0: v0 + 22, v1: v0 + 115,
+depth: ((u0 + 52) + (v0 + 68.5)) * 0.5, key: 1,
+fn: () => isoBox(u0 + 22, v0 + 22, u0 + 82, v0 + 115, z0, z0 + 30, barTop, barL, barR, OUTLINE_COL, 1.8)
+},
+{
+u0: u0 + 110, u1: u0 + 158, v0: v0 + 35, v1: v0 + 63,
+depth: ((u0 + 134) + (v0 + 49)) * 0.5, key: 2,
+fn: () => drawSunLounger(u0 + 110, v0 + 35, z0, isOpen && activeCount >= 1, towel1, "#e6b84d")
+},
+{
+u0: u0 + 20, u1: u0 + 36, v0: v1 - 36, v1: v1 - 20,
+depth: ((u0 + 28) + (v1 - 28)) * 0.5, key: 3,
+fn: () => drawPottedPlant(u0 + 28, v1 - 28, z0, 0.85)
+},
+{
+u0: u0 + 123, u1: u0 + 147, v0: v0 + 78, v1: v0 + 102,
+depth: ((u0 + 135) + (v0 + 90)) * 0.5, key: 4,
+fn: () => drawIsoUmbrella(u0 + 135, v0 + 90, z0, umbCol, 0.9)
+},
+{
+u0: u0 + 110, u1: u0 + 158, v0: v0 + 125, v1: v0 + 153,
+depth: ((u0 + 134) + (v0 + 139)) * 0.5, key: 5,
+fn: () => drawSunLounger(u0 + 110, v0 + 125, z0, isOpen && activeCount >= 2, towel2, "#59331a")
+}
+];
+const terracePawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(terraceProps, terracePawns);
+else for (const tp of terraceProps) tp.fn();
 const tSt = (typeof getTerraceStatus === "function") ? getTerraceStatus(s) : { open: true, reason: "Açık", served: Math.max(0, s.servedToday || 0), cap: LeisureDailyCap };
 if (tSt.reason === "Koridora bağlı değil") {
 isoLabel("⚠️ TERAS (Bağlı değil)", u0 + 52, v0 + 52, z0 + 80, 10.5, "#991b1b", "#fef2f2", 6, 2);
@@ -22150,19 +22399,54 @@ isoBox(u0 + 10, v0 + 140, u0 + 12.5, v1 - 12, z0 + 12, z0 + 36, tileTop, tileL, 
 if (doorWall !== "left") {
 isoBox(u0 + 14, v0 + 10, u1 - 12, v0 + 12.5, z0 + 12, z0 + 36, tileTop, tileL, tileR, null, 0);
 }
-drawSpaKurna(u0, v0, z0, P);
+const spaProps = [
+{
+u0: u0 + 16, u1: u0 + 42, v0: v0 + 16, v1: v0 + 44,
+depth: ((u0 + 29) + (v0 + 30)) * 0.5, key: 1,
+fn: () => drawSpaKurna(u0, v0, z0, P)
+},
+{
+u0: u0 + 72, u1: u0 + 124, v0: v0 + 72, v1: v0 + 124,
+depth: ((u0 + 98) + (v0 + 98)) * 0.5, key: 3,
+fn: () => drawSpaGobekTasi(u0, v0, z0, P)
+},
+{
+u0: u0 + 138, u1: u0 + 178, v0: v0 + 22, v1: v0 + 45,
+depth: ((u0 + 158) + (v0 + 33.5)) * 0.5, key: 4,
+fn: () => {
+const g0 = busyArr[0] ? _findSpaStationGuest(s, 0) : null;
+drawSpaLoungerStation(u0 + 138, v0 + 22, z0, !!busyArr[0], g0 ? g0.pawn : null, "#ccfbf1", P);
+}
+}
+];
 if (lv >= 3) {
+spaProps.push({
+u0: u0 + 26, u1: u0 + 66, v0: v0 + 58, v1: v0 + 81,
+depth: ((u0 + 46) + (v0 + 69.5)) * 0.5, key: 2,
+fn: () => {
 const g2 = busyArr[2] ? _findSpaStationGuest(s, 2) : null;
 drawSpaMassageBed(u0 + 26, v0 + 58, z0, !!busyArr[2], g2 ? g2.pawn : null, P);
 }
-drawSpaGobekTasi(u0, v0, z0, P);
-const g0 = busyArr[0] ? _findSpaStationGuest(s, 0) : null;
-drawSpaLoungerStation(u0 + 138, v0 + 22, z0, !!busyArr[0], g0 ? g0.pawn : null, "#ccfbf1", P);
+});
+}
 if (lv >= 2) {
-drawSpaSaunaCabin(u0, v0, z0, P);
+spaProps.push({
+u0: u0 + 22, u1: u0 + 72, v0: v0 + 118, v1: v0 + 178,
+depth: ((u0 + 47) + (v0 + 148)) * 0.5, key: 5,
+fn: () => drawSpaSaunaCabin(u0, v0, z0, P)
+});
+spaProps.push({
+u0: u0 + 138, u1: u0 + 178, v0: v0 + 142, v1: v0 + 165,
+depth: ((u0 + 158) + (v0 + 153.5)) * 0.5, key: 6,
+fn: () => {
 const g1 = busyArr[1] ? _findSpaStationGuest(s, 1) : null;
 drawSpaLoungerStation(u0 + 138, v0 + 142, z0, !!busyArr[1], g1 ? g1.pawn : null, "#fef3c7", P);
 }
+});
+}
+const spaPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(spaProps, spaPawns);
+else for (const sp of spaProps) sp.fn();
 if (typeof drawParcelRoomForeground === "function") {
 drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, rightSlot, doorWall);
 }
@@ -22274,7 +22558,7 @@ if (busy) {
 drawCafeGuestSeatedPose(u, v, z + 19, guestPawn, isBarMode);
 }
 }
-function drawCafeBarBackAndCounter(u0, v0, z0, conn, hired, isBarMode, P) {
+function drawCafeBarBackAndCounter(u0, v0, z0, conn, hired, isBarMode, P, skipCounterFront = false) {
 const wTop = P.cafeWoodTop || "#c0844d";
 const wL = P.cafeWoodL || "#9a6332";
 const wR = P.cafeWoodR || "#73461f";
@@ -22299,7 +22583,7 @@ for (const lvOff of [68, 122]) {
 isoBox(u0 + 62, v0 + lvOff - 4, u0 + 70, v0 + lvOff + 4, z0 + 68, z0 + 75, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 1.0);
 isoBox(u0 + 61, v0 + lvOff - 5, u0 + 71, v0 + lvOff + 5, z0 + 64, z0 + 68, lampCol, lampCol, "#d97706", OUTLINE_COL, 1.0);
 }
-drawCafeCounterFront(u0, v0, z0, P);
+if (!skipCounterFront) drawCafeCounterFront(u0, v0, z0, P);
 }
 function drawCafeCounterFront(u0, v0, z0, P) {
 const pal = P || (typeof getRoomPalette === "function" ? getRoomPalette() : THEME.room);
@@ -22351,14 +22635,61 @@ isoBox(u0 + 10, v0 + 14, u0 + 12.5, v1 - 12, z0 + 12, z0 + 36, wTile, "#5c280b",
 if (doorWall !== "left") {
 isoBox(u0 + 14, v0 + 10, u1 - 12, v0 + 12.5, z0 + 12, z0 + 36, wTile, "#5c280b", "#451a03", null, 0);
 }
-drawCafeBarBackAndCounter(u0, v0, z0, conn, hired, isBarMode, P);
+const cafePawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+const hasCafePawns = !!(cafePawns && cafePawns.length > 0);
+const drawCounterAndBar = () => {
+if (hasCafePawns && hired && conn && !(typeof window !== "undefined" && window.visitMode) && typeof drawMiniChibi === "function") {
+const idleB = (typeof _computeCounterIdleAnim === "function") ? _computeCounterIdleAnim(timeNow || 0, busyCnt > 0, 2.3) : null;
+const bp = (typeof barmenPawn !== "undefined" && barmenPawn) ? barmenPawn : {};
+drawMiniChibi(u0 + 40, v0 + 96, z0 + 2, bp.skin || "#fcd9b8", bp.hair || "#2b1b12", "#1e293b", 0.82, 1, isBarMode ? (P.cafeNeon || "#fbbf24") : "#ffffff", idleB);
+if (typeof _markCafeLiveDrawn === "function") _markCafeLiveDrawn(s);
+}
+drawCafeCounterFront(u0, v0, z0, P);
+};
+drawCafeBarBackAndCounter(u0, v0, z0, conn, hired, isBarMode, P, hasCafePawns);
 const stoolVs = [66, 96, 126];
+if (!hasCafePawns) {
 for (let k = 0; k < lv; k++) {
 const gk = busyArr[k] ? _findCafeStationGuest(s, k) : null;
 drawCafeStoolStation(u0 + 104, v0 + stoolVs[k], z0, !!busyArr[k], gk ? gk.pawn : null, isBarMode, P);
 }
 if (lv >= 2) drawCafeLoungeCorner(u0, v0, z0, P);
 if (lv >= 3) drawCafeMusicStage(u0, v0, z0, P);
+} else {
+const cafeProps = [
+{
+u0: u0 + 36, u1: u0 + 85, v0: v0 + 43, v1: v0 + 151,
+depth: ((u0 + 60.5) + (v0 + 97)) * 0.5, key: 1,
+fn: drawCounterAndBar
+}
+];
+for (let k = 0; k < lv; k++) {
+const sv = v0 + stoolVs[k];
+const busy = !!busyArr[k];
+const gk = busy ? _findCafeStationGuest(s, k) : null;
+cafeProps.push({
+u0: u0 + 97, u1: u0 + 111, v0: sv - 7, v1: sv + 7,
+depth: ((u0 + 104) + sv) * 0.5, key: 10 + k,
+fn: () => drawCafeStoolStation(u0 + 104, sv, z0, busy, gk ? gk.pawn : null, isBarMode, P)
+});
+}
+if (lv >= 2) {
+cafeProps.push({
+u0: u0 + 142, u1: u0 + 176, v0: v0 + 96, v1: v0 + 174,
+depth: ((u0 + 159) + (v0 + 135)) * 0.5, key: 20,
+fn: () => drawCafeLoungeCorner(u0, v0, z0, P)
+});
+}
+if (lv >= 3) {
+cafeProps.push({
+u0: u0 + 132, u1: u0 + 176, v0: v0 + 18, v1: v0 + 64,
+depth: ((u0 + 154) + (v0 + 41)) * 0.5, key: 21,
+fn: () => drawCafeMusicStage(u0, v0, z0, P)
+});
+}
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(cafeProps, cafePawns);
+else for (const cp of cafeProps) cp.fn();
+}
 if (typeof drawParcelRoomForeground === "function") {
 drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, rightSlot, doorWall);
 }
@@ -22683,7 +23014,33 @@ isoBox(u0, v0 + 9, u1, v0 + 12, z0 + 40, z0 + 43, raTop, raL, raR, null, 0);
 isoBox(u0, v0, u1, v0 + 10, z0, z0 + 14, wTop, wL, wR, OUTLINE_COL, 1.2);
 isoBox(u0, v0 + 9, u1, v0 + 12, z0 + 12, z0 + 15, tTop, tL, tR, null, 0);
 }
-drawPottedPlant(u0 + 25, v0 + 155, z0, 0.95);
+const backCorrOrElev = !!(backSlot && (backSlot.type === "Corridor" || backSlot.type === "Elevator"));
+const corrProps = [];
+if (!backHasDoorToCorr && !backIsOutdoorAmenity && !backCorrOrElev) {
+corrProps.push({
+u0: u0 + 16, u1: u0 + 46, v0: v0 + 35, v1: v0 + 75,
+depth: ((u0 + 31) + (v0 + 55)) * 0.5, key: 1,
+fn: () => {
+isoBox(u0 + 18, v0 + 37, u0 + 21, v0 + 40, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
+isoBox(u0 + 41, v0 + 37, u0 + 44, v0 + 40, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
+isoBox(u0 + 18, v0 + 70, u0 + 21, v0 + 73, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
+isoBox(u0 + 41, v0 + 70, u0 + 44, v0 + 73, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
+isoBox(u0 + 16, v0 + 35, u0 + 46, v0 + 75, z0 + 4, z0 + 18, bTop, bL, bR, OUTLINE_COL, 1.5);
+isoBox(u0 + 16, v0 + 35, u0 + 22, v0 + 75, z0 + 18, z0 + 32, bbTop, bbL, bbR, OUTLINE_COL, 1.3);
+}
+});
+}
+corrProps.push({
+u0: u0 + 16, u1: u0 + 34, v0: v0 + 146, v1: v0 + 164,
+depth: ((u0 + 25) + (v0 + 155)) * 0.5, key: 2,
+fn: () => drawPottedPlant(u0 + 25, v0 + 155, z0, 0.95)
+});
+const slotPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") {
+drawIsoPropsAndPawnsTopo(corrProps, slotPawns);
+} else {
+for (const pr of corrProps) pr.fn();
+}
 const rightIsElev = _okNbr(rightSlot) && rightSlot.type === "Elevator";
 const rightHasDoorToCorr = !!(_okNbr(rightSlot) && (
 ((rightSlot.type === "Toilet" || rightSlot.type === "Room" || rightSlot.type === "Gym" || rightSlot.type === "Spa" || rightSlot.type === "Cafe") && getRoomDoorWall(rightSlot) === "left") ||
@@ -22720,15 +23077,6 @@ isoBox(u0 + 58, v1 - 14, u0 + 137, v1 - 8, z0 + 36, z0 + 39, taTop, taL, taR, OU
 } else {
 isoBox(u0, v1 - 10, u1, v1, z0, z0 + 14, wTop, wL, wR, OUTLINE_COL, 1.2);
 isoBox(u0, v1 - 12, u1, v1 - 9, z0 + 12, z0 + 15, tTop, tL, tR, null, 0);
-}
-const backCorrOrElev = !!(backSlot && (backSlot.type === "Corridor" || backSlot.type === "Elevator"));
-if (!backHasDoorToCorr && !backIsOutdoorAmenity && !backCorrOrElev) {
-isoBox(u0 + 18, v0 + 37, u0 + 21, v0 + 40, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
-isoBox(u0 + 41, v0 + 37, u0 + 44, v0 + 40, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
-isoBox(u0 + 18, v0 + 70, u0 + 21, v0 + 73, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
-isoBox(u0 + 41, v0 + 70, u0 + 44, v0 + 73, z0, z0 + 4, gaTop, gaL, gaR, null, 0);
-isoBox(u0 + 16, v0 + 35, u0 + 46, v0 + 75, z0 + 4, z0 + 18, bTop, bL, bR, OUTLINE_COL, 1.5);
-isoBox(u0 + 16, v0 + 35, u0 + 22, v0 + 75, z0 + 18, z0 + 32, bbTop, bbL, bbR, OUTLINE_COL, 1.3);
 }
 isoBox(u0 + 94, v0 + 94, u0 + 101, v0 + 101, z1 - 18, z1, gaTop, gaL, gaR, null, 0);
 isoBox(u0 + 88, v0 + 88, u0 + 107, v0 + 107, z1 - 28, z1 - 18, lpCapGlow, lpL, lpR, OUTLINE_COL, 1.2);
@@ -22847,6 +23195,14 @@ isoBox(cu0 - 1, cv0 - 1, cu1 + 1, cv1 + 1, z0 + 58, z0 + 62, sd1, sd2, sd3, OUTL
 isoQuad(cu0 + 10, cv0 + 10, cu1 - 10, cv1 - 10, z0 + 62.1, cabLight, goldL, 0.8);
 for (const hu of [u0 + 82, u0 + 112]) {
 isoBox(hu, (v0 + v1) * 0.5 - 2, hu + 3, (v0 + v1) * 0.5 + 2, z0 + 64, z1 - 14, sm1, sm2, sm3, null, 0);
+}
+const slotPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (slotPawns && slotPawns.length) {
+const sortedElevPawns = slotPawns.slice().sort((a, b) => a.pt.y - b.pt.y);
+for (let i = 0; i < sortedElevPawns.length; i++) {
+const mp = sortedElevPawns[i];
+drawIsoPawn(mp.p, mp.pt, mp.uvz);
+}
 }
 if (eDoorWall === "right") {
 isoBox(u0, v1 - 10, u0 + 55, v1, z0, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
@@ -23545,7 +23901,8 @@ return;
 selectSlot(s);
 });
 }
-drawRoomFurnitureOn4x4(s, u0, v0, u1, v1, z0, z1, cellU, cellV, !!(isSel && furnEditMode && !pending));
+const roomPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+drawRoomFurnitureOn4x4(s, u0, v0, u1, v1, z0, z1, cellU, cellV, !!(isSel && furnEditMode && !pending), roomPawns);
 if (deferFg) {
 drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 }
@@ -23576,9 +23933,18 @@ badgeBg = "#e8f5e9"; badgeFg = "#1b5e20";
 const lblPoly = isoLabel(badgeTxt, u0 + 44, v0 + 44, z0 + 90, 10.5, badgeFg, badgeBg, 6, 2.5, !(s.guest || s.onFire || s.hasCorpse));
 if (!isSel) addHitPoly(lblPoly, () => selectSlot(s));
 } else if (s.type === "Gym") {
+const gymProps = [];
 for (let k = 0; k < s.gymLevel; k++) {
-drawGymEquipment(u0 + 28 + k * 56, v0 + 45, u0 + 72 + k * 56, v0 + 115, z0, k % 3);
+const gx0 = u0 + 28 + k * 56, gy0 = v0 + 45, gx1 = u0 + 72 + k * 56, gy1 = v0 + 115;
+gymProps.push({
+u0: gx0, u1: gx1, v0: gy0, v1: gy1,
+depth: ((gx0 + gx1) + (gy0 + gy1)) * 0.25, key: k,
+fn: () => drawGymEquipment(gx0, gy0, gx1, gy1, z0, k % 3)
+});
 }
+const gymPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(gymProps, gymPawns);
+else for (const gp of gymProps) gp.fn();
 if (deferFg) drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 const gymConn = (typeof isGymConnected === "function") ? isGymConnected(s) : true;
 if (!gymConn) {
@@ -23597,11 +23963,30 @@ selectSlot(s);
 });
 } else if (s.type === "Toilet") {
 const p = getRoomPalette();
-drawToiletCabin(u0 + 26, v0 + 26, u0 + 96, v0 + 96, z0);
-drawToiletCabin(u0 + 114, v0 + 26, u0 + 184, v0 + 96, z0);
+const toiletProps = [
+{
+u0: u0 + 26, u1: u0 + 96, v0: v0 + 26, v1: v0 + 96,
+depth: ((u0 + 61) + (v0 + 61)) * 0.5, key: 1,
+fn: () => drawToiletCabin(u0 + 26, v0 + 26, u0 + 96, v0 + 96, z0)
+},
+{
+u0: u0 + 114, u1: u0 + 184, v0: v0 + 26, v1: v0 + 96,
+depth: ((u0 + 149) + (v0 + 61)) * 0.5, key: 2,
+fn: () => drawToiletCabin(u0 + 114, v0 + 26, u0 + 184, v0 + 96, z0)
+},
+{
+u0: u0 + 11, u1: u0 + 34, v0: v0 + 118, v1: v0 + 166,
+depth: ((u0 + 22.5) + (v0 + 142)) * 0.5, key: 3,
+fn: () => {
 isoBox(u0 + 16, v0 + 118, u0 + 34, v0 + 166, z0 + 2, z0 + 24, p.porcelainTop, p.porcelainL, p.porcelainR, OUTLINE_COL, 1.3);
 isoBox(u0 + 18, v0 + 139, u0 + 23, v0 + 144, z0 + 24, z0 + 29, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
 isoBox(u0 + 11, v0 + 124, u0 + 13, v0 + 160, z0 + 32, z0 + 52, p.toiletMirrorTop, p.toiletMirrorL, p.toiletMirrorR, OUTLINE_COL, 1);
+}
+}
+];
+const toiletPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(toiletProps, toiletPawns);
+else for (const tp of toiletProps) tp.fn();
 if (deferFg) drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 const toiletConn = (typeof isToiletConnected === "function") ? isToiletConnected(s) : true;
 if (!toiletConn) {
@@ -23619,7 +24004,14 @@ return;
 selectSlot(s);
 });
 } else if (s.type === "Gas") {
-drawGasUnit(u0, v0, z0);
+const gasProps = [{
+u0: u0 + 42, u1: u0 + 122, v0: v0 + 42, v1: v0 + 118,
+depth: ((u0 + 82) + (v0 + 80)) * 0.5, key: 1,
+fn: () => drawGasUnit(u0, v0, z0)
+}];
+const gasPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(gasProps, gasPawns);
+else drawGasUnit(u0, v0, z0);
 if (deferFg) drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 isoLabel(gasLeak ? "🚨 GAZ KAÇAĞI!" : ("🔥 DOĞALGAZ (" + (gasOn ? "Açık" : "Kapalı") + ")"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 76, 11, "#fff8eb", gasLeak ? "#d92626" : "#4a5568");
 addHitPoly(roomPoly, () => {
@@ -24453,7 +24845,7 @@ log(fp.icon + " " + cleanNm + " seçildi!");
 }
 refreshPanel();
 }
-function drawRoomFurnitureOn4x4(s, u0, v0, u1, v1, z0, z1, cellU, cellV, isInteractiveSel = false) {
+function drawRoomFurnitureOn4x4(s, u0, v0, u1, v1, z0, z1, cellU, cellV, isInteractiveSel = false, slotPawns = null) {
 if (typeof cellV !== "number") { cellU = cellS; cellV = cellS; }
 const layout = s.furnLayout || {};
 {
@@ -24478,30 +24870,66 @@ if (s.items[IBuz]) castShadow(IBuz);
 }
 const canPick3DFloor = isInteractiveSel && furnSelectedKey === null && typeof addHitPoly === "function" && typeof isoBoxSilhouette === "function";
 const canPickWall = isInteractiveSel && furnSelectedKey === null && typeof addHitPoly === "function" && typeof isoBoxSilhouette === "function";
+const sleepingPawns = [];
+const walkingPawns = [];
+if (slotPawns && slotPawns.length) {
+for (let i = 0; i < slotPawns.length; i++) {
+const mp = slotPawns[i];
+if (!mp || !mp.uvz) continue;
+if (mp.p && (mp.p.sleeping || (mp.p.follow && mp.p.follow.sleeping))) sleepingPawns.push(mp);
+else walkingPawns.push(mp);
+}
+if (sleepingPawns.length > 1) sleepingPawns.sort((a, b) => a.pt.y - b.pt.y);
+}
 const itemsToDraw = [];
 const pushFurn = (key, p, pad, zMin, zMax, drawFn) => {
 if (!p) return;
 const sp = itemSpan(key, p.rot || 0);
-itemsToDraw.push({ key, depth: (p.ru + sp.du) + (p.rv + sp.dv), p, sp, pad, zMin, zMax, drawFn });
+const bU0 = u0 + p.ru * cellU, bU1 = bU0 + sp.du * cellU;
+const bV0 = v0 + p.rv * cellV, bV1 = bV0 + sp.dv * cellV;
+itemsToDraw.push({
+key,
+isPawn: false,
+boxU0: bU0, boxU1: bU1, boxV0: bV0, boxV1: bV1,
+depth: (bU0 + bU1 + bV0 + bV1) * 0.25,
+p, sp, pad, zMin, zMax, drawFn
+});
 };
 if (s.hasEnsuite && layout[9]) pushFurn(9, layout[9], 3, z0 + 1, z0 + 64, (e) => drawFurnBanyo(s, e.p, e.sp, u0, v0, z0, cellU, cellV));
-pushFurn(4, layout[4] || { ru: 0, rv: 2, rot: 0 }, 5, z0, z0 + 24, (e) => drawFurnYatak(s, e.p, e.sp, u0, v0, u1, v1, z0, cellU, cellV));
+pushFurn(4, layout[4] || { ru: 0, rv: 2, rot: 0 }, 5, z0, z0 + 24, (e) => {
+drawFurnYatak(s, e.p, e.sp, u0, v0, u1, v1, z0, cellU, cellV);
+for (let si = 0; si < sleepingPawns.length; si++) {
+const smp = sleepingPawns[si];
+drawIsoPawn(smp.p, smp.pt, smp.uvz);
+}
+});
 if (s.items[IDolap] && layout[IDolap]) pushFurn(IDolap, layout[IDolap], 6, z0 + 2, z0 + 62, (e) => drawFurnDolap(e.p, e.sp, u0, v0, z0, cellU, cellV));
 if (s.items[IMasa] && layout[IMasa]) pushFurn(IMasa, layout[IMasa], 5, z0 + 2, z0 + 24, (e) => drawFurnMasa(e.p, e.sp, u0, v0, z0, cellU, cellV));
 if (s.items[IBebek] && layout[IBebek]) pushFurn(IBebek, layout[IBebek], 6, z0 + 2, z0 + 28, (e) => drawFurnBebek(e.p, u0, v0, z0, cellU, cellV));
 if (s.items[ITv] && layout[ITv]) pushFurn(ITv, layout[ITv], 8, z0 + 2, z0 + 46, (e) => drawFurnTv(e.p, u0, v0, z0, cellU, cellV));
 if (s.items[IBuz] && layout[IBuz]) pushFurn(IBuz, layout[IBuz], 8, z0 + 2, z0 + 44, (e) => drawFurnBuzdolabi(e.p, u0, v0, z0, cellU, cellV));
+for (let i = 0; i < walkingPawns.length; i++) {
+const wmp = walkingPawns[i];
+const pu = wmp.uvz.u, pv = wmp.uvz.v;
+itemsToDraw.push({
+key: 1000 + i,
+isPawn: true,
+boxU0: pu - 6, boxU1: pu + 6, boxV0: pv - 6, boxV1: pv + 6,
+depth: (pu + pv) * 0.5,
+drawFn: () => drawIsoPawn(wmp.p, wmp.pt, wmp.uvz)
+});
+}
 const cmpItem = (a, b) => (a.depth !== b.depth) ? (a.depth - b.depth) : (a.key - b.key);
 const sortedItems = (typeof sortIsoBoxesTopo === "function")
 ? sortIsoBoxesTopo(
 itemsToDraw,
-(a) => ({ u0: a.p.ru, u1: a.p.ru + a.sp.du, v0: a.p.rv, v1: a.p.rv + a.sp.dv }),
+(a) => ({ u0: a.boxU0, u1: a.boxU1, v0: a.boxV0, v1: a.boxV1 }),
 cmpItem
 )
 : itemsToDraw.slice().sort(cmpItem);
 for (const entry of sortedItems) {
 entry.drawFn(entry);
-if (canPick3DFloor) {
+if (canPick3DFloor && !entry.isPawn) {
 const k = entry.key;
 const hx0 = u0 + entry.p.ru * cellU + entry.pad;
 const hy0 = v0 + entry.p.rv * cellV + entry.pad;
