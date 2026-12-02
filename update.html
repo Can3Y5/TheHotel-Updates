@@ -14540,17 +14540,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 127;
-const APP_VERSION_NAME = "1.10.13";
+const APP_VERSION_CODE = 128;
+const APP_VERSION_NAME = "1.10.14";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.14",
+title: "Grand Hotel Resepsiyon & Lobi görsel yenilemesi",
+latest: true,
+notes: "• 🛎️ İkonik Lobi Tasarımı: Resepsiyon parseli artık etiketsiz şekilde tek bakışta tanınan Grand Hotel lobisine dönüştürüldü: mermer damalı zemin ve lobi madalyonu, maun & pirinç lambri banko (zil ve kayıt defteriyle), arka duvarda oda anahtarı panosu ve 3 otel saati, sol duvarda akustik çıtalar, pirinç lambader, detaylı bekleme koltuğu ve pirinç kafesli bagaj arabası eklendi."
+},
+{
 ver: "v1.10.13",
 title: "Kesintisiz kapı/kemer duvarları ve ince pervazlar",
-latest: true,
+latest: false,
 notes: "• 🧱 Kesintisiz Duvar & Pervazlar: Kapı, asansör ve resepsiyon kemerlerinin üstündeki gereksiz dikey duvar kesikleri kaldırıldı; dışa taşan çıkıntılı beyaz lento yerine duvar yüzüne oturan ince mimari pervaz eklendi.\n• 🛎️ Resepsiyon Etiketi Kaldırıldı: Resepsiyon & Lobi yüzen etiketi kaldırılarak lobi görüşü açıldı."
 },
 {
@@ -21558,6 +21564,21 @@ isoQuad(u0 + iu * du, v0 + iv * dv, u0 + (iu + 1) * du, v0 + (iv + 1) * dv, z0, 
 }
 }
 if (typeof drawRoomFloorAO === "function") drawRoomFloorAO(u0, v0, u1, v1, z0);
+{
+const fu0 = u0 + 14, fv0 = v0 + 14, fu1 = u1 - 14, fv1 = v1 - 14;
+const fdu = (fu1 - fu0) / 4, fdv = (fv1 - fv0) / 4;
+for (let iu = 0; iu < 4; iu++) {
+for (let iv = 0; iv < 4; iv++) {
+if ((iu + iv) % 2 === 1) {
+isoQuad(fu0 + iu * fdu, fv0 + iv * fdv, fu0 + (iu + 1) * fdu, fv0 + (iv + 1) * fdv, z0 + 0.15, "rgba(176, 136, 78, 0.22)", null, 0);
+}
+}
+}
+isoQuad(fu0, fv0, fu1, fv1, z0 + 0.2, null, "rgba(184, 142, 48, 0.65)", 1.4);
+const mu = u0 + 66, mv = v0 + 108;
+drawPoly2D([iso(mu - 22, mv, z0 + 0.28), iso(mu, mv + 22, z0 + 0.28), iso(mu + 22, mv, z0 + 0.28), iso(mu, mv - 22, z0 + 0.28)], "rgba(153, 27, 27, 0.24)", "#d4a238", 1.6);
+drawPoly2D([iso(mu - 13, mv, z0 + 0.32), iso(mu, mv + 13, z0 + 0.32), iso(mu + 13, mv, z0 + 0.32), iso(mu, mv - 13, z0 + 0.32)], "rgba(212, 162, 56, 0.24)", "#b48322", 1.1);
+}
 const poly = isoQuad(u0, v0, u1, v1, z0, null, isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.4);
 if (gu === 5 && fIdx === 0) {
 isoBox(u1, v0 + 45, u1 + 24, v1 - 45, 0, z0, recepStepTop, floorMarbleEdgeL, floorMarbleEdgeR, OUTLINE_COL, 1.8);
@@ -21572,16 +21593,13 @@ if (!hasBackCorr) {
 isoBox(u0, v0, u0 + 12, v1, z0, z1, wallTop, wallBackL, wallBackR, OUTLINE_COL, 2);
 isoBox(u0 + 11, v0, u0 + 14, v1, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.1);
 isoBox(u0 + 11, v0, u0 + 14, v1, z0 + 40, z0 + 43, railTop, railL, railR, null, 0);
-for (let sv = v0 + 20; sv <= v0 + 60; sv += 10) {
-isoBox(u0 + 11, sv, u0 + 15, sv + 5, z0 + 10, z1 - 10, deskSlatTop, deskR, deskSlatR, null, 0);
-}
+drawReceptionKeyWall(u0, v0, z0, pal);
 isoBox(u0 + 11, (v0 + v1) * 0.5 - 20, u0 + 15, (v0 + v1) * 0.5 + 20, z0 + 50, z0 + 72, plaqueTop, plaqueL, plaqueR, OUTLINE_COL, 1.3);
 if (typeof isoWallLabel === "function") {
 isoWallLabel("★ " + (hotelName || "HOTEL").toUpperCase() + " ★", u0 + 15.2, (v0 + v1) * 0.5, z0 + 61, 8.2, signCol, "v", 34);
 } else {
 isoLabel("★ " + (hotelName || "HOTEL").toUpperCase() + " ★", u0 + 16, (v0 + v1) * 0.5, z0 + 61, 8.5, signCol, null, 0, 0);
 }
-isoBox(u0 + 11, v0 + 35, u0 + 16, v0 + 43, z0 + 48, z0 + 58, goldTop, goldL, goldR, OUTLINE_COL, 1);
 isoBox(u0 + 11, v1 - 45, u0 + 16, v1 - 37, z0 + 48, z0 + 58, goldTop, goldL, goldR, OUTLINE_COL, 1);
 } else {
 const av0 = v0 + 76, av1 = v0 + 154;
@@ -21592,6 +21610,7 @@ isoBox(u0 + 11, v0, u0 + 14, av0 - 2.5, z0, z0 + 7, trimAltTop, trimAltL, trimAl
 isoBox(u0 + 11, v0, u0 + 14, av0 - 2.5, z0 + 40, z0 + 43, railTop, railL, railR, null, 0);
 isoBox(u0 + 11, av1 + 2.5, u0 + 14, v1, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.1);
 isoBox(u0 + 11, av1 + 2.5, u0 + 14, v1, z0 + 40, z0 + 43, railTop, railL, railR, null, 0);
+drawReceptionKeyWall(u0, v0, z0, pal);
 isoBox(u0 + 11.8, av0 - 2.5, u0 + 13.2, av0, z0, z0 + 66, trimTop, stoneFrameL, stoneFrameR, OUTLINE_COL, 1.1);
 isoBox(u0 + 11.8, av1, u0 + 13.2, av1 + 2.5, z0, z0 + 66, trimTop, stoneFrameL, stoneFrameR, OUTLINE_COL, 1.1);
 isoBox(u0 + 11.8, av0 - 2.5, u0 + 13.2, av1 + 2.5, z0 + 66, z0 + 69, trimTop, trimL, trimR, OUTLINE_COL, 1.1);
@@ -21602,6 +21621,10 @@ isoBox(u0 + 38, v0 + 9.8, u1 - 38, v0 + 11.0, z0 + 66, z0 + 68.5, trimTop, trimL
 } else {
 isoBox(u0, v0, u1, v0 + 10, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.8);
 isoBox(u0, v0 + 9, u1, v0 + 12, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.1);
+isoBox(u0 + 14, v0 + 9, u1 - 14, v0 + 12, z0 + 40, z0 + 43, railTop, railL, railR, null, 0);
+for (let su = u0 + 46; su <= u0 + 130; su += 12) {
+isoBox(su, v0 + 9.8, su + 4.5, v0 + 12.0, z0 + 10, z1 - 12, deskSlatTop, deskR, deskSlatR, null, 0);
+}
 }
 const offerPt = iso(u0 + 95, v0 + 82, z0 + 0.35);
 ctx.save();
@@ -21618,9 +21641,9 @@ ctx.beginPath();
 ctx.ellipse(offerPt.x, offerPt.y, 13, 6.8, 0, 0, Math.PI * 2);
 ctx.stroke();
 ctx.restore();
-isoQuad(u0 + 95, v0 + 95, u1 - 25, v1 - 25, z0 + 0.6, lobbyRug, OUTLINE_COL, 1.5);
+isoQuad(u0 + 94, v0 + 96, u1 - 30, v1 - 42, z0 + 0.6, lobbyRug, OUTLINE_COL, 1.5);
 if (lobbyRugInner) {
-isoQuad(u0 + 101, v0 + 101, u1 - 31, v1 - 31, z0 + 0.65, lobbyRug, lobbyRugInner, 1.4);
+isoQuad(u0 + 100, v0 + 102, u1 - 36, v1 - 48, z0 + 0.65, lobbyRug, lobbyRugInner, 1.4);
 }
 const slotPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
 const hasLobbyPawns = !!(slotPawns && slotPawns.length > 0);
@@ -21645,14 +21668,24 @@ depth: ((u0 + 40) + (v1 - 35)) * 0.5, key: 2,
 fn: () => drawPottedPlant(u0 + 40, v1 - 35, z0, 0.9)
 },
 {
-u0: u0 + 105, u1: u1 - 35, v0: v0 + 105, v1: v0 + 145,
-depth: (((u0 + 105 + u1 - 35) + (v0 + 105 + v0 + 145)) * 0.25), key: 3,
-fn: () => isoBox(u0 + 105, v0 + 105, u1 - 35, v0 + 145, z0 + 1, z0 + 18, sofaTop, sofaL, sofaR, OUTLINE_COL, 1.6)
+u0: u0 + 146, u1: u0 + 170, v0: v0 + 17, v1: v0 + 39,
+depth: ((u0 + 158) + (v0 + 28)) * 0.5, key: 3,
+fn: () => drawReceptionBellhopCart(u0 + 158, v0 + 28, z0, pal)
 },
 {
-u0: u0 + 118, u1: u1 - 45, v0: v0 + 155, v1: v1 - 35,
-depth: (((u0 + 118 + u1 - 45) + (v0 + 155 + v1 - 35)) * 0.25), key: 4,
-fn: () => isoBox(u0 + 118, v0 + 155, u1 - 45, v1 - 35, z0 + 1, z0 + 14, railTop, railR, railL, OUTLINE_COL, 1.2)
+u0: u0 + 100, u1: u1 - 42, v0: v0 + 100, v1: v0 + 134,
+depth: (((u0 + 100 + u1 - 42) + (v0 + 100 + v0 + 134)) * 0.25), key: 4,
+fn: () => drawReceptionSofa(u0 + 100, v0 + 100, u1 - 42, v0 + 134, z0, pal)
+},
+{
+u0: u0 + 114, u1: u1 - 50, v0: v0 + 140, v1: v1 - 44,
+depth: (((u0 + 114 + u1 - 50) + (v0 + 140 + v1 - 44)) * 0.25), key: 5,
+fn: () => drawReceptionCoffeeTable(u0 + 114, v0 + 140, u1 - 50, v1 - 44, z0, pal)
+},
+{
+u0: u0 + 24, u1: u0 + 40, v0: v0 + 10, v1: v0 + 26,
+depth: ((u0 + 32) + (v0 + 18)) * 0.5, key: 6,
+fn: () => drawReceptionFloorLamp(u0 + 32, v0 + 18, z0, pal)
 }
 ];
 if (typeof drawIsoPropsAndPawnsTopo === "function") {
@@ -21677,10 +21710,138 @@ refreshGuest();
 }
 function drawReceptionParcelLabel(b) {
 }
+function drawReceptionKeyWall(u0, v0, z0, pal) {
+const P = pal || THEME.room;
+isoBox(u0 + 11.8, v0 + 20, u0 + 14.5, v0 + 62, z0 + 24, z0 + 54, P.deskTop, P.deskL, P.deskR, OUTLINE_COL, 1.2);
+for (let row = 0; row < 3; row++) {
+const kz0 = z0 + 27 + row * 8.5;
+for (let col = 0; col < 4; col++) {
+const kv0 = v0 + 23 + col * 9.5;
+isoQuad(u0 + 14.7, kv0, u0 + 14.7, kv0 + 7, kz0, "#3b2314", OUTLINE_COL, 0.7);
+isoBox(u0 + 14.5, kv0 + 2.4, u0 + 15.3, kv0 + 4.6, kz0 + 1, kz0 + 4.5, "#fbbf24", "#d97706", "#b45309", null, 0);
+}
+}
+for (const cv of [v0 + 28, v0 + 41, v0 + 54]) {
+const cp = iso(u0 + 14.8, cv, z0 + 63);
+ctx.save();
+ctx.translate(cp.x, cp.y);
+ctx.fillStyle = P.goldTop || "#eab308";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.2;
+ctx.beginPath();
+ctx.ellipse(0, 0, 3.8, 4.4, -0.25, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = "#fffdf5";
+ctx.beginPath();
+ctx.ellipse(0, 0, 2.5, 3.0, -0.25, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = "#3a281f";
+ctx.lineWidth = 0.9;
+ctx.beginPath();
+ctx.moveTo(0, 0); ctx.lineTo(0, -1.8);
+ctx.moveTo(0, 0); ctx.lineTo(1.4, 0.7);
+ctx.stroke();
+ctx.restore();
+}
+}
+function drawReceptionBellhopCart(cu, cv, z0, pal) {
+const P = pal || THEME.room;
+const x0 = cu - 12, x1 = cu + 12, y0 = cv - 9, y1 = cv + 9;
+const gT = P.goldTop || "#eab308", gL = P.goldL || "#ca8a04", gR = P.goldR || "#a16207";
+for (const [wu, wv] of [[x0 + 2, y0 + 2], [x1 - 2, y0 + 2], [x0 + 2, y1 - 2], [x1 - 2, y1 - 2]]) {
+isoBox(wu - 1.5, wv - 1.5, wu + 1.5, wv + 1.5, z0, z0 + 2.5, "#1e293b", "#0f172a", "#020617", null, 0);
+}
+isoBox(x0, y0, x1, y1, z0 + 2.5, z0 + 6.5, P.lobbyRug || "#b91c1c", gL, gR, OUTLINE_COL, 1.3);
+isoQuad(x0 + 1.5, y0 + 1.5, x1 - 1.5, y1 - 1.5, z0 + 6.7, "#991b1b", "#fbbf24", 0.9);
+isoBox(cu - 8, cv - 5.5, cu + 8, cv + 5.5, z0 + 6.7, z0 + 14.5, "#b45309", "#92400e", "#78350f", OUTLINE_COL, 1.2);
+isoBox(cu - 6, cv - 4, cu + 5, cv + 4, z0 + 14.5, z0 + 20.5, "#2563eb", "#1d4ed8", "#1e3a8a", OUTLINE_COL, 1.1);
+for (const [pu, pv] of [[x0 + 1.5, y0 + 1.5], [x1 - 1.5, y0 + 1.5], [x0 + 1.5, y1 - 1.5], [x1 - 1.5, y1 - 1.5]]) {
+isoBox(pu - 1, pv - 1, pu + 1, pv + 1, z0 + 6.5, z0 + 30, gT, gL, gR, null, 0);
+}
+const topPt = iso(cu, cv, z0 + 38);
+ctx.save();
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 3.2;
+ctx.lineCap = "round";
+for (const [pu, pv] of [[x0 + 1.5, y0 + 1.5], [x1 - 1.5, y0 + 1.5], [x0 + 1.5, y1 - 1.5], [x1 - 1.5, y1 - 1.5]]) {
+const bp = iso(pu, pv, z0 + 30);
+ctx.beginPath(); ctx.moveTo(bp.x, bp.y); ctx.lineTo(topPt.x, topPt.y); ctx.stroke();
+}
+ctx.strokeStyle = gT;
+ctx.lineWidth = 1.8;
+for (const [pu, pv] of [[x0 + 1.5, y0 + 1.5], [x1 - 1.5, y0 + 1.5], [x0 + 1.5, y1 - 1.5], [x1 - 1.5, y1 - 1.5]]) {
+const bp = iso(pu, pv, z0 + 30);
+ctx.beginPath(); ctx.moveTo(bp.x, bp.y); ctx.lineTo(topPt.x, topPt.y); ctx.stroke();
+}
+ctx.fillStyle = gT;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.2;
+ctx.beginPath();
+ctx.arc(topPt.x, topPt.y - 1.5, 3.0, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
+function drawReceptionSofa(u0, v0, u1, v1, z0, pal) {
+const P = pal || THEME.room;
+const gT = P.goldTop || "#eab308", gL = P.goldL || "#ca8a04", gR = P.goldR || "#a16207";
+for (const [au, av] of [[u0 + 3, v0 + 3], [u1 - 3, v0 + 3], [u0 + 3, v1 - 3], [u1 - 3, v1 - 3]]) {
+isoBox(au - 1.5, av - 1.5, au + 1.5, av + 1.5, z0, z0 + 3.5, gT, gL, gR, null, 0);
+}
+const vm = (v0 + v1) * 0.5;
+isoBox(u0 + 6, v0 + 4, u1, vm - 0.5, z0 + 3.5, z0 + 14.5, P.sofaTop, P.sofaL, P.sofaR, OUTLINE_COL, 1.3);
+isoBox(u0 + 6, vm + 0.5, u1, v1 - 4, z0 + 3.5, z0 + 14.5, P.sofaTop, P.sofaL, P.sofaR, OUTLINE_COL, 1.3);
+isoBox(u0, v0, u0 + 10, v1, z0 + 3.5, z0 + 25, P.sofaTop, P.sofaL, P.sofaR, OUTLINE_COL, 1.5);
+isoBox(u0 + 2, v0, u1, v0 + 5, z0 + 3.5, z0 + 19, P.sofaTop, P.sofaL, P.sofaR, OUTLINE_COL, 1.2);
+isoBox(u0 + 2, v1 - 5, u1, v1, z0 + 3.5, z0 + 19, P.sofaTop, P.sofaL, P.sofaR, OUTLINE_COL, 1.2);
+}
+function drawReceptionCoffeeTable(u0, v0, u1, v1, z0, pal) {
+const P = pal || THEME.room;
+const gT = P.goldTop || "#eab308", gL = P.goldL || "#ca8a04", gR = P.goldR || "#a16207";
+for (const [au, av] of [[u0 + 3, v0 + 3], [u1 - 3, v0 + 3], [u0 + 3, v1 - 3], [u1 - 3, v1 - 3]]) {
+isoBox(au - 1.2, av - 1.2, au + 1.2, av + 1.2, z0, z0 + 11, gT, gL, gR, null, 0);
+}
+isoBox(u0, v0, u1, v1, z0 + 11, z0 + 14.5, "#faf6ee", P.deskL, P.deskR, OUTLINE_COL, 1.3);
+isoBox(u0 + 6, v0 + 5, u0 + 17, v0 + 16, z0 + 14.5, z0 + 16.0, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+isoBox(u1 - 12, v1 - 14, u1 - 7, v1 - 9, z0 + 14.5, z0 + 17.5, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 0.8);
+isoBox(u1 - 16, v1 - 8, u1 - 11, v1 - 3, z0 + 14.5, z0 + 17.5, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 0.8);
+}
+function drawReceptionFloorLamp(cu, cv, z0, pal) {
+const P = pal || THEME.room;
+const gT = P.goldTop || "#eab308", gL = P.goldL || "#ca8a04", gR = P.goldR || "#a16207";
+isoBox(cu - 5, cv - 5, cu + 5, cv + 5, z0, z0 + 2.5, gT, gL, gR, OUTLINE_COL, 1.1);
+isoBox(cu - 1.2, cv - 1.2, cu + 1.2, cv + 1.2, z0 + 2.5, z0 + 44, gT, gL, gR, null, 0);
+isoBox(cu - 7, cv - 7, cu + 7, cv + 7, z0 + 44, z0 + 56, "#fef3c7", "#fde68a", "#fcd34d", OUTLINE_COL, 1.2);
+}
 function drawReceptionDeskFront(u0, v0, z0, pal) {
 const P = pal || THEME.room;
-isoBox(u0 + 58, v0 + 26, u0 + 142, v0 + 66, z0, z0 + 32, P.deskTop, P.deskL, P.deskR, OUTLINE_COL, 2);
-isoBox(u0 + 78, v0 + 32, u0 + 112, v0 + 52, z0 + 32, z0 + 45, "#36414d", "#242c36", "#1a2029", OUTLINE_COL, 1.4);
+const gT = P.goldTop || "#eab308", gL = P.goldL || "#ca8a04", gR = P.goldR || "#a16207";
+isoBox(u0 + 59, v0 + 27, u0 + 141, v0 + 65, z0, z0 + 4, gT, gL, gR, OUTLINE_COL, 1.4);
+isoBox(u0 + 58, v0 + 26, u0 + 142, v0 + 66, z0 + 4, z0 + 30, P.deskTop, P.deskL, P.deskR, OUTLINE_COL, 1.8);
+for (let su = u0 + 66; su <= u0 + 134; su += 11) {
+isoBox(su, v0 + 65.5, su + 4, v0 + 67.2, z0 + 6, z0 + 27, P.deskSlatTop, P.deskL, P.deskSlatR, null, 0);
+}
+for (let sv = v0 + 33; sv <= v0 + 57; sv += 11) {
+isoBox(u0 + 141.5, sv, u0 + 143.2, sv + 4, z0 + 6, z0 + 27, P.deskSlatTop, P.deskL, P.deskSlatR, null, 0);
+}
+isoBox(u0 + 57.5, v0 + 25.5, u0 + 142.5, v0 + 66.5, z0 + 27.5, z0 + 30, gT, gL, gR, null, 0);
+isoBox(u0 + 56, v0 + 24, u0 + 144, v0 + 68, z0 + 30, z0 + 34, "#faf6ee", "#e2d9c8", "#c9bea9", OUTLINE_COL, 1.5);
+isoBox(u0 + 76, v0 + 32, u0 + 106, v0 + 48, z0 + 34, z0 + 46, "#36414d", "#242c36", "#1a2029", OUTLINE_COL, 1.3);
+isoQuad(u0 + 106.2, v0 + 34, u0 + 106.2, v0 + 46, z0 + 36, "#38bdf8", null, 0);
+isoBox(u0 + 112, v0 + 34, u0 + 128, v0 + 48, z0 + 34, z0 + 35.8, "#fffdf5", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoQuad(u0 + 119.5, v0 + 34.5, u0 + 120.5, v0 + 47.5, z0 + 36, "#ef4444", null, 0);
+const bellPt = iso(u0 + 118, v0 + 60, z0 + 34.5);
+ctx.save();
+ctx.fillStyle = "#5c3a1e";
+ctx.beginPath(); ctx.ellipse(bellPt.x, bellPt.y, 4.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "#fbbf24";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.0;
+ctx.beginPath(); ctx.arc(bellPt.x, bellPt.y - 1.5, 3.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#fef08a";
+ctx.beginPath(); ctx.arc(bellPt.x, bellPt.y - 4.7, 1.0, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
 }
 function drawParcelKitchen(s, u0, v0, u1, v1, z0, z1, isSel, activeCount, leftConnected) {
 const p = getRoomPalette();
