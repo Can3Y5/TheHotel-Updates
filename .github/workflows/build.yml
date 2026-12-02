@@ -23,10 +23,25 @@ jobs:
           java-version: '17'
 
       - name: Android Gradle Projesini Oluştur ve APK Derle
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          for var in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Eksik GitHub Secret: $var. Settings -> Secrets and variables -> Actions altinda 4 release secret'ini tanimlayin."
+              exit 1
+            fi
+          done
+
           mkdir -p android-app/app/src/main/java/com/oteloyunu/app
           mkdir -p android-app/app/src/main/assets
           cp update.html android-app/app/src/main/assets/index.html
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android-app/app/release.jks
+          keytool -list -keystore android-app/app/release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" > /dev/null
 
           # Sürüm bilgilerini version.json üzerinden dinamik oku
           APP_VER_CODE=$(python3 -c "import json; print(json.load(open('version.json')).get('versionCode', 12))")
@@ -106,7 +121,20 @@ jobs:
                   versionCode ${APP_VER_CODE}
                   versionName "${APP_VER_NAME}"
               }
+              signingConfigs {
+                  release {
+                      storeFile file("release.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
               buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                      shrinkResources false
+                  }
                   debug {
                       minifyEnabled false
                   }
@@ -530,8 +558,17 @@ jobs:
 
           cd android-app
           gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../OtelOyunu-Android.apk
+          ./gradlew assembleRelease
+          APK_OUT="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK_OUT"
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_OUT"
+          else
+            keytool -printcert -jarfile "$APK_OUT"
+          fi
+          rm -f app/release.jks
+          cp "$APK_OUT" ../OtelOyunu-Android.apk
 
       - name: APK Dosyasını Yükle (Artifacts)
         uses: actions/upload-artifact@v4
@@ -545,7 +582,7 @@ jobs:
         with:
           tag_name: v${{ env.APP_VER_NAME }}
           name: "TheHotel Game - Güncel APK (v${{ env.APP_VER_NAME }})"
-          body: "TheHotel Game v${{ env.APP_VER_NAME }} (Derleme: ${{ env.APP_VER_CODE }}) güncel Android APK dosyası."
+          body: "TheHotel Game v${{ env.APP_VER_NAME }} (Derleme: ${{ env.APP_VER_CODE }}, Release imzalı) güncel Android APK dosyası."
           files: OtelOyunu-Android.apk
           prerelease: false
 
