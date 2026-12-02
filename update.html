@@ -9,7 +9,7 @@
 * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; margin: 0; padding: 0; }
 button:focus:not(:focus-visible), input:focus:not(:focus-visible) { outline: none; }
 :root {
---sat: env(safe-area-inset-top, 0px);
+--sat: min(env(safe-area-inset-top, 0px), 10px);
 --sab: env(safe-area-inset-bottom, 0px);
 --sal: env(safe-area-inset-left, 0px);
 --sar: env(safe-area-inset-right, 0px);
@@ -993,7 +993,7 @@ left: calc(6px + var(--sal)); gap: 5px;
 .sq-cream-btn { width: 40px; height: 40px; font-size: 18px; border-radius: 11px; border-width: 2px; }
 .sq-cream-btn .sq-sub { font-size: 7.5px; margin-top: 0px; }
 #btn-menu { display: none !important; }
-#right-hud { top: calc(68px + var(--sat)); right: calc(6px + var(--sar)); gap: 6px; }
+#right-hud { top: calc(74px + var(--sat)); right: calc(6px + var(--sar)); gap: 6px; }
 #btn-upgrade-hud { display: none !important; }
 #satisfaction-card {
 width: 92px; padding: 4px 6px; border-radius: 10px; border-width: 2px;
@@ -1169,13 +1169,20 @@ height: 26px; padding: 2px 6px 2px 19px; font-size: 10px;
 .curr-icon { width: 22px; height: 22px; font-size: 10.5px; }
 .curr-icon.gem, .curr-icon.tool { font-size: 10.5px; }
 .hud-sub-pill { padding: 2px 4px; gap: 3px; }
-.sub-icon-btn { width: 26px; height: 26px; font-size: 11.5px; }
+.sub-icon-btn { width: 24px; height: 24px; font-size: 11px; }
 #hud-center-banner {
 left: calc(6px + var(--sal)); transform: none; top: calc(34px + var(--sat));
 padding: 2px 9px; border-radius: 11px; max-width: calc(100% - 154px - var(--sal) - var(--sar));
 }
 #top-mid { font-size: 10px; }
 #left-hud-top { top: calc(68px + var(--sat)); }
+#right-hud { top: calc(72px + var(--sat)); }
+#in-game-theme-panel,
+#in-game-audio-panel {
+top: calc(72px + var(--sat));
+right: calc(6px + var(--sar));
+width: min(232px, calc(100vw - 14px));
+}
 #log-text { top: calc(70px + var(--sat)); max-width: calc(100% - 208px - var(--sal) - var(--sar)); }
 #ach-popup { top: calc(136px + var(--sat)); }
 }
@@ -15271,8 +15278,8 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 130;
-const APP_VERSION_NAME = "1.10.16";
+const APP_VERSION_CODE = 131;
+const APP_VERSION_NAME = "1.10.17";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
