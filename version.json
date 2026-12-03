@@ -1,11 +1,11 @@
 {
-  "versionCode": 136,
-  "versionName": "1.10.22",
+  "versionCode": 137,
+  "versionName": "1.10.23",
   "apkVersionCode": 123,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
-  "notes": "Sıkı Bahçe Kulübesi kilidi & Zengin Müşteri Diyalogları: Yıkık bahçe kulübesi onarılana kadar tüm bahçe süsleme yolları kapalı kalır; her gelen müşteri hava durumu, hayat pahalılığı, seri katil korkusu, mevsimler ve oteliniz hakkında 130'dan fazla yeni replikle konuşur",
-  "sha256": "63620bb8a27315a68fabe29eb4c60a9bfe8b64db1a75746784882a3b3966b34b"
+  "notes": "Görsel Karakter Çeşitliliği & Kaldırım Tıklama Düzeltmesi: Kadın müşteriler (uzun saç, at kuyruğu, küt, ikili topuz, başörtüsü, elbise/hırka), erkek sakal/bıyık/kıvırcık/kel görünümleri, gözlük, mevsimlik şapka/bere-atkı ve tekerlekli valizler eklendi; kaldırım/saksıya tıklayınca Bahçe menüsünün açılması kaldırıldı",
+  "sha256": "450d50b23213b3e469bcc6f097a0feceda219c95c1ebb6dd9b44e7517765f7e4"
 }

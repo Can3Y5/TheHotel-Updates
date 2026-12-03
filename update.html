@@ -6633,6 +6633,153 @@ return { hint: _pickFreshDialogueLine(dyn, GUEST_DAILY_LINES), hintTr: "" };
 }
 return { hint: _pickFreshDialogueLine(GUEST_DAILY_LINES, GUEST_FILLER_LINES), hintTr: "" };
 }
+const FEMALE_FIRST_NAMES = new Set([
+"Aslı", "Aylin", "Ayşe", "Burçak", "Burçin", "Buse", "Büşra", "Cahide", "Canan",
+"Ceren", "Çağla", "Damla", "Defne", "Duygu", "Ebru", "Ece", "Elif", "Emine", "Eylül",
+"Fatma", "Gamze", "Gizem", "Hande", "Hatice", "Hülya", "İrem", "Kübra", "Leyla",
+"Melis", "Merve", "Nazlı", "Nurcan", "Özge", "Pınar", "Rabia", "Seda", "Selin",
+"Sevgi", "Sevim", "Sibel", "Şeyma", "Şirin", "Tuğba", "Xedice", "Yasemin",
+"Zahide", "Zehra", "Zeynep",
+"Serenay", "Hadise", "Ajda", "王芳", "张敏", "陈静"
+]);
+const UNISEX_FIRST_NAMES = new Set(["Deniz", "İlkay"]);
+const VALID_FEMALE_HAIRS = ["long", "ponytail", "bob", "buns", "hijab"];
+const VALID_MALE_HAIRS = ["short", "parted", "curly", "spiky", "bald"];
+const VALID_OUTFITS = ["casual", "dress", "cardigan", "jacket"];
+const VALID_FACIAL_HAIRS = ["none", "mustache", "beard"];
+const VALID_GLASSES = ["none", "round", "sun"];
+const VALID_HEADWEAR = ["none", "bow", "headband", "sunhat", "beanie"];
+const HIJAB_COLORS = ["#f8fafc", "#fce7f3", "#dbeafe", "#d1fae5", "#ede9fe", "#fef3c7", "#fecdd3", "#334155"];
+const HAIR_ACC_COLORS = ["#e11d48", "#f59e0b", "#ec4899", "#3b82f6", "#10b981", "#8b5cf6", "#ef4444"];
+const SCARF_COLORS = ["#dc2626", "#2563eb", "#059669", "#d97706", "#7c3aed", "#db2777", "#e2e8f0"];
+const LUGGAGE_COLORS = ["#be123c", "#1d4ed8", "#b45309", "#0f766e", "#4338ca", "#475569"];
+const FEMALE_SHIRT_COLORS = [
+"#ec4899", "#f43f5e", "#a855f7", "#8b5cf6", "#06b6d4",
+"#10b981", "#f59e0b", "#ef4444", "#3b82f6", "#e07b96"
+];
+function _glPick(arr) {
+return arr[Math.floor(Math.random() * arr.length)];
+}
+function inferGenderFromName(fullName) {
+if (!fullName || typeof fullName !== "string") return Math.random() < 0.5 ? "F" : "M";
+const cleaned = fullName.replace(/^🌟\s*Ünlü:\s*/i, "").trim();
+if (!cleaned) return Math.random() < 0.5 ? "F" : "M";
+if (FEMALE_FIRST_NAMES.has(cleaned)) return "F";
+const firstToken = cleaned.split(/\s+/)[0];
+if (FEMALE_FIRST_NAMES.has(firstToken)) return "F";
+if (UNISEX_FIRST_NAMES.has(firstToken)) return Math.random() < 0.5 ? "F" : "M";
+return "M";
+}
+function generateGuestLook(opts) {
+const o = (opts && typeof opts === "object") ? opts : {};
+const isKid = !!o.isKid;
+const isVip = !!o.isVip;
+const role = o.role || "None";
+const si = (typeof o.season === "number") ? o.season : ((typeof seasonIdx === "function") ? seasonIdx() : 0);
+const gender = (o.gender === "F" || o.gender === "M")
+? o.gender
+: (isKid ? (Math.random() < 0.5 ? "F" : "M") : inferGenderFromName(o.name));
+let hairStyle = "short";
+if (gender === "F") {
+const r = Math.random();
+if (r < 0.42) hairStyle = "long";
+else if (r < 0.62) hairStyle = "ponytail";
+else if (r < 0.78) hairStyle = "bob";
+else if (r < 0.90 || isKid || isVip || role === "Vampire") hairStyle = "buns";
+else hairStyle = "hijab";
+} else {
+const r = Math.random();
+if (r < 0.34) hairStyle = "short";
+else if (r < 0.58) hairStyle = "parted";
+else if (r < 0.78) hairStyle = "curly";
+else if (r < 0.92 || isKid) hairStyle = "spiky";
+else hairStyle = "bald";
+}
+let outfit = "casual";
+if (role === "Thief" || role === "Vampire" || role === "Bodyguard") {
+outfit = (gender === "F" && Math.random() < 0.4) ? "cardigan" : "jacket";
+} else if (gender === "F") {
+const ro = Math.random();
+outfit = ro < 0.52 ? "dress" : (ro < 0.78 ? "cardigan" : "casual");
+} else {
+outfit = Math.random() < 0.40 ? "jacket" : "casual";
+}
+let facialHair = "none";
+if (gender === "M" && !isKid && role !== "Vampire") {
+const rf = Math.random();
+if (rf < 0.18) facialHair = "mustache";
+else if (rf < 0.36) facialHair = "beard";
+}
+let glasses = "none";
+if (!isKid) {
+const rg = Math.random();
+if (isVip) {
+if (rg < 0.55) glasses = "sun";
+} else if (si === 1 && rg < 0.22) {
+glasses = "sun";
+} else if (rg < 0.05) {
+glasses = "sun";
+} else if (rg < 0.23) {
+glasses = "round";
+}
+}
+let headwear = "none";
+if (!isVip && hairStyle !== "hijab") {
+if (si === 1 && Math.random() < 0.22) {
+headwear = "sunhat";
+} else if (si === 3 && Math.random() < 0.32) {
+headwear = "beanie";
+} else if (gender === "F" && Math.random() < 0.20) {
+headwear = Math.random() < 0.55 ? "bow" : "headband";
+}
+}
+const scarfColor = (!isKid && si === 3 && Math.random() < 0.42) ? _glPick(SCARF_COLORS) : "";
+const hijabColor = _glPick(HIJAB_COLORS);
+const hairAccColor = _glPick(HAIR_ACC_COLORS);
+const hasLuggage = !isKid && role !== "Thief" && role !== "Bodyguard" && Math.random() < 0.55;
+const luggageColor = hasLuggage ? _glPick(LUGGAGE_COLORS) : "";
+return {
+gender,
+hairStyle,
+outfit,
+facialHair,
+glasses,
+headwear,
+hairAccColor,
+hijabColor,
+scarfColor,
+hasLuggage,
+luggageColor
+};
+}
+function sanitizeGuestLook(raw, fallbackOpts) {
+const fb = generateGuestLook(fallbackOpts);
+if (!raw || typeof raw !== "object") return fb;
+const gender = (raw.gender === "F" || raw.gender === "M") ? raw.gender : fb.gender;
+const validHairs = gender === "F" ? VALID_FEMALE_HAIRS : VALID_MALE_HAIRS;
+return {
+gender,
+hairStyle: validHairs.includes(raw.hairStyle) ? raw.hairStyle : fb.hairStyle,
+outfit: VALID_OUTFITS.includes(raw.outfit) ? raw.outfit : fb.outfit,
+facialHair: (gender === "M" && VALID_FACIAL_HAIRS.includes(raw.facialHair)) ? raw.facialHair : "none",
+glasses: VALID_GLASSES.includes(raw.glasses) ? raw.glasses : "none",
+headwear: VALID_HEADWEAR.includes(raw.headwear) ? raw.headwear : "none",
+hairAccColor: (typeof raw.hairAccColor === "string" && raw.hairAccColor) ? raw.hairAccColor : fb.hairAccColor,
+hijabColor: (typeof raw.hijabColor === "string" && raw.hijabColor) ? raw.hijabColor : fb.hijabColor,
+scarfColor: (typeof raw.scarfColor === "string") ? raw.scarfColor : "",
+hasLuggage: !!raw.hasLuggage,
+luggageColor: (typeof raw.luggageColor === "string" && raw.luggageColor) ? raw.luggageColor : fb.luggageColor
+};
+}
+function applyLookToPawn(pawn, look, opts) {
+if (!pawn || !look) return;
+pawn.look = look;
+const o = (opts && typeof opts === "object") ? opts : {};
+const preserveRolePalette = !!(o.isVip || o.role === "Vampire" || o.role === "Thief" || o.role === "Bodyguard");
+if (!preserveRolePalette && look.gender === "F" && o.recolorShirt) {
+pawn.shirt = _glPick(FEMALE_SHIRT_COLORS);
+}
+}
 let activeDayLength = DayLength;
 function calcDayLength(d, effStars) {
 const curDay = (typeof d === "number" && isFinite(d)) ? d : ((typeof day === "number" && isFinite(day)) ? day : 1);
@@ -7744,7 +7891,8 @@ poolServed: !!g.poolServed,
 terraceDay: !!g.terraceDay,
 terraceServed: !!g.terraceServed,
 parkDay: !!g.parkDay,
-parkFullSeen: !!g.parkFullSeen
+parkFullSeen: !!g.parkFullSeen,
+look: g.look || null
 })),
 floors: floors.map(fl => ({
 state: fl.state,
@@ -7816,7 +7964,8 @@ poolServed: !!s.guest.poolServed,
 terraceDay: !!s.guest.terraceDay,
 terraceServed: !!s.guest.terraceServed,
 parkDay: !!s.guest.parkDay,
-parkFullSeen: !!s.guest.parkFullSeen
+parkFullSeen: !!s.guest.parkFullSeen,
+look: s.guest.look || null
 } : null
 }))
 }))
@@ -8108,6 +8257,8 @@ name: gd.name || "Misafir",
 type: gd.type || "Normal",
 role: gd.role || "None",
 hint: gd.hint || "",
+hintTr: gd.hintTr || "",
+look: (typeof sanitizeGuestLook === "function") ? sanitizeGuestLook(gd.look, { name: gd.name, isVip: !!gd.isVip, role: gd.role || "None" }) : (gd.look || null),
 chinese: !!gd.chinese,
 wantsToilet: !!gd.wantsToilet,
 wantsBalcony: !!gd.wantsBalcony,
@@ -8165,9 +8316,15 @@ g.pawn.tennisIdx = 0;
 g.pawn.iso = null;
 g.pawn.isoPath = [];
 g.pawn.onIsoArrive = null;
+if (g.look && typeof applyLookToPawn === "function") {
+applyLookToPawn(g.pawn, g.look, { isVip: g.isVip, role: g.role, recolorShirt: g.type === "Normal" });
+}
 for (let k = 0; k < g.kids; k++) {
 const kid = makeRandomPawn({ x: spawnPos.x - 24 * (k + 1), y: fl.WalkY });
 kid.scale = 0.68; kid.follow = g.pawn; kid.followOffset = 48 * (k + 1);
+if (typeof generateGuestLook === "function" && typeof applyLookToPawn === "function") {
+applyLookToPawn(kid, generateGuestLook({ isKid: true }), { recolorShirt: true });
+}
 g.kidPawns.push(kid);
 }
 if (g.petType && typeof attachGuestPetPawn === "function") {
@@ -8265,6 +8422,7 @@ type: qd.type || "Normal",
 role: qd.role || "None",
 hint: qd.hint || "",
 hintTr: qd.hintTr || "",
+look: (typeof sanitizeGuestLook === "function") ? sanitizeGuestLook(qd.look, { name: qd.name, isVip: !!qd.isVip, role: qd.role || "None" }) : (qd.look || null),
 story: qd.story || "",
 isVip: !!qd.isVip,
 vipRule: qd.vipRule || "",
@@ -8328,6 +8486,9 @@ g.pawn.iso = { u: slotPos.u, v: slotPos.v, z: slotPos.z };
 g.pawn.guest = g;
 g.pawn.facing = i === 0 ? -1 : 1;
 g.pawn.speed = 95;
+if (g.look && typeof applyLookToPawn === "function") {
+applyLookToPawn(g.pawn, g.look, { isVip: g.isVip, role: g.role, recolorShirt: g.type === "Normal" });
+}
 for (let k = 0; k < g.kids; k++) {
 const kid = makeRandomPawn({ x: wx, y: floors[0].WalkY });
 kid.scale = 0.68;
@@ -8335,6 +8496,9 @@ kid.follow = g.pawn;
 kid.followOffsetU = 14 * (k + 1);
 kid.followOffsetV = 18 * (k + 1);
 kid.iso = { u: slotPos.u + 14 * (k + 1), v: slotPos.v + 18 * (k + 1), z: slotPos.z };
+if (typeof generateGuestLook === "function" && typeof applyLookToPawn === "function") {
+applyLookToPawn(kid, generateGuestLook({ isKid: true }), { recolorShirt: true });
+}
 g.kidPawns.push(kid);
 }
 if (g.petType && typeof attachGuestPetPawn === "function") {
@@ -9205,6 +9369,16 @@ if (typeof play === "function") play("vip");
 } else {
 g.pawn = makeRandomPawn({ x: waitX(), y: floors[0].WalkY });
 }
+g.look = (typeof generateGuestLook === "function")
+? generateGuestLook({ name: g.name, isVip: g.isVip, role: g.role, season: typeof seasonIdx === "function" ? seasonIdx() : 0 })
+: null;
+if (g.look && typeof applyLookToPawn === "function") {
+applyLookToPawn(g.pawn, g.look, {
+isVip: g.isVip,
+role: g.role,
+recolorShirt: g.type === "Normal"
+});
+}
 g.pawn.guest = g;
 g.pawn.iso = { u: spawnU, v: spawnV, z: 0 };
 g.pawn.facing = 1;
@@ -9259,6 +9433,10 @@ kid.follow = g.pawn;
 kid.followOffsetU = 14 * (k + 1);
 kid.followOffsetV = 18 * (k + 1);
 kid.iso = { u: spawnU + 14 * (k + 1), v: spawnV - 20 * (k + 1), z: 0 };
+if (typeof generateGuestLook === "function" && typeof applyLookToPawn === "function") {
+const kLook = generateGuestLook({ isKid: true, season: typeof seasonIdx === "function" ? seasonIdx() : 0 });
+applyLookToPawn(kid, kLook, { recolorShirt: true });
+}
 g.kidPawns.push(kid);
 }
 if (g.petType && typeof attachGuestPetPawn === "function") {
@@ -16522,17 +16700,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 136;
-const APP_VERSION_NAME = "1.10.22";
+const APP_VERSION_CODE = 137;
+const APP_VERSION_NAME = "1.10.23";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.23",
+title: "Kadın Müşteriler, Saç Modelleri & Görsel Çeşitlilik Paketi",
+latest: true,
+notes: "• 👩 Kadın Müşteriler & Saç Modelleri: Kadın isimleriyle eşleşen uzun dalgalı saç, at kuyruğu, küt (bob), ikili topuz, başörtüsü, elbise ve hırka stilleri eklendi.\n• 🧔 Detaylar & Aksesuarlar: Erkeklerde sakal, bıyık, kıvırcık/kel saç ve ceket; gözlük, güneş gözlüğü, yaz şapkası, kışlık bere/atkı ve tekerlekli valizler eklendi.\n• 🪴 Kaldırım Tıklama Düzeltmesi: Kaldırımdaki saksılara dokununca bahçe süs menüsünün açılması kaldırıldı; süs menüsü yalnızca bahçe yapısından veya alt butondan açılır."
+},
+{
 ver: "v1.10.22",
 title: "Sıkı Bahçe Kilidi & Zengin Müşteri Diyalogları",
-latest: true,
+latest: false,
 notes: "• 🔒 Sıkı Bahçe Kilidi: Yıkık bahçe kulübesi tamir edilene kadar eski kayıtlar dahil tüm bahçe süsleme menüsü ve işlemleri kilitli kalır.\n• 💬 Her Müşteri Konuşuyor: Gelen her misafir artık hava durumu, hayat pahalılığı, seri katil söylentileri, mevsim, gece, evcil hayvan/aile veya kısa 'Hımm...' düşünceleri dahil 130'dan fazla yeni replikle sohbet ediyor!"
 },
 {
@@ -23398,14 +23582,7 @@ if (si === 3) {
 isoQuad(roadU0 + 1, roadV0 + 20, roadU0 + 7, roadV1 - 20, -3.2, "rgba(240,248,255,0.7)", null, 0);
 isoQuad(roadU1 - 7, roadV0 + 20, roadU1 - 1, roadV1 - 20, -3.2, "rgba(240,248,255,0.7)", null, 0);
 }
-const swPoly = isoQuad(swU0, -600, swU1, 1800, 0, SidewalkCol[si], OUTLINE_COL, 2);
-addHitPoly(swPoly, () => {
-if (typeof isGardenUnlocked === "function" && !isGardenUnlocked()) {
-if (typeof selectGardenShed === "function") selectGardenShed();
-} else {
-selectMode("Garden");
-}
-});
+isoQuad(swU0, -600, swU1, 1800, 0, SidewalkCol[si], OUTLINE_COL, 2);
 for (let v = -550; v <= 1750; v += 90) {
 if ((v / 90) % 2 === 0) {
 isoQuad(swU0 + 2, v - 86, swU1 - 2, v - 4, 0.15, "rgba(255,255,255,0.07)", null, 0);
@@ -28281,9 +28458,41 @@ ctx.fillStyle = "rgba(180, 80, 60, 0.4)";
 ctx.beginPath();
 ctx.arc(0, -1.5 + breath * 0.3, 1.2, 0, Math.PI * 2);
 ctx.fill();
+const sLook = p.look || null;
+const sHairStyle = sLook ? sLook.hairStyle : "short";
+if (sHairStyle === "hijab") {
+ctx.fillStyle = sLook.hijabColor || "#f8fafc";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 2.0;
+ctx.beginPath();
+ctx.arc(0, -5 + breath * 0.3, 15.2, Math.PI * 0.78, Math.PI * 2.22);
+ctx.fill();
+ctx.stroke();
+ctx.beginPath();
+ctx.ellipse(-10, 0 + breath * 0.3, 4.8, 7.5, 0.25, 0, Math.PI * 2);
+ctx.ellipse(10, 0 + breath * 0.3, 4.8, 7.5, -0.25, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+} else if (sHairStyle === "bald") {
+ctx.fillStyle = p.hair || "#3a281f";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.6;
+ctx.beginPath();
+ctx.arc(-11.5, -5 + breath * 0.3, 3.0, 0, Math.PI * 2);
+ctx.arc(11.5, -5 + breath * 0.3, 3.0, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+} else {
 ctx.fillStyle = p.hair || "#3a281f";
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 2.0;
+if (sHairStyle === "long" || sHairStyle === "bob" || sHairStyle === "ponytail") {
+ctx.beginPath();
+ctx.ellipse(-12.5, -1 + breath * 0.3, 5.2, sHairStyle === "long" ? 11.5 : 8.0, 0.2, 0, Math.PI * 2);
+ctx.ellipse(12.5, -1 + breath * 0.3, 5.2, sHairStyle === "long" ? 11.5 : 8.0, -0.2, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+}
 ctx.beginPath();
 ctx.arc(0, -8 + breath * 0.3, 13, Math.PI * 0.85, Math.PI * 2.15);
 ctx.fill();
@@ -28293,6 +28502,24 @@ ctx.arc(-11, -5 + breath * 0.3, 4.5, 0, Math.PI * 2);
 ctx.arc(11, -5 + breath * 0.3, 4.5, 0, Math.PI * 2);
 ctx.fill();
 ctx.stroke();
+}
+if (sLook && (sLook.facialHair === "mustache" || sLook.facialHair === "beard")) {
+ctx.fillStyle = p.hair || "#3a281f";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.1;
+if (sLook.facialHair === "beard") {
+ctx.beginPath();
+ctx.arc(0, 0.5 + breath * 0.3, 9.5, 0.12 * Math.PI, 0.88 * Math.PI);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+} else {
+ctx.beginPath();
+ctx.ellipse(-2.5, 0.5 + breath * 0.3, 3.2, 1.5, -0.18, 0, Math.PI * 2);
+ctx.ellipse(2.5, 0.5 + breath * 0.3, 3.2, 1.5, 0.18, 0, Math.PI * 2);
+ctx.fill();
+}
+}
 if (p.isVip) {
 ctx.fillStyle = "#e6bf59";
 ctx.strokeStyle = OUTLINE_COL;
@@ -28330,6 +28557,338 @@ ctx.save();
 ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 isoLabel("z z Z 💤", uvz.u + 4, uvz.v + 4, uvz.z + 24 + driftY * 0.8, 11, "#2b3c4e", "rgba(255,255,255,0.92)", 5, 2.5, false);
 ctx.restore();
+}
+function _drawPawnBackHair(look, hairCol, walk, walkS) {
+if (!look) return;
+const hs = look.hairStyle;
+const sway = walk ? walkS * 1.4 : 0;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 2;
+if (hs === "long") {
+ctx.fillStyle = hairCol;
+ctx.beginPath();
+ctx.moveTo(-14.5, -45);
+ctx.quadraticCurveTo(-17.5 - sway * 0.4, -27, -15 - sway * 0.6, -11);
+ctx.quadraticCurveTo(0, -7, 14.5 - sway * 0.3, -11);
+ctx.quadraticCurveTo(17, -27, 14.5, -45);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+} else if (hs === "bob") {
+ctx.fillStyle = hairCol;
+ctx.beginPath();
+ctx.moveTo(-14.5, -45);
+ctx.quadraticCurveTo(-17.5, -31, -15.5 - sway * 0.3, -22);
+ctx.quadraticCurveTo(0, -19, 15.5 - sway * 0.2, -22);
+ctx.quadraticCurveTo(17.5, -31, 14.5, -45);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+} else if (hs === "ponytail") {
+const tailSwing = walk ? walkS * 2.5 : 0;
+ctx.fillStyle = hairCol;
+ctx.beginPath();
+ctx.moveTo(-10, -45);
+ctx.quadraticCurveTo(-20 - tailSwing * 0.5, -41, -19 - tailSwing, -22);
+ctx.quadraticCurveTo(-14 - tailSwing * 0.7, -18, -11, -28);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = look.hairAccColor || "#ec4899";
+ctx.beginPath();
+ctx.arc(-11.5, -43, 2.7, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+} else if (hs === "buns") {
+ctx.fillStyle = hairCol;
+ctx.beginPath(); ctx.arc(-12.5, -52.5, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(12.5, -52.5, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = look.hairAccColor || "#ec4899";
+ctx.beginPath(); ctx.arc(-10.5, -48.5, 2.1, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(10.5, -48.5, 2.1, 0, Math.PI * 2); ctx.fill();
+} else if (hs === "hijab") {
+ctx.fillStyle = look.hijabColor || "#f8fafc";
+ctx.beginPath();
+ctx.moveTo(-15.5, -44);
+ctx.quadraticCurveTo(-17.5, -28, -14, -18);
+ctx.quadraticCurveTo(0, -14, 14, -18);
+ctx.quadraticCurveTo(17.5, -28, 15.5, -44);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+}
+}
+function _drawPawnTorso(p, look, isStaff) {
+const shirtCol = p.shirt || "#4d8cd9";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 2;
+if (!isStaff && look && look.outfit === "dress") {
+ctx.fillStyle = shirtCol;
+ctx.beginPath();
+ctx.moveTo(-10.5, -27);
+ctx.lineTo(10.5, -27);
+ctx.quadraticCurveTo(12.5, -16, 15, -4);
+ctx.quadraticCurveTo(0, -1, -15, -4);
+ctx.quadraticCurveTo(-12.5, -16, -10.5, -27);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+ctx.strokeStyle = "rgba(255,255,255,0.45)";
+ctx.lineWidth = 1.6;
+ctx.beginPath();
+ctx.moveTo(-11, -17);
+ctx.quadraticCurveTo(0, -15.5, 11, -17);
+ctx.stroke();
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 2;
+} else {
+ctx.fillStyle = shirtCol;
+ctx.beginPath(); ctx.roundRect(-12, -27, 24, 23, 8); ctx.fill(); ctx.stroke();
+if (!isStaff && look) {
+if (look.outfit === "jacket") {
+ctx.fillStyle = "#f8fafc";
+ctx.beginPath();
+ctx.moveTo(-4, -27);
+ctx.lineTo(4, -27);
+ctx.lineTo(0, -16);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.2;
+ctx.stroke();
+ctx.lineWidth = 2;
+} else if (look.outfit === "cardigan") {
+ctx.fillStyle = "rgba(255,255,255,0.75)";
+ctx.beginPath();
+ctx.roundRect(-3.5, -26.5, 7, 18, 2);
+ctx.fill();
+ctx.fillStyle = OUTLINE_COL;
+ctx.beginPath(); ctx.arc(0, -21, 1.1, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(0, -15.5, 1.1, 0, Math.PI * 2); ctx.fill();
+}
+}
+}
+if (!isStaff && look && look.scarfColor) {
+ctx.fillStyle = look.scarfColor;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.roundRect(-9.5, -25, 5.5, 11, 2);
+ctx.fill();
+ctx.stroke();
+ctx.beginPath();
+ctx.roundRect(-11.2, -28.5, 22.4, 5.6, 2.5);
+ctx.fill();
+ctx.stroke();
+ctx.lineWidth = 2;
+}
+}
+function _drawPawnSuitcase(look, walk, walkS) {
+if (!look || !look.hasLuggage) return;
+const lag = walk ? walkS * 2.0 : 0;
+const sx = -20.5 - lag * 0.4;
+ctx.save();
+ctx.strokeStyle = "#475569";
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(sx + 2, -16);
+ctx.lineTo(sx + 5, -21);
+ctx.moveTo(sx + 6, -16);
+ctx.lineTo(sx + 5, -21);
+ctx.stroke();
+ctx.fillStyle = look.luggageColor || "#be123c";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.7;
+ctx.beginPath();
+ctx.roundRect(sx - 4.5, -16, 11, 14, 2.5);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = "rgba(255,255,255,0.35)";
+ctx.fillRect(sx - 4.2, -10.5, 10.4, 2.4);
+ctx.fillStyle = "#1e293b";
+ctx.beginPath();
+ctx.arc(sx + 1, -1.5, 2.2, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+function _drawPawnFaceExtras(look, hairCol) {
+if (!look) return;
+if (look.gender === "F") {
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.25;
+ctx.lineCap = "round";
+ctx.beginPath();
+ctx.moveTo(-6.8, -39.2); ctx.lineTo(-8.4, -40.3);
+ctx.moveTo(6.8, -39.2); ctx.lineTo(8.4, -40.3);
+ctx.stroke();
+}
+if (look.facialHair === "beard") {
+ctx.fillStyle = hairCol;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.3;
+ctx.beginPath();
+ctx.arc(0, -35.5, 10.2, 0.14 * Math.PI, 0.86 * Math.PI);
+ctx.quadraticCurveTo(0, -32, -9.2, -31.2);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+} else if (look.facialHair === "mustache") {
+ctx.fillStyle = hairCol;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.1;
+ctx.beginPath();
+ctx.ellipse(-2.8, -35.2, 3.4, 1.5, -0.2, 0, Math.PI * 2);
+ctx.ellipse(2.8, -35.2, 3.4, 1.5, 0.2, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+}
+if (look.glasses === "round") {
+ctx.strokeStyle = "#334155";
+ctx.fillStyle = "rgba(186, 230, 253, 0.35)";
+ctx.lineWidth = 1.4;
+ctx.beginPath(); ctx.arc(-4.6, -38.2, 3.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(4.6, -38.2, 3.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(-0.9, -38.2); ctx.lineTo(0.9, -38.2); ctx.stroke();
+} else if (look.glasses === "sun") {
+ctx.fillStyle = "#0f172a";
+ctx.strokeStyle = "#334155";
+ctx.lineWidth = 1.3;
+ctx.beginPath(); ctx.roundRect(-8.8, -41.4, 7.6, 5.4, 1.8); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.roundRect(1.2, -41.4, 7.6, 5.4, 1.8); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(-1.2, -39.2); ctx.lineTo(1.2, -39.2); ctx.stroke();
+ctx.strokeStyle = "rgba(255,255,255,0.65)";
+ctx.lineWidth = 1.0;
+ctx.beginPath(); ctx.moveTo(-7.2, -40.2); ctx.lineTo(-5.0, -37.2); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(2.8, -40.2); ctx.lineTo(5.0, -37.2); ctx.stroke();
+}
+}
+function _drawPawnFrontHairAndHead(p, look, isStaff, isHappy, isSad) {
+const hairCol = p.hair || "#2b1d12";
+const skinCol = p.skin || "#fcd9b8";
+const hs = (!isStaff && look) ? look.hairStyle : "short";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 2;
+if (hs === "hijab") {
+ctx.fillStyle = look.hijabColor || "#f8fafc";
+ctx.beginPath(); ctx.arc(0, -41.5, 16.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = skinCol;
+ctx.beginPath(); ctx.arc(0, -38.5, 12.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = look.hijabColor || "#f8fafc";
+ctx.beginPath();
+ctx.arc(0, -45.5, 13.5, Math.PI * 1.04, Math.PI * 1.96);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+} else if (hs === "bald") {
+ctx.fillStyle = skinCol;
+ctx.beginPath(); ctx.arc(0, -40.5, 14.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = hairCol;
+ctx.beginPath(); ctx.arc(-13.2, -39.5, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(13.2, -39.5, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "rgba(255,255,255,0.45)";
+ctx.beginPath(); ctx.ellipse(-3.5, -49, 3.8, 1.8, -0.35, 0, Math.PI * 2); ctx.fill();
+} else {
+ctx.fillStyle = hairCol;
+ctx.beginPath(); ctx.arc(0, -43, 15.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+if (hs === "curly") {
+ctx.beginPath(); ctx.arc(-9.5, -53, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(0, -55.5, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(9.5, -53, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+} else if (hs === "spiky") {
+ctx.beginPath();
+ctx.moveTo(-11, -52); ctx.lineTo(-7, -61); ctx.lineTo(-2, -55);
+ctx.lineTo(1, -63); ctx.lineTo(5, -55); ctx.lineTo(10, -60); ctx.lineTo(12, -51);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
+}
+ctx.fillStyle = skinCol;
+ctx.beginPath(); ctx.arc(0, -39, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = hairCol;
+if (hs === "parted") {
+ctx.beginPath();
+ctx.moveTo(-13.2, -43);
+ctx.quadraticCurveTo(-4, -56, 13, -44);
+ctx.quadraticCurveTo(4, -46, -2, -41);
+ctx.quadraticCurveTo(-8, -46, -13.2, -43);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
+} else if (hs === "long" || hs === "bob" || hs === "ponytail" || hs === "buns") {
+ctx.beginPath();
+ctx.arc(0, -46, 13.6, Math.PI * 1.05, Math.PI * 1.95);
+ctx.quadraticCurveTo(4, -43, 0, -46);
+ctx.quadraticCurveTo(-5, -43, -13.2, -46.5);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
+if (hs === "long" || hs === "bob") {
+const lockH = hs === "long" ? 13 : 8;
+ctx.beginPath(); ctx.roundRect(-14.2, -44, 4.2, lockH, 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.roundRect(10.0, -44, 4.2, lockH, 2); ctx.fill(); ctx.stroke();
+}
+} else {
+ctx.beginPath(); ctx.arc(0, -46, 13.5, Math.PI * 1.08, Math.PI * 1.92); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+}
+ctx.fillStyle = OUTLINE_COL;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.6;
+ctx.lineCap = "round";
+if (isHappy) {
+ctx.beginPath(); ctx.arc(-4.5, -38, 2.5, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+ctx.beginPath(); ctx.arc(4.5, -38, 2.5, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+ctx.beginPath(); ctx.arc(0, -35.5, 3.0, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+ctx.fillStyle = "rgba(244, 63, 94, 0.32)";
+ctx.beginPath(); ctx.arc(-6.5, -36, 1.8, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(6.5, -36, 1.8, 0, Math.PI * 2); ctx.fill();
+} else if (isSad) {
+ctx.beginPath(); ctx.arc(-4.5, -38, 2, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(4.5, -38, 2, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(0, -32.5, 2.8, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(-6, -41.5); ctx.lineTo(-2.5, -40); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(6, -41.5); ctx.lineTo(2.5, -40); ctx.stroke();
+} else {
+ctx.beginPath(); ctx.arc(-4.5, -38, 2, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(4.5, -38, 2, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(0, -34.5, 2.4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+}
+if (!isStaff) _drawPawnFaceExtras(look, hairCol);
+}
+function _drawPawnHeadwear(look) {
+if (!look || look.hairStyle === "hijab") return;
+const hw = look.headwear;
+if (!hw || hw === "none") return;
+const col = look.hairAccColor || "#ec4899";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.6;
+if (hw === "bow") {
+ctx.fillStyle = col;
+ctx.beginPath();
+ctx.moveTo(-6.5, -52.5); ctx.lineTo(-12.5, -56.5); ctx.lineTo(-11.5, -49.5); ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(-6.5, -52.5); ctx.lineTo(-1.0, -56.0); ctx.lineTo(-2.0, -49.2); ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(-6.5, -52.5, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+} else if (hw === "headband") {
+ctx.strokeStyle = col;
+ctx.lineWidth = 3.2;
+ctx.beginPath();
+ctx.arc(0, -42, 14.5, Math.PI * 1.15, Math.PI * 1.85);
+ctx.stroke();
+ctx.lineWidth = 2;
+} else if (hw === "sunhat") {
+ctx.fillStyle = "#f3d58d";
+ctx.beginPath(); ctx.ellipse(0, -51, 19.5, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(0, -52.5, 10.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = col;
+ctx.fillRect(-10, -54, 20, 2.6);
+} else if (hw === "beanie") {
+ctx.fillStyle = col;
+ctx.beginPath(); ctx.arc(0, -50.5, 13.8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#ffffff";
+ctx.beginPath(); ctx.arc(0, -64.5, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = col;
+ctx.beginPath(); ctx.roundRect(-14.2, -52, 28.4, 5.2, 2.4); ctx.fill(); ctx.stroke();
+}
 }
 function drawIsoPawn(p, pt, uvz) {
 if (p && p.isPet && typeof drawIsoAnimal === "function") {
@@ -28370,13 +28929,21 @@ ctx.fillStyle = "rgba(0,0,0,0.22)";
 ctx.beginPath(); ctx.ellipse(0, 2, 15, 6.5, 0, 0, Math.PI * 2); ctx.fill();
 const s = Math.sin(p.animT);
 const walk = p.moving && !p.climbing;
+const look = p.look || null;
+const isStaff = !!(p.isCleaner || p.isCook || p.isSecurity || p.isPaperboy || p.isBarmen || p.isReceptionist);
 const bob = walk ? Math.abs(Math.sin(p.animT * 1.25)) * 4.0 : Math.sin((timeNow || 0) * 2.8 + (p.animT || 0)) * 0.7;
 ctx.translate(0, -bob);
+const stGuest = p.guest ? p.guest.state : "";
+if (!isStaff && !p.tennis && look && look.hasLuggage && (stGuest === "Queued" || stGuest === "ToRoom" || stGuest === "Leaving")) {
+_drawPawnSuitcase(look, walk, s);
+}
+if (!isStaff && look) {
+_drawPawnBackHair(look, p.hair || "#2b1d12", walk, s);
+}
 ctx.fillStyle = "#403028"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 2;
 ctx.beginPath(); ctx.ellipse(-5.5, -2 - (walk ? Math.max(0, s) * 4 : 0), 5, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.beginPath(); ctx.ellipse(5.5, -2 - (walk ? Math.max(0, -s) * 4 : 0), 5, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.fillStyle = p.shirt || "#4d8cd9";
-ctx.beginPath(); ctx.roundRect(-12, -27, 24, 23, 8); ctx.fill(); ctx.stroke();
+_drawPawnTorso(p, look, isStaff);
 if (p.isCleaner) {
 ctx.fillStyle = "#38bdf8";
 ctx.strokeStyle = OUTLINE_COL;
@@ -28524,36 +29091,9 @@ ctx.fillStyle = p.skin || "#fcd9b8";
 ctx.beginPath(); ctx.arc(-14, -15 + (walk ? s * 4.2 : 0), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.beginPath(); ctx.arc(14, -15 - (walk ? s * 4.2 : 0), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
-ctx.fillStyle = p.hair || "#2b1d12";
-ctx.beginPath(); ctx.arc(0, -43, 15.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.fillStyle = p.skin || "#fcd9b8";
-ctx.beginPath(); ctx.arc(0, -39, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.fillStyle = p.hair || "#2b1d12";
-ctx.beginPath(); ctx.arc(0, -46, 13.5, Math.PI * 1.08, Math.PI * 1.92); ctx.closePath(); ctx.fill(); ctx.stroke();
 const isSad = p.mood === "sad" || (p.guest && (p.guest.patience < 12 || p.guest.isAngry));
 const isHappy = p.mood === "happy" || p.isVip || (p.guest && p.guest.state === "InRoom") || (!isSad && Math.sin((p.animT || 0) * 0.4) > 0.1);
-ctx.fillStyle = OUTLINE_COL;
-ctx.strokeStyle = OUTLINE_COL;
-ctx.lineWidth = 1.6;
-ctx.lineCap = "round";
-if (isHappy) {
-ctx.beginPath(); ctx.arc(-4.5, -38, 2.5, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-ctx.beginPath(); ctx.arc(4.5, -38, 2.5, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-ctx.beginPath(); ctx.arc(0, -35.5, 3.0, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-ctx.fillStyle = "rgba(244, 63, 94, 0.32)";
-ctx.beginPath(); ctx.arc(-6.5, -36, 1.8, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.arc(6.5, -36, 1.8, 0, Math.PI * 2); ctx.fill();
-} else if (isSad) {
-ctx.beginPath(); ctx.arc(-4.5, -38, 2, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.arc(4.5, -38, 2, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.arc(0, -32.5, 2.8, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-ctx.beginPath(); ctx.moveTo(-6, -41.5); ctx.lineTo(-2.5, -40); ctx.stroke();
-ctx.beginPath(); ctx.moveTo(6, -41.5); ctx.lineTo(2.5, -40); ctx.stroke();
-} else {
-ctx.beginPath(); ctx.arc(-4.5, -38, 2, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.arc(4.5, -38, 2, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.arc(0, -34.5, 2.4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-}
+_drawPawnFrontHairAndHead(p, look, isStaff, isHappy, isSad);
 if (p.isCook) {
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 3.6;
@@ -28755,6 +29295,8 @@ ctx.fill();
 ctx.stroke();
 ctx.restore();
 }
+} else if (!isStaff && !p.isVip && look) {
+_drawPawnHeadwear(look);
 }
 if (p.cleanSparkleEndT && (timeNow || 0) < p.cleanSparkleEndT) {
 const elapsed = 1.0 - (p.cleanSparkleEndT - (timeNow || 0));
