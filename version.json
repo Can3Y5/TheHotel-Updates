@@ -1,11 +1,11 @@
 {
-  "versionCode": 134,
-  "versionName": "1.10.20",
+  "versionCode": 135,
+  "versionName": "1.10.21",
   "apkVersionCode": 123,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
-  "notes": "Açılış yükleme ekranı eklendi: oyunun ikonu, hareket eden bulutlar ve yükleme çubuğu ile yeşil ekran kaldırılarak doğrudan ana menüye geçiş sağlandı",
-  "sha256": "8da7d74a183c44d90cf1e2f1a003bd2e3bd264dff4f6dbf196eb1d2173e73578"
+  "notes": "Bahçe Düzeni Yapısı eklendi: harabe bahçe kulübesi tamir edilmeden Bahçe menüsü kilitli kalır; Sv.1 Bahçe Kulübesi (Ön Bahçe + K süsler), Sv.2 Cam Sera (Sol/Sağ Bahçe + O süsler) ve Sv.3 Kraliyet Botanik Köşkü (Büyük anıtlar) ile bahçe kademeli açılır",
+  "sha256": "7c45b66df13df6d36cdf148cf95394fcb34b16fd63389fc26b91aad4dd01703b"
 }
