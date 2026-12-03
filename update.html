@@ -6386,6 +6386,7 @@ rows
 };
 };
 }
+const GUEST_TALK_CHANCE = 0.35;
 const GUEST_DAILY_LINES = [
 "Bugün hava ne güzel, değil mi?",
 "Bu aralar da hayat zor değil mi, her şey ateş pahası...",
@@ -8462,11 +8463,6 @@ parkLeft: 0, exLeft: 0, zTimer: 0, kidsAtPark: false, kidPawns: [], petPawn: nul
 petType: qd.petType || "", petName: qd.petName || "",
 hasBubble: false, bubbleLines: ["", ""]
 };
-if (g.type === "Normal" && !g.hint && typeof pickGuestDialogue === "function") {
-const dlg = pickGuestDialogue(g);
-g.hint = dlg.hint || "";
-g.hintTr = dlg.hintTr || "";
-}
 const slotPos = (typeof getQueueSlotPos === "function") ? getQueueSlotPos(i) : { u: 1070, v: 472, z: 8 };
 if (g.role === "Vampire") {
 g.pawn = makePawn({ x: wx, y: floors[0].WalkY }, "#f0ebf5", "#17131c", "#3d1424");
@@ -9310,7 +9306,8 @@ tennisGuestsThisEvent++;
 }
 }
 g.wantsBalcony = (g.type === "Normal" && floors[1].state === "Built" && (g.eventTag === "Festival" || (g.isVip && Math.random() < 0.6) || Math.random() < 0.35));
-if (g.type === "Normal" && !g.hint && typeof pickGuestDialogue === "function") {
+const talkChance = (typeof GUEST_TALK_CHANCE === "number") ? GUEST_TALK_CHANCE : 0.35;
+if (g.type === "Normal" && !g.hint && typeof pickGuestDialogue === "function" && Math.random() < talkChance) {
 const dlg = pickGuestDialogue(g);
 g.hint = dlg.hint || "";
 g.hintTr = dlg.hintTr || "";
@@ -16700,17 +16697,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 137;
-const APP_VERSION_NAME = "1.10.23";
+const APP_VERSION_CODE = 138;
+const APP_VERSION_NAME = "1.10.24";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.24",
+title: "Rastgele Müşteri Konuşma Zar Atışı (%35)",
+latest: true,
+notes: "• 🎲 Dengeli Sohbet: Gündelik müşteri replikleri artık her gelen misafirde değil, rastgele %35 ihtimalle çıkar; vampir/hırsız/VIP/etkinlik ipuçları ise her zaman korunur."
+},
+{
 ver: "v1.10.23",
 title: "Kadın Müşteriler, Saç Modelleri & Görsel Çeşitlilik Paketi",
-latest: true,
+latest: false,
 notes: "• 👩 Kadın Müşteriler & Saç Modelleri: Kadın isimleriyle eşleşen uzun dalgalı saç, at kuyruğu, küt (bob), ikili topuz, başörtüsü, elbise ve hırka stilleri eklendi.\n• 🧔 Detaylar & Aksesuarlar: Erkeklerde sakal, bıyık, kıvırcık/kel saç ve ceket; gözlük, güneş gözlüğü, yaz şapkası, kışlık bere/atkı ve tekerlekli valizler eklendi.\n• 🪴 Kaldırım Tıklama Düzeltmesi: Kaldırımdaki saksılara dokununca bahçe süs menüsünün açılması kaldırıldı; süs menüsü yalnızca bahçe yapısından veya alt butondan açılır."
 },
 {

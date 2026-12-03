@@ -1,11 +1,11 @@
 {
-  "versionCode": 137,
-  "versionName": "1.10.23",
+  "versionCode": 138,
+  "versionName": "1.10.24",
   "apkVersionCode": 123,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
-  "notes": "Görsel Karakter Çeşitliliği & Kaldırım Tıklama Düzeltmesi: Kadın müşteriler (uzun saç, at kuyruğu, küt, ikili topuz, başörtüsü, elbise/hırka), erkek sakal/bıyık/kıvırcık/kel görünümleri, gözlük, mevsimlik şapka/bere-atkı ve tekerlekli valizler eklendi; kaldırım/saksıya tıklayınca Bahçe menüsünün açılması kaldırıldı",
-  "sha256": "450d50b23213b3e469bcc6f097a0feceda219c95c1ebb6dd9b44e7517765f7e4"
+  "notes": "Rastgele Müşteri Sohbeti Dengelemesi: Gündelik müşteri replikleri artık her müşteride değil %35 ihtimalle rastgele görünür; rol/etkinlik ipuçları eskisi gibi her zaman gösterilir",
+  "sha256": "947f880708bbf83e7a86883813c422c8c0bda081011f8092913a74df07d2fb18"
 }
