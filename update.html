@@ -3210,7 +3210,7 @@ height: 86px;
       <div class="dock-icon">⬆️</div>
       <div class="dock-label">Yükselt</div>
     </div>
-    <div class="dock-btn" id="hud-garden-btn" title="Bahçe Süsleri (💎)">
+    <div class="dock-btn" id="hud-garden-btn" title="Bahçe Süsleri (💎)" style="display:none">
       <div class="dock-icon">🌳</div>
       <div class="dock-label">Bahçe</div>
     </div>
@@ -3846,28 +3846,38 @@ const CnNames = ["李伟", "王芳", "张敏", "刘洋", "陈静", "杨磊"];
 const NeedyStories = [
 "Param yok... Evimde elektrik kesildi, sular da yok. Depremzedeyim, kalabilir miyim?",
 "Evimiz zarar gördü, ne elektrik ne su var. Depremzedeyim, bir süre kalabilir miyim?",
-"Deprem oldu, evim yaşanmaz halde. Param yok, bedavaya kalabilir miyim?"
+"Deprem oldu, evim yaşanmaz halde. Param yok, bedavaya kalabilir miyim?",
+"Ailemle dışarıda kaldık, sıcak bir çatıya ihtiyacımız var. Ücretsiz kalabilir miyiz?",
+"Deprem sonrası evimize giremiyoruz, ne olur bu gece misafir edin."
 ];
 const FreebieStories = [
 "Öğrenciyim, harçlığım bitti... Bu gece ücretsiz misafir eder misiniz?",
 "Gezginim, cüzdanımı düşürdüm. Bedavaya kalabilir miyim?",
-"Param çıkışmıyor, sadece başımı sokacak ücretsiz bir oda rica ediyorum."
+"Param çıkışmıyor, sadece başımı sokacak ücretsiz bir oda rica ediyorum.",
+"Sırt çantamla dünyayı geziyorum ama son otobüste param bitti, yardım eder misiniz?",
+"Stajyerim, maaş yatmadı... Bir gecelik ücretsiz oda açarsanız duacınız olurum!"
 ];
 const ThiefHints = [
 "Odalarda güvenlik kamerası yoktur umarım, özel hayatıma düşkünüm...",
 "Gece koridorlar ıssız oluyor mu? Ben erkenden sessizce sıvışırım.",
 "Otelin kasası ve değerli eşyalar ne tarafta acaba? Meraktan sordum.",
-"Kamerasız, gözden uzak bir oda verirseniz memnun olurum."
+"Kamerasız, gözden uzak bir oda verirseniz memnun olurum.",
+"Çıkışta kimseye görünmeden sessizce ayrılmayı severim, resepsiyon sakin mi?",
+"Yanımda çok kıymetli aletler var... Kamera ışığı uykumu kaçırır."
 ];
 const VampireHints = [
 "Sadece gece dinleneceğim, güneş ışığı gözümü çok rahatsız ediyor...",
 "Yemeklerde sarımsak kullanmıyorsunuzdur umarım, alerjim var.",
 "Gece geç saatte geldim, gündüzleri dışarı çıkmaktan pek hoşlanmam.",
-"Odam loş ve sessiz olsun lütfen, parlak ampulleri sevmem."
+"Odam loş ve sessiz olsun lütfen, parlak ampulleri sevmem.",
+"Aynasız bir oda var mı? Sabahları kendi yüzüme bakmak hoşuma gitmiyor...",
+"Gündüz perdeler sıkı sıkı kapalı dursun lütfen, güneşten hiç hazzetmem."
 ];
 const ThreatStories = [
 "Hey, beni bedavaya al yoksa oteline zarar veririm!",
-"Bedava oda ver, yoksa burayı birbirine katarım!"
+"Bedava oda ver, yoksa burayı birbirine katarım!",
+"Bana ücretsiz bir oda açmazsan o şık odalarını dağıtırım, benden söylemesi!",
+"Para falan ödemem! Ya anahtarı verirsin ya da ortalığı yıkarım!"
 ];
 const ExpensiveAcceptLines = [
 "Biraz pahalı ama tamam.",
@@ -5040,7 +5050,13 @@ gems += amt;
 gemsEarnedTotal += amt;
 if (typeof day !== "undefined" && day === 1 && gems >= 15 && typeof gardenTipShown !== "undefined" && !gardenTipShown && !(opts && opts.retroactive)) {
 gardenTipShown = true;
-if (typeof log === "function") log("🌳 Bahçe düğmesinden süs alabilirsin");
+if (typeof log === "function") {
+if (typeof isGardenUnlocked === "function" && !isGardenUnlocked()) {
+log("🏚️ Elmasların birikiyor! Bahçedeki Eski Kulübeyi tamir ederek 🌳 Bahçe süslerini açabilirsin.");
+} else {
+log("🌳 Bahçe düğmesinden süs alabilirsin");
+}
+}
 }
 if (typeof pulseGemHud === "function") pulseGemHud();
 if (typeof refreshHud === "function") refreshHud();
@@ -5619,7 +5635,7 @@ const lv = st === "Built" ? Math.max(1, Math.min(3, Math.floor(Number(gardenShed
 const rl = st === "Repairing" ? Math.max(0, Math.round((Number(gardenShed.repairLeft) || 0) * 10) / 10) : 0;
 return { state: st, level: lv, repairLeft: rl };
 }
-function sanitizeGardenShed(raw, placedDecor) {
+function sanitizeGardenShed(raw, _placedDecor) {
 if (raw && typeof raw === "object" && VALID_GARDEN_SHED_STATES.includes(raw.state)) {
 if (raw.state === "Built") {
 return {
@@ -5637,16 +5653,6 @@ repairLeft: (Number.isFinite(rl) && rl > 0) ? Math.round(rl * 10) / 10 : GardenS
 };
 }
 return { state: "Ruin", level: 0, repairLeft: 0 };
-}
-const placed = (placedDecor && typeof placedDecor === "object" && !Array.isArray(placedDecor)) ? placedDecor : (typeof decor === "object" && decor ? decor : {});
-const keys = Object.keys(placed).filter(k => typeof placed[k] === "string" && placed[k].length > 0 && DECOR_SLOT_MAP[k]);
-if (keys.length > 0) {
-let maxLv = 1;
-for (let i = 0; i < keys.length; i++) {
-const k = keys[i];
-maxLv = Math.max(maxLv, getDecorSlotRequiredLevel(k), getDecorItemRequiredLevel(placed[k]));
-}
-return { state: "Built", level: Math.min(3, maxLv), repairLeft: 0 };
 }
 return { state: "Ruin", level: 0, repairLeft: 0 };
 }
@@ -6104,6 +6110,11 @@ return { ok: true, slotId, itemId: item.id, cost: item.cost };
 function removeDecor(slotId) {
 const slot = DECOR_SLOT_MAP[slotId];
 if (!slot) return { ok: false, reason: "invalid_slot" };
+if (!isGardenUnlocked()) {
+if (typeof play === "function") play("reject");
+if (typeof log === "function") log("🔒 Önce bahçedeki Eski Bahçe Kulübesi'ni tamir et!");
+return { ok: false, reason: "garden_locked" };
+}
 const curId = getPlacedDecorItemId(slotId);
 if (!curId) return { ok: false, reason: "empty_slot" };
 const oldItem = DECOR_CATALOG_MAP[curId];
@@ -6374,6 +6385,253 @@ staticConflicts,
 rows
 };
 };
+}
+const GUEST_DAILY_LINES = [
+"Bugün hava ne güzel, değil mi?",
+"Bu aralar da hayat zor değil mi, her şey ateş pahası...",
+"Seri katillerden çok korkarım, umarım burası güvenlidir!",
+"Yolculuk o kadar uzun sürdü ki sırtım tutuldu.",
+"Valizim benden ağır, umarım asansörünüz çalışıyordur!",
+"Kahve kokusu mu aldım ben? Müthiş!",
+"Şehir merkezine göre burası çok daha huzurlu görünüyor.",
+"Yumuşak bir yastık ve sıcak bir duş şu an tek hayalim.",
+"Komşu otel çok gürültülüydü, burayı tavsiye ettiler.",
+"Bu akşam sadece telefonumu kapatıp uyumak istiyorum.",
+"Tatil mi iş seyahati mi? İnan ben de unuttum artık!",
+"Geçen hafta elektrik faturasını görünce uykum kaçtı, o yüzden tatile çıktım.",
+"Lobiniz çok şık olmuş, ilk izlenim benden 10 puan!",
+"Şu aralar kimseye güven olmuyor, kapı kilidi sağlamdır umarım.",
+"Otobüsü kaçırınca yürüyerek geldim, ayaklarım sızlıyor.",
+"Sabah kahvaltıda taze simit varsa bir hafta bile kalırım!",
+"Fiyatlar her yerde uçmuş ama tatilden kısamam doğrusu.",
+"Bu caddenin ışıkları akşamları çok hoş görünüyor.",
+"Dün gece tuhaf bir rüya gördüm, bugün iyi geçer inşallah.",
+"İnternet hızı nasıldır? İki toplantım var da.",
+"Bazen her şeyi bırakıp küçük bir otel açasım geliyor!",
+"Temizlik konusunda biraz titizimdir, kusura bakmayın.",
+"Arkamdan garip biri geliyor sandım, ödüm koptu!",
+"Bugün keyfim yerinde, güzel bir oda olursa hemen yerleşirim.",
+"Keşke hafta sonu hiç bitmese...",
+"Resepsiyondaki zil sesi bile insana nostalji yaşatıyor.",
+"Çay var mı çay? Türk çayı olmadan kendime gelemiyorum.",
+"Haftalardır doğru düzgün uyuyamadım, sessiz bir köşe yeter.",
+"Yolda gelirken taksici bütün hayat hikayesini anlattı, yoruldum!",
+"Burası dışarıdan tam kartpostal gibi duruyor!",
+"Pencereden gökyüzü görünüyor mu? Yıldız izlemeyi severim.",
+"Bavulumu toplamam 3 saatimi aldı, hala diş fırçamı bulamıyorum.",
+"Ekonomi böyleyken tatil yapmak lüks oldu ama moral şart.",
+"Şehirde bir sürü söylenti dönüyor, tedbiri elden bırakmamak lazım.",
+"Umarım horlayan komşulara denk gelmem, uykum çok hafiftir.",
+"Sokaktaki arabalar bugün pek bir hızlı, karşıya zor geçtim!",
+"Otel işletmek de zor zanaat, Allah kolaylık versin.",
+"Yeni yerler keşfetmek her zaman ruhuma iyi geliyor.",
+"Şöyle rahat bir yatak görsem üstüne atlayacağım!",
+"Bugün şansım yaver giderse uygun fiyata anlaşırız.",
+"Kedileri çok severim, buralarda pati geziyor mu?",
+"Kafamı dinlemeye geldim, kalabalıktan biraz uzaklaşmak iyi olacak.",
+"Güneş tam tepede, serin bir oda cennet gibi gelir.",
+"Saatlerdir yoldayım, navigasyon beni ara sokaklara soktu!",
+"Temiz hava insanın ömrünü uzatıyor gerçekten.",
+"Güleryüzlü karşılama her şeyden önemli, merhaba!",
+"Bütçem biraz kısıtlı ama orta yolu buluruz diye umuyorum.",
+"Akşam yürüyüşü için kaldırımlar gayet ferahmış."
+];
+const GUEST_SEASON_LINES = {
+0: [
+"İlkbahar gelmiş, pembe çiçekler sokağı ne güzel süslemiş!",
+"Bahar havası çarptı galiba, içim kıpır kıpır!",
+"Her yer mis gibi çiçek kokuyor ama bahar alerjim tutmasa bari!",
+"Sabah serin, öğlen güneşli; bahar havasına güven olmuyor.",
+"Kuş sesleriyle uyanmak için bahardan güzel mevsim yok.",
+"Bahar temizliği havası var otelde, her yer pırıl pırıl!",
+"Pembe yapraklar uçuşurken insanın yürüyüş yapası geliyor.",
+"Hafif bir esinti var, bugün hava tam gezmelik!"
+],
+1: [
+"Dışarısı yanıyor, klimalı bir odanız vardır inşallah!",
+"Yaz sıcağı iyice bastırdı, soğuk bir içecek olsa fena olmazdı.",
+"Tam yaz tatili havası! Güneş gözlüğümü çıkarmak istemiyorum.",
+"Gündüz güneşte yürümek imkansız, gölgenizde serinlemeye geldim.",
+"Böyle sıcak günlerde havuz kenarı gibisi yok!",
+"Yaz akşamları bu cadde çok canlı oluyor, bayılıyorum.",
+"Güneş tepede ama tatlı bir yaz esintisi de yok değil.",
+"Yazın bavul hafif oluyor da sıcaktan adım atılmıyor!"
+],
+2: [
+"Sonbahar yaprakları dökülürken burası çok romantik olmuş!",
+"Hava hafif serinlemiş, tam sıcak çay ve kitap havası.",
+"Sarı yaprakların sesi eşliğinde yürümek ne huzurlu...",
+"Sonbahar geldi mi içime tatlı bir hüzün çöker hep.",
+"Rüzgar biraz sert esiyor, sıcak bir oda harika olur.",
+"Yaz kalabalığı dağılmış, sonbaharda otel keyfi bambaşka!",
+"Yağmur atıştıracak gibi duruyor, içeri kendimi zor attım.",
+"Hırka giymelik tam sonbahar günü, pek severim!"
+],
+3: [
+"Dışarıda dondurucu bir ayaz var, içerisi sıcacıktır umarım!",
+"Kış geldi mi doğalgazsız odada bir dakika bile durulmaz.",
+"Kar taneleri süzülürken pencereden izlemek ne keyifli!",
+"Burnumun ucu dondu, ellerimi ısıtacak sıcak bir oda lazım.",
+"Soğuk havalarda yorganın altına gömülmekten güzeli yok.",
+"Kış tatili başka oluyor, bembeyaz manzara harika!",
+"Dışarısı buz gibi, umarım kaloriferler tam yanıyordur!",
+"Karda yürümek eğlenceli ama ayakkabılarım ıslandı biraz."
+]
+};
+const GUEST_NIGHT_LINES = [
+"Gece yolculuğu yorucu oluyor, direkt uyuyacağım.",
+"Sokak lambaları akşamları çok güzel aydınlatıyor burayı.",
+"Geç saatte rahatsız etmedim umarım, iyi akşamlar!",
+"Gece bu sokak pek sakin, güvenlik önemli tabii.",
+"Yıldızlar ışıl ışıl, gece esintisi de bir başka güzel.",
+"Gece vakti açık otel bulduğuma çok sevindim!",
+"Karanlık çökünce yol biraz ürkütücü geliyor insana...",
+"Sabaha kadar deliksiz bir uyku çeksem yeter.",
+"Gündüz koşturmacasından sonra gece sessizliği ilaç gibi.",
+"Gece tarifesi yoktur umarım, bütçeyi zorlamayalım!"
+];
+const GUEST_FAMILY_LINES = [
+"Çocuklar bütün yol 'Ne zaman varacağız?' diye sordu, bittik!",
+"Ufaklıkların enerjisi hiç bitmiyor, oynayacak park var mı?",
+"Ailece ilk tatilimiz, çocuklar çok heyecanlı!",
+"Çocuk yatağı olursa hepimiz çok rahat ederiz.",
+"Bavulun yarısı oyuncak dolu, ne yapalım aile hayatı!",
+"Çocuklar acıktı bile, umarım yakınlarda atıştırmalık vardır.",
+"Eğlenceli bir park veya havuz görseler bayılırlar!",
+"Kalabalık geldik ama söz, ortalığı pek dağıtmayız!"
+];
+const GUEST_PET_LINES = [
+"{petName} yol boyunca uslu uslu uyudu, çok meraklıdır!",
+"Evcil hayvan dostu olmanız harika, {petName} de çok sevindi!",
+"{petName} biraz heyecanlı, yeni kokuları keşfetmeye bayılır.",
+"{petName} olmadan tatile çıkamıyorum, ailenin bir parçası o!",
+"Bahçeyi görür görmez {petName} kuyruğunu sallamaya başladı!",
+"{petName} çok sessizdir, diğer misafirleri hiç rahatsız etmez."
+];
+const GUEST_KILLER_PANIC_LINES = [
+"Gazetede seri katil haberleri okudum, tüylerim diken diken oldu!",
+"Seri katillerden ödüm patlar, buralarda garip tipler yoktur değil mi?",
+"Geçenlerde gazetede bir şüpheli baş harfi gördüm sanki, dikkatli olun!",
+"Bu hafta ortalık biraz gerginmiş diye duydum, kapımı iki kez kilitlerim.",
+"Güvenlik kamerası filan vardır inşallah, haberler insanı ürkütüyor!",
+"Kimseye fazla güvenmemek lazım şu devirde, seri katil söylentileri korkutucu."
+];
+const GUEST_FILLER_LINES = [
+"Hımm...",
+"Hımm, bakalım ne kadar tutacak...",
+"Eee... merhaba.",
+"Şey... boş odanız var mıydı?",
+"Mmm... güzel yermiş.",
+"Öhöm... iyi günler.",
+"Hımm... bir düşüneyim.",
+"Pek konuşkan değilimdir ama iyi günler.",
+"Eh, fena görünmüyor.",
+"Hımm, fiyatlar nasıl acaba?",
+"Şey... bir oda rica edecektim.",
+"Mmm... biraz yorgunum da."
+];
+const GUEST_CN_LINES = [
+{ zh: "今天天气真不错，不是吗？", tr: "Bugün hava gerçekten güzel, değil mi?" },
+{ zh: "最近生活也不太容易啊，物价涨了不少。", tr: "Bu aralar hayat pek kolay değil, her şey pahalanmış." },
+{ zh: "听说城里有连环杀手，这里安全吗？", tr: "Şehirde seri katil söylentisi var, burası güvenli mi?" },
+{ zh: "嗯……有空房吗？", tr: "Hımm... boş odanız var mı?" },
+{ zh: "坐了一路车，好想快点躺下休息！", tr: "Uzun yoldan geldim, bir an önce uzanıp dinlenmek istiyorum!" },
+{ zh: "你们酒店看起来非常干净温馨！", tr: "Oteliniz çok temiz ve sıcak görünüyor!" },
+{ zh: "希望能有一间安静又舒适的房间。", tr: "Sessiz ve rahat bir oda rica ediyorum." },
+{ zh: "这里的风景真好看，空气也很新鲜。", tr: "Buranın manzarası harika, havası da tertemiz." },
+{ zh: "晚上街灯亮起来一定很美吧。", tr: "Akşam sokak lambaları yanınca burası çok güzel oluyordur." },
+{ zh: "嗯……价格合适的话我就住几晚。", tr: "Hımm... fiyat uygun olursa birkaç gece kalırım." },
+{ zh: "有热水和舒服的大床就太好了。", tr: "Sıcak su ve rahat bir yatak varsa harika olur." },
+{ zh: "你好！旅途有点累了，想找个地方休息。", tr: "Merhaba! Yolculuk yordu, dinlenecek bir yer arıyorum." }
+];
+const _recentGuestDialogues = [];
+function _rememberGuestDialogue(text) {
+if (!text) return;
+_recentGuestDialogues.push(text);
+while (_recentGuestDialogues.length > 14) _recentGuestDialogues.shift();
+}
+function _pickFreshDialogueLine(candidates, fallbackPool) {
+const fresh = (Array.isArray(candidates) ? candidates : []).filter(line => line && !_recentGuestDialogues.includes(line));
+let pool = fresh;
+if (pool.length === 0 && Array.isArray(fallbackPool) && fallbackPool.length > 0) {
+const freshFb = fallbackPool.filter(line => line && !_recentGuestDialogues.includes(line));
+pool = freshFb.length > 0 ? freshFb : fallbackPool;
+}
+if (pool.length === 0) {
+pool = (Array.isArray(candidates) && candidates.length > 0) ? candidates : ["Hımm..."];
+}
+const chosen = pool[Math.floor(Math.random() * pool.length)];
+_rememberGuestDialogue(chosen);
+return chosen;
+}
+function _buildDynamicHotelDialogueLines() {
+const lines = [];
+if (typeof isGardenUnlocked === "function") {
+if (!isGardenUnlocked()) {
+lines.push("Bahçedeki o eski kulübe tamir edilse burası cennet gibi olur!");
+} else {
+const lv = (typeof getGardenShedLevel === "function") ? getGardenShedLevel() : 1;
+if (lv >= 3) lines.push("Kraliyet Botanik Köşkü ve bahçeniz resmen büyüleyici!");
+else if (lv === 2) lines.push("Cam seranız ve bahçe düzeni otele bambaşka bir hava katmış!");
+else lines.push("Bahçe kulübeniz pek şirin, çiçekler harika görünüyor!");
+}
+}
+if (typeof allSlots !== "undefined" && Array.isArray(allSlots)) {
+if (allSlots.some(s => s && s.type === "Cafe" && !s.buildLeft)) {
+lines.push("Kafeden gelen kahve kokusu beni ta kaldırımdan buraya çekti!");
+}
+if (allSlots.some(s => s && s.type === "Spa" && !s.buildLeft)) {
+lines.push("Spa & Hamam varmış galiba, yorgunluğumu atmaya birebir!");
+}
+if (allSlots.some(s => s && s.type === "Pool" && !s.buildLeft)) {
+lines.push("Açık havuzunuzu görünce hemen bavulumu alıp geldim!");
+}
+}
+if (typeof stars === "function" && stars() >= 2) {
+lines.push("Otelinizin ünü bütün şehre yayılmış, herkes sizi övüyor!");
+}
+return lines;
+}
+function pickGuestDialogue(g) {
+if (!g) return { hint: "Hımm...", hintTr: "" };
+if (g.chinese) {
+const freshCn = GUEST_CN_LINES.filter(c => !_recentGuestDialogues.includes(c.zh));
+const poolCn = freshCn.length > 0 ? freshCn : GUEST_CN_LINES;
+const item = poolCn[Math.floor(Math.random() * poolCn.length)];
+_rememberGuestDialogue(item.zh);
+return { hint: item.zh, hintTr: item.tr };
+}
+if (Math.random() < 0.14) {
+return { hint: _pickFreshDialogueLine(GUEST_FILLER_LINES, GUEST_DAILY_LINES), hintTr: "" };
+}
+if (g.petType && Math.random() < 0.55) {
+const pName = g.petName || "Pati";
+const petPool = GUEST_PET_LINES.map(l => l.replace(/\{petName\}/g, pName));
+return { hint: _pickFreshDialogueLine(petPool, GUEST_DAILY_LINES), hintTr: "" };
+}
+if (g.kids > 0 && Math.random() < 0.45) {
+return { hint: _pickFreshDialogueLine(GUEST_FAMILY_LINES, GUEST_DAILY_LINES), hintTr: "" };
+}
+const killerThreat = (typeof killerActiveThisWeek !== "undefined" && killerActiveThisWeek &&
+typeof killerCaughtWeek !== "undefined" && !killerCaughtWeek);
+if (killerThreat && Math.random() < 0.18) {
+return { hint: _pickFreshDialogueLine(GUEST_KILLER_PANIC_LINES, GUEST_DAILY_LINES), hintTr: "" };
+}
+const nightNow = (typeof isNight !== "undefined" && isNight) ||
+(typeof brightness === "function" && brightness() < 0.45);
+const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
+const roll = Math.random();
+if (nightNow && roll < 0.25) {
+return { hint: _pickFreshDialogueLine(GUEST_NIGHT_LINES, GUEST_DAILY_LINES), hintTr: "" };
+}
+if (roll < 0.52 && GUEST_SEASON_LINES[si]) {
+return { hint: _pickFreshDialogueLine(GUEST_SEASON_LINES[si], GUEST_DAILY_LINES), hintTr: "" };
+}
+const dyn = _buildDynamicHotelDialogueLines();
+if (dyn.length > 0 && roll < 0.62) {
+return { hint: _pickFreshDialogueLine(dyn, GUEST_DAILY_LINES), hintTr: "" };
+}
+return { hint: _pickFreshDialogueLine(GUEST_DAILY_LINES, GUEST_FILLER_LINES), hintTr: "" };
 }
 let activeDayLength = DayLength;
 function calcDayLength(d, effStars) {
@@ -7446,6 +7704,7 @@ name: g.name,
 type: g.type,
 role: g.role || "None",
 hint: g.hint || "",
+hintTr: g.hintTr || "",
 story: g.story || "",
 chinese: !!g.chinese,
 wantsToilet: !!g.wantsToilet,
@@ -8005,6 +8264,7 @@ name: qd.name || "Misafir",
 type: qd.type || "Normal",
 role: qd.role || "None",
 hint: qd.hint || "",
+hintTr: qd.hintTr || "",
 story: qd.story || "",
 isVip: !!qd.isVip,
 vipRule: qd.vipRule || "",
@@ -8044,6 +8304,11 @@ parkLeft: 0, exLeft: 0, zTimer: 0, kidsAtPark: false, kidPawns: [], petPawn: nul
 petType: qd.petType || "", petName: qd.petName || "",
 hasBubble: false, bubbleLines: ["", ""]
 };
+if (g.type === "Normal" && !g.hint && typeof pickGuestDialogue === "function") {
+const dlg = pickGuestDialogue(g);
+g.hint = dlg.hint || "";
+g.hintTr = dlg.hintTr || "";
+}
 const slotPos = (typeof getQueueSlotPos === "function") ? getQueueSlotPos(i) : { u: 1070, v: 472, z: 8 };
 if (g.role === "Vampire") {
 g.pawn = makePawn({ x: wx, y: floors[0].WalkY }, "#f0ebf5", "#17131c", "#3d1424");
@@ -8807,7 +9072,7 @@ gType = "Threat";
 gType = "Freebie";
 }
 const g = {
-type: gType, role: "None", hint: "",
+type: gType, role: "None", hint: "", hintTr: "",
 isVip: false, vipRule: "", bodyguardBooked: false, eventTag: "",
 chinese: false, wantsToilet: false, wantsBalcony: false, expired: false, kids: 0, overstay: 0,
 budget: 0, offer: 0, days: rndInt(1, 5), daysLeft: 0, price: 0, attempts: 0,
@@ -8851,10 +9116,10 @@ const fn = matching.length > 0 ? pick(matching) : (killerLetter + "elçuk");
 g.name = fn + " " + pick(LastNames);
 } else if (nightNow && Math.random() < 0.24) {
 g.role = "Vampire";
-g.hint = pick(VampireHints);
+g.hint = (typeof _pickFreshDialogueLine === "function") ? _pickFreshDialogueLine(VampireHints) : pick(VampireHints);
 } else if (Math.random() < 0.14) {
 g.role = "Thief";
-g.hint = pick(ThiefHints);
+g.hint = (typeof _pickFreshDialogueLine === "function") ? _pickFreshDialogueLine(ThiefHints) : pick(ThiefHints);
 } else if (activeEvent === "Wedding") {
 g.eventTag = "Wedding";
 g.hint = "Şehirdeki sosyete düğünü için geldik, en güzel odanızı hazırlayın!";
@@ -8881,6 +9146,11 @@ tennisGuestsThisEvent++;
 }
 }
 g.wantsBalcony = (g.type === "Normal" && floors[1].state === "Built" && (g.eventTag === "Festival" || (g.isVip && Math.random() < 0.6) || Math.random() < 0.35));
+if (g.type === "Normal" && !g.hint && typeof pickGuestDialogue === "function") {
+const dlg = pickGuestDialogue(g);
+g.hint = dlg.hint || "";
+g.hintTr = dlg.hintTr || "";
+}
 let wantCount = 0;
 if (g.type === "Normal") {
 let b = rndInt(40, 141) * (1 + stars() * 0.25);
@@ -14787,6 +15057,10 @@ document.getElementById("hud-gear-btn").onclick = () => { play("tap"); openStart
 const hudGardenBtn = document.getElementById("hud-garden-btn");
 if (hudGardenBtn) {
 hudGardenBtn.onclick = () => {
+if (typeof isGardenUnlocked === "function" && !isGardenUnlocked()) {
+selectGardenShed();
+return;
+}
 if (sel === "Decor") {
 play("tap");
 closeDrawer();
@@ -15174,6 +15448,10 @@ return wrap;
 function renderDecorPanel() {
 const panelEl = document.getElementById("decor-panel");
 if (!panelEl || typeof DECOR_SLOTS === "undefined") return;
+if (typeof isGardenUnlocked === "function" && !isGardenUnlocked()) {
+if (typeof selectGardenShed === "function") selectGardenShed();
+return;
+}
 let placedCount = 0;
 for (let i = 0; i < DECOR_SLOTS.length; i++) {
 const pid = getPlacedDecorItemId(DECOR_SLOTS[i].id);
@@ -15493,6 +15771,9 @@ panelEl.innerHTML = "";
 panelEl.appendChild(frag);
 }
 function refreshPanel() {
+if (sel === "Decor" && typeof isGardenUnlocked === "function" && !isGardenUnlocked()) {
+sel = "GardenShed";
+}
 if (selPanelEl) {
 selPanelEl.classList.toggle("ach-mode", sel === "Ach");
 selPanelEl.classList.toggle("decor-mode", sel === "Decor");
@@ -16227,7 +16508,8 @@ guestText.textContent = "😡 " + g.name + " • " + g.days + ' gün  •  "' + 
 } else if (g.chinese) {
 const cnStatus = "耐心 " + Math.ceil(g.patience) + " 秒 · 机会 " + (3 - g.attempts) + " 次";
 let t = "🌏 " + g.name + " · " + g.days + "天" + (g.kids > 0 ? "（带孩子 " + g.kids + "）" : "") + " · 出价 " + g.offer + " 元\n我需要：" + wantList(g, true) + "\n" + cnStatus;
-if (canTranslate()) t += "\n🛎️ Çeviri: " + g.days + " gün, " + g.offer + " TL" + kidTr + " • İstek: " + wantList(g, false);
+if (g.hint) t += '\n💬 "' + g.hint + '"';
+if (canTranslate()) t += "\n🛎️ Çeviri: " + g.days + " gün, " + g.offer + " TL" + kidTr + " • İstek: " + wantList(g, false) + (g.hintTr ? (' • 💬 "' + g.hintTr + '"') : "");
 guestText.textContent = t;
 } else {
 guestText.textContent = "🛎️ " + g.name + " • " + g.days + " gün" + kidTr + petTr + " • 💰 " + g.offer + " TL öneriyor\n📌 İstek: " + wantList(g, false) + "  |  " + status + hintLine;
@@ -16240,17 +16522,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 135;
-const APP_VERSION_NAME = "1.10.21";
+const APP_VERSION_CODE = 136;
+const APP_VERSION_NAME = "1.10.22";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.22",
+title: "Sıkı Bahçe Kilidi & Zengin Müşteri Diyalogları",
+latest: true,
+notes: "• 🔒 Sıkı Bahçe Kilidi: Yıkık bahçe kulübesi tamir edilene kadar eski kayıtlar dahil tüm bahçe süsleme menüsü ve işlemleri kilitli kalır.\n• 💬 Her Müşteri Konuşuyor: Gelen her misafir artık hava durumu, hayat pahalılığı, seri katil söylentileri, mevsim, gece, evcil hayvan/aile veya kısa 'Hımm...' düşünceleri dahil 130'dan fazla yeni replikle sohbet ediyor!"
+},
+{
 ver: "v1.10.21",
 title: "Tamir Edilebilir Bahçe Kulübesi / Sera & Kademeli Bahçe Kilidi",
-latest: true,
+latest: false,
 notes: "• 🏚️ Bahçe Yapısı: Bahçedeki Eski Bahçe Kulübesi tamir edilmeden alt menüdeki 🌳 Bahçe butonu gizlenir.\n• 🏡 Kademeli Açılış: Sv.1 Bahçe Kulübesi Ön Bahçe'yi (10×K), Sv.2 Cam Sera Sol/Sağ Bahçe + Orta (O) süsleri (21/24), Sv.3 Kraliyet Botanik Köşkü Büyük (B) anıt yuvalarını (24/24) açar."
 },
 {
@@ -23485,7 +23773,7 @@ ctx.fillStyle = f.col;
 ctx.fillText(f.msg, f.x, -f.y);
 ctx.restore();
 }
-if (sel === "Decor" && typeof drawDecorModeOverlay === "function") {
+if (sel === "Decor" && (typeof isGardenUnlocked !== "function" || isGardenUnlocked()) && typeof drawDecorModeOverlay === "function") {
 drawDecorModeOverlay(si, isNight, decorGlow);
 }
 ctx.restore();
