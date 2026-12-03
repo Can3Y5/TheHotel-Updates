@@ -1,11 +1,11 @@
 {
-  "versionCode": 133,
-  "versionName": "1.10.19",
+  "versionCode": 134,
+  "versionName": "1.10.20",
   "apkVersionCode": 123,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
-  "notes": "Menüdeki Geçmiş butonu 'Sürümler' olarak yenilendi: solda karararak uzanan geçmiş sürümler, merkezde güncel sürüm ve sağda gizemli gelecek yol haritası tek akışta birleştirildi",
-  "sha256": "ffbb16f29f20c68f154fa964bff9dbf8a88886e387c1e5f0e77107a5bacba1e1"
+  "notes": "Açılış yükleme ekranı eklendi: oyunun ikonu, hareket eden bulutlar ve yükleme çubuğu ile yeşil ekran kaldırılarak doğrudan ana menüye geçiş sağlandı",
+  "sha256": "8da7d74a183c44d90cf1e2f1a003bd2e3bd264dff4f6dbf196eb1d2173e73578"
 }
