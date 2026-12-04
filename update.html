@@ -101,7 +101,8 @@ button:focus:not(:focus-visible), input:focus:not(:focus-visible) { outline: non
 --sar: env(safe-area-inset-right, 0px);
 --bottom-panel-h: 0px;
 --lhb-base: 12px;
---ba-base: 78px;
+--ba-base: 88px;
+--ach-top: 144px;
 }
 html, body {
 width: 100%; height: 100%;
@@ -199,7 +200,7 @@ font-size: 16px; letter-spacing: 1px; color: #ffd426;
 text-shadow: 0 1.5px 0 #3a281f;
 }
 #hud-rep-balloon {
-position: fixed; z-index: 100; max-width: 260px;
+position: absolute; z-index: 32; max-width: 260px;
 background: rgba(20, 30, 42, 0.96);
 border: 1.5px solid #38bdf8; border-radius: 10px;
 padding: 6px 10px; font-size: 11px; font-weight: 700; color: #f0f9ff;
@@ -255,7 +256,7 @@ transition: box-shadow 0.2s ease, transform 0.15s ease;
 #hud-gem-pill.gem-pulse { animation: gemPillPulse 0.48s ease-out; }
 @keyframes gemPillPulse {
 0% { transform: scale(1); filter: brightness(1); }
-40% { transform: scale(1.16); filter: brightness(1.25); box-shadow: 0 0 12px rgba(56, 189, 248, 0.88); }
+40% { transform: scale(1.08); filter: brightness(1.22); box-shadow: 0 0 12px rgba(56, 189, 248, 0.88); }
 100% { transform: scale(1); filter: brightness(1); }
 }
 .curr-icon {
@@ -351,7 +352,12 @@ position: absolute;
 bottom: calc(var(--lhb-base) + var(--sab) + var(--bottom-panel-h, 0px));
 left: calc(10px + var(--sal)); z-index: 16;
 display: flex; flex-direction: column; gap: 7px; pointer-events: none;
-transition: bottom 0.2s ease;
+transition: bottom 0.08s ease;
+}
+#left-hud-bottom.lhb-row {
+flex-direction: row;
+align-items: center;
+gap: 5px;
 }
 .sq-cream-btn {
 position: relative; width: 50px; height: 50px; pointer-events: auto;
@@ -486,6 +492,8 @@ display: flex; flex-direction: column; gap: 6px; pointer-events: none;
 }
 #sel-panel {
 pointer-events: auto; width: 100%;
+max-height: var(--panel-safe-max-h, 58dvh);
+overflow-y: auto;
 background: linear-gradient(180deg, #fffdf7 0%, #f5ebd8 100%);
 border: 3px solid #3a281f; border-radius: 16px; padding: 8px 10px;
 display: none; flex-direction: column; gap: 6px;
@@ -577,36 +585,48 @@ width: 100%; font-size: clamp(10px, 2.2vw, 12.5px); font-weight: 800;
 color: #2b2119; white-space: pre-line; line-height: 1.2;
 }
 #deal-row {
-height: 36px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+min-height: 38px; width: 100%; display: flex; align-items: stretch; justify-content: space-between; gap: 5px;
 }
 .deal-btn {
-height: 100%; border: 2px solid #3a281f; border-radius: 9px;
-font-size: clamp(10.5px, 2.3vw, 13.5px); font-weight: 900; color: #3a281f; cursor: pointer;
-box-shadow: 0 2.5px 0 #3a281f; transition: transform 0.05s;
+min-height: 36px; border: 2px solid #3a281f; border-radius: 9px;
+display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+white-space: nowrap; padding: 4px 8px;
+font-size: clamp(11px, 2.3vw, 13px); font-weight: 900; color: #3a281f; cursor: pointer;
+box-shadow: 0 2.5px 0 #3a281f; transition: transform 0.05s, filter 0.1s;
 }
 .deal-btn:active { transform: translateY(1.5px); box-shadow: 0 1px 0 #3a281f; }
-#btn-minus { width: 15%; background: #ffc9c4; }
+#btn-minus { flex: 0 0 auto; min-width: 40px; background: #ffc9c4; }
 #price-text {
-width: 22%; height: 100%; display: flex; align-items: center; justify-content: center;
+flex: 0 0 auto; min-width: 68px; padding: 4px 10px;
+display: flex; align-items: center; justify-content: center;
 background: #fff2b3; border: 2px solid #3a281f; border-radius: 9px;
-text-align: center; font-size: clamp(13px, 3vw, 17px); font-weight: 900; color: #3a281f;
+text-align: center; font-size: clamp(13px, 2.8vw, 16px); font-weight: 900; color: #3a281f;
+font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-#btn-plus { width: 15%; background: #c2f5c9; }
-#btn-offer { width: 27%; background: linear-gradient(180deg, #9cf576 0%, #57c932 100%); }
-#btn-reject { width: 18%; background: #ff9994; }
+#btn-plus { flex: 0 0 auto; min-width: 40px; background: #c2f5c9; }
+#btn-offer { flex: 1.35 1 0; min-width: 0; background: linear-gradient(180deg, #9cf576 0%, #57c932 100%); }
+#btn-reject { flex: 0.85 1 0; min-width: 72px; background: #ff9994; }
+@media (max-width: 460px) {
+.deal-lbl { display: none; }
+#btn-minus, #btn-plus { min-width: 38px; padding: 4px 6px; font-size: 14px; }
+#price-text { min-width: 62px; padding: 4px 7px; font-size: 13.5px; }
+#btn-reject { min-width: 66px; font-size: 11px; padding: 4px 6px; }
+#btn-offer { font-size: 11.5px; padding: 4px 6px; }
+}
 #log-text {
-position: fixed; top: calc(76px + var(--sat)); left: 50%; transform: translateX(-50%);
-z-index: 10; pointer-events: auto; cursor: pointer; transition: opacity 0.4s ease-out;
-background: rgba(32, 24, 18, 0.84); color: #fff8eb;
+position: absolute; top: calc(88px + var(--sat)); left: 50%; transform: translateX(-50%);
+z-index: 13; pointer-events: auto; cursor: pointer; transition: opacity 0.4s ease-out;
+background: rgba(32, 24, 18, 0.86); color: #fff8eb;
 border: 2px solid #c9a66b; border-radius: 12px;
-padding: 3px 12px; font-size: clamp(9.5px, 1.9vw, 11.5px); font-weight: 700;
-max-width: 68%; text-align: center; white-space: pre-line; line-height: 1.15;
+padding: 4px 12px; font-size: clamp(9.5px, 1.9vw, 11.5px); font-weight: 700;
+max-width: min(56%, 500px); text-align: center; white-space: pre-line; line-height: 1.2;
 box-shadow: 0 3px 8px rgba(0,0,0,0.28);
 }
+#log-text.is-hidden { opacity: 0; pointer-events: none; }
 #log-text:empty { display: none; }
 #day-modal {
 position: absolute; inset: 0; background: rgba(15, 12, 10, 0.82);
-display: none; align-items: center; justify-content: center; z-index: 26; padding: 3.5%;
+display: none; align-items: center; justify-content: center; z-index: 54; padding: 3.5%;
 backdrop-filter: blur(2px);
 }
 .ds-box.newspaper-card {
@@ -739,10 +759,11 @@ animation: pulse-dot 1.2s infinite;
 }
 #guestbook-modal {
 position: absolute; inset: 0; background: rgba(10, 12, 20, 0.72);
-display: none; align-items: center; justify-content: center; z-index: 25; padding: 4%;
+display: none; align-items: center; justify-content: center; z-index: 52; padding: 4%;
+backdrop-filter: blur(2px);
 }
 .gb-box {
-width: 100%; max-width: 440px; height: 84%; background: #fffcf2; border: 3px solid #3a281f;
+width: 100%; max-width: 440px; max-height: 86%; background: #fffcf2; border: 3px solid #3a281f;
 border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
 box-shadow: 0 10px 28px rgba(0,0,0,0.48);
 }
@@ -806,7 +827,7 @@ body.in-start-menu #in-game-audio-panel {
 display: none !important;
 }
 #start-screen {
-position: absolute; inset: 0; z-index: 30;
+position: absolute; inset: 0; z-index: 40;
 display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
 padding: 24px 44px; overflow-y: auto;
 background: linear-gradient(90deg, rgba(252,245,230,0.97) 0%, rgba(252,245,230,0.90) 27%, rgba(252,245,230,0.44) 47%, rgba(252,245,230,0.0) 68%);
@@ -849,7 +870,8 @@ border-color: rgba(146, 95, 22, 0.45);
 }
 #changelog-modal {
 position: absolute; inset: 0; background: rgba(10, 12, 20, 0.78);
-display: none; align-items: center; justify-content: center; z-index: 36; padding: 4%;
+display: none; align-items: center; justify-content: center; z-index: 58; padding: 4%;
+backdrop-filter: blur(2px);
 }
 .cl-box {
 width: 100%; max-width: 430px; height: 84%; background: #fffcf2; border: 3px solid #3a281f;
@@ -880,7 +902,8 @@ font-size: clamp(10.5px, 2.6vw, 12.5px); padding: 2px 8px; border-radius: 6px; b
 position: fixed; inset: 0;
 background: rgba(10, 12, 20, 0.78);
 display: none; align-items: center; justify-content: center;
-z-index: 37; padding: 14px;
+z-index: 60; padding: 14px;
+backdrop-filter: blur(2px);
 }
 .rm-box {
 width: 100%; max-width: 880px; max-height: 92dvh;
@@ -1312,16 +1335,17 @@ background: linear-gradient(90deg, rgba(252,245,230,0.97) 0%, rgba(252,245,230,0
 #muc-status { font-size: 9.5px; }
 }
 #ach-popup {
-position: fixed; left: 50%; top: calc(144px + var(--sat)); transform: translateX(-50%);
-width: min(84%, 380px); max-width: calc(100vw - 24px); box-sizing: border-box;
+position: absolute; left: 50%; top: calc(var(--ach-top, 144px) + var(--sat)); transform: translateX(-50%);
+width: min(82%, 340px); max-width: calc(100% - 24px); box-sizing: border-box;
 background: #ffe666; border: 3px solid #3a281f; border-radius: 12px;
-color: #3a281f; font-weight: 900; font-size: clamp(12px, 2.8vw, 15px);
+color: #3a281f; font-weight: 900; font-size: clamp(11.5px, 2.6vw, 14.5px);
 display: none; align-items: center; justify-content: center; text-align: center;
-padding: 8px 12px; z-index: 24; pointer-events: none; transition: opacity 0.4s ease-out; box-shadow: 0 6px 16px rgba(0,0,0,0.32);
+padding: 7px 12px; z-index: 24; pointer-events: none; transition: opacity 0.4s ease-out, top 0.15s ease; box-shadow: 0 6px 16px rgba(0,0,0,0.32);
 }
 #update-modal {
 position: absolute; inset: 0; background: rgba(10, 12, 20, 0.72);
-display: none; align-items: center; justify-content: center; z-index: 28; padding: 6%;
+display: none; align-items: center; justify-content: center; z-index: 56; padding: 6%;
+backdrop-filter: blur(2px);
 }
 .update-box {
 width: 100%; max-width: 360px; background: #fffdf5; border: 3px solid #3a281f;
@@ -1342,7 +1366,7 @@ font-size: 13px; font-weight: 800; color: #3a281f; cursor: pointer;
 #btn-do-apk-update { display: none; background: #ffd27d; }
 #btn-close-update { background: #e6e6eb; }
 @media (max-width: 640px), (max-height: 500px) {
-#app { --lhb-base: 74px; --ba-base: 62px; }
+#app { --lhb-base: 72px; --ba-base: 64px; --ach-top: 104px; }
 #top-bar { padding: calc(4px + var(--sat)) calc(6px + var(--sar)) 4px calc(6px + var(--sal)); height: calc(48px + var(--sat)); }
 .hud-top-left { gap: 4px; }
 .lv-pill {
@@ -1380,14 +1404,14 @@ white-space: nowrap;
 #top-mid .tm-sep { display: inline; opacity: 0.75; }
 #top-mid .tm-ev-txt { display: inline; }
 .hud-top-right { gap: 3px; }
-.hud-currency-row { gap: 4px; }
+.hud-currency-row { gap: 6px; }
 .curr-pill {
-height: 26px; min-width: auto; padding: 2px 7px 2px 21px; font-size: 10.5px; border-width: 2px;
+height: 26px; min-width: auto; padding: 2px 7px 2px 23px; font-size: 10.5px; border-width: 2px;
 }
 #hud-money-pill { min-width: 62px; }
 #hud-gem-pill { min-width: 44px; padding-right: 7px; }
 #hud-tool-pill { min-width: 54px; padding-right: 4px; }
-.curr-icon { width: 24px; height: 24px; font-size: 11px; left: -3px; top: -1px; border-width: 2px; }
+.curr-icon { width: 24px; height: 24px; font-size: 11px; left: -2px; top: 50%; transform: translateY(-50%); border-width: 2px; }
 .curr-icon.gem, .curr-icon.tool { font-size: 11px; }
 .curr-plus-btn { width: 22px; height: 22px; font-size: 13px; margin-left: 3px; margin-right: -2px; }
 .hud-sub-pill { padding: 2px 5px; border-radius: 10px; gap: 4px; }
@@ -1429,11 +1453,12 @@ width: 44px; height: 44px; border-radius: 12px; border-width: 2px;
 .dock-icon { font-size: 19px; margin-top: -3px; }
 .dock-label { font-size: 8px; padding: 1px 4px; bottom: -5px; border-radius: 5px; }
 #log-text {
-top: calc(52px + var(--sat)); max-width: 80%; padding: 3px 8px; font-size: 9.5px;
+top: calc(52px + var(--sat)); max-width: calc(100% - 196px - var(--sal) - var(--sar)); padding: 3px 8px; font-size: 9.5px;
 border-radius: 8px; border-width: 1.5px;
 }
 #ach-popup {
-top: calc(114px + var(--sat)); font-size: 13px; padding: 8px 14px;
+top: calc(var(--ach-top, 104px) + var(--sat)); font-size: 11.5px; padding: 5px 10px;
+width: auto; max-width: calc(100% - 196px - var(--sal) - var(--sar));
 }
 #bottom-area { width: 96%; }
 #sel-panel { padding: 6px 8px; border-radius: 12px; }
@@ -1457,21 +1482,18 @@ font-style: normal;
 #in-game-theme-panel,
 #in-game-audio-panel {
 position: absolute;
-top: calc(52px + var(--sat));
-right: 170px;
-z-index: 35;
-width: 215px;
+top: calc(90px + var(--sat));
+right: calc(12px + var(--sar));
+z-index: 23;
+width: min(252px, calc(100% - 24px));
+max-height: calc(100% - 104px);
+overflow-y: auto;
 background: linear-gradient(180deg, #fffdf7 0%, #f3e8d2 100%);
 border: 3px solid #3a281f;
 border-radius: 14px;
 padding: 8px 10px;
 box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
 pointer-events: auto;
-}
-#in-game-audio-panel {
-width: 242px;
-top: calc(82px + var(--sat));
-right: 120px;
 }
 .iga-toggles {
 display: flex;
@@ -1551,17 +1573,50 @@ box-shadow: 0 2px 0 rgba(58, 40, 31, 0.25);
 background: linear-gradient(180deg, #fff6db 0%, #ffe6ad 100%);
 border-color: #ff8c00;
 }
-@media (max-width: 900px) {
+@media (max-width: 980px) and (min-width: 641px) {
+.hud-top-left { gap: 6px; }
+.lv-pill { height: 32px; min-width: 92px; padding: 2px 9px 2px 30px; }
+.lv-star-icon { width: 34px; height: 34px; font-size: 15px; top: -3px; left: -4px; }
+.lv-num { font-size: 12px; }
+.star-pill { height: 32px; padding: 2px 9px 2px 28px; gap: 2px; }
+.star-badge-num { width: 32px; height: 32px; font-size: 11px; top: -2px; left: -4px; }
+.star-lbl-ort { display: none; }
+.star-icons { font-size: 13px; letter-spacing: 0.5px; }
+.hud-currency-row { gap: 6px; }
+.curr-pill { height: 32px; min-width: 64px; padding: 2px 8px 2px 26px; font-size: 12px; }
+#hud-money-pill { min-width: 78px; }
+#hud-gem-pill { min-width: 56px; }
+#hud-tool-pill { min-width: 66px; }
+.curr-icon { width: 30px; height: 30px; font-size: 14px; left: -3px; top: 50%; transform: translateY(-50%); }
+.curr-plus-btn { width: 22px; height: 22px; font-size: 14px; margin-left: 4px; margin-right: -4px; }
+#hud-center-banner { min-width: 154px; padding: 4px 14px 6px; }
+#hud-hotel-title { font-size: 16px; }
+#top-mid { font-size: 10px; }
+#log-text { top: calc(88px + var(--sat)); max-width: calc(100% - 300px); }
+}
+@media (max-width: 750px) and (min-width: 641px) {
+#hud-center-banner {
+left: calc(10px + var(--sal)); transform: none; top: calc(44px + var(--sat));
+border-radius: 12px; padding: 3px 11px; min-width: auto; border-width: 2.5px;
+}
+#hud-hotel-title { display: none; }
+#top-mid { margin-top: 0; font-size: 10.5px; }
+#left-hud-top { top: calc(84px + var(--sat)); }
+#log-text { top: calc(82px + var(--sat)); max-width: calc(100% - 260px); }
+}
+@media (max-width: 640px), (max-height: 500px) {
 #in-game-theme-panel,
 #in-game-audio-panel {
-top: calc(50px + var(--sat));
-right: 106px;
-width: 190px;
-padding: 6px 8px;
+top: calc(74px + var(--sat));
+right: calc(6px + var(--sar));
+width: min(244px, calc(100% - 14px));
+max-height: calc(100% - 86px);
+padding: 7px 9px;
 }
 .igt-btn { padding: 5px 7px; font-size: 11px; }
 }
 @media (max-width: 540px) {
+#app { --ach-top: 132px; }
 .lv-pill {
 height: 26px; min-width: 60px; padding: 2px 5px 2px 22px; font-size: 10px;
 }
@@ -1572,13 +1627,14 @@ height: 26px; padding: 2px 5px 2px 20px;
 }
 .star-badge-num { width: 24px; height: 24px; font-size: 9px; }
 .star-icons { font-size: 10px; letter-spacing: 0px; }
+.hud-currency-row { gap: 5px; }
 .curr-pill {
-height: 26px; padding: 2px 6px 2px 19px; font-size: 10px;
+height: 26px; padding: 2px 6px 2px 20px; font-size: 10px;
 }
 #hud-money-pill { min-width: 56px; }
 #hud-gem-pill { min-width: 40px; padding-right: 6px; }
 #hud-tool-pill { min-width: 48px; padding-right: 4px; }
-.curr-icon { width: 22px; height: 22px; font-size: 10.5px; }
+.curr-icon { width: 22px; height: 22px; font-size: 10.5px; left: -2px; top: 50%; transform: translateY(-50%); }
 .curr-icon.gem, .curr-icon.tool { font-size: 10.5px; }
 .hud-sub-pill { padding: 2px 4px; gap: 3px; }
 .sub-icon-btn { width: 24px; height: 24px; font-size: 11px; }
@@ -1593,25 +1649,55 @@ padding: 2px 9px; border-radius: 11px; max-width: calc(100% - 154px - var(--sal)
 #in-game-audio-panel {
 top: calc(72px + var(--sat));
 right: calc(6px + var(--sar));
-width: min(232px, calc(100vw - 14px));
+width: min(244px, calc(100% - 14px));
 }
-#log-text { top: calc(70px + var(--sat)); max-width: calc(100% - 208px - var(--sal) - var(--sar)); }
-#ach-popup { top: calc(136px + var(--sat)); }
+#log-text { top: calc(74px + var(--sat)); max-width: calc(100% - 196px - var(--sal) - var(--sar)); }
+#ach-popup { top: calc(var(--ach-top, 132px) + var(--sat)); max-width: calc(100% - 196px - var(--sal) - var(--sar)); }
 }
 #app.low-h-layout #hud-center-banner {
 left: 50%; transform: translateX(-50%); top: max(6px, calc(6px + var(--sat)));
 max-width: none; padding: 4px 13px 5px 13px;
 }
 #app.low-h-layout #left-hud-top { top: calc(46px + var(--sat)); }
-#app.low-h-layout #log-text { top: calc(52px + var(--sat)); max-width: calc(100% - 220px - var(--sal) - var(--sar)); }
-#app.low-h-layout #bottom-area { max-width: calc(100% - 216px - var(--sal) - var(--sar)); }
-#app.low-h-layout #bottom-area #sel-panel {
-max-height: var(--low-h-panel-max, 190px);
-overflow-y: auto;
+#app.low-h-layout #log-text {
+top: calc(46px + var(--sat));
+max-width: calc(100% - 240px - var(--sal) - var(--sar));
+font-size: 9px; padding: 2px 8px; line-height: 1.15;
 }
-#app.low-h-layout.bottom-panel-open #left-hud-bottom {
-flex-direction: row;
-align-items: center;
+#app.low-h-layout #ach-popup {
+top: calc(46px + var(--sat));
+max-width: calc(100% - 250px - var(--sal) - var(--sar));
+font-size: 11px; padding: 3px 10px;
+}
+#app.low-h-layout.ach-showing #log-text,
+#app.top-popover-open #log-text,
+#app.top-popover-open #ach-popup {
+transition: none;
+opacity: 0;
+pointer-events: none;
+}
+#app.low-h-layout #in-game-theme-panel,
+#app.low-h-layout #in-game-audio-panel {
+top: calc(70px + var(--sat));
+width: min(232px, calc(100% - 16px));
+max-height: calc(100% - 80px);
+padding: 6px 8px;
+}
+#app.low-h-layout .igt-header { margin-bottom: 5px; font-size: 11px; }
+#app.low-h-layout .iga-toggles { margin-bottom: 5px; }
+#app.low-h-layout .igt-list { gap: 3px; }
+#app.low-h-layout .igt-btn { padding: 4px 7px; font-size: 10.5px; border-radius: 8px; }
+#app.low-h-layout #bottom-area { max-width: calc(100% - 224px - var(--sal) - var(--sar)); gap: 4px; }
+#app.low-h-layout #guest-card { padding: 5px 9px; gap: 4px; border-radius: 12px; }
+#app.low-h-layout #guest-text { font-size: 10.5px; line-height: 1.18; }
+#app.low-h-layout #deal-row { min-height: 30px; gap: 4px; }
+#app.low-h-layout .deal-btn { min-height: 30px; padding: 2px 7px; font-size: 11px; }
+#app.low-h-layout #price-text { font-size: 13px; padding: 2px 8px; }
+#app.low-h-layout #bottom-area #sel-panel {
+max-height: var(--low-h-panel-max, 145px);
+overflow-y: auto;
+padding: 5px 8px;
+gap: 4px;
 }
 #app.low-h-layout.bottom-panel-open #left-hud-top {
 display: none;
@@ -2076,6 +2162,11 @@ font-size: 10px;
 font-weight: 700;
 color: #64748b;
 }
+@media (max-width: 460px) {
+.garden-shed-bar { padding: 5px 7px; gap: 6px; }
+.gsb-info { white-space: normal; line-height: 1.2; }
+.gsb-sub { display: inline-block; }
+}
 @media (max-width: 540px) {
 .decor-filter-bar { gap: 3px; }
 .decor-filter-btn { font-size: 9.5px; padding: 3px 6px; }
@@ -2128,7 +2219,8 @@ border-radius: 999px; padding: 3px 10px; cursor: pointer; align-self: flex-start
 #hud-online-btn.has-warn { box-shadow: 0 0 0 2px #f59e0b; }
 #online-modal {
 position: absolute; inset: 0; background: rgba(10, 14, 22, 0.74);
-display: none; align-items: center; justify-content: center; z-index: 38; padding: 14px;
+display: none; align-items: center; justify-content: center; z-index: 62; padding: 14px;
+backdrop-filter: blur(2px);
 }
 .onl-box {
 width: 100%; max-width: 440px; max-height: 92%;
@@ -2310,9 +2402,10 @@ background: rgba(15, 23, 42, 0.72);
 display: none;
 align-items: center;
 justify-content: center;
-z-index: 950;
+z-index: 64;
 padding: 12px;
 box-sizing: border-box;
+backdrop-filter: blur(2px);
 }
 .fr-box {
 max-width: 440px;
@@ -2332,7 +2425,7 @@ color: #7f1d1d;
 cursor: pointer;
 }
 .fr-body {
-padding: 12px;
+padding: 4px 2px 2px 2px;
 display: flex;
 flex-direction: column;
 gap: 9px;
@@ -2508,7 +2601,7 @@ top: max(8px, env(safe-area-inset-top));
 left: 50%;
 transform: translateX(-50%);
 width: min(95vw, 560px);
-z-index: 900;
+z-index: 50;
 background: rgba(255, 250, 240, 0.96);
 border: 2.5px solid #3a281f;
 border-radius: 12px;
@@ -2598,7 +2691,7 @@ font-size: 12.5px;
 font-weight: 900;
 color: #881337;
 box-shadow: 0 4px 0 #881337, 0 8px 18px rgba(0,0,0,0.28);
-z-index: 970;
+z-index: 70;
 pointer-events: none;
 text-align: center;
 }
@@ -2628,9 +2721,10 @@ background: rgba(15, 23, 42, 0.72);
 display: none;
 align-items: center;
 justify-content: center;
-z-index: 960;
+z-index: 66;
 padding: 10px;
 box-sizing: border-box;
+backdrop-filter: blur(2px);
 }
 .fb-box {
 max-width: 440px;
@@ -2741,9 +2835,10 @@ background: rgba(15, 23, 42, 0.72);
 display: none;
 align-items: center;
 justify-content: center;
-z-index: 960;
+z-index: 66;
 padding: 10px;
 box-sizing: border-box;
+backdrop-filter: blur(2px);
 }
 .pet-box {
 max-width: 460px;
@@ -2763,7 +2858,7 @@ color: #7f1d1d;
 cursor: pointer;
 }
 .pet-body {
-padding: 10px 12px;
+padding: 4px 2px 2px 2px;
 display: flex;
 flex-direction: column;
 gap: 8px;
@@ -2925,6 +3020,8 @@ padding: 1px 5px;
 border-radius: 999px;
 background: linear-gradient(180deg, #f472b6, #db2777);
 color: #ffffff;
+white-space: nowrap;
+flex-shrink: 0;
 }
 .pet-swatch-dot {
 width: 14px;
@@ -2945,6 +3042,34 @@ text-align: center;
 }
 #app.low-h-layout #pet-preview-canvas {
 height: 86px;
+}
+@media (max-width: 430px) {
+.newspaper-top-bar { font-size: 8.5px; gap: 4px; align-items: center; }
+.newspaper-meta-bar { font-size: 9.5px; gap: 6px; align-items: center; }
+}
+#btn-close-gb, #btn-close-cl, #btn-close-rm, #btn-close-online,
+#btn-close-friends, #btn-close-feedback, #btn-close-pet {
+border-radius: 8px;
+box-shadow: 0 2px 0 #3a281f;
+transition: transform 0.06s, filter 0.1s;
+}
+#btn-close-gb:active, #btn-close-cl:active, #btn-close-rm:active,
+#btn-close-online:active, #btn-close-friends:active, #btn-close-feedback:active, #btn-close-pet:active {
+transform: translateY(1px);
+box-shadow: 0 1px 0 #3a281f;
+}
+@media (hover: hover) {
+.dock-btn:hover, .sub-icon-btn:hover, .fl-tab-btn:hover,
+.vp-btn:hover, .act-btn:hover:not(:disabled), .deal-btn:hover {
+filter: brightness(1.04);
+}
+.sq-cream-btn:hover, .round-hud-btn:hover .rhb-circle {
+filter: brightness(1.03);
+}
+}
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+outline: 2.5px solid #f59e0b;
+outline-offset: 2px;
 }
 </style>
 </head>
@@ -3545,11 +3670,11 @@ height: 86px;
     <div id="guest-card">
       <div id="guest-text"></div>
       <div id="deal-row">
-        <button id="btn-minus" class="deal-btn">➖ Azalt</button>
+        <button id="btn-minus" class="deal-btn" title="Teklifi 5 TL Azalt" aria-label="Teklifi Azalt">➖<span class="deal-lbl"> Azalt</span></button>
         <div id="price-text">60 TL</div>
-        <button id="btn-plus" class="deal-btn">➕ Arttır</button>
-        <button id="btn-offer" class="deal-btn">Teklif ver</button>
-        <button id="btn-reject" class="deal-btn">✖ Reddet</button>
+        <button id="btn-plus" class="deal-btn" title="Teklifi 5 TL Arttır" aria-label="Teklifi Arttır">➕<span class="deal-lbl"> Arttır</span></button>
+        <button id="btn-offer" class="deal-btn" title="Teklif Ver / Kabul Et" aria-label="Teklif Ver">Teklif ver</button>
+        <button id="btn-reject" class="deal-btn" title="Misafiri Reddet" aria-label="Misafiri Reddet">✖ Reddet</button>
       </div>
     </div>
     <div id="sel-panel">
@@ -5447,14 +5572,32 @@ progress: () => ({ cur: Math.min(3, Array.isArray(themesTried) ? themesTried.len
 achs = ACHIEVEMENTS;
 const ACH_BY_ID = {};
 for (let i = 0; i < ACHIEVEMENTS.length; i++) ACH_BY_ID[ACHIEVEMENTS[i].id] = ACHIEVEMENTS[i];
+function positionAchPopup() {
+const appEl = document.getElementById("app");
+const el = document.getElementById("ach-popup");
+if (!appEl || !el || getComputedStyle(el).display === "none") return;
+const appW = appEl.clientWidth || window.innerWidth || 800;
+const isLowH = appEl.classList.contains("low-h-layout");
+const baseTop = isLowH ? 46 : (appW <= 540 ? 132 : (appW <= 640 ? 104 : 138));
+let nextTop = baseTop;
+const logEl = document.getElementById("log-text");
+if (!isLowH && logEl && logEl.textContent && !logEl.classList.contains("is-hidden") && getComputedStyle(logEl).display !== "none") {
+const logBottom = logEl.offsetTop + logEl.offsetHeight;
+if (logBottom > 0) nextTop = Math.max(baseTop, logBottom + 8);
+}
+appEl.style.setProperty("--ach-top", Math.round(nextTop) + "px");
+}
 function showNextAchPopup() {
 if (achTimer > 0 || !achPopupQueue || achPopupQueue.length === 0) return;
 const next = achPopupQueue.shift();
 const text = typeof next === "string" ? next : next.text;
 const el = document.getElementById("ach-popup");
+const appEl = document.getElementById("app");
 if (el) {
 el.textContent = text;
 el.style.display = "flex";
+if (appEl) appEl.classList.add("ach-showing");
+positionAchPopup();
 }
 achTimer = 3.0;
 if (typeof play === "function") play("achievement");
@@ -5492,6 +5635,8 @@ if (achTimer <= 0) {
 achTimer = 0;
 const el = document.getElementById("ach-popup");
 if (el) el.style.display = "none";
+const appEl = document.getElementById("app");
+if (appEl) appEl.classList.remove("ach-showing");
 showNextAchPopup();
 }
 } else if (achPopupQueue.length > 0) {
@@ -9103,11 +9248,17 @@ logLines.push(msg);
 while (logLines.length > 3) logLines.shift();
 if (logText) {
 logText.textContent = logLines.join("\n");
-logText.style.opacity = "1";
-logText.onclick = () => { logText.style.opacity = "0"; };
+logText.classList.remove("is-hidden");
+logText.style.opacity = "";
+logText.onclick = () => {
+logText.classList.add("is-hidden");
+if (typeof positionAchPopup === "function") positionAchPopup();
+};
+if (typeof positionAchPopup === "function") positionAchPopup();
 clearTimeout(logFadeTimer);
 logFadeTimer = setTimeout(() => {
-if (logText) logText.style.opacity = "0";
+if (logText) logText.classList.add("is-hidden");
+if (typeof positionAchPopup === "function") positionAchPopup();
 }, 7500);
 }
 }
@@ -13270,6 +13421,7 @@ startDay: day
 }
 }
 function showWeeklyNewspaper(isWeekEnd = false) {
+if (typeof closeTopPopovers === "function") closeTopPopovers();
 unreadNewspaper = false;
 const notif = document.getElementById("news-notif-dot");
 if (notif) notif.style.display = "none";
@@ -14510,12 +14662,22 @@ floatText(camCenter.x, camCenter.y, isOpen ? "🛎️ Resepsiyon Zili: Otel AÇI
 document.getElementById("btn-zoom-in").onclick = () => { play("tap"); zoomBy(1.25); };
 document.getElementById("btn-zoom-out").onclick = () => { play("tap"); zoomBy(0.8); };
 document.getElementById("btn-fit").onclick = () => { play("tap"); fitView(); };
-document.getElementById("btn-staff").onclick = () => { play("tap"); selectMode("Staff"); };
-document.getElementById("btn-ach").onclick = () => { play("tap"); selectMode("Ach"); };
+document.getElementById("btn-staff").onclick = () => {
+play("tap");
+if (drawerOpen && sel === "Staff") { closeDrawer(); return; }
+selectMode("Staff");
+};
+document.getElementById("btn-ach").onclick = () => {
+play("tap");
+if (drawerOpen && sel === "Ach") { closeDrawer(); return; }
+selectMode("Ach");
+};
 btnGuestbook.onclick = () => { play("tap"); openGuestBook(); };
 document.getElementById("btn-news").onclick = () => { play("tap"); showWeeklyNewspaper(false); };
 btnCloseGb.onclick = () => { play("tap"); guestbookModal.style.display = "none"; };
 document.getElementById("btn-close-ds").onclick = () => closeDaySummary();
+const dayModalEl = document.getElementById("day-modal");
+if (dayModalEl) dayModalEl.onclick = e => { if (e.target === dayModalEl) closeDaySummary(); };
 guestbookModal.onclick = e => { if (e.target === guestbookModal) { play("tap"); guestbookModal.style.display = "none"; } };
 document.getElementById("btn-menu").onclick = () => { play("tap"); openStartMenu(); };
 document.getElementById("btn-minus").onclick = () => { play("tap"); curPrice = Math.max(0, curPrice - 5); refreshGuest(); };
@@ -14596,17 +14758,31 @@ text = "İtibar: " + rep + " (Maksimum 3 yıldıza ulaşıldı!). Misafir memnun
 const rem = Math.max(0, target - rep);
 text = "İtibar: sonraki yıldıza " + rem + " puan kaldı. Misafir memnuniyeti ve özel misafirlerle artar.";
 }
+const container = document.getElementById("app") || document.body;
 let balloon = document.getElementById("hud-rep-balloon");
 if (!balloon) {
 balloon = document.createElement("div");
 balloon.id = "hud-rep-balloon";
-document.body.appendChild(balloon);
+container.appendChild(balloon);
+} else if (balloon.parentElement !== container) {
+container.appendChild(balloon);
 }
 balloon.textContent = text;
 const rect = pill.getBoundingClientRect();
-const leftPos = Math.max(8, Math.min(window.innerWidth - 240, rect.left));
+const cRect = container.getBoundingClientRect();
+const isRotated = container.classList && container.classList.contains("force-landscape") && window.innerWidth <= window.innerHeight;
+let relLeft, relTop;
+if (isRotated) {
+relLeft = pill.offsetLeft;
+relTop = pill.offsetTop + pill.offsetHeight + 6;
+} else {
+relLeft = rect.left - cRect.left;
+relTop = rect.bottom - cRect.top + 6;
+}
+const maxW = Math.max(8, (container.clientWidth || window.innerWidth) - 268);
+const leftPos = Math.max(8, Math.min(maxW, Math.round(relLeft)));
 balloon.style.left = leftPos + "px";
-balloon.style.top = (rect.bottom + 6) + "px";
+balloon.style.top = Math.round(relTop) + "px";
 balloon.classList.remove("show");
 void balloon.offsetWidth;
 balloon.classList.add("show");
@@ -14724,6 +14900,7 @@ if (btn.textContent !== nextTxt) btn.textContent = nextTxt;
 if (guestbookModal.style.display === "flex") renderGuestBook();
 }
 function openGuestBook() {
+if (typeof closeTopPopovers === "function") closeTopPopovers();
 renderGuestBook();
 guestbookModal.style.display = "flex";
 }
@@ -15001,44 +15178,70 @@ const bagCountLbl = document.getElementById("bag-count-lbl");
 const satBarFill = document.getElementById("sat-bar-fill");
 const satSmileyIco = document.getElementById("sat-smiley-ico");
 const floorTabBtns = Array.from(document.querySelectorAll(".fl-tab-btn"));
-let _lastBpOrientKey = "", _lastBpOpen = null, _lastBpGuest = null, _lastBpPanelH = -1, _lastBpShift = -1;
-let _bpBaBase = 62, _bpLhbBase = 74, _bpCachedAppH = 0;
+let _lastBpOrientKey = "", _lastBpOpen = null, _lastBpGuest = null, _lastBpPanelH = -1, _lastBpShift = -1, _lastBpMaxH = "", _lastBpRow = null;
+let _bpBaBase = 88, _bpLhbBase = 12, _bpCachedAppW = 0, _bpCachedAppH = 0;
 function syncBottomPanelOffset(forceMeasure) {
 const panelOpen = !!(selPanelEl && selPanelEl.classList.contains("open"));
 const guestOpen = !!(guestCardEl && guestCardEl.classList.contains("active"));
-if (!forceMeasure && !panelOpen && !guestOpen && !_lastBpOpen && !_lastBpGuest && _lastBpShift === 0 && _bpCachedAppH > 0) {
+const hasBottomPanel = panelOpen || guestOpen;
+if (!forceMeasure && !hasBottomPanel && !_lastBpOpen && !_lastBpGuest && _lastBpShift === 0 && _bpCachedAppH > 0) {
 return;
 }
 const appEl = document.getElementById("app");
 const bottomAreaEl = document.getElementById("bottom-area");
 const lhbEl = document.getElementById("left-hud-bottom");
 if (!appEl) return;
-if (forceMeasure || _bpCachedAppH <= 0) {
+if (forceMeasure || _bpCachedAppH <= 0 || _bpCachedAppW <= 0) {
+_bpCachedAppW = appEl.clientWidth || window.innerWidth || 800;
 _bpCachedAppH = appEl.clientHeight || window.innerHeight || 600;
 }
+const appW = _bpCachedAppW;
 const appH = _bpCachedAppH;
-const orientKey = appH + "|" + (appEl.classList.contains("force-landscape") ? 1 : 0);
-const hasBottomPanel = panelOpen || guestOpen;
+const isForceLand = appEl.classList.contains("force-landscape");
+const isLowH = appH > 0 && appH <= 520;
+const orientKey = appW + "|" + appH + "|" + (isForceLand ? 1 : 0);
 if (orientKey !== _lastBpOrientKey) {
 _lastBpOrientKey = orientKey;
-const isLowH = appH > 0 && appH <= 520;
 appEl.classList.toggle("low-h-layout", isLowH);
-if (isLowH) {
-appEl.style.setProperty("--low-h-panel-max", Math.max(130, appH - 185) + "px");
-} else {
-appEl.style.removeProperty("--low-h-panel-max");
-}
 const cs = getComputedStyle(appEl);
-_bpBaBase = parseFloat(cs.getPropertyValue("--ba-base")) || 62;
-_bpLhbBase = parseFloat(cs.getPropertyValue("--lhb-base")) || 74;
+_bpBaBase = parseFloat(cs.getPropertyValue("--ba-base")) || ((isLowH || appW <= 640) ? 64 : 88);
+_bpLhbBase = parseFloat(cs.getPropertyValue("--lhb-base")) || ((isLowH || appW <= 640) ? 72 : 12);
 _lastBpPanelH = -1;
+_lastBpMaxH = "";
 }
 if (panelOpen !== _lastBpOpen || guestOpen !== _lastBpGuest) {
 _lastBpOpen = panelOpen;
 _lastBpGuest = guestOpen;
 appEl.classList.toggle("bottom-panel-open", hasBottomPanel);
 }
+const lhtEl = document.getElementById("left-hud-top");
+const rhtEl = document.getElementById("right-hud");
+const topLimit = lhtEl ? (lhtEl.offsetTop + lhtEl.offsetHeight + 8) : (appW <= 540 ? 118 : 112);
+const rightLimit = (rhtEl && appW <= 540 && !isLowH) ? (rhtEl.offsetTop + rhtEl.offsetHeight + 6) : 0;
+const baWEst = bottomAreaEl ? (bottomAreaEl.offsetWidth || Math.min(appW * 0.95, 670)) : Math.min(appW * 0.95, 670);
+const baLeft = (appW - baWEst) * 0.5;
+const lhbLeft = lhbEl ? (lhbEl.offsetLeft || ((appW <= 640 || isLowH) ? 6 : 10)) : 10;
+const singleColW = (appW <= 640 || isLowH) ? 40 : 50;
+const horizCollide = hasBottomPanel && (baLeft < lhbLeft + singleColW + 10);
+const isSmallBtn = appW <= 640 || isLowH;
+const btnH = isSmallBtn ? 40 : 50;
+const guestH = (guestOpen && guestCardEl) ? (guestCardEl.offsetHeight || 0) : 0;
+const lhbReserve = (horizCollide && !isLowH) ? (btnH + 10) : 0;
+const topReserve = isLowH ? 82 : (horizCollide ? Math.max(114, topLimit + lhbReserve, rightLimit) : 96);
+const minPanelH = isLowH ? 92 : 140;
+const maxPanelH = Math.max(minPanelH, Math.round(appH - _bpBaBase - topReserve - (guestOpen ? guestH + 8 : 0) - 8));
+const maxPanelStr = maxPanelH + "px";
+if (maxPanelStr !== _lastBpMaxH) {
+_lastBpMaxH = maxPanelStr;
+appEl.style.setProperty("--panel-safe-max-h", maxPanelStr);
+if (isLowH) appEl.style.setProperty("--low-h-panel-max", maxPanelStr);
+else appEl.style.removeProperty("--low-h-panel-max");
+}
 if (!hasBottomPanel || !bottomAreaEl || !lhbEl) {
+if (_lastBpRow !== false) {
+_lastBpRow = false;
+if (lhbEl) lhbEl.classList.remove("lhb-row");
+}
 if (_lastBpShift !== 0) {
 _lastBpShift = 0;
 _lastBpPanelH = 0;
@@ -15047,12 +15250,35 @@ appEl.style.setProperty("--bottom-panel-h", "0px");
 return;
 }
 const panelH = bottomAreaEl.offsetHeight || 0;
-if (panelH === _lastBpPanelH && _lastBpShift >= 0) return;
+let nextRow = false;
+let nextShift = 0;
+if (horizCollide && panelH > 0) {
+let visBtns = 0;
+for (let i = 0; i < lhbEl.children.length; i++) {
+const ch = lhbEl.children[i];
+if (ch && ch.offsetParent !== null) visBtns++;
+}
+if (visBtns < 1) visBtns = 3;
+const gap = isSmallBtn ? 5 : 7;
+const colH = visBtns * btnH + Math.max(0, visBtns - 1) * gap;
+const rawShift = Math.max(0, Math.round(_bpBaBase + panelH + 8 - _bpLhbBase));
+const maxShiftCol = Math.max(0, Math.floor(appH - _bpLhbBase - colH - topLimit));
+if (rawShift > maxShiftCol) {
+nextRow = true;
+const maxShiftRow = Math.max(0, Math.floor(appH - _bpLhbBase - btnH - topLimit));
+nextShift = Math.min(rawShift, maxShiftRow);
+} else {
+nextShift = rawShift;
+}
+}
 _lastBpPanelH = panelH;
-const shift = panelH > 0 ? Math.max(0, Math.round(_bpBaBase + panelH + 8 - _bpLhbBase)) : 0;
-if (shift !== _lastBpShift) {
-_lastBpShift = shift;
-appEl.style.setProperty("--bottom-panel-h", shift + "px");
+if (nextRow !== _lastBpRow) {
+_lastBpRow = nextRow;
+lhbEl.classList.toggle("lhb-row", nextRow);
+}
+if (nextShift !== _lastBpShift) {
+_lastBpShift = nextShift;
+appEl.style.setProperty("--bottom-panel-h", nextShift + "px");
 }
 }
 if (typeof ResizeObserver === "function") {
@@ -15063,11 +15289,12 @@ if (typeof window !== "undefined") {
 window.addEventListener("resize", () => syncBottomPanelOffset(true));
 }
 function openDrawer(dockName = "") {
+if (typeof closeTopPopovers === "function") closeTopPopovers();
 drawerOpen = true;
 activeDock = dockName;
 if (selPanelEl) selPanelEl.classList.add("open");
 updateDockHighlights();
-syncBottomPanelOffset();
+syncBottomPanelOffset(true);
 }
 function closeDrawer() {
 drawerOpen = false;
@@ -15218,10 +15445,18 @@ if (typeof showReputationBalloon === "function") {
 showReputationBalloon();
 }
 };
-document.getElementById("hud-star-pill").onclick = () => { play("tap"); selectMode("Ach"); openDrawer("upgrade"); };
+document.getElementById("hud-star-pill").onclick = () => {
+play("tap");
+if (drawerOpen && sel === "Ach") { closeDrawer(); return; }
+selectMode("Ach");
+};
 const hudGemPillEl = document.getElementById("hud-gem-pill");
 if (hudGemPillEl) {
-hudGemPillEl.onclick = () => { play("tap"); selectMode("Ach"); openDrawer("upgrade"); };
+hudGemPillEl.onclick = () => {
+play("tap");
+if (drawerOpen && sel === "Ach") { closeDrawer(); return; }
+selectMode("Ach");
+};
 }
 document.getElementById("satisfaction-card").onclick = () => { play("tap"); openGuestBook(); };
 const hudBellBtn = document.getElementById("hud-bell-btn");
@@ -15276,8 +15511,8 @@ fitView();
 };
 document.getElementById("btn-workers-hud").onclick = () => {
 play("tap");
+if (drawerOpen && sel === "Dorm") { closeDrawer(); return; }
 selectMode("Dorm");
-openDrawer("staff");
 };
 document.getElementById("btn-bag-hud").onclick = () => {
 play("tap");
@@ -15481,6 +15716,54 @@ b.style.visibility = show ? "visible" : "hidden";
 b.classList.toggle("owned-btn", !!owned);
 b.classList.toggle("sel-furn-btn", !!selectedFurn);
 if (show) { b.textContent = t; b.disabled = !on; }
+}
+if (typeof document !== "undefined") {
+document.addEventListener("keydown", (e) => {
+if (e.key !== "Escape") return;
+const actEl = document.activeElement;
+if (actEl && (actEl.tagName === "INPUT" || actEl.tagName === "TEXTAREA")) {
+actEl.blur();
+return;
+}
+const modalPairs = [
+["pet-modal", "btn-close-pet"],
+["feedback-modal", "btn-close-feedback"],
+["friends-modal", "btn-close-friends"],
+["online-modal", "btn-close-online"],
+["roadmap-modal", "btn-close-rm"],
+["changelog-modal", "btn-close-cl"],
+["update-modal", "btn-close-update"],
+["day-modal", "btn-close-ds"],
+["guestbook-modal", "btn-close-gb"]
+];
+for (let i = 0; i < modalPairs.length; i++) {
+const mEl = document.getElementById(modalPairs[i][0]);
+if (mEl && getComputedStyle(mEl).display !== "none") {
+const closeBtn = document.getElementById(modalPairs[i][1]);
+if (closeBtn) closeBtn.click();
+else mEl.style.display = "none";
+e.preventDefault();
+return;
+}
+}
+const tp = document.getElementById("in-game-theme-panel");
+const ap = document.getElementById("in-game-audio-panel");
+const rb = document.getElementById("hud-rep-balloon");
+const anyPopoverOpen = (tp && tp.style.display === "block") ||
+(ap && ap.style.display === "block") ||
+(rb && rb.classList.contains("show"));
+if (anyPopoverOpen && typeof closeTopPopovers === "function") {
+if (typeof play === "function") play("tap");
+closeTopPopovers();
+e.preventDefault();
+return;
+}
+if (typeof drawerOpen !== "undefined" && drawerOpen) {
+if (typeof play === "function") play("tap");
+closeDrawer();
+e.preventDefault();
+}
+});
 }
 function renderAchPanel() {
 const listEl = document.getElementById("ach-list");
@@ -16697,17 +16980,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 138;
-const APP_VERSION_NAME = "1.10.24";
+const APP_VERSION_CODE = 139;
+const APP_VERSION_NAME = "1.10.25";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.25",
+title: "Oyun İçi Arayüz, Hizalama & Etkileşim Cilası",
+latest: true,
+notes: "• 📐 Tüm Ekranlarda Temiz Hizalama: Alt çekmece–dock aralığı, tablet üst çubuk sıkışması, mobil para/elmas ikon taşması, yatay ekranda sol alt düğme taşması ve #deal-row pazarlık satırı düzeltildi.\n• 🔔 Bildirim & Açılır Panel Düzeni: Solan bildirimler artık harita tıklamalarını engellemez; başarım ve log bildirimleri çakışmaz; tema/müzik açılır panelleri üst çubukla ve modallarla çakışmadan konumlanır.\n• ✨ Etkileşim & Modal Cilası: Escape tuşuyla modal/çekmece kapatma, Gazete/Güncelleme arka plan tıklaması, Personel/Başarım düğmelerinde aç-kapa ve mobil modal boşlukları iyileştirildi."
+},
+{
 ver: "v1.10.24",
 title: "Rastgele Müşteri Konuşma Zar Atışı (%35)",
-latest: true,
+latest: false,
 notes: "• 🎲 Dengeli Sohbet: Gündelik müşteri replikleri artık her gelen misafirde değil, rastgele %35 ihtimalle çıkar; vampir/hırsız/VIP/etkinlik ipuçları ise her zaman korunur."
 },
 {
@@ -17473,25 +17762,44 @@ if (hudMusicBtn) {
 hudMusicBtn.textContent = bgmEnabled ? "🎵" : "🔇";
 }
 }
+function _syncTopPopoverState() {
+const appEl = document.getElementById("app");
+if (!appEl) return;
+const tOpen = !!(inGameThemePanel && inGameThemePanel.style.display === "block");
+const aOpen = !!(inGameAudioPanel && inGameAudioPanel.style.display === "block");
+appEl.classList.toggle("top-popover-open", tOpen || aOpen);
+}
 function toggleInGameThemePanel(force) {
 if (!inGameThemePanel) return;
 const isShown = inGameThemePanel.style.display === "block";
 const next = (force !== undefined) ? !!force : !isShown;
 inGameThemePanel.style.display = next ? "block" : "none";
+if (hudThemeBtn) hudThemeBtn.classList.toggle("is-active", next);
 if (next) {
 if (inGameAudioPanel) inGameAudioPanel.style.display = "none";
+if (hudMusicBtn) hudMusicBtn.classList.remove("is-active");
 updateThemeButtons();
 }
+_syncTopPopoverState();
 }
 function toggleInGameAudioPanel(force) {
 if (!inGameAudioPanel) return;
 const isShown = inGameAudioPanel.style.display === "block";
 const next = (force !== undefined) ? !!force : !isShown;
 inGameAudioPanel.style.display = next ? "block" : "none";
+if (hudMusicBtn) hudMusicBtn.classList.toggle("is-active", next);
 if (next) {
 if (inGameThemePanel) inGameThemePanel.style.display = "none";
+if (hudThemeBtn) hudThemeBtn.classList.remove("is-active");
 syncAudioUi();
 }
+_syncTopPopoverState();
+}
+function closeTopPopovers() {
+toggleInGameThemePanel(false);
+toggleInGameAudioPanel(false);
+const bal = document.getElementById("hud-rep-balloon");
+if (bal) bal.classList.remove("show");
 }
 if (hudThemeBtn) {
 hudThemeBtn.onclick = (e) => {
@@ -17579,7 +17887,7 @@ fitMenuCamera();
 }
 });
 function openStartMenu() {
-toggleInGameThemePanel(false);
+closeTopPopovers();
 saveGame();
 if (typeof triggerCloudSyncNow === "function") triggerCloudSyncNow("menu");
 hadSavedGame = true;
@@ -17806,6 +18114,14 @@ clContent.innerHTML = CHANGELOG_HISTORY.map(item => `
 mucInstallBtn.onclick = () => { play("tap"); if (latestUpdateData) installUpdate(latestUpdateData); };
 if (mucApkBtn) mucApkBtn.onclick = () => { play("tap"); if (latestUpdateData) openApkUpdate(latestUpdateData); };
 btnCloseUpdate.onclick = () => { play("tap"); updateModal.style.display = "none"; };
+if (updateModal) {
+updateModal.onclick = (e) => {
+if (e.target === updateModal) {
+play("tap");
+updateModal.style.display = "none";
+}
+};
+}
 btnDoUpdate.onclick = () => { play("tap"); if (latestUpdateData) installUpdate(latestUpdateData); };
 if (btnDoApkUpdate) btnDoApkUpdate.onclick = () => { play("tap"); if (latestUpdateData) openApkUpdate(latestUpdateData); };
 const ROADMAP_FUTURE_NODES = [
@@ -31581,6 +31897,7 @@ footerInfoEl.textContent = "💰 " + m + " TL  •  💎 " + g + " Elmas  •  "
 }
 function openPetModal(initialTab) {
 if (typeof window !== "undefined" && window.visitMode) return;
+if (typeof closeTopPopovers === "function") closeTopPopovers();
 if (initialTab === "pet" || initialTab === "kennel") _petModalTab = initialTab;
 _armedPurchase = null;
 _previewDraft = {};
@@ -32473,6 +32790,7 @@ if (onlCloudMeta) onlCloudMeta.textContent = "";
 }
 }
 function openOnlineModal() {
+if (typeof closeTopPopovers === "function") closeTopPopovers();
 setOnlineStatusMsg("");
 if (onlDeleteConfirmBox) onlDeleteConfirmBox.style.display = "none";
 if (onlDownloadConfirmBox) onlDownloadConfirmBox.style.display = "none";
@@ -33739,6 +34057,7 @@ await loadAndRenderFriendsList();
 });
 }
 async function openFriendsModal() {
+if (typeof closeTopPopovers === "function") closeTopPopovers();
 setFriendsStatusMsg("");
 renderFriendsHeader();
 if (friendsModal) friendsModal.style.display = "flex";
@@ -34115,6 +34434,7 @@ btn.classList.toggle("active", btn.getAttribute("data-cat") === _selectedFeedbac
 });
 }
 function openFeedbackModal() {
+if (typeof closeTopPopovers === "function") closeTopPopovers();
 setFeedbackStatusMsg("");
 updateFeedbackCharCounter();
 if (feedbackModal) feedbackModal.style.display = "flex";

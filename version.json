@@ -1,11 +1,11 @@
 {
-  "versionCode": 138,
-  "versionName": "1.10.24",
+  "versionCode": 139,
+  "versionName": "1.10.25",
   "apkVersionCode": 123,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
-  "notes": "Rastgele Müşteri Sohbeti Dengelemesi: Gündelik müşteri replikleri artık her müşteride değil %35 ihtimalle rastgele görünür; rol/etkinlik ipuçları eskisi gibi her zaman gösterilir",
-  "sha256": "947f880708bbf83e7a86883813c422c8c0bda081011f8092913a74df07d2fb18"
+  "notes": "Oyun İçi Arayüz & Duyarlı Düzen İyileştirmeleri: Masaüstü, tablet, dikey/yatay mobil HUD hizalamaları, çekmece taşma koruması, açılır menü/bildirim çakışma temizliği ve Escape/tıklama etkileşim cilası.",
+  "sha256": "c5772f78252344c3ee3fd2a0221c147a636fe89c444efd5ffb49c85e2c367e6b"
 }
