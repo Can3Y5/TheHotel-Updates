@@ -1,11 +1,11 @@
 {
-  "versionCode": 139,
-  "versionName": "1.10.25",
-  "apkVersionCode": 123,
+  "versionCode": 140,
+  "versionName": "1.10.26",
+  "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
-  "apkNotes": "Android 11+ açılış çökme düzeltmesi, yeni ikon, ~800 KB APK ve kalıcı Release imzası.",
-  "notes": "Oyun İçi Arayüz & Duyarlı Düzen İyileştirmeleri: Masaüstü, tablet, dikey/yatay mobil HUD hizalamaları, çekmece taşma koruması, açılır menü/bildirim çakışma temizliği ve Escape/tıklama etkileşim cilası.",
-  "sha256": "c5772f78252344c3ee3fd2a0221c147a636fe89c444efd5ffb49c85e2c367e6b"
+  "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
+  "notes": "Yıldızlı Gece & Süzülen Otel Adası Açılış Yükleme Ekranı: Açılıştaki yeşil ekran kaldırıldı; yıldızlı gökyüzü, bulutlar, adanın önünden ve arkasından dönen altın toz & sakura yaprakları ve yüklenme barı eklendi.",
+  "sha256": "8e7dbf5788958f00554ac5188b8b8281ef7479a5d5c7120313e2d500c7f15546"
 }

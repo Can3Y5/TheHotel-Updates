@@ -146,6 +146,29 @@ jobs:
           }
           EOF
 
+          mkdir -p android-app/app/src/main/res/values android-app/app/src/main/res/values-v31
+          cat << 'EOF' > android-app/app/src/main/res/values/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppLaunchTheme" parent="@android:style/Theme.NoTitleBar.Fullscreen">
+                  <item name="android:windowBackground">@color/splash_bg</item>
+                  <item name="android:colorBackground">@color/splash_bg</item>
+              </style>
+              <color name="splash_bg">#041524</color>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values-v31/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppLaunchTheme" parent="@android:style/Theme.NoTitleBar.Fullscreen">
+                  <item name="android:windowBackground">@color/splash_bg</item>
+                  <item name="android:colorBackground">@color/splash_bg</item>
+                  <item name="android:windowSplashScreenBackground">@color/splash_bg</item>
+              </style>
+          </resources>
+          EOF
+
           cat << 'EOF' > android-app/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -157,7 +180,7 @@ jobs:
                   android:roundIcon="@mipmap/ic_launcher_round"
                   android:hardwareAccelerated="true"
                   android:usesCleartextTraffic="false"
-                  android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+                  android:theme="@style/AppLaunchTheme">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -243,7 +266,7 @@ jobs:
                       } catch (Throwable ignored) {}
 
                       webView = new WebView(this);
-                      webView.setBackgroundColor(0xFF4A9E2F);
+                      webView.setBackgroundColor(0xFF041524);
                       WebSettings settings = webView.getSettings();
                       settings.setJavaScriptEnabled(true);
                       settings.setDomStorageEnabled(true);
@@ -539,7 +562,7 @@ jobs:
                   try {
                       Window w = getWindow();
                       if (w == null) return;
-                      w.setBackgroundDrawable(new ColorDrawable(0xFF4A9E2F));
+                      w.setBackgroundDrawable(new ColorDrawable(0xFF041524));
                       w.setStatusBarColor(0x00000000);
                       w.setNavigationBarColor(0x00000000);
                       if (Build.VERSION.SDK_INT >= 28) {
