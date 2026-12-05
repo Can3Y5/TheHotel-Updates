@@ -4150,7 +4150,7 @@ const DirtCol = ["#806640", "#73664d", "#d98026", "#f2f7ff"];
 const DirtCol2 = ["#59472e", "#524d38", "#a6591a", "#ccdbeb"];
 const ItemCount = 9;
 const IAmpul = 0, IMasa = 1, IDolap = 2, IKamera = 3, IYatak = 4, IBebek = 5, ITv = 6, IKlima = 7, IBuz = 8;
-const ItemNames = ["Ampul", "Masa", "Dolap", "Kamera", "Yatak", "Çocuk yatağı", "TV", "Klima", "Buzdolabı"];
+const ItemNames = ["Ampul", "Masa", "Dolap", "Kamera", "Normal Yatak", "Çocuk yatağı", "TV", "Klima", "Buzdolabı"];
 const ItemCn = ["灯泡", "桌子", "衣柜", "摄像头", "床", "儿童床", "电视", "空调", "冰箱"];
 const ItemCosts = [30, 40, 40, 60, 80, 60, 120, 100, 110];
 const FirstNames = [
@@ -6679,8 +6679,10 @@ const zones = [
 { name: "queue_zone", u0: 1050, u1: 1235, v0: 452, v1: 508 },
 { name: "sidewalk", u0: 1260, u1: 1e6, v0: -1e6, v1: 1e6 },
 { name: "parking", u0: 180, u1: 960, v0: -600, v1: -120 },
+{ name: "parking_driveway", u0: 960, u1: 1260, v0: -520, v1: -410 },
+{ name: "parking_gate", u0: 895, u1: 1000, v0: -415, v1: -310 },
 { name: "tennis_court", u0: 80, u1: 760, v0: 1260, v1: 1860 },
-{ name: "fixed_palm_front_left", u0: 240, u1: 320, v0: -200, v1: -120 },
+{ name: "fixed_palm_front_left", u0: 65, u1: 145, v0: -250, v1: -170 },
 { name: "fixed_palm_back", u0: -200, u1: -120, v0: 240, v1: 320 },
 { name: "fixed_bush_front_left", u0: 0, u1: 80, v0: -180, v1: -100 },
 { name: "fixed_bush_back", u0: -180, u1: -100, v0: 0, v1: 80 }
@@ -6823,6 +6825,395 @@ rows
 };
 };
 }
+const PARKING_LOT_BOUNDS = { u0: 180, u1: 960, v0: -600, v1: -120 };
+const PARKING_DRIVEWAY = { u0: 960, u1: 1352, v0: -515, v1: -415 };
+const PARKING_GATE_POS = { u0: 900, u1: 995, v0: -410, v1: -315, cu: 948, cv: -362 };
+const VALID_PARKING_STATES = ["Ruin", "Repairing", "Built"];
+const PARKING_REPAIR_COST = 450;
+const PARKING_REPAIR_SEC = 20;
+const PARKING_UPGRADE_COSTS = [0, 0, 900, 1800];
+const PARKING_CAPACITIES = [0, 4, 8, 12];
+const PARKING_FEES = [0, 18, 25, 35];
+const PARKING_TIER_NAMES = [
+"Yıkık Otopark",
+"Standart Otopark",
+"Modern & EV Otopark",
+"VIP & Vale Otoparkı"
+];
+const PARKING_TIER_ICONS = ["🚧", "🅿️", "⚡", "👑"];
+const PARKING_BAYS = [
+{ u: 794, v: -505, facing: 1,  unlockLv: 1, isEv: false, isVip: false },
+{ u: 794, v: -215, facing: -1, unlockLv: 1, isEv: false, isVip: false },
+{ u: 686, v: -505, facing: 1,  unlockLv: 1, isEv: false, isVip: false },
+{ u: 686, v: -215, facing: -1, unlockLv: 1, isEv: false, isVip: false },
+{ u: 578, v: -505, facing: 1,  unlockLv: 2, isEv: true,  isVip: false },
+{ u: 578, v: -215, facing: -1, unlockLv: 2, isEv: false, isVip: false },
+{ u: 470, v: -505, facing: 1,  unlockLv: 2, isEv: false, isVip: false },
+{ u: 470, v: -215, facing: -1, unlockLv: 2, isEv: true,  isVip: false },
+{ u: 362, v: -505, facing: 1,  unlockLv: 3, isEv: true,  isVip: true },
+{ u: 362, v: -215, facing: -1, unlockLv: 3, isEv: false, isVip: true },
+{ u: 254, v: -505, facing: 1,  unlockLv: 3, isEv: false, isVip: true },
+{ u: 254, v: -215, facing: -1, unlockLv: 3, isEv: false, isVip: true }
+];
+const PARKING_KIT_KEYS = ["bariyer", "asfalt", "boya", "lamba"];
+const PARKING_KIT_NEEDS = { bariyer: 2, asfalt: 2, boya: 2, lamba: 2 };
+const PARKING_KIT_TOTAL = 8;
+const PARKING_KIT_LABELS = {
+bariyer: "Bariyer Kolu",
+asfalt: "Asfalt Torbası",
+boya: "Yol Boyası",
+lamba: "Otopark Lambası"
+};
+const PARKING_KIT_SHORT = {
+bariyer: "Bariyer",
+asfalt: "Asfalt",
+boya: "Boya",
+lamba: "Lamba"
+};
+const PARKING_KIT_EMOJIS = {
+bariyer: "🚧",
+asfalt: "🪨",
+boya: "🪣",
+lamba: "💡"
+};
+const PARKING_PICKUP_SPOTS = [
+{ u: 310, v: -495 },
+{ u: 515, v: -360 },
+{ u: 745, v: -230 },
+{ u: 850, v: -475 },
+{ u: 1065, v: -465 },
+{ u: 255, v: -235 },
+{ u: 625, v: -515 },
+{ u: 425, v: -230 },
+{ u: 1125, v: -365 },
+{ u: 785, v: -350 }
+];
+const PARKING_PICKUP_MAX_ACTIVE = 3;
+const PARKING_PICKUP_RESPAWN_SEC = 22;
+const PARKING_CAR_COLORS = [
+"#ef4444", "#f8fafc", "#06b6d4", "#3b82f6", "#eab308",
+"#1e293b", "#10b981", "#a855f7", "#f97316", "#64748b"
+];
+const PARKING_CAR_KINDS = ["sedan", "coupe", "suv", "ev", "cabrio"];
+function sanitizeParkingKit(raw) {
+const out = { bariyer: 0, asfalt: 0, boya: 0, lamba: 0 };
+if (!raw || typeof raw !== "object") return out;
+for (let i = 0; i < PARKING_KIT_KEYS.length; i++) {
+const k = PARKING_KIT_KEYS[i];
+const v = Math.floor(Number(raw[k]) || 0);
+out[k] = Math.max(0, Math.min(PARKING_KIT_NEEDS[k], v));
+}
+return out;
+}
+let parkingLot = {
+state: "Ruin",
+level: 0,
+repairLeft: 0,
+kit: sanitizeParkingKit(null),
+kitAnnounced: false,
+pickups: [],
+pickupNextId: 1,
+pickupRespawnTimer: PARKING_PICKUP_RESPAWN_SEC,
+cars: [],
+carsToday: 0,
+revenueToday: 0,
+carsTotal: 0,
+revenueTotal: 0
+};
+function parkingMaterialsCount() {
+const kit = (parkingLot && parkingLot.kit) ? parkingLot.kit : {};
+let sum = 0;
+for (let i = 0; i < PARKING_KIT_KEYS.length; i++) {
+const k = PARKING_KIT_KEYS[i];
+sum += Math.min(PARKING_KIT_NEEDS[k], Math.max(0, Math.floor(Number(kit[k]) || 0)));
+}
+return sum;
+}
+function parkingMaterialsComplete() {
+return parkingMaterialsCount() >= PARKING_KIT_TOTAL;
+}
+function isParkingOpen() {
+return !!(parkingLot && parkingLot.state === "Built" && Number(parkingLot.level) >= 1);
+}
+function getParkingLevel() {
+if (!isParkingOpen()) return 0;
+return Math.max(1, Math.min(3, Math.floor(Number(parkingLot.level) || 1)));
+}
+function getParkingCapacity() {
+return PARKING_CAPACITIES[getParkingLevel()] || 0;
+}
+function getParkingFee() {
+return PARKING_FEES[getParkingLevel()] || 0;
+}
+function getOccupiedParkingCount() {
+if (!isParkingOpen() || !Array.isArray(parkingLot.cars)) return 0;
+const cap = getParkingCapacity();
+let cnt = 0;
+for (let i = 0; i < parkingLot.cars.length; i++) {
+const c = parkingLot.cars[i];
+if (c && c.bayIdx >= 0 && c.bayIdx < cap) cnt++;
+}
+return cnt;
+}
+function getFreeParkingBayIndex() {
+const cap = getParkingCapacity();
+if (cap <= 0) return -1;
+const used = new Set();
+if (Array.isArray(parkingLot.cars)) {
+for (let i = 0; i < parkingLot.cars.length; i++) {
+const c = parkingLot.cars[i];
+if (c && typeof c.bayIdx === "number") used.add(c.bayIdx);
+}
+}
+for (let i = 0; i < cap && i < PARKING_BAYS.length; i++) {
+if (!used.has(i)) return i;
+}
+return -1;
+}
+function pickMissingParkingKitKey(includeActivePickups = false) {
+const activeCounts = { bariyer: 0, asfalt: 0, boya: 0, lamba: 0 };
+if (includeActivePickups && parkingLot && Array.isArray(parkingLot.pickups)) {
+for (let i = 0; i < parkingLot.pickups.length; i++) {
+const pk = parkingLot.pickups[i];
+if (pk && activeCounts[pk.key] !== undefined) activeCounts[pk.key]++;
+}
+}
+const candidates = [];
+for (let i = 0; i < PARKING_KIT_KEYS.length; i++) {
+const k = PARKING_KIT_KEYS[i];
+const have = Math.floor(Number(parkingLot.kit[k]) || 0);
+const pending = includeActivePickups ? activeCounts[k] : 0;
+if (have + pending < PARKING_KIT_NEEDS[k]) candidates.push(k);
+}
+if (candidates.length === 0) return null;
+return candidates[Math.floor(Math.random() * candidates.length)];
+}
+function spawnMissingParkingPickup(forceCount = 1) {
+if (!parkingLot || parkingLot.state !== "Ruin" || parkingMaterialsComplete()) return 0;
+if (!Array.isArray(parkingLot.pickups)) parkingLot.pickups = [];
+let spawned = 0;
+const maxSpawn = Math.max(1, Math.min(PARKING_PICKUP_MAX_ACTIVE, Math.floor(Number(forceCount) || 1)));
+while (spawned < maxSpawn && parkingLot.pickups.length < PARKING_PICKUP_MAX_ACTIVE) {
+const key = pickMissingParkingKitKey(true);
+if (!key) break;
+const occupiedSpots = new Set(parkingLot.pickups.map(p => p.spotIdx));
+const freeSpots = [];
+for (let i = 0; i < PARKING_PICKUP_SPOTS.length; i++) {
+if (!occupiedSpots.has(i)) freeSpots.push(i);
+}
+const spotIdx = freeSpots.length > 0
+? freeSpots[Math.floor(Math.random() * freeSpots.length)]
+: Math.floor(Math.random() * PARKING_PICKUP_SPOTS.length);
+const sp = PARKING_PICKUP_SPOTS[spotIdx];
+const id = parkingLot.pickupNextId++;
+parkingLot.pickups.push({ id, key, spotIdx, u: sp.u, v: sp.v });
+spawned++;
+}
+return spawned;
+}
+function ensureInitialParkingPickups() {
+if (!parkingLot || parkingLot.state !== "Ruin" || parkingMaterialsComplete()) return 0;
+const missingTotal = PARKING_KIT_TOTAL - parkingMaterialsCount();
+const activeCnt = Array.isArray(parkingLot.pickups) ? parkingLot.pickups.length : 0;
+const want = Math.min(PARKING_PICKUP_MAX_ACTIVE, missingTotal) - activeCnt;
+if (want <= 0) return 0;
+return spawnMissingParkingPickup(want);
+}
+function collectParkingPickup(pickupId) {
+if (typeof window !== "undefined" && window.visitMode) return false;
+if (!parkingLot || parkingLot.state !== "Ruin" || !Array.isArray(parkingLot.pickups)) return false;
+const idx = parkingLot.pickups.findIndex(p => p && p.id === pickupId);
+if (idx < 0) return false;
+const pk = parkingLot.pickups[idx];
+parkingLot.pickups.splice(idx, 1);
+const key = PARKING_KIT_KEYS.includes(pk.key) ? pk.key : pickMissingParkingKitKey(false);
+if (!key) return false;
+const prev = Math.floor(Number(parkingLot.kit[key]) || 0);
+if (prev < PARKING_KIT_NEEDS[key]) {
+parkingLot.kit[key] = prev + 1;
+}
+const cnt = parkingLot.kit[key];
+const need = PARKING_KIT_NEEDS[key];
+const tot = parkingMaterialsCount();
+if (typeof play === "function") play(tot >= PARKING_KIT_TOTAL ? "upgrade" : "crate");
+if (typeof floaties !== "undefined" && Array.isArray(floaties) && typeof iso === "function") {
+const fp = iso(pk.u, pk.v, 22);
+floaties.push({
+x: fp.x,
+y: -fp.y,
+msg: "+1 " + PARKING_KIT_EMOJIS[key] + " " + PARKING_KIT_LABELS[key] + " (" + cnt + "/" + need + ")",
+col: "#16a34a",
+life: 2.0,
+max: 2.0
+});
+}
+if (typeof log === "function") {
+log(PARKING_KIT_EMOJIS[key] + " Otopark malzemesi toplandı: " + PARKING_KIT_LABELS[key] + " (" + cnt + "/" + need + ") [Toplam: " + tot + "/" + PARKING_KIT_TOTAL + "]");
+}
+if (parkingMaterialsComplete()) {
+parkingLot.pickups = [];
+if (!parkingLot.kitAnnounced) {
+parkingLot.kitAnnounced = true;
+if (typeof floaties !== "undefined" && Array.isArray(floaties) && typeof iso === "function") {
+const gp = iso(PARKING_GATE_POS.cu, PARKING_GATE_POS.cv, 56);
+floaties.push({
+x: gp.x,
+y: -gp.y,
+msg: "🅿️ Malzemeler Tamam (8/8)!",
+col: "#d97706",
+life: 2.5,
+max: 2.5
+});
+}
+if (typeof log === "function") {
+log("🏆 Tüm otopark malzemeleri toplandı (8/8)! Giriş kulübesine tıklayıp " + PARKING_REPAIR_COST + " TL ödeyerek otoparkı açabilirsin.");
+}
+}
+} else {
+spawnMissingParkingPickup(1);
+parkingLot.pickupRespawnTimer = PARKING_PICKUP_RESPAWN_SEC;
+}
+if (typeof refresh === "function") refresh();
+if (typeof saveGame === "function") saveGame();
+return true;
+}
+function cloneParkingState() {
+const st = (parkingLot && VALID_PARKING_STATES.includes(parkingLot.state)) ? parkingLot.state : "Ruin";
+const lv = st === "Built" ? Math.max(1, Math.min(3, Math.floor(Number(parkingLot.level) || 1))) : 0;
+const rl = st === "Repairing" ? Math.max(0, Math.round((Number(parkingLot.repairLeft) || 0) * 10) / 10) : 0;
+const cap = PARKING_CAPACITIES[lv] || 0;
+const cars = (st === "Built" && Array.isArray(parkingLot.cars))
+? parkingLot.cars
+.filter(c => c && typeof c.bayIdx === "number" && c.bayIdx >= 0 && c.bayIdx < cap)
+.map(c => ({
+bayIdx: c.bayIdx,
+col: String(c.col || "#3b82f6"),
+kind: String(c.kind || "sedan"),
+guestName: String(c.guestName || ""),
+isVip: !!c.isVip
+}))
+: [];
+const pickups = (st === "Ruin" && Array.isArray(parkingLot.pickups))
+? parkingLot.pickups
+.filter(p => p && PARKING_KIT_KEYS.includes(p.key))
+.slice(0, PARKING_PICKUP_MAX_ACTIVE)
+.map(p => ({
+id: Math.max(1, Math.floor(Number(p.id) || 1)),
+key: p.key,
+spotIdx: Math.max(0, Math.min(PARKING_PICKUP_SPOTS.length - 1, Math.floor(Number(p.spotIdx) || 0))),
+u: Number(p.u) || PARKING_PICKUP_SPOTS[0].u,
+v: Number(p.v) || PARKING_PICKUP_SPOTS[0].v
+}))
+: [];
+return {
+state: st,
+level: lv,
+repairLeft: rl,
+kit: sanitizeParkingKit(parkingLot ? parkingLot.kit : null),
+kitAnnounced: !!(parkingLot && parkingLot.kitAnnounced),
+pickups,
+pickupNextId: Math.max(1, Math.floor(Number(parkingLot && parkingLot.pickupNextId) || 1)),
+pickupRespawnTimer: Math.max(1, Math.round((Number(parkingLot && parkingLot.pickupRespawnTimer) || PARKING_PICKUP_RESPAWN_SEC) * 10) / 10),
+cars,
+carsToday: Math.max(0, Math.floor(Number(parkingLot && parkingLot.carsToday) || 0)),
+revenueToday: Math.max(0, Math.floor(Number(parkingLot && parkingLot.revenueToday) || 0)),
+carsTotal: Math.max(0, Math.floor(Number(parkingLot && parkingLot.carsTotal) || 0)),
+revenueTotal: Math.max(0, Math.floor(Number(parkingLot && parkingLot.revenueTotal) || 0))
+};
+}
+function resetParkingState(raw) {
+if (raw && typeof raw === "object") {
+const st = VALID_PARKING_STATES.includes(raw.state) ? raw.state : "Ruin";
+const lv = st === "Built" ? Math.max(1, Math.min(3, Math.floor(Number(raw.level) || 1))) : 0;
+const rl = st === "Repairing"
+? ((Number.isFinite(Number(raw.repairLeft)) && Number(raw.repairLeft) > 0) ? Math.round(Number(raw.repairLeft) * 10) / 10 : PARKING_REPAIR_SEC)
+: 0;
+const cap = PARKING_CAPACITIES[lv] || 0;
+const kit = sanitizeParkingKit(raw.kit);
+const usedBays = new Set();
+const cars = [];
+if (st === "Built" && Array.isArray(raw.cars)) {
+for (let i = 0; i < raw.cars.length; i++) {
+const c = raw.cars[i];
+if (!c || typeof c.bayIdx !== "number") continue;
+const bIdx = Math.floor(c.bayIdx);
+if (bIdx < 0 || bIdx >= cap || usedBays.has(bIdx)) continue;
+usedBays.add(bIdx);
+cars.push({
+bayIdx: bIdx,
+col: String(c.col || "#3b82f6"),
+kind: String(c.kind || "sedan"),
+guestName: String(c.guestName || ""),
+isVip: !!c.isVip
+});
+}
+}
+const pickups = [];
+let maxId = 1;
+if (st === "Ruin" && Array.isArray(raw.pickups)) {
+const counts = { bariyer: 0, asfalt: 0, boya: 0, lamba: 0 };
+for (let i = 0; i < raw.pickups.length && pickups.length < PARKING_PICKUP_MAX_ACTIVE; i++) {
+const p = raw.pickups[i];
+if (!p || !PARKING_KIT_KEYS.includes(p.key)) continue;
+if ((kit[p.key] || 0) + counts[p.key] >= PARKING_KIT_NEEDS[p.key]) continue;
+counts[p.key]++;
+const id = Math.max(1, Math.floor(Number(p.id) || (pickups.length + 1)));
+if (id >= maxId) maxId = id + 1;
+const sIdx = Math.max(0, Math.min(PARKING_PICKUP_SPOTS.length - 1, Math.floor(Number(p.spotIdx) || 0)));
+const sp = PARKING_PICKUP_SPOTS[sIdx];
+pickups.push({ id, key: p.key, spotIdx: sIdx, u: Number(p.u) || sp.u, v: Number(p.v) || sp.v });
+}
+}
+parkingLot = {
+state: st,
+level: lv,
+repairLeft: rl,
+kit,
+kitAnnounced: !!raw.kitAnnounced,
+pickups,
+pickupNextId: Math.max(maxId, Math.floor(Number(raw.pickupNextId) || maxId)),
+pickupRespawnTimer: Math.max(1, Number(raw.pickupRespawnTimer) || PARKING_PICKUP_RESPAWN_SEC),
+cars,
+carsToday: Math.max(0, Math.floor(Number(raw.carsToday) || 0)),
+revenueToday: Math.max(0, Math.floor(Number(raw.revenueToday) || 0)),
+carsTotal: Math.max(0, Math.floor(Number(raw.carsTotal) || 0)),
+revenueTotal: Math.max(0, Math.floor(Number(raw.revenueTotal) || 0))
+};
+} else {
+parkingLot = {
+state: "Ruin",
+level: 0,
+repairLeft: 0,
+kit: sanitizeParkingKit(null),
+kitAnnounced: false,
+pickups: [],
+pickupNextId: 1,
+pickupRespawnTimer: PARKING_PICKUP_RESPAWN_SEC,
+cars: [],
+carsToday: 0,
+revenueToday: 0,
+carsTotal: 0,
+revenueTotal: 0
+};
+}
+if (parkingLot.state === "Ruin") ensureInitialParkingPickups();
+if (typeof invalidateLayerCache === "function") invalidateLayerCache();
+}
+function serializeParkingShowcase() {
+const st = (parkingLot && VALID_PARKING_STATES.includes(parkingLot.state)) ? parkingLot.state : "Ruin";
+const lv = st === "Built" ? getParkingLevel() : 0;
+return [st, lv];
+}
+function applyParkingShowcase(raw) {
+if (Array.isArray(raw) && raw.length >= 2) {
+const st = VALID_PARKING_STATES.includes(raw[0]) ? raw[0] : "Ruin";
+const lv = st === "Built" ? Math.max(1, Math.min(3, Math.floor(Number(raw[1]) || 1))) : 0;
+resetParkingState({ state: st, level: lv, repairLeft: st === "Repairing" ? PARKING_REPAIR_SEC : 0 });
+} else {
+resetParkingState(null);
+}
+}
+ensureInitialParkingPickups();
 const GUEST_TALK_CHANCE = 0.35;
 const GUEST_DAILY_LINES = [
 "Bugün hava ne güzel, değil mi?",
@@ -7379,10 +7770,10 @@ const ROOM_FURN_PRESETS = [
 ];
 const ITEM_FOOTPRINTS = {
 0: { w: 1, h: 1, name: "Ampul", icon: "💡", defU: 1, defV: 2, wall: true },
-1: { w: 2, h: 1, name: "Masa (2x1)", icon: "🪑", defU: 0, defV: 3, wall: false },
+1: { w: 1, h: 1, name: "Masa (1x1)", icon: "🪑", defU: 2, defV: 3, wall: false },
 2: { w: 2, h: 1, name: "Dolap (2x1)", icon: "🗄️", defU: 0, defV: 1, wall: false },
 3: { w: 1, h: 1, name: "Kamera", icon: "📹", defU: 0, defV: 0, wall: true },
-4: { w: 2, h: 1, name: "Yatak (2x1)", icon: "🛏️", defU: 0, defV: 2, wall: false },
+4: { w: 2, h: 1, name: "Normal Yatak (2x1)", icon: "🛏️", defU: 0, defV: 2, wall: false },
 5: { w: 1, h: 1, name: "Beşik (1x1)", icon: "🍼", defU: 2, defV: 1, wall: false },
 6: { w: 1, h: 1, name: "TV (1x1)", icon: "📺", defU: 2, defV: 2, wall: false },
 7: { w: 1, h: 1, name: "Klima", icon: "❄️", defU: 0, defV: 3, wall: true },
@@ -7817,15 +8208,18 @@ const colKeys = [];
 if (hasBanyo) colKeys.push(IBanyo);
 if (hasDolap) colKeys.push(IDolap);
 colKeys.push(4);
-if (hasMasa) colKeys.push(IMasa);
 const colSlots = colKeys.length === 1 ? [1]
 : colKeys.length === 2 ? [1, 2]
-: colKeys.length === 3 ? ((hasMasa && !hasBanyo) ? [1, 2, 3] : [0, 1, 2])
-: [0, 1, 2, 3];
+: [0, 1, 2];
 for (let i = 0; i < colKeys.length; i++) {
 _placeFirstValid(placed, isPlaced, colKeys[i], [{ ru: 0, rv: colSlots[i], rot: 0 }], 0);
 }
 const bedRv = placed[4] ? placed[4].rv : 2;
+if (hasMasa) _placeFirstValid(placed, isPlaced, IMasa, [
+{ ru: 2, rv: 3, rot: 0 }, { ru: 0, rv: 3, rot: 0 },
+{ ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 2, rot: 0 },
+{ ru: 2, rv: 1, rot: 0 }, { ru: 1, rv: 3, rot: 0 }
+], 0);
 if (hasBuz) _placeFirstValid(placed, isPlaced, IBuz, [{ ru: 2, rv: 3, rot: 0 }, { ru: 0, rv: 3, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 2, rv: 1, rot: 0 }], 0);
 if (hasBebek) _placeFirstValid(placed, isPlaced, IBebek, [{ ru: 2, rv: Math.max(0, bedRv - 1), rot: 0 }, { ru: 2, rv: bedRv, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 1, rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 2, rv: 3, rot: 0 }], 0);
 if (hasTv) _placeFirstValid(placed, isPlaced, ITv, [{ ru: 2, rv: bedRv, rot: 0 }, { ru: 2, rv: Math.min(3, bedRv + 1), rot: 0 }, { ru: 2, rv: Math.max(0, bedRv - 1), rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 2, rv: 1, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 3, rot: 0 }], 0);
@@ -8266,6 +8660,7 @@ gemsEarnedTotal,
 gemsSpentTotal,
 gardenTipShown: !!gardenTipShown,
 gardenShed: (typeof cloneGardenShed === "function") ? cloneGardenShed() : { state: "Ruin", level: 0, repairLeft: 0 },
+parkingLot: (typeof cloneParkingState === "function") ? cloneParkingState() : null,
 decor: (typeof cloneDecorState === "function") ? cloneDecorState() : {},
 totalServed,
 firesExtinguished,
@@ -8403,6 +8798,8 @@ terraceDay: !!s.guest.terraceDay,
 terraceServed: !!s.guest.terraceServed,
 parkDay: !!s.guest.parkDay,
 parkFullSeen: !!s.guest.parkFullSeen,
+parkedBay: (typeof s.guest.parkedBay === "number") ? s.guest.parkedBay : -1,
+parkingFullSeen: !!s.guest.parkingFullSeen,
 look: s.guest.look || null
 } : null
 }))
@@ -8596,6 +8993,7 @@ if (data.achUnlocked[1] && ACH_BY_ID.day10guests) ACH_BY_ID.day10guests.done = t
 gardenTipShown = !!data.gardenTipShown;
 if (typeof resetDecorState === "function") resetDecorState(data.decor);
 if (typeof resetGardenShed === "function") resetGardenShed(data.gardenShed, data.decor);
+if (typeof resetParkingState === "function") resetParkingState(data.parkingLot);
 todayServed = data.todayServed || 0;
 guestsSinceNeedy = typeof data.guestsSinceNeedy === "number" ? data.guestsSinceNeedy : 6;
 if (data.hotelPet && typeof data.hotelPet === "object" && typeof resetHotelPetState === "function") {
@@ -8728,6 +9126,8 @@ tennis: null, tennisIdx: 0, tennisPlayed: !!gd.tennisPlayed, tennisInFlow: false
 poolTimer: rnd(8, 22), poolDay: !!gd.poolDay, pool: null, poolIdx: 0, poolInFlow: false, poolElapsed: 0, poolServed: !!gd.poolServed,
 terraceTimer: rnd(6, 18), terraceDay: !!gd.terraceDay, terrace: null, terraceIdx: 0, terraceInFlow: false, terraceElapsed: 0, terraceServed: !!gd.terraceServed,
 parkDay: !!gd.parkDay, parkSlot: null, parkFullSeen: !!gd.parkFullSeen,
+parkedBay: (typeof gd.parkedBay === "number") ? gd.parkedBay : -1,
+parkingFullSeen: !!gd.parkingFullSeen,
 crimeTimer: rnd(10, 18), crimeDone: !!gd.crimeDone,
 sneaky: !!gd.sneaky, sneakyDays: gd.sneakyDays || 0,
 parkLeft: 0, exLeft: 0, zTimer: 0, kidsAtPark: false, kidPawns: [], petPawn: null, pawn: null,
@@ -8820,6 +9220,7 @@ nextEventType = pickEventType();
 if (typeof stars === "function" && stars() >= 1 && !activeEvent && nextEventDay <= day && typeof scheduleNextEventIfEligible === "function") {
 scheduleNextEventIfEligible();
 }
+if (typeof reconcileParkingCarsWithGuests === "function") reconcileParkingCarsWithGuests();
 const cCount = Math.min(MaxCleaners, data.cleanerCount || 0);
 const recSlot = floors[0].slots.find(s => s.type === "Reception") || floors[0].slots[32];
 const recIdx = recSlot ? recSlot.idx : 32;
@@ -9044,6 +9445,7 @@ resetGemState(0, 0, 0);
 gardenTipShown = false;
 if (typeof resetDecorState === "function") resetDecorState({});
 if (typeof resetGardenShed === "function") resetGardenShed(null, {});
+if (typeof resetParkingState === "function") resetParkingState(null);
 totalServed = 0;
 firesExtinguished = 0;
 gasLeaksFixed = 0;
@@ -9274,6 +9676,7 @@ tp: Array.isArray(treePlanted) ? treePlanted.map(v => v ? 1 : 0) : [],
 mc: (typeof hasActiveHotelPet === "function" && hasActiveHotelPet()) ? hotelPet.type : "none",
 pet: (typeof serializeHotelPetShowcase === "function") ? serializeHotelPetShowcase() : null,
 gs: (typeof cloneGardenShed === "function") ? [gardenShed.state, gardenShed.level] : ["Ruin", 0],
+pk: (typeof serializeParkingShowcase === "function") ? serializeParkingShowcase() : ["Ruin", 0],
 decor: (typeof cloneDecorState === "function") ? cloneDecorState() : {},
 floors: floors.map((fl, fIdx) => ({
 st: fl.state,
@@ -9376,6 +9779,9 @@ if (typeof reconcileDecorStateOnLoad === "function") reconcileDecorStateOnLoad()
 if (typeof resetGardenShed === "function") {
 const gsRaw = Array.isArray(snap.gs) ? { state: snap.gs[0], level: snap.gs[1], repairLeft: 0 } : null;
 resetGardenShed(gsRaw, snap.decor || {});
+}
+if (typeof applyParkingShowcase === "function") {
+applyParkingShowcase(snap.pk);
 }
 if (typeof applyHotelPetShowcase === "function") {
 applyHotelPetShowcase(snap.pet, snap.mc);
@@ -9984,7 +10390,7 @@ placeGuestIntoRoom(pending, targetRoom, pendingPrice, false);
 refresh();
 } else {
 play("reject");
-log("⚠️ Uygun bos oda yok! Once bir odaya kapi ve yatak al.");
+log("⚠️ Uygun boş oda yok! Önce bir odaya kapı al.");
 }
 return;
 }
@@ -10090,6 +10496,7 @@ const wasTerrace = !!(g.terrace || g.terraceInFlow || g.state === "ToTerrace" ||
 if (typeof freePoolSlot === "function") freePoolSlot(g);
 if (typeof freeTerraceSlot === "function") freeTerraceSlot(g);
 if (typeof freeTennisSlot === "function") freeTennisSlot(g);
+if (typeof releaseCarForGuest === "function") releaseCarForGuest(g);
 g.kidsAtPark = false;
 if (!p) {
 if (Array.isArray(g.kidPawns)) { for (const k of g.kidPawns) destroyPawn(k); }
@@ -10153,6 +10560,7 @@ g.hasBubble = false;
 if (pending === g) pending = null;
 g.price = price; g.daysLeft = g.days;
 room.guest = g; g.room = room; g.state = "ToRoom"; g.atSpot = false;
+if (typeof parkCarForGuest === "function") parkCarForGuest(g);
 const p = g.pawn;
 p.pos = { x: room.X0 + SlotW * 0.5, y: room.floor.WalkY };
 if (!p.iso) p.iso = { u: 940, v: 505, z: 8 };
@@ -10443,6 +10851,10 @@ reasons.push("teras manzarası");
 if (leisureBonus > 0) {
 r = Math.min(5, r + Math.min(1, leisureBonus));
 }
+if (typeof g.parkedBay === "number" && g.parkedBay >= 0) {
+reputation += (typeof getParkingLevel === "function" && getParkingLevel() >= 3) ? 4 : 2;
+reasons.push("otopark rahattı");
+}
 let st = clamp(Math.round(r), 1, 5);
 if (g.spaRelaxed && (st === 3 || st === 4)) {
 st = Math.min(5, st + 1);
@@ -10463,6 +10875,9 @@ log(g.name + " hediye olarak " + n + " alet bıraktı.");
 }
 if (g.eventTag === "Tennis" && st >= 4) {
 awardTennisKitForGuest(g, st);
+}
+if (st >= 4 && typeof awardParkingMaterialFromGuest === "function") {
+awardParkingMaterialFromGuest(g, st);
 }
 const rLeave = s; s.guest = null; g.room = null; g.prevRoom = rLeave;
 startLeaving(g, rLeave);
@@ -12755,6 +13170,214 @@ refresh();
 saveGame();
 return true;
 }
+function spawnParkingFloat(msg, col) {
+if (typeof floaties !== "undefined" && Array.isArray(floaties) && typeof iso === "function" && typeof PARKING_GATE_POS === "object") {
+const fp = iso(PARKING_GATE_POS.cu, PARKING_GATE_POS.cv, 56);
+floaties.push({ x: fp.x, y: -fp.y, msg, col: col || "#22c55e", life: 2.2, max: 2.2 });
+}
+}
+function tryStartParkingRepair() {
+if (typeof window !== "undefined" && window.visitMode) return false;
+if (typeof parkingLot !== "object" || !parkingLot || parkingLot.state !== "Ruin") return false;
+if (typeof parkingMaterialsComplete !== "function" || !parkingMaterialsComplete()) {
+play("reject");
+log("⚠️ Otoparkı tamir etmek için önce haritadan 8 malzemeyi toplamalısın! (" + parkingMaterialsCount() + "/" + PARKING_KIT_TOTAL + ")");
+return false;
+}
+if (money < PARKING_REPAIR_COST) {
+play("reject");
+log("⚠️ Yetersiz para! Otopark tamiri " + PARKING_REPAIR_COST + " TL.");
+return false;
+}
+if (!pay(PARKING_REPAIR_COST)) return false;
+parkingLot.state = "Repairing";
+parkingLot.level = 0;
+parkingLot.repairLeft = PARKING_REPAIR_SEC;
+parkingLot.pickups = [];
+if (typeof invalidateLayerCache === "function") invalidateLayerCache();
+play("build");
+log("🔨 Otopark onarımı başladı! (" + PARKING_REPAIR_SEC + " sn)");
+spawnParkingFloat("🔨 Onarım Başladı", "#f59e0b");
+refresh();
+saveGame();
+return true;
+}
+function reconcileParkingCarsWithGuests() {
+if (typeof parkingLot !== "object" || !parkingLot) return;
+if (!isParkingOpen()) {
+parkingLot.cars = [];
+return;
+}
+const cap = getParkingCapacity();
+const validCars = [];
+const usedBays = new Set();
+if (Array.isArray(parkingLot.cars)) {
+for (let i = 0; i < parkingLot.cars.length; i++) {
+const c = parkingLot.cars[i];
+if (!c || typeof c.bayIdx !== "number" || c.bayIdx < 0 || c.bayIdx >= cap || usedBays.has(c.bayIdx)) continue;
+usedBays.add(c.bayIdx);
+validCars.push(c);
+}
+}
+parkingLot.cars = validCars;
+if (typeof guests !== "undefined" && Array.isArray(guests)) {
+for (let i = 0; i < guests.length; i++) {
+const g = guests[i];
+if (!g || g.state === "Leaving" || g.type === "Freebie" || g.type === "Needy" || g.role === "Bodyguard") continue;
+if (typeof g.parkedBay === "number" && g.parkedBay >= 0 && usedBays.has(g.parkedBay)) continue;
+if (g.parkingFullSeen && parkingLot.cars.length < cap) {
+const bayIdx = getFreeParkingBayIndex();
+if (bayIdx < 0) break;
+const seed = (g.name ? g.name.charCodeAt(0) : 0) + bayIdx;
+const col = PARKING_CAR_COLORS[seed % PARKING_CAR_COLORS.length];
+const kind = g.isVip ? "cabrio" : PARKING_CAR_KINDS[seed % PARKING_CAR_KINDS.length];
+parkingLot.cars.push({ bayIdx, col, kind, guestName: g.name || "", isVip: !!g.isVip });
+usedBays.add(bayIdx);
+g.parkedBay = bayIdx;
+g.parkingFullSeen = false;
+} else if (typeof g.parkedBay === "number" && g.parkedBay >= cap) {
+g.parkedBay = -1;
+}
+}
+}
+}
+function finishParkingRepair() {
+if (typeof parkingLot !== "object" || !parkingLot || parkingLot.state !== "Repairing") return false;
+parkingLot.state = "Built";
+parkingLot.level = 1;
+parkingLot.repairLeft = 0;
+parkingLot.pickups = [];
+if (typeof invalidateLayerCache === "function") invalidateLayerCache();
+reconcileParkingCarsWithGuests();
+play("upgrade");
+log("🅿️ Otopark onarıldı ve açıldı! (Sv.1 Standart Otopark • Kapasite: " + getParkingCapacity() + " araç • +" + getParkingFee() + " TL/araç)");
+spawnParkingFloat("🅿️ Otopark Açıldı!", "#22c55e");
+refresh();
+saveGame();
+return true;
+}
+function tryUpgradeParking() {
+if (typeof window !== "undefined" && window.visitMode) return false;
+if (!isParkingOpen()) return false;
+const curLv = getParkingLevel();
+const nextLv = curLv + 1;
+if (nextLv > 3) return false;
+const cost = PARKING_UPGRADE_COSTS[nextLv] || 0;
+if (money < cost) {
+play("reject");
+log("⚠️ Yetersiz para! Sv." + nextLv + " " + PARKING_TIER_NAMES[nextLv] + " için " + cost + " TL gerekli.");
+return false;
+}
+if (!pay(cost)) return false;
+parkingLot.level = nextLv;
+if (typeof invalidateLayerCache === "function") invalidateLayerCache();
+reconcileParkingCarsWithGuests();
+play("upgrade");
+const cap = getParkingCapacity();
+const fee = getParkingFee();
+if (nextLv === 2) {
+log("⚡ Modern & EV Otopark (Sv.2) açıldı! Kapasite " + cap + " araca çıktı, EV şarj istasyonları eklendi (" + fee + " TL/araç).");
+spawnParkingFloat("⚡ Otopark Sv.2 (8 Yer)!", "#38bdf8");
+} else {
+log("👑 VIP & Vale Otoparkı (Sv.3) açıldı! Gölgelikli VIP alanlar ile kapasite " + cap + " araca çıktı (" + fee + " TL/araç).");
+spawnParkingFloat("👑 VIP Otopark Sv.3 (12 Yer)!", "#eab308");
+}
+refresh();
+saveGame();
+return true;
+}
+function parkCarForGuest(g) {
+if (!g || !isParkingOpen()) return false;
+if (g.type === "Freebie" || g.type === "Needy" || g.role === "Bodyguard") return false;
+if (typeof g.parkedBay === "number" && g.parkedBay >= 0) return true;
+const drives = g.isVip || g.eventTag === "Wedding" || g.eventTag === "Tennis" || Math.random() < 0.8;
+if (!drives) return false;
+const bayIdx = getFreeParkingBayIndex();
+const cap = getParkingCapacity();
+if (bayIdx < 0) {
+g.parkedBay = -1;
+g.parkingFullSeen = true;
+log("🅿️ Otopark dolu (" + cap + "/" + cap + ")! Giriş kulübesine tıklayarak kapasiteyi artırabilirsin.");
+return false;
+}
+const seed = ((g.name && g.name.charCodeAt(0)) || 0) + bayIdx + (parkingLot.carsTotal || 0);
+const bay = PARKING_BAYS[bayIdx];
+const kind = (bay && bay.isEv) ? "ev" : (g.isVip ? "cabrio" : PARKING_CAR_KINDS[seed % PARKING_CAR_KINDS.length]);
+const col = PARKING_CAR_COLORS[seed % PARKING_CAR_COLORS.length];
+if (!Array.isArray(parkingLot.cars)) parkingLot.cars = [];
+parkingLot.cars.push({ bayIdx, col, kind, guestName: g.name || "", isVip: !!g.isVip });
+g.parkedBay = bayIdx;
+g.parkingFullSeen = false;
+const fee = getParkingFee();
+if (fee > 0) {
+money += fee;
+if (typeof dayStats === "object" && dayStats) dayStats.income += fee;
+parkingLot.carsToday = (parkingLot.carsToday || 0) + 1;
+parkingLot.revenueToday = (parkingLot.revenueToday || 0) + fee;
+parkingLot.carsTotal = (parkingLot.carsTotal || 0) + 1;
+parkingLot.revenueTotal = (parkingLot.revenueTotal || 0) + fee;
+spawnParkingFloat("+" + fee + " TL 🅿️", "#22c55e");
+}
+return true;
+}
+function releaseCarForGuest(g) {
+if (!g || typeof parkingLot !== "object" || !parkingLot || !Array.isArray(parkingLot.cars)) return false;
+let removed = false;
+if (typeof g.parkedBay === "number" && g.parkedBay >= 0) {
+const idx = parkingLot.cars.findIndex(c => c && c.bayIdx === g.parkedBay);
+if (idx >= 0) {
+parkingLot.cars.splice(idx, 1);
+removed = true;
+}
+}
+if (!removed && g.name) {
+const idx2 = parkingLot.cars.findIndex(c => c && c.guestName === g.name);
+if (idx2 >= 0) {
+parkingLot.cars.splice(idx2, 1);
+removed = true;
+}
+}
+g.parkedBay = -1;
+return removed;
+}
+function awardParkingMaterialFromGuest(g, rVal) {
+if (!g || rVal < 4) return null;
+if (typeof parkingLot !== "object" || !parkingLot || parkingLot.state !== "Ruin") return null;
+if (typeof parkingMaterialsComplete === "function" && parkingMaterialsComplete()) return null;
+const chance = rVal >= 5 ? 0.55 : 0.35;
+if (Math.random() >= chance) return null;
+const key = (typeof pickMissingParkingKitKey === "function") ? pickMissingParkingKitKey(false) : null;
+if (!key) return null;
+parkingLot.kit[key] = Math.min(PARKING_KIT_NEEDS[key], (parkingLot.kit[key] || 0) + 1);
+if (Array.isArray(parkingLot.pickups)) {
+let activeSame = 0;
+for (let i = parkingLot.pickups.length - 1; i >= 0; i--) {
+if (parkingLot.pickups[i] && parkingLot.pickups[i].key === key) {
+if (parkingLot.kit[key] + activeSame >= PARKING_KIT_NEEDS[key]) {
+parkingLot.pickups.splice(i, 1);
+} else {
+activeSame++;
+}
+}
+}
+}
+const cnt = parkingLot.kit[key];
+const need = PARKING_KIT_NEEDS[key];
+const tot = parkingMaterialsCount();
+if (typeof floatText === "function" && g.pawn && g.pawn.pos) {
+floatText(g.pawn.pos.x, g.pawn.pos.y + 195, "+1 " + PARKING_KIT_EMOJIS[key] + " " + PARKING_KIT_SHORT[key], "#0284c7");
+}
+log("🅿️ " + g.name + " memnun ayrıldı ve otopark tamiri için " + PARKING_KIT_EMOJIS[key] + " " + PARKING_KIT_LABELS[key] + " bıraktı (" + cnt + "/" + need + ") [Toplam: " + tot + "/" + PARKING_KIT_TOTAL + "]");
+if (parkingMaterialsComplete()) {
+parkingLot.pickups = [];
+if (!parkingLot.kitAnnounced) {
+parkingLot.kitAnnounced = true;
+spawnParkingFloat("🅿️ Malzemeler Tamam (8/8)!", "#d97706");
+log("🏆 Tüm otopark malzemeleri toplandı (8/8)! Giriş kulübesine tıklayıp " + PARKING_REPAIR_COST + " TL ile otoparkı açabilirsin.");
+}
+}
+return key;
+}
 function hasStorage() { return storageState === "Built"; }
 function storageSlot() { return hasStorage() ? { level: storageLevel } : null; }
 function storageCap() { return hasStorage() ? StorageCap[storageLevel] : 0; }
@@ -13387,6 +14010,16 @@ log("🎾 Tenis: " + tennisSessionsToday + " seans, +" + (tennisRevenueToday || 
 }
 tennisSessionsToday = 0;
 tennisRevenueToday = 0;
+if (typeof parkingLot === "object" && parkingLot) {
+if ((parkingLot.carsToday || 0) > 0) {
+log("🅿️ Otopark: " + parkingLot.carsToday + " araç, +" + (parkingLot.revenueToday || 0) + " TL");
+}
+parkingLot.carsToday = 0;
+parkingLot.revenueToday = 0;
+if (parkingLot.state === "Ruin" && typeof parkingMaterialsComplete === "function" && !parkingMaterialsComplete() && typeof spawnMissingParkingPickup === "function") {
+spawnMissingParkingPickup(1);
+}
+}
 let spaOpCostTotal = 0;
 for (const s of allSlots) {
 if (s.type === "Spa" && !isSlotBuilding(s) && s.floor.state === "Built") {
@@ -14221,9 +14854,9 @@ furnSelectedKey = null;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
 if (getRoomDoorWall(s)) {
-log("🛏️ " + s.roomNo + ". Oda kuruldu! Şimdi Kapı al (50 TL) ve 4x4 ızgaraya eşya diz.");
+log("🛏️ " + s.roomNo + ". Oda Basit Yatak ile kuruldu! Şimdi Kapı al (50 TL) ve 4x4 ızgaraya eşya diz.");
 } else {
-log("🛏️ " + s.roomNo + ". Oda kuruldu! Odayı açmak için hemen yanına bir '🚪 Koridor & Hol' (60 TL) inşa et.");
+log("🛏️ " + s.roomNo + ". Oda Basit Yatak ile kuruldu! Odayı açmak için hemen yanına bir '🚪 Koridor & Hol' (60 TL) inşa et.");
 }
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
@@ -14665,7 +15298,8 @@ log(ITEM_FOOTPRINTS[k].icon + " " + ItemNames[k] + " seçildi! Odadaki yeşil ka
 refresh();
 return;
 } else {
-const placedPlan = resolveRoomFurnPlacement(s, k, furnRot);
+const upgradeBedInPlace = (k === IYatak && s.furnLayout && s.furnLayout[IYatak]);
+const placedPlan = upgradeBedInPlace ? { spot: { ...s.furnLayout[IYatak] } } : resolveRoomFurnPlacement(s, k, furnRot);
 if (!placedPlan) {
 play("reject");
 log("⚠️ Odada yer kalmadı! Önce bir eşyayı kaldır.");
@@ -14678,7 +15312,11 @@ else s.furnLayout[k] = placedPlan.spot;
 if (typeof setFurnEditMode === "function") setFurnEditMode(true, s);
 furnRot = (s.furnLayout[k] && s.furnLayout[k].rot) || 0;
 furnSelectedKey = k;
+if (upgradeBedInPlace) {
+log("🛏️ Basit Yatak, Normal Yatak'a yükseltildi! Yeşil kareye dokunarak yerini değiştirebilirsin.");
+} else {
 log(ITEM_FOOTPRINTS[k].icon + " " + ItemNames[k] + " odaya yerleştirildi! Yeşil kareye dokunarak yerini değiştirebilirsin.");
+}
 saveGame();
 }
 refresh();
@@ -14775,6 +15413,17 @@ tryStartGardenShedRepair();
 } else if (gardenShed.state === "Built") {
 if (i === 0 && typeof selectMode === "function") selectMode("Decor");
 else if (i === 1 && typeof tryUpgradeGardenShed === "function") tryUpgradeGardenShed();
+}
+}
+refresh();
+return;
+}
+if (sel === "Parking") {
+if (typeof parkingLot === "object" && parkingLot) {
+if (parkingLot.state === "Ruin" && i === 0 && typeof tryStartParkingRepair === "function") {
+tryStartParkingRepair();
+} else if (parkingLot.state === "Built" && i === 0 && typeof tryUpgradeParking === "function") {
+tryUpgradeParking();
 }
 }
 refresh();
@@ -15670,6 +16319,20 @@ furnSelectedKey = null;
 refresh(); saveGame();
 return;
 }
+if (k === IYatak && s.items[IYatak]) {
+s.items[IYatak] = false;
+stock[IYatak]++;
+play("clean");
+log("🗑️ Normal Yatak odadan kaldırıldı ve Depo stoğuna eklendi (oda Basit Yatak'a döndü).");
+furnSelectedKey = null;
+refresh(); saveGame();
+return;
+}
+if (k === IYatak && !s.items[IYatak]) {
+play("reject");
+log("🛏️ Basit Yatak odanın temel yatağıdır, kaldırılamaz (Normal Yatak ile yükseltebilirsin).");
+return;
+}
 if (k >= 0 && k < ItemCount && s.items[k]) {
 s.items[k] = false;
 delete s.furnLayout[k];
@@ -15945,6 +16608,33 @@ decorPreviewItemId = null;
 decorReplaceMode = false;
 openDrawer("build");
 focusGardenShed();
+refresh();
+}
+function focusParkingGate() {
+if (typeof PARKING_GATE_POS !== "object" || typeof iso !== "function") return;
+const p = iso(PARKING_GATE_POS.cu - 90, PARKING_GATE_POS.cv, 10);
+const ty = -p.y - (drawerOpen ? 90 : 0);
+if (typeof panCameraSmoothTo === "function") {
+panCameraSmoothTo(p.x, ty);
+} else {
+camCenter.x = p.x;
+camCenter.y = ty;
+if (typeof applyCam === "function") applyCam();
+}
+}
+function selectParkingGate() {
+if (typeof _demolishConfirmSlot !== "undefined") _demolishConfirmSlot = null;
+play("tap");
+sel = "Parking";
+selSlot = null;
+selFloor = null;
+if (typeof setFurnEditMode === "function") setFurnEditMode(false);
+else furnSelectedKey = null;
+decorSelectedSlotId = null;
+decorPreviewItemId = null;
+decorReplaceMode = false;
+openDrawer("build");
+focusParkingGate();
 refresh();
 }
 function selectMode(m) {
@@ -16560,7 +17250,8 @@ furnStatusLbl.textContent = "🛋️ Eşya taşımak için Düzenle'ye bas";
 } else if (furnSelectedKey !== null && ITEM_FOOTPRINTS[furnSelectedKey]) {
 const fp = ITEM_FOOTPRINTS[furnSelectedKey];
 const sp = itemSpan(furnSelectedKey, furnRot);
-const cleanName = fp.name.replace(/\s*\(\dx\d\)/, "");
+let cleanName = fp.name.replace(/\s*\(\dx\d\)/, "");
+if (furnSelectedKey === IYatak && !selSlot.items[IYatak]) cleanName = "Basit Yatak";
 if (furnSelectedKey === IKlima) {
 furnStatusLbl.textContent = "🎯 " + fp.icon + " " + cleanName + " (Yazın odayı serinletir): Üst duvara dokun • 🔄 Duvar değiştir";
 } else if (furnSelectedKey === IKamera) {
@@ -16713,6 +17404,60 @@ const upCost = GardenShedUpgradeCosts[nextLv] || 0;
 setAct(1, "⬆️ Sv." + nextLv + " " + GardenShedTierNames[nextLv] + "\n" + upCost + " TL", true, !isVisit && money >= upCost);
 } else {
 setAct(1, "✅ Son Seviye", true, false, true);
+}
+}
+} else if (sel === "Parking") {
+const st = (typeof parkingLot === "object" && parkingLot && parkingLot.state) ? parkingLot.state : "Ruin";
+const isVisit = (typeof window !== "undefined" && !!window.visitMode);
+if (st === "Ruin") {
+const kit = (parkingLot && parkingLot.kit) || {};
+const cnt = (typeof parkingMaterialsCount === "function") ? parkingMaterialsCount() : 0;
+const ready = (typeof parkingMaterialsComplete === "function") && parkingMaterialsComplete();
+const parts = PARKING_KIT_KEYS.map(k => {
+const have = kit[k] || 0, need = PARKING_KIT_NEEDS[k];
+return PARKING_KIT_EMOJIS[k] + " " + PARKING_KIT_SHORT[k] + " " + have + "/" + need + (have >= need ? "✓" : "");
+});
+const hint = ready
+? (money >= PARKING_REPAIR_COST
+? ("Hazır! " + PARKING_REPAIR_COST + " TL ödeyerek otoparkı (" + PARKING_REPAIR_SEC + " sn) aç.")
+: ("Tamir için " + (PARKING_REPAIR_COST - Math.floor(money)) + " TL daha gerekli."))
+: "Otopark çevresindeki parlayan malzemelere dokunarak topla (memnun konuklar da bırakır).";
+infoText.textContent = "🚧 Yıkık Otopark (Harabe)  •  Malzeme: " + cnt + "/" + PARKING_KIT_TOTAL + "\n" + parts.join(" · ") + "\n" + hint;
+if (!ready) {
+setAct(0, "🔨 Otoparkı Onar\n(Malzeme: " + cnt + "/" + PARKING_KIT_TOTAL + ")", true, false);
+} else if (money < PARKING_REPAIR_COST) {
+setAct(0, "🔨 Otoparkı Onar (" + PARKING_REPAIR_COST + " TL)\n(Eksik: " + (PARKING_REPAIR_COST - Math.floor(money)) + " TL)", true, false);
+} else {
+setAct(0, "🔨 Otoparkı Onar\n" + PARKING_REPAIR_COST + " TL • " + PARKING_REPAIR_SEC + " sn", true, !isVisit);
+}
+} else if (st === "Repairing") {
+const left = Math.max(0, Number(parkingLot.repairLeft) || 0);
+const pct = Math.max(0, Math.min(100, Math.round((1 - left / Math.max(1, PARKING_REPAIR_SEC)) * 100)));
+infoText.textContent = "🔨 Otopark Onarılıyor (%" + pct + ")  •  Kalan: " + Math.ceil(left) + " sn\nTamir bitince otopark açılacak ve misafir araçlarından ek gelir gelecek!";
+setAct(0, "🔧 Onarım Sürüyor\n(~" + Math.max(1, Math.ceil(left)) + " sn kaldı)", true, false);
+} else {
+const lv = (typeof getParkingLevel === "function") ? getParkingLevel() : 1;
+const occ = (typeof getOccupiedParkingCount === "function") ? getOccupiedParkingCount() : 0;
+const cap = (typeof getParkingCapacity === "function") ? getParkingCapacity() : 4;
+const fee = (typeof getParkingFee === "function") ? getParkingFee() : 18;
+const cToday = Math.max(0, Math.floor(Number(parkingLot.carsToday) || 0));
+const rToday = Math.max(0, Math.floor(Number(parkingLot.revenueToday) || 0));
+const cTot = Math.max(0, Math.floor(Number(parkingLot.carsTotal) || 0));
+const rTot = Math.max(0, Math.floor(Number(parkingLot.revenueTotal) || 0));
+const nextLine = lv === 1
+? "Sonraki (Sv.2): Kapasite 8 araç, EV şarj istasyonları & projektörler."
+: (lv === 2
+? "Sonraki (Sv.3): Kapasite 12 araç, gölgelikli VIP park alanları & vale (+4 İtibar)."
+: "✨ Otopark son seviyede (12/12 araç, EV & Gölgelikli VIP Vale)!");
+infoText.textContent = PARKING_TIER_ICONS[lv] + " " + PARKING_TIER_NAMES[lv] + " (Sv." + lv + "/3)  •  Doluluk: " + occ + "/" + cap + " araç  •  Ücret: " + fee + " TL/araç\n" +
+"Bugün: " + cToday + " araç (+" + rToday + " TL)  •  Toplam: " + cTot + " araç (+" + rTot + " TL)\n" + nextLine;
+if (lv < 3) {
+const nextLv = lv + 1;
+const upCost = PARKING_UPGRADE_COSTS[nextLv] || 0;
+const nextCap = PARKING_CAPACITIES[nextLv] || cap;
+setAct(0, "⬆️ Sv." + nextLv + " " + PARKING_TIER_NAMES[nextLv] + "\n" + upCost + " TL (" + nextCap + " araç)", true, !isVisit && money >= upCost);
+} else {
+setAct(0, "✅ Son Seviye\n(12/12 Kapasite)", true, false, true);
 }
 }
 } else if (sel === "Park") {
@@ -17099,6 +17844,7 @@ setAct(1, "🔄 Kapı Yönü\n(" + getWallTrName(nextW) + " Koridor)", true, tru
 } else if (cur.type === "Room") {
 ensureRoomFurnLayout(cur);
 const have = [];
+if (!cur.items[IYatak]) have.push("Basit Yatak");
 for (let k = 0; k < ItemCount; k++) if (cur.items[k]) have.push(ItemNames[k]);
 if (cur.hasEnsuite) have.push("Özel Banyo (2x1)");
 const items = have.length > 0 ? have.join(", ") : "Yok";
@@ -17155,6 +17901,7 @@ const buyLbl = stock[k] > 0
 const ownedLbl = "✅ " + ItemNames[k] + sizeTag + "\n(Taşı / Seç)";
 setAct(k + 1, hasIt ? ownedLbl : buyLbl, true, readyOnce, hasIt, furnSelectedKey === k);
 if (k === IKlima && actBtns[k + 1]) actBtns[k + 1].title = "Yazın odayı serinletir";
+if (k === IYatak && !hasIt && actBtns[k + 1]) actBtns[k + 1].title = "Basit Yatağı Normal Yatağa yükseltir";
 }
 const availWalls = getRoomAvailableDoorWalls(cur);
 if (availWalls.length > 1 && (!cur.hasDoor || cur.maintenance >= 99.5)) {
@@ -17272,17 +18019,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 140;
-const APP_VERSION_NAME = "1.10.26";
+const APP_VERSION_CODE = 141;
+const APP_VERSION_NAME = "1.10.27";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.27",
+title: "Otopark Güncellemesi, 1x1 Masa & Basit Yatak",
+latest: true,
+notes: "• 🅿️ Yenilenen Tamir Edilebilir & Yükseltilebilir Otopark: Otopark baştan tasarlanarak yola doğrudan bağlandı. Yıkık haldeki otoparkı açmak için haritadan 8 parça malzeme (Bariyer, Asfalt, Boya, Lamba) toplayıp 450 TL ile tamir edebilirsin; giriş kulübesine tıklayarak Sv.1 (4 araç), Sv.2 EV (8 araç) ve Sv.3 Gölgelikli VIP Vale (12 araç) seviyelerine yükseltebilirsin.\n• 🪑 Kompakt Masa (1x1): Oda masası artık 2x1 yerine 1x1 kare kaplar ve yerinde döndürülebilir.\n• 🛏️ Basit Yatak → Normal Yatak: Yeni açılan her oda otomatik olarak Basit Yatak ile başlar; Normal Yatak alındığında mevcut yatağın üzerine yerinde yükselir."
+},
+{
 ver: "v1.10.26",
 title: "Yıldızlı Gece & Süzülen Otel Adası Açılış Ekranı",
-latest: true,
+latest: false,
 notes: "• ✨ Yeşil Ekran Tamamen Kaldırıldı: Açılışta görünen yeşil Android/WebView ve viewport arka planı gece gökyüzüne (#041524) çevrildi.\n• 🌌 Animasyonlu Yükleme Ekranı: Yıldızlı gece gökyüzü, bulutlar, şeffaf süzülen HoteLore adasının önünden ve arkasından dönen altın toz/sakura yaprakları ve parlak altın yükleme barı eklendi."
 },
 {
@@ -20711,7 +21464,7 @@ if (L.exit) applyCtxState(ctx, L.exit);
 const LIGHT_SCALE = 1.0;
 let lightCv = null, lightCx = null;
 const _lightSprites = {};
-const STREET_LAMP_VS_NEAR = [-480, -220, 90, 510, 900, 1280, 1620];
+const STREET_LAMP_VS_NEAR = [-560, -220, 90, 510, 900, 1280, 1620];
 const STREET_LAMP_VS_FAR = [-640, -360, -80, 200, 620, 1040, 1460, 1820];
 function streetLampUNear() { return 6 * PARCEL_SIZE + FRONT_GAP + 90 - 8; }
 function streetLampUFar() { return 6 * PARCEL_SIZE + FRONT_GAP + 90 + 180 + 8; }
@@ -22397,47 +23150,6 @@ ctx.fillStyle = "#f1f5f9"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
 ctx.beginPath(); ctx.arc(p.x, p.y - 4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
 }
-function drawParkedCar(u, v, z, col = "#ef4444", kind = "sedan") {
-isoBox(u - 18, v - 36, u + 18, v + 36, z, z + 16, col, col, col, OUTLINE_COL, 1.8);
-isoBox(u - 15, v - 18, u + 15, v + 18, z + 16, z + 28, "#bae6fd", "#7dd3fc", "#38bdf8", OUTLINE_COL, 1.5);
-isoBox(u - 14, v - 37, u - 6, v - 36, z + 6, z + 12, "#fef08a", "#fde047", "#eab308", null, 0);
-isoBox(u + 6, v - 37, u + 14, v - 36, z + 6, z + 12, "#fef08a", "#fde047", "#eab308", null, 0);
-isoBox(u - 14, v + 36, u - 6, v + 37, z + 6, z + 12, "#f87171", "#ef4444", "#dc2626", null, 0);
-isoBox(u + 6, v + 36, u + 14, v + 37, z + 6, z + 12, "#f87171", "#ef4444", "#dc2626", null, 0);
-}
-function drawResortParkingLot(si) {
-const u0 = 180, u1 = 960;
-const v0 = -600, v1 = -120;
-isoQuad(u0, v0, u1, v1, -1, "#334155", OUTLINE_COL, 2.2);
-isoBox(u0 - 6, v0 - 6, u1 + 6, v0, -1, 4, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.2);
-isoBox(u0 - 6, v0, u0, v1, -1, 4, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.2);
-isoBox(u1, v0, u1 + 6, v1, -1, 4, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.2);
-for (let u = u0 + 60; u <= u1 - 80; u += 130) {
-isoQuad(u, v0 + 20, u + 6, v0 + 160, 0, "#f8fafc", null, 0);
-isoQuad(u, v1 - 160, u + 6, v1 - 20, 0, "#f8fafc", null, 0);
-}
-drawParkedCar(u0 + 125, v0 + 90, 0, "#ef4444", "coupe");
-drawParkedCar(u0 + 255, v0 + 90, 0, "#f8fafc", "suv");
-drawParkedCar(u0 + 385, v0 + 90, 0, "#06b6d4", "ev");
-drawParkedCar(u0 + 515, v1 - 90, 0, "#3b82f6", "sedan");
-drawParkedCar(u0 + 645, v1 - 90, 0, "#eab308", "cabrio");
-const evU = u0 + 385, evV = v0 + 16;
-isoBox(evU - 8, evV - 6, evU + 8, evV + 6, 0, 32, "#22c55e", "#16a34a", "#15803d", OUTLINE_COL, 1.4);
-isoBox(evU - 6, evV + 4, evU + 6, evV + 6, 18, 28, "#4ade80", "#22c55e", "#16a34a", null, 0);
-const ghU = 940, ghV = -150;
-isoBox(ghU - 24, ghV - 24, ghU + 24, ghV + 24, 0, 48, "#f8fafc", "#e2e8f0", "#94a3b8", OUTLINE_COL, 1.8);
-isoBox(ghU - 20, ghV - 20, ghU + 20, ghV + 20, 20, 38, "#bae6fd", "#7dd3fc", "#38bdf8", OUTLINE_COL, 1.2);
-isoBox(ghU - 28, ghV - 28, ghU + 28, ghV + 28, 48, 54, "#1e293b", "#0f172a", "#020617", OUTLINE_COL, 1.4);
-const bgP0 = iso(ghU + 26, ghV, 14);
-const bgP1 = iso(ghU + 88, ghV, 14);
-ctx.save();
-ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 4; ctx.lineCap = "round";
-ctx.beginPath(); ctx.moveTo(bgP0.x, bgP0.y); ctx.lineTo(bgP1.x, bgP1.y); ctx.stroke();
-ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
-ctx.beginPath(); ctx.moveTo(bgP0.x, bgP0.y); ctx.lineTo(bgP1.x, bgP1.y); ctx.stroke();
-ctx.restore();
-isoLabel("🅿️ Otopark & VIP", u0 + 60, v1 - 30, 0, 11, "#ffffff", "#1e3a8a", 6, 3);
-}
 const WORLD_TENNIS_BORDER_TREES = [
 { u: 1080, v: 1480, sc: 1.05 },
 { u: 1030, v: 1635, sc: 1.10 },
@@ -23867,7 +24579,501 @@ if (typeof selectGardenShed === "function") selectGardenShed();
 });
 }
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v2";
+function _pkGetFootprintBounds(u0, v0, u1, v1, zTop) {
+const pts = [
+iso(u0, v0, 0), iso(u1, v0, 0), iso(u1, v1, 0), iso(u0, v1, 0),
+iso(u0, v0, zTop), iso(u1, v0, zTop), iso(u1, v1, zTop), iso(u0, v1, zTop)
+];
+let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+for (let i = 0; i < pts.length; i++) {
+if (pts[i].x < minX) minX = pts[i].x;
+if (pts[i].x > maxX) maxX = pts[i].x;
+if (pts[i].y < minY) minY = pts[i].y;
+if (pts[i].y > maxY) maxY = pts[i].y;
+}
+return [
+{ x: minX - 6, y: minY - 6 },
+{ x: maxX + 6, y: minY - 6 },
+{ x: maxX + 6, y: maxY + 6 },
+{ x: minX - 6, y: maxY + 6 }
+];
+}
+function _pkDrawSelectionHalo(u0, v0, u1, v1) {
+if (typeof sel === "undefined" || sel !== "Parking") return;
+const pts = [
+iso(u0 - 8, v0 - 8, 1.2),
+iso(u0 - 8, v1 + 8, 1.2),
+iso(u1 + 8, v1 + 8, 1.2),
+iso(u1 + 8, v0 - 8, 1.2)
+];
+ctx.save();
+ctx.strokeStyle = "#f97316";
+ctx.fillStyle = "rgba(249, 115, 22, 0.18)";
+ctx.lineWidth = 3.2;
+ctx.beginPath();
+ctx.moveTo(pts[0].x, pts[0].y);
+for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
+function _pkCarTones(hex) {
+if (typeof _vehTones === "function") return _vehTones(hex);
+return { top: hex, side: hex, end: "#475569", dark: "#1e293b" };
+}
+function _pkDrawBayWheel(uSide, vCenter, rV, rZ, rimCol) {
+const tirePts = [];
+for (let i = 0; i < 10; i++) {
+const a = (i / 10) * Math.PI * 2;
+tirePts.push(iso(uSide + 0.9, vCenter + Math.cos(a) * rV, rZ + Math.sin(a) * rZ));
+}
+drawPoly2D(tirePts, "#181d25", OUTLINE_COL, 1.3);
+const rimPts = [];
+for (let i = 0; i < 8; i++) {
+const a = (i / 8) * Math.PI * 2;
+rimPts.push(iso(uSide + 1.2, vCenter + Math.cos(a) * (rV * 0.52), rZ + Math.sin(a) * (rZ * 0.52)));
+}
+drawPoly2D(rimPts, rimCol || "#cbd5e1", "#475569", 0.8);
+}
+function drawDetailedParkedCar(u, v, z, col = "#3b82f6", kind = "sedan", facing = 1, isNight = false) {
+const t = _pkCarTones(col);
+const hw = 18;
+const hl = kind === "suv" ? 37 : 34;
+isoQuad(u - hw - 3, v - hl - 3, u + hw + 5, v + hl + 5, z + 0.35, "rgba(15, 23, 42, 0.36)", null, 0);
+isoBox(u - hw, v - hl, u + hw, v + hl, z + 2, z + 5, "#1e293b", "#141a22", "#0f172a", OUTLINE_COL, 1.1);
+const bodyTop = kind === "suv" ? z + 17 : z + 14.5;
+isoBox(u - hw, v - hl, u + hw, v + hl, z + 4.5, bodyTop, t.top, t.side, t.end, OUTLINE_COL, 1.6);
+isoQuad(u + hw + 0.3, v - hl + 4, u + hw + 0.3, v + hl - 4, z + 8, "#334155", null, 0);
+_pkDrawBayWheel(u + hw, v - hl * 0.56, 6.2, 5.4, "#cbd5e1");
+_pkDrawBayWheel(u + hw, v + hl * 0.56, 6.2, 5.4, "#cbd5e1");
+if (kind === "ev") {
+isoBox(u + hw - 0.5, v - 14, u + hw + 0.4, v + 14, z + 8.5, z + 11.5, "#67e8f9", "#06b6d4", "#0891b2", null, 0);
+}
+if (kind === "cabrio") {
+isoBox(u - hw + 3, v - 14, u + hw - 3, v + 14, bodyTop - 1, bodyTop + 2.5, "#78350f", "#92400e", "#451a03", OUTLINE_COL, 1.1);
+const wsV = facing >= 0 ? (v + 12) : (v - 12);
+isoBox(u - hw + 2.5, wsV - 1.5, u + hw - 2.5, wsV + 1.5, bodyTop, bodyTop + 8.5, "#bae6fd", "#7dd3fc", "#38bdf8", OUTLINE_COL, 1.2);
+} else {
+const cV0 = kind === "suv" ? (v - 22) : (facing >= 0 ? (v - 18) : (v - 14));
+const cV1 = kind === "suv" ? (v + 20) : (facing >= 0 ? (v + 14) : (v + 18));
+const cabZ = kind === "suv" ? (z + 28) : (z + 25);
+isoBox(u - hw + 3.2, cV0, u + hw - 3.2, cV1, bodyTop, cabZ, t.top, "#334155", "#1e293b", OUTLINE_COL, 1.4);
+isoBox(u - hw + 2.7, cV0 + 2, u + hw - 2.7, cV1 - 2, bodyTop + 1.5, cabZ - 1.5, t.top, "#7dd3fc", "#38bdf8", "#1e293b", 1.0);
+isoQuad(u - 9, (cV0 + cV1) * 0.5 - 7, u + 9, (cV0 + cV1) * 0.5 + 7, cabZ + 0.2, "#0f172a", "#475569", 0.9);
+}
+const fV = facing >= 0 ? (v + hl) : (v - hl);
+const rV = facing >= 0 ? (v - hl) : (v + hl);
+const fOff0 = facing >= 0 ? -0.2 : -1.0;
+const fOff1 = facing >= 0 ? 1.0 : 0.2;
+const rOff0 = facing >= 0 ? -1.0 : -0.2;
+const rOff1 = facing >= 0 ? 0.2 : 1.0;
+isoBox(u - 13, fV + fOff0, u - 6, fV + fOff1, z + 6.5, z + 11.5, "#fef9c3", "#fde047", "#eab308", null, 0);
+isoBox(u + 6, fV + fOff0, u + 13, fV + fOff1, z + 6.5, z + 11.5, "#fef9c3", "#fde047", "#eab308", null, 0);
+isoBox(u - 13, rV + rOff0, u - 6, rV + rOff1, z + 7, z + 11.5, "#f87171", "#ef4444", "#dc2626", null, 0);
+isoBox(u + 6, rV + rOff0, u + 13, rV + rOff1, z + 7, z + 11.5, "#f87171", "#ef4444", "#dc2626", null, 0);
+if (isNight) {
+const pHead = iso(u, fV + facing * 12, z + 4);
+ctx.save();
+ctx.fillStyle = "rgba(254, 249, 195, 0.22)";
+ctx.beginPath();
+ctx.ellipse(pHead.x, pHead.y, 16, 9, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+}
+function _pkDrawEvPedestal(u, v, z, isNight, glow) {
+isoBox(u - 9, v - 7, u + 9, v + 7, z, z + 3, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.1);
+isoBox(u - 6.5, v - 5, u + 6.5, v + 5, z + 3, z + 32, "#22c55e", "#16a34a", "#15803d", OUTLINE_COL, 1.4);
+isoBox(u - 4.5, v + 4, u + 4.5, v + 5.6, z + 18, z + 27, "#bbf7d0", isNight ? "#86efac" : "#4ade80", "#22c55e", "#14532d", 0.9);
+isoBox(u - 5.5, v - 4, u + 5.5, v + 4, z + 32, z + 35, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.0);
+if (isNight && glow > 0.08) {
+const pt = iso(u, v, z + 24);
+ctx.save();
+const gr = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, 28);
+gr.addColorStop(0, "rgba(74, 222, 128, " + (0.45 * glow).toFixed(2) + ")");
+gr.addColorStop(1, "rgba(74, 222, 128, 0)");
+ctx.fillStyle = gr;
+ctx.beginPath();
+ctx.arc(pt.x, pt.y, 28, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+}
+function _pkDrawFloodlightPole(u, v, z) {
+isoBox(u - 6, v - 6, u + 6, v + 6, z, z + 4, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.1);
+isoBox(u - 2.2, v - 2.2, u + 2.2, v + 2.2, z + 4, z + 76, "#94a3b8", "#64748b", "#475569", OUTLINE_COL, 1.2);
+isoBox(u - 8, v - 8, u + 8, v + 8, z + 76, z + 82, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 1.2);
+isoQuad(u - 6, v - 6, u + 6, v + 6, z + 75.8, "#fef08a", null, 0);
+}
+function drawParkingLotBase(si, isNight, decorGlow) {
+const { u0, u1, v0, v1 } = PARKING_LOT_BOUNDS;
+const dw = PARKING_DRIVEWAY;
+const st = (typeof parkingLot === "object" && parkingLot && parkingLot.state) ? parkingLot.state : "Ruin";
+const lv = (st === "Built" && typeof getParkingLevel === "function") ? getParkingLevel() : 0;
+const isWinter = (si === 3);
+const asphaltCol = st === "Ruin" ? "#475569" : (st === "Repairing" ? "#3b4554" : "#2f3947");
+const curbTop = st === "Ruin" ? "#9ca3af" : "#cbd5e1";
+const curbL = st === "Ruin" ? "#78716c" : "#94a3b8";
+const curbR = st === "Ruin" ? "#57534e" : "#64748b";
+isoQuad(u0, v0, u1, v1, -1, asphaltCol, OUTLINE_COL, 2.2);
+isoQuad(u1 - 2, dw.v0, 1262, dw.v1, -0.8, asphaltCol, null, 0);
+isoBox(u1, dw.v0 - 5, 1260, dw.v0, -1, 3.5, curbTop, curbL, curbR, OUTLINE_COL, 1.1);
+isoBox(u1, dw.v1, 1260, dw.v1 + 5, -1, 3.5, curbTop, curbL, curbR, OUTLINE_COL, 1.1);
+isoBox(u0 - 6, v0 - 6, u1 + 6, v0, -1, 4, curbTop, curbL, curbR, OUTLINE_COL, 1.2);
+isoBox(u0 - 6, v0, u0, v1 + 6, -1, 4, curbTop, curbL, curbR, OUTLINE_COL, 1.2);
+isoBox(u0, v1, u1 + 6, v1 + 6, -1, 4, curbTop, curbL, curbR, OUTLINE_COL, 1.2);
+isoBox(u1, v0, u1 + 6, dw.v0 - 5, -1, 4, curbTop, curbL, curbR, OUTLINE_COL, 1.2);
+isoBox(u1, dw.v1 + 5, u1 + 6, v1 + 6, -1, 4, curbTop, curbL, curbR, OUTLINE_COL, 1.2);
+if (st === "Built") {
+const planters = [
+[u0 + 6, v0 + 6],
+[u0 + 6, v1 - 32],
+[u1 - 32, v0 + 6]
+];
+for (let i = 0; i < planters.length; i++) {
+const pu = planters[i][0], pv = planters[i][1];
+isoBox(pu, pv, pu + 26, pv + 26, -1, 8, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.1);
+isoBox(pu + 4, pv + 4, pu + 22, pv + 22, 8, 17, isWinter ? "#cbd5e1" : "#22c55e", isWinter ? "#94a3b8" : "#16a34a", isWinter ? "#64748b" : "#15803d", "#14532d", 1.0);
+}
+}
+if (st === "Ruin") {
+const cracks = [
+[250, -520, 325, -455], [410, -370, 520, -310], [640, -540, 740, -450],
+[790, -250, 880, -180], [1020, -490, 1130, -445]
+];
+ctx.save();
+ctx.strokeStyle = "#1e293b";
+ctx.lineWidth = 2.0;
+for (let i = 0; i < cracks.length; i++) {
+const c = cracks[i];
+const p0 = iso(c[0], c[1], -0.4), p1 = iso(c[2], c[3], -0.4);
+ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo((p0.x + p1.x) * 0.5 + 8, (p0.y + p1.y) * 0.5 - 4); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+}
+ctx.restore();
+const patches = [
+[215, -560, 290, -490], [380, -220, 465, -145],
+[680, -575, 760, -510], [820, -210, 910, -145]
+];
+for (let i = 0; i < patches.length; i++) {
+const p = patches[i];
+isoQuad(p[0], p[1], p[2], p[3], -0.5, isWinter ? "#cbd5e1" : "#4d6b3c", null, 0);
+}
+for (let cIdx = 0; cIdx <= 6; cIdx++) {
+const lu = 848 - cIdx * 108;
+isoQuad(lu, -575, lu + 4, -490, -0.5, "rgba(226, 232, 240, 0.25)", null, 0);
+isoQuad(lu, -230, lu + 4, -145, -0.5, "rgba(226, 232, 240, 0.25)", null, 0);
+}
+if (typeof _drawRubblePile === "function") {
+const rubPal = { ruinWallTop: "#9ca3af", ruinWallL: "#78716c", ruinWallR: "#57534e" };
+_drawRubblePile(390, -470, 0, rubPal);
+_drawRubblePile(640, -240, 0, rubPal);
+} else {
+isoBox(375, -485, 415, -455, 0, 12, "#78716c", "#57534e", "#44403c", OUTLINE_COL, 1.2);
+}
+isoBox(560, -345, 580, -325, 0, 22, "#b45309", "#9a3412", "#7c2d12", OUTLINE_COL, 1.2);
+isoBox(820, -490, 834, -476, 0, 14, "#ea580c", "#c2410c", "#9a3412", OUTLINE_COL, 1.0);
+return;
+}
+if (st === "Repairing") {
+isoQuad(u0 + 25, v0 + 25, u1 - 25, v1 - 25, -0.4, "#1e293b", null, 0);
+isoQuad(u1, dw.v0 + 8, 1255, dw.v1 - 8, -0.4, "#1e293b", null, 0);
+const cones = [[980, -502], [1100, -430], [720, -365], [460, -365], [300, -480]];
+for (let i = 0; i < cones.length; i++) {
+isoBox(cones[i][0] - 5, cones[i][1] - 5, cones[i][0] + 5, cones[i][1] + 5, 0, 14, "#fb923c", "#f97316", "#ea580c", OUTLINE_COL, 1.0);
+}
+isoBox(620, -400, 675, -350, 0, 18, "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
+isoBox(635, -395, 665, -358, 18, 30, "#1e293b", "#0f172a", "#020617", OUTLINE_COL, 1.1);
+return;
+}
+isoQuad(u1 + 20, -468, u1 + 120, -462, -0.3, "rgba(248, 250, 252, 0.75)", null, 0);
+isoQuad(u0 + 60, -363, u1 - 80, -357, -0.3, "rgba(248, 250, 252, 0.35)", null, 0);
+for (let u = 490; u <= 690; u += 26) {
+isoQuad(u, -150, u + 14, -124, -0.2, "#f8fafc", null, 0);
+}
+for (let idx = 0; idx < PARKING_BAYS.length; idx++) {
+const b = PARKING_BAYS[idx];
+const unlocked = lv >= b.unlockLv;
+const bu0 = b.u - 46, bu1 = b.u + 46;
+const bv0 = b.v - 48, bv1 = b.v + 48;
+if (unlocked) {
+const lineCol = b.isVip ? "#facc15" : (b.isEv ? "#4ade80" : "#f8fafc");
+isoQuad(bu0, bv0, bu0 + 4.5, bv1, -0.25, lineCol, null, 0);
+isoQuad(bu1 - 4.5, bv0, bu1, bv1, -0.25, lineCol, null, 0);
+if (b.facing >= 0) {
+isoQuad(bu0, bv0, bu1, bv0 + 4.5, -0.25, lineCol, null, 0);
+isoBox(b.u - 22, bv0 + 10, b.u + 22, bv0 + 16, 0, 4, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+} else {
+isoQuad(bu0, bv1 - 4.5, bu1, bv1, -0.25, lineCol, null, 0);
+isoBox(b.u - 22, bv1 - 16, b.u + 22, bv1 - 10, 0, 4, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+}
+if (b.isEv) {
+isoQuad(b.u - 16, b.v - 16, b.u + 16, b.v + 16, -0.35, "rgba(34, 197, 94, 0.28)", "#22c55e", 1.1);
+} else if (b.isVip) {
+isoQuad(bu0 + 6, bv0 + 6, bu1 - 6, bv1 - 6, -0.35, "rgba(250, 204, 21, 0.14)", null, 0);
+}
+} else {
+isoQuad(bu0 + 2, bv0 + 2, bu1 - 2, bv1 - 2, -0.35, "rgba(15, 23, 42, 0.24)", "rgba(148, 163, 184, 0.35)", 1.0);
+isoQuad(bu0 + 10, b.v - 3, bu1 - 10, b.v + 3, -0.2, "rgba(250, 204, 21, 0.45)", null, 0);
+}
+}
+if (lv >= 2) {
+_pkDrawEvPedestal(578, -582, 0, isNight, decorGlow);
+_pkDrawEvPedestal(470, -138, 0, isNight, decorGlow);
+_pkDrawFloodlightPole(196, -586, 0);
+_pkDrawFloodlightPole(632, -586, 0);
+_pkDrawFloodlightPole(196, -134, 0);
+_pkDrawFloodlightPole(632, -134, 0);
+}
+if (lv >= 3) {
+_pkDrawEvPedestal(362, -582, 0, isNight, decorGlow);
+const pillarCoords = [
+[204, -560], [308, -560], [412, -560],
+[204, -456], [308, -456], [412, -456],
+[204, -264], [308, -264], [412, -264],
+[204, -160], [308, -160], [412, -160]
+];
+for (let i = 0; i < pillarCoords.length; i++) {
+const pu = pillarCoords[i][0], pv = pillarCoords[i][1];
+isoBox(pu - 3.5, pv - 3.5, pu + 3.5, pv + 3.5, 0, 48, "#eab308", "#334155", "#1e293b", OUTLINE_COL, 1.1);
+}
+}
+}
+function drawParkingDrivewayApron(si) {
+if (typeof parkingLot !== "object" || !parkingLot) return;
+const st = parkingLot.state || "Ruin";
+const dw = PARKING_DRIVEWAY;
+const col = st === "Ruin" ? "#475569" : (st === "Repairing" ? "#3b4554" : "#2f3947");
+isoQuad(1258, dw.v0, 1354, dw.v1, 0.25, col, null, 0);
+isoQuad(1258, dw.v0 - 3, 1352, dw.v0 + 1, 0.3, "#cbd5e1", OUTLINE_COL, 0.9);
+isoQuad(1258, dw.v1 - 1, 1352, dw.v1 + 3, 0.3, "#cbd5e1", OUTLINE_COL, 0.9);
+if (st === "Built") {
+isoQuad(1272, -468, 1335, -462, 0.35, "rgba(248, 250, 252, 0.78)", null, 0);
+for (let vv = dw.v0 + 10; vv <= dw.v1 - 16; vv += 22) {
+isoQuad(1270, vv, 1300, vv + 10, 0.32, "rgba(248, 250, 252, 0.55)", null, 0);
+}
+}
+}
+function _pkDrawGatehouse(st, lv, isNight, glow, timeNow) {
+const { u0, u1, v0, v1, cu, cv } = PARKING_GATE_POS;
+const occ = (typeof getOccupiedParkingCount === "function") ? getOccupiedParkingCount() : 0;
+const cap = (typeof getParkingCapacity === "function") ? getParkingCapacity() : 0;
+const dwV0 = PARKING_DRIVEWAY.v0, dwV1 = PARKING_DRIVEWAY.v1;
+const sp = iso(cu, cv, 0);
+ctx.save();
+ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+ctx.beginPath();
+ctx.ellipse(sp.x, sp.y + 4, 56, 28, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+_pkDrawSelectionHalo(u0, v0, u1, v1);
+let zTop = 54;
+if (st === "Ruin") {
+zTop = 44;
+isoBox(u0, v0, u1, v1, 0, 5, "#9ca3af", "#78716c", "#57534e", OUTLINE_COL, 1.5);
+isoBox(u0 + 10, v0 + 10, u1 - 10, v1 - 10, 5, 38, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.6);
+isoBox(u0 + 14, v0 + 8, u1 - 14, v1 - 8, 18, 32, "#78350f", "#92400e", "#5c2a0c", OUTLINE_COL, 1.1);
+isoBox(u0 + 6, v0 + 6, u1 - 6, v1 - 6, 38, 44, "#7c2d12", "#5c2a0c", "#451a03", OUTLINE_COL, 1.3);
+const b0 = iso(cu + 4, dwV1 - 2, 14);
+const b1 = iso(cu + 8, dwV1 - 44, 6);
+ctx.save();
+ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 4; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
+ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.8; ctx.setLineDash([7, 7]);
+ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
+ctx.restore();
+const collected = (typeof parkingMaterialsCount === "function") ? parkingMaterialsCount() : 0;
+const total = (typeof PARKING_KIT_TOTAL !== "undefined") ? PARKING_KIT_TOTAL : 8;
+const ready = (typeof parkingMaterialsComplete === "function") && parkingMaterialsComplete();
+const cost = (typeof PARKING_REPAIR_COST !== "undefined") ? PARKING_REPAIR_COST : 450;
+if (typeof isoLabel === "function") {
+isoLabel(
+ready
+? ("🔨 Otopark Hazır!\nOnar (" + cost + " TL)")
+: ("🚧 Yıkık Otopark\nMalzeme: " + collected + "/" + total),
+cu, cv, 64, 11, ready ? "#14532d" : "#7f1d1d", ready ? "#dcfce7" : "#fef2f2", 7, 4
+);
+}
+} else if (st === "Repairing") {
+zTop = 52;
+isoBox(u0, v0, u1, v1, 0, 5, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.6);
+isoBox(u0 + 10, v0 + 10, u1 - 10, v1 - 10, 5, 42, "#e5b884", "#d97706", "#b45309", OUTLINE_COL, 1.4);
+isoBox(u0 + 8, v0 + 8, u1 - 8, v1 - 8, 42, 47, "#92400e", "#78350f", "#5c2a0c", OUTLINE_COL, 1.2);
+if (typeof _drawHazardTapeSegment === "function") {
+_drawHazardTapeSegment(cu + 4, dwV0 + 4, cu + 4, dwV1 - 4, 18);
+}
+const totalSec = Math.max(1, (typeof PARKING_REPAIR_SEC !== "undefined" ? PARKING_REPAIR_SEC : 20));
+const left = Math.max(0, Number(parkingLot && parkingLot.repairLeft) || 0);
+const pct = Math.max(0, Math.min(100, Math.round((1 - left / totalSec) * 100)));
+if (typeof isoLabel === "function") {
+isoLabel("🔨 Otopark Onarılıyor %" + pct + "\n" + Math.ceil(left) + " sn kaldı", cu, cv, 66, 11, "#78350f", "#fef3c7", 7, 4);
+}
+} else {
+const lit = isNight && glow > 0.08;
+const bodyTop = lv >= 3 ? "#fefce8" : (lv === 2 ? "#f0f9ff" : "#f8fafc");
+const bodyL = lv >= 3 ? "#f5f5dc" : (lv === 2 ? "#dbeafe" : "#e2e8f0");
+const bodyR = lv >= 3 ? "#d6d3c4" : (lv === 2 ? "#93c5fd" : "#94a3b8");
+const winCol = lit ? "#fde047" : "#7dd3fc";
+zTop = lv >= 3 ? 64 : (lv === 2 ? 58 : 54);
+isoBox(u0, v0, u1, v1, 0, 5, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.6);
+isoBox(u0 + 10, v0 + 10, u1 - 10, v1 - 10, 5, zTop - 8, bodyTop, bodyL, bodyR, OUTLINE_COL, 1.6);
+isoBox(u0 + 13, v0 + 13, u1 - 13, v1 - 13, 22, zTop - 14, "#bae6fd", winCol, "#38bdf8", OUTLINE_COL, 1.2);
+if (lv === 1) {
+isoBox(u0 + 5, v0 + 5, u1 - 5, v1 - 5, zTop - 8, zTop, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 1.4);
+} else if (lv === 2) {
+isoBox(u0 + 4, v0 + 4, u1 - 4, v1 - 4, zTop - 8, zTop, "#2563eb", "#1d4ed8", "#1e3a8a", OUTLINE_COL, 1.5);
+isoBox(u0 + 8, v0 + 8, u1 - 8, v1 - 8, zTop, zTop + 4, "#38bdf8", "#0284c7", "#0369a1", OUTLINE_COL, 1.0);
+} else {
+isoBox(u0 + 3, v0 + 3, u1 - 3, v1 - 3, zTop - 9, zTop - 2, "#facc15", "#eab308", "#ca8a04", OUTLINE_COL, 1.5);
+isoBox(u0 + 8, v0 + 8, u1 - 8, v1 - 8, zTop - 2, zTop + 4, "#1e293b", "#0f172a", "#020617", OUTLINE_COL, 1.2);
+isoBox(cu - 3, dwV0 - 8, cu + 3, dwV0 + 2, 0, 42, "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.2);
+isoBox(cu - 4, dwV0 - 4, cu + 4, dwV1 - 4, 40, 46, "#1e293b", "#facc15", "#eab308", OUTLINE_COL, 1.2);
+}
+isoBox(cu - 5, dwV1 - 12, cu + 5, dwV1 - 2, 0, 18, "#f59e0b", "#d97706", "#b45309", OUTLINE_COL, 1.2);
+const armP0 = iso(cu + 1, dwV1 - 6, 14);
+const armP1 = iso(cu + 1, dwV0 + 10, 14);
+ctx.save();
+ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(armP0.x, armP0.y); ctx.lineTo(armP1.x, armP1.y); ctx.stroke();
+ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
+ctx.beginPath(); ctx.moveTo(armP0.x, armP0.y); ctx.lineTo(armP1.x, armP1.y); ctx.stroke();
+ctx.restore();
+if (lit) {
+const pt = iso(cu, cv, 32);
+ctx.save();
+const gr = ctx.createRadialGradient(pt.x, pt.y, 3, pt.x, pt.y, 44);
+gr.addColorStop(0, "rgba(253, 224, 71, " + (0.5 * glow).toFixed(2) + ")");
+gr.addColorStop(1, "rgba(253, 224, 71, 0)");
+ctx.fillStyle = gr;
+ctx.beginPath(); ctx.arc(pt.x, pt.y, 44, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+const tierIcon = (typeof PARKING_TIER_ICONS !== "undefined" && PARKING_TIER_ICONS[lv]) ? PARKING_TIER_ICONS[lv] : "🅿️";
+const tierName = (typeof PARKING_TIER_NAMES !== "undefined" && PARKING_TIER_NAMES[lv]) ? PARKING_TIER_NAMES[lv] : "Otopark";
+const isSel = (typeof sel !== "undefined" && sel === "Parking");
+if (typeof isoLabel === "function") {
+if (isSel) {
+isoLabel(tierIcon + " " + tierName + " (Sv." + lv + ")\nAraç: " + occ + "/" + cap, cu, cv, zTop + 16, 10.5, "#0f172a", "#f0f9ff", 7, 3.5);
+} else {
+isoLabel(tierIcon + " 🅿️ " + occ + "/" + cap, cu, cv, zTop + 12, 10, "#f8fafc", lv >= 3 ? "#78350f" : "#1e3a8a", 6, 3);
+}
+}
+}
+return zTop;
+}
+function _pkDrawPickupProp(pk, idx, timeNow) {
+const t = Number(timeNow) || 0;
+const bob = Math.sin(t * 3.4 + idx * 1.7) * 3.5;
+const pulse = 0.5 + 0.5 * Math.sin(t * 4.2 + idx * 1.3);
+const gPt = iso(pk.u, pk.v, 0.5);
+ctx.save();
+ctx.fillStyle = "rgba(250, 204, 21, " + (0.22 + 0.2 * pulse).toFixed(2) + ")";
+ctx.strokeStyle = "rgba(245, 158, 11, " + (0.65 + 0.3 * pulse).toFixed(2) + ")";
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.ellipse(gPt.x, gPt.y, 20 + pulse * 4, 11 + pulse * 2.2, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+const zBase = 4 + bob;
+if (pk.key === "bariyer") {
+isoBox(pk.u - 16, pk.v - 5, pk.u + 16, pk.v + 5, zBase, zBase + 8, "#ef4444", "#f8fafc", "#dc2626", OUTLINE_COL, 1.3);
+isoBox(pk.u - 8, pk.v - 4, pk.u + 8, pk.v + 4, zBase + 8, zBase + 13, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.0);
+} else if (pk.key === "asfalt") {
+isoBox(pk.u - 11, pk.v - 9, pk.u + 11, pk.v + 9, zBase, zBase + 11, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.3);
+isoBox(pk.u - 8, pk.v - 7, pk.u + 8, pk.v + 7, zBase + 11, zBase + 17, "#64748b", "#475569", "#334155", OUTLINE_COL, 1.1);
+} else if (pk.key === "boya") {
+isoBox(pk.u - 9, pk.v - 9, pk.u + 9, pk.v + 9, zBase, zBase + 16, "#facc15", "#eab308", "#ca8a04", OUTLINE_COL, 1.3);
+isoBox(pk.u - 7, pk.v - 7, pk.u + 7, pk.v + 7, zBase + 16, zBase + 19, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.0);
+} else {
+isoBox(pk.u - 7, pk.v - 7, pk.u + 7, pk.v + 7, zBase, zBase + 9, "#94a3b8", "#64748b", "#475569", OUTLINE_COL, 1.2);
+isoBox(pk.u - 6, pk.v - 6, pk.u + 6, pk.v + 6, zBase + 9, zBase + 18, "#fef08a", "#fde047", "#eab308", OUTLINE_COL, 1.2);
+}
+const emoji = (typeof PARKING_KIT_EMOJIS !== "undefined" && PARKING_KIT_EMOJIS[pk.key]) ? PARKING_KIT_EMOJIS[pk.key] : "📦";
+const lbl = (typeof PARKING_KIT_SHORT !== "undefined" && PARKING_KIT_SHORT[pk.key]) ? PARKING_KIT_SHORT[pk.key] : pk.key;
+if (typeof isoLabel === "function") {
+isoLabel(emoji + " " + lbl, pk.u, pk.v, zBase + 26, 9.5, "#78350f", "#fef9c3", 5, 2.5);
+}
+if (typeof addHitPoly === "function") {
+const pkPts = _pkGetFootprintBounds(pk.u - 18, pk.v - 18, pk.u + 18, pk.v + 18, zBase + 22);
+addHitPoly(pkPts, () => {
+if (typeof collectParkingPickup === "function") collectParkingPickup(pk.id);
+});
+}
+}
+function drawParkingLive(si, isNight, decorGlow, timeNow) {
+if (typeof parkingLot !== "object" || !parkingLot || typeof iso !== "function" || typeof ctx === "undefined" || !ctx) return;
+const st = parkingLot.state || "Ruin";
+const lv = (st === "Built" && typeof getParkingLevel === "function") ? getParkingLevel() : 0;
+const isVisit = (typeof window !== "undefined" && !!window.visitMode);
+if (st === "Built" && lv >= 1) {
+let carsToDraw = Array.isArray(parkingLot.cars) ? parkingLot.cars.slice() : [];
+if (isVisit && carsToDraw.length === 0) {
+const cap = PARKING_CAPACITIES[lv] || 4;
+const demoCnt = Math.min(cap, Math.max(2, Math.floor(cap * 0.65)));
+for (let i = 0; i < demoCnt; i++) {
+carsToDraw.push({
+bayIdx: i,
+col: PARKING_CAR_COLORS[i % PARKING_CAR_COLORS.length],
+kind: PARKING_CAR_KINDS[i % PARKING_CAR_KINDS.length]
+});
+}
+}
+carsToDraw.sort((a, b) => {
+const ba = PARKING_BAYS[a.bayIdx];
+const bb = PARKING_BAYS[b.bayIdx];
+if (!ba || !bb) return 0;
+return (ba.u + ba.v) - (bb.u + bb.v);
+});
+for (let i = 0; i < carsToDraw.length; i++) {
+const c = carsToDraw[i];
+const b = PARKING_BAYS[c.bayIdx];
+if (!b || lv < b.unlockLv) continue;
+drawDetailedParkedCar(b.u, b.v, 0, c.col, c.kind, b.facing, isNight);
+}
+if (lv >= 3) {
+isoBox(200, -564, 416, -452, 48, 52, "#1e293b", "#0f172a", "#020617", "#eab308", 1.5);
+isoQuad(210, -554, 406, -462, 52.3, "#0369a1", "#38bdf8", 0.9);
+isoBox(200, -268, 416, -156, 48, 52, "#1e293b", "#0f172a", "#020617", "#eab308", 1.5);
+isoQuad(210, -258, 406, -166, 52.3, "#0369a1", "#38bdf8", 0.9);
+}
+if (isNight && decorGlow > 0.08) {
+const lamps = [[196, -586], [632, -586], [196, -134], [632, -134]];
+for (let i = 0; i < lamps.length; i++) {
+const pt = iso(lamps[i][0], lamps[i][1], 76);
+ctx.save();
+const gr = ctx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, 65);
+gr.addColorStop(0, "rgba(254, 240, 138, " + (0.42 * decorGlow).toFixed(2) + ")");
+gr.addColorStop(1, "rgba(254, 240, 138, 0)");
+ctx.fillStyle = gr;
+ctx.beginPath(); ctx.arc(pt.x, pt.y, 65, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+}
+}
+if ((st === "Ruin" || st === "Repairing") && typeof addHitPoly === "function") {
+const lotHit = _pkGetFootprintBounds(220, -560, 880, -160, 18);
+addHitPoly(lotHit, () => {
+if (typeof selectParkingGate === "function") selectParkingGate();
+});
+}
+const zTop = _pkDrawGatehouse(st, lv, isNight, decorGlow, timeNow);
+if (typeof addHitPoly === "function") {
+const gPos = PARKING_GATE_POS;
+const hitPts = _pkGetFootprintBounds(gPos.u0, gPos.v0, gPos.u1, gPos.v1, zTop);
+addHitPoly(hitPts, () => {
+if (typeof selectParkingGate === "function") selectParkingGate();
+});
+}
+if (st === "Ruin" && !isVisit && Array.isArray(parkingLot.pickups)) {
+for (let i = 0; i < parkingLot.pickups.length; i++) {
+const pk = parkingLot.pickups[i];
+if (!pk) continue;
+_pkDrawPickupProp(pk, i, timeNow);
+}
+}
+}
+const WORLD_STATIC_CACHE_VER = "e3_decor_v3_parking";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
@@ -23907,8 +25113,7 @@ return pf * 64 + pIdx;
 }
 const _GRASS_TUFTS = [
 [-180, 80], [-120, 240], [-80, 420], [-150, 780], [-100, 960],
-[120, -180], [240, -120], [420, -150], [600, -100], [780, -140],
-[80, 1150], [540, 1160],
+[120, -180], [600, -100],
 [-520, -40], [-440, 180], [-600, 360], [-480, 560], [-560, 740],
 [200, 480], [350, 320], [150, 720], [380, 800], [520, 640],
 [-300, 920], [-220, 1080], [450, 1020], [620, 980], [750, 820],
@@ -23916,7 +25121,7 @@ const _GRASS_TUFTS = [
 [1250, 140], [1240, 520], [1250, 1380]
 ];
 const WORLD_PALM_SPOTS = [
-{ u: 1040, v: -320, flip: -1, sc: 1.08 }
+{ u: 1055, v: -575, flip: -1, sc: 1.05 }
 ];
 const WORLD_LUSH_BUSHES = [
 { u: 70, v: -290, sc: 1.1, type: "normal" },
@@ -23949,7 +25154,7 @@ out.push({ group: "cypress_row", name: "cypress(-230," + cv + ")", u: -230, v: c
 out.push(
 { group: "world_back", name: "drawResortBush(40,-140)", u: 40, v: -140, r: 22 * 1.15 },
 { group: "world_back", name: "drawResortBush(-140,40)", u: -140, v: 40, r: 22 * 1.15 },
-{ group: "world_back", name: "drawPalmTree(280,-160)", u: 280, v: -160, r: 30 * 1.1 },
+{ group: "world_back", name: "drawPalmTree(105,-210)", u: 105, v: -210, r: 30 * 1.05 },
 { group: "world_back", name: "drawPalmTree(-160,280)", u: -160, v: 280, r: 30 * 1.1 },
 { group: "world_back", name: "drawGrandMarbleFountain(-110,585)", u: -110, v: 585, r: 45 * 1.05 },
 { group: "world_back", name: "drawResortGazebo(-120,240)", u: -120, v: 240, r: 45 }
@@ -24110,9 +25315,6 @@ const hasVis = typeof isIsoBoxVisible === "function";
 if (typeof drawResortGazebo === "function" && (!hasVis || isIsoBoxVisible(-165, 195, -75, 285, 0, 80, 90, cw, ch))) {
 drawResortGazebo(-120, 240, 0, 1.0);
 }
-if (typeof drawResortParkingLot === "function" && (!hasVis || isIsoBoxVisible(160, -620, 1020, -100, 0, 60, 110, cw, ch))) {
-drawResortParkingLot(si);
-}
 if (typeof drawResortTennisCourt === "function" && (!hasVis || isIsoBoxVisible(60, 1140, 780, 1880, 0, 80, 120, cw, ch))) {
 drawResortTennisCourt(si, -100, tcState);
 }
@@ -24120,13 +25322,24 @@ drawLushLawnDetails(si);
 if (!hasVis || isIsoBoxVisible(-20, -200, 100, -80, 0, 80, 90, cw, ch)) drawResortBush(40, -140, 0, 1.15);
 if (!hasVis || isIsoBoxVisible(-200, -20, -80, 100, 0, 80, 90, cw, ch)) drawResortBush(-140, 40, 0, 1.15);
 });
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(210, -230, 350, -90, 0, 150, 90, cw, ch)) {
-drawPalmTree(280, -160, 0, 1.1, -1);
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(35, -280, 175, -140, 0, 150, 90, cw, ch)) {
+drawPalmTree(105, -210, 0, 1.05, -1);
 }
 if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-230, 210, -90, 350, 0, 150, 90, cw, ch)) {
 drawPalmTree(-160, 280, 0, 1.1, 1);
 }
 const decorGlow = Math.round(clamp(1 - b, 0, 1) * 10) / 10;
+const hasVisPk = typeof isIsoBoxVisible === "function";
+if (typeof drawParkingLotBase === "function" && (!hasVisPk || isIsoBoxVisible(160, -620, 1280, -100, 0, 100, 110, cw, ch))) {
+const pkState = (typeof parkingLot === "object" && parkingLot && parkingLot.state) ? parkingLot.state : "Ruin";
+const pkLv = (pkState === "Built" && typeof getParkingLevel === "function") ? getParkingLevel() : 0;
+drawCachedLayer("parking", `${si}|${WORLD_STATIC_CACHE_VER}|${pkState}|${pkLv}|${isNight ? 1 : 0}|${decorShKey}`, () => {
+drawParkingLotBase(si, isNight, decorGlow);
+});
+}
+if (typeof drawParkingLive === "function" && (!hasVisPk || isIsoBoxVisible(160, -620, 1280, -100, 0, 110, 110, cw, ch))) {
+drawParkingLive(si, isNight, decorGlow, timeNow);
+}
 const decorKey = (typeof DECOR !== "undefined" ? DECOR.version : 0) + "|" + si + "|" + (isNight ? 1 : 0) + "|" + decorShKey + "|" + decorGlow;
 const backDecorItems = (typeof getKnownPlacedDecorInZones === "function") ? getKnownPlacedDecorInZones(["left", "back"]) : [];
 if (backDecorItems.length > 0) {
@@ -24240,6 +25453,9 @@ if (!hasVisSt || isIsoBoxVisible(recBox.u1 - 10, recCenterV - 60, swU0 + 10, rec
 drawEntranceStonePath(recBox.u1, swU0, recCenterV - 50, recCenterV + 50);
 }
 });
+if (typeof drawParkingDrivewayApron === "function" && (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(1240, -530, 1365, -400, -2, 10, 80, cw, ch))) {
+drawParkingDrivewayApron(si);
+}
 for (let i = 0; i < WORLD_PALM_SPOTS.length; i++) {
 const ps = WORLD_PALM_SPOTS[i];
 if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(ps.u - 70, ps.v - 70, ps.u + 70, ps.v + 70, 0, 150, 90, cw, ch)) {
@@ -28545,7 +29761,26 @@ const bx0 = u0 + bedPos.ru * cellU + 5, by0 = v0 + bedPos.rv * cellV + 5;
 const bx1 = u0 + (bedPos.ru + sp.du) * cellU - 5, by1 = v0 + (bedPos.rv + sp.dv) * cellV - 5;
 const hi = furnSelectedKey === 4 ? "#ff8c00" : OUTLINE_COL;
 const hasLuxBed = !!s.items[IYatak];
-const rLvl = (typeof getRoomLevel === "function") ? getRoomLevel(s) : (hasLuxBed ? 2 : 1);
+if (!hasLuxBed) {
+const lw = furnSelectedKey === 4 ? 3 : 1.3;
+isoBox(bx0, by0, bx0 + 3, by0 + 3, z0, z0 + 2.5, "#ab885a", "#8c6d45", "#6e5434", OUTLINE_COL, 1);
+isoBox(bx0, by1 - 3, bx0 + 3, by1, z0, z0 + 2.5, "#ab885a", "#8c6d45", "#6e5434", OUTLINE_COL, 1);
+isoBox(bx1 - 3, by0, bx1, by0 + 3, z0, z0 + 2.5, "#ab885a", "#8c6d45", "#6e5434", OUTLINE_COL, 1);
+isoBox(bx1 - 3, by1 - 3, bx1, by1, z0, z0 + 2.5, "#ab885a", "#8c6d45", "#6e5434", OUTLINE_COL, 1);
+isoBox(bx0, by0, bx1, by1, z0 + 2.5, z0 + 5.5, "#caa87a", "#ab885a", "#8c6d45", hi, lw);
+isoBox(bx0 + 2, by0 + 2, bx1 - 2, by1 - 2, z0 + 5.5, z0 + 10.5, "#e7e5e4", "#d6d3d1", "#a8a29e", OUTLINE_COL, 1.2);
+if (!bedPos.rot) {
+isoBox(bx0, by0 + 1, bx0 + 3.2, by1 - 1, z0 + 2.5, z0 + 11, "#caa87a", "#ab885a", "#8c6d45", hi, 1.2);
+isoBox(bx0 + 4.5, by0 + 7, bx0 + 15.5, by1 - 7, z0 + 10.5, z0 + 13, "#f8fafc", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1.1);
+isoBox(bx0 + 25, by0 + 2, bx1 - 2, by1 - 2, z0 + 9.8, z0 + 12.2, "#94a3b8", "#64748b", "#475569", OUTLINE_COL, 1.2);
+} else {
+isoBox(bx0 + 1, by0, bx1 - 1, by0 + 3.2, z0 + 2.5, z0 + 11, "#caa87a", "#ab885a", "#8c6d45", hi, 1.2);
+isoBox(bx0 + 7, by0 + 4.5, bx1 - 7, by0 + 15.5, z0 + 10.5, z0 + 13, "#f8fafc", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1.1);
+isoBox(bx0 + 2, by0 + 25, bx1 - 2, by1 - 2, z0 + 9.8, z0 + 12.2, "#94a3b8", "#64748b", "#475569", OUTLINE_COL, 1.2);
+}
+return;
+}
+const rLvl = (typeof getRoomLevel === "function") ? getRoomLevel(s) : 2;
 const coverIdx = rLvl >= 3 ? (s.roomNo % 2 === 1 ? 3 : 4) : (rLvl === 2 ? (s.roomNo % 2 === 1 ? 1 : 2) : 0);
 const blanketCol = coverCols[coverIdx];
 const blanketSide = coverSides[coverIdx];
@@ -28685,26 +29920,36 @@ const fx1 = u0 + (p.ru + sp.du) * cellU - 5, fy1 = v0 + (p.rv + sp.dv) * cellV -
 const isSel = furnSelectedKey === IMasa;
 const hi = isSel ? "#ff8c00" : OUTLINE_COL;
 const lw = isSel ? 3 : 1.4;
-if (sp.du >= 2) {
+if (!p.rot) {
 const uMid = (fx0 + fx1) * 0.5;
+isoBox(uMid - 5.5, fy0 + 2.5, uMid - 3, fy0 + 5, z0 + 2, z0 + 8, null, wDL, wDR, OUTLINE_COL, 0.9);
+isoBox(uMid + 3, fy0 + 2.5, uMid + 5.5, fy0 + 5, z0 + 2, z0 + 8, null, wDL, wDR, OUTLINE_COL, 0.9);
+isoBox(uMid - 5.5, fy0 + 9.5, uMid - 3, fy0 + 12, z0 + 2, z0 + 8, null, wDL, wDR, OUTLINE_COL, 0.9);
+isoBox(uMid + 3, fy0 + 9.5, uMid + 5.5, fy0 + 12, z0 + 2, z0 + 8, null, wDL, wDR, OUTLINE_COL, 0.9);
 isoBox(uMid - 6, fy0 + 2, uMid + 6, fy0 + 13, z0 + 8, z0 + 12, wL, wR, wDeep, OUTLINE_COL, 1.1);
-isoBox(uMid - 6, fy0 + 1, uMid + 6, fy0 + 4, z0 + 12, z0 + 23, chTop, wL, wR, OUTLINE_COL, 1.1);
-const ty0 = fy0 + 12, ty1 = fy1;
-isoBox(fx0 + 2, ty0 + 1, fx0 + 5.5, ty0 + 4.5, z0 + 2, z0 + 20, null, wDL, wDR, OUTLINE_COL, 1);
-isoBox(fx0 + 2, ty1 - 4.5, fx0 + 5.5, ty1 - 1, z0 + 2, z0 + 20, null, wDL, wDR, OUTLINE_COL, 1);
-isoBox(fx1 - 5.5, ty0 + 1, fx1 - 2, ty0 + 4.5, z0 + 2, z0 + 20, null, wT, wDL, OUTLINE_COL, 1);
-isoBox(fx1 - 5.5, ty1 - 4.5, fx1 - 2, ty1 - 1, z0 + 2, z0 + 20, null, wT, wDL, OUTLINE_COL, 1);
-isoBox(fx0, ty0, fx1, ty1, z0 + 20, z0 + 24, wlT, wT, wDL, hi, lw);
+isoBox(uMid - 6, fy0 + 1, uMid + 6, fy0 + 4, z0 + 12, z0 + 22, chTop, wL, wR, OUTLINE_COL, 1.1);
+const tx0 = fx0 + 1, tx1 = fx1 - 1, ty0 = fy0 + 13, ty1 = fy1 - 1;
+isoBox(tx0 + 1.5, ty0 + 1.5, tx0 + 4.5, ty0 + 4.5, z0 + 2, z0 + 19, null, wDL, wDR, OUTLINE_COL, 1);
+isoBox(tx0 + 1.5, ty1 - 4.5, tx0 + 4.5, ty1 - 1.5, z0 + 2, z0 + 19, null, wDL, wDR, OUTLINE_COL, 1);
+isoBox(tx1 - 4.5, ty0 + 1.5, tx1 - 1.5, ty0 + 4.5, z0 + 2, z0 + 19, null, wT, wDL, OUTLINE_COL, 1);
+isoBox(tx1 - 4.5, ty1 - 4.5, tx1 - 1.5, ty1 - 1.5, z0 + 2, z0 + 19, null, wT, wDL, OUTLINE_COL, 1);
+isoBox(tx0, ty0, tx1, ty1, z0 + 19, z0 + 23, wlT, wT, wDL, hi, lw);
+isoQuad(tx0 + 8, ty0 + 5, tx1 - 12, ty1 - 6, z0 + 23.15, "#f8fafc", "#94a3b8", 0.8);
 } else {
 const vMid = (fy0 + fy1) * 0.5;
+isoBox(fx0 + 2.5, vMid - 5.5, fx0 + 5, vMid - 3, z0 + 2, z0 + 8, null, wDL, wDR, OUTLINE_COL, 0.9);
+isoBox(fx0 + 2.5, vMid + 3, fx0 + 5, vMid + 5.5, z0 + 2, z0 + 8, null, wDL, wDR, OUTLINE_COL, 0.9);
+isoBox(fx0 + 9.5, vMid - 5.5, fx0 + 12, vMid - 3, z0 + 2, z0 + 8, null, wDL, wDR, OUTLINE_COL, 0.9);
+isoBox(fx0 + 9.5, vMid + 3, fx0 + 12, vMid + 5.5, z0 + 2, z0 + 8, null, wDL, wDR, OUTLINE_COL, 0.9);
 isoBox(fx0 + 2, vMid - 6, fx0 + 13, vMid + 6, z0 + 8, z0 + 12, wL, wR, wDeep, OUTLINE_COL, 1.1);
-isoBox(fx0 + 1, vMid - 6, fx0 + 4, vMid + 6, z0 + 12, z0 + 23, chTop, wL, wR, OUTLINE_COL, 1.1);
-const tx0 = fx0 + 12, tx1 = fx1;
-isoBox(tx0 + 1, fy0 + 2, tx0 + 4.5, fy0 + 5.5, z0 + 2, z0 + 20, null, wDL, wDR, OUTLINE_COL, 1);
-isoBox(tx1 - 4.5, fy0 + 2, tx1 - 1, fy0 + 5.5, z0 + 2, z0 + 20, null, wT, wDL, OUTLINE_COL, 1);
-isoBox(tx0 + 1, fy1 - 5.5, tx0 + 4.5, fy1 - 2, z0 + 2, z0 + 20, null, wDL, wDR, OUTLINE_COL, 1);
-isoBox(tx1 - 4.5, fy1 - 5.5, tx1 - 1, fy1 - 2, z0 + 2, z0 + 20, null, wT, wDL, OUTLINE_COL, 1);
-isoBox(tx0, fy0, tx1, fy1, z0 + 20, z0 + 24, wlT, wT, wDL, hi, lw);
+isoBox(fx0 + 1, vMid - 6, fx0 + 4, vMid + 6, z0 + 12, z0 + 22, chTop, wL, wR, OUTLINE_COL, 1.1);
+const tx0 = fx0 + 13, tx1 = fx1 - 1, ty0 = fy0 + 1, ty1 = fy1 - 1;
+isoBox(tx0 + 1.5, ty0 + 1.5, tx0 + 4.5, ty0 + 4.5, z0 + 2, z0 + 19, null, wDL, wDR, OUTLINE_COL, 1);
+isoBox(tx1 - 4.5, ty0 + 1.5, tx1 - 1.5, ty0 + 4.5, z0 + 2, z0 + 19, null, wT, wDL, OUTLINE_COL, 1);
+isoBox(tx0 + 1.5, ty1 - 4.5, tx0 + 4.5, ty1 - 1.5, z0 + 2, z0 + 19, null, wDL, wDR, OUTLINE_COL, 1);
+isoBox(tx1 - 4.5, ty1 - 4.5, tx1 - 1.5, ty1 - 1.5, z0 + 2, z0 + 19, null, wT, wDL, OUTLINE_COL, 1);
+isoBox(tx0, ty0, tx1, ty1, z0 + 19, z0 + 23, wlT, wT, wDL, hi, lw);
+isoQuad(tx0 + 5, ty0 + 8, tx1 - 6, ty1 - 12, z0 + 23.15, "#f8fafc", "#94a3b8", 0.8);
 }
 }
 function drawFurnBebek(p, u0, v0, z0, cellU, cellV) {
@@ -28922,7 +30167,8 @@ furnRot = (pos && pos.rot) || 0;
 play("tap");
 const fp = ITEM_FOOTPRINTS[key];
 if (fp) {
-const cleanNm = fp.name.replace(/\s*\(\dx\d\)/, "");
+let cleanNm = fp.name.replace(/\s*\(\dx\d\)/, "");
+if (key === IYatak && !s.items[IYatak]) cleanNm = "Basit Yatak";
 log(fp.icon + " " + cleanNm + " seçildi!");
 }
 refreshPanel();
@@ -35098,6 +36344,23 @@ if (gardenShed.repairLeft <= 0 && typeof finishGardenShedRepair === "function") 
 finishGardenShedRepair();
 } else if (Math.ceil(gardenShed.repairLeft) !== prevSec && sel === "GardenShed" && typeof refreshPanel === "function") {
 refreshPanel();
+}
+}
+if (typeof parkingLot === "object" && parkingLot && !(typeof window !== "undefined" && window.visitMode)) {
+if (parkingLot.state === "Repairing") {
+const prevPkSec = Math.ceil(Number(parkingLot.repairLeft) || 0);
+parkingLot.repairLeft = Math.max(0, (Number(parkingLot.repairLeft) || 0) - dt);
+if (parkingLot.repairLeft <= 0 && typeof finishParkingRepair === "function") {
+finishParkingRepair();
+} else if (Math.ceil(parkingLot.repairLeft) !== prevPkSec && sel === "Parking" && typeof refreshPanel === "function") {
+refreshPanel();
+}
+} else if (parkingLot.state === "Ruin" && typeof parkingMaterialsComplete === "function" && !parkingMaterialsComplete()) {
+parkingLot.pickupRespawnTimer = (Number(parkingLot.pickupRespawnTimer) || 0) - dt;
+if (parkingLot.pickupRespawnTimer <= 0) {
+parkingLot.pickupRespawnTimer = (typeof PARKING_PICKUP_RESPAWN_SEC !== "undefined") ? PARKING_PICKUP_RESPAWN_SEC : 22;
+if (typeof spawnMissingParkingPickup === "function") spawnMissingParkingPickup(1);
+}
 }
 }
 dirtTimer -= dt;

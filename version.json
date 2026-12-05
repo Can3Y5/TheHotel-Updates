@@ -1,11 +1,11 @@
 {
-  "versionCode": 140,
-  "versionName": "1.10.26",
+  "versionCode": 141,
+  "versionName": "1.10.27",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "Yıldızlı Gece & Süzülen Otel Adası Açılış Yükleme Ekranı: Açılıştaki yeşil ekran kaldırıldı; yıldızlı gökyüzü, bulutlar, adanın önünden ve arkasından dönen altın toz & sakura yaprakları ve yüklenme barı eklendi.",
-  "sha256": "8e7dbf5788958f00554ac5188b8b8281ef7479a5d5c7120313e2d500c7f15546"
+  "notes": "Otopark Güncellemesi, 1x1 Masa & Basit Yatak: Yola bağlı tamir edilebilir ve 3 seviyeye yükseltilebilir otopark (8 malzeme -> Sv.1 4 / Sv.2 8 EV / Sv.3 12 VIP kapasite), 1x1 kompakt masa ve yeni odalarda otomatik Basit Yatak -> Normal Yatak yükseltmesi eklendi.",
+  "sha256": "e5d36e4b60e73c264d51f66df16cb0a1192413676f87204f4ba8233d10a9d984"
 }
