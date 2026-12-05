@@ -6915,11 +6915,37 @@ pickups: [],
 pickupNextId: 1,
 pickupRespawnTimer: PARKING_PICKUP_RESPAWN_SEC,
 cars: [],
+leavingCars: [],
+barrierAngle: 0,
 carsToday: 0,
 revenueToday: 0,
 carsTotal: 0,
 revenueTotal: 0
 };
+function buildParkingEntryWaypoints(bayIdx) {
+const b = PARKING_BAYS[bayIdx] || PARKING_BAYS[0];
+return [
+{ u: 1395, v: -960, speed: 240 },
+{ u: 1395, v: -485, speed: 230 },
+{ u: 1055, v: -485, speed: 155 },
+{ u: 875,  v: -485, speed: 135 },
+{ u: 860,  v: -360, speed: 130 },
+{ u: b.u,  v: -360, speed: 135 },
+{ u: b.u,  v: b.v,  speed: 95 }
+];
+}
+function buildParkingExitWaypoints(bayIdx) {
+const b = PARKING_BAYS[bayIdx] || PARKING_BAYS[0];
+return [
+{ u: b.u,  v: b.v,  speed: 95 },
+{ u: b.u,  v: -360, speed: 105 },
+{ u: 875,  v: -360, speed: 135 },
+{ u: 895,  v: -442, speed: 135 },
+{ u: 1060, v: -442, speed: 145 },
+{ u: 1395, v: -442, speed: 185 },
+{ u: 1395, v: 2050, speed: 250 }
+];
+}
 function parkingMaterialsCount() {
 const kit = (parkingLot && parkingLot.kit) ? parkingLot.kit : {};
 let sum = 0;
@@ -7139,12 +7165,22 @@ if (!c || typeof c.bayIdx !== "number") continue;
 const bIdx = Math.floor(c.bayIdx);
 if (bIdx < 0 || bIdx >= cap || usedBays.has(bIdx)) continue;
 usedBays.add(bIdx);
+const bay = PARKING_BAYS[bIdx] || PARKING_BAYS[0];
 cars.push({
 bayIdx: bIdx,
 col: String(c.col || "#3b82f6"),
 kind: String(c.kind || "sedan"),
 guestName: String(c.guestName || ""),
-isVip: !!c.isVip
+isVip: !!c.isVip,
+animState: "parked",
+u: bay.u,
+v: bay.v,
+axis: "v",
+dir: bay.facing,
+path: null,
+pathIdx: 0,
+delay: 0,
+pendingFeeFloat: 0
 });
 }
 }
@@ -7174,6 +7210,8 @@ pickups,
 pickupNextId: Math.max(maxId, Math.floor(Number(raw.pickupNextId) || maxId)),
 pickupRespawnTimer: Math.max(1, Number(raw.pickupRespawnTimer) || PARKING_PICKUP_RESPAWN_SEC),
 cars,
+leavingCars: [],
+barrierAngle: 0,
 carsToday: Math.max(0, Math.floor(Number(raw.carsToday) || 0)),
 revenueToday: Math.max(0, Math.floor(Number(raw.revenueToday) || 0)),
 carsTotal: Math.max(0, Math.floor(Number(raw.carsTotal) || 0)),
@@ -7190,6 +7228,8 @@ pickups: [],
 pickupNextId: 1,
 pickupRespawnTimer: PARKING_PICKUP_RESPAWN_SEC,
 cars: [],
+leavingCars: [],
+barrierAngle: 0,
 carsToday: 0,
 revenueToday: 0,
 carsTotal: 0,
@@ -13170,9 +13210,15 @@ refresh();
 saveGame();
 return true;
 }
+let _pkLastFloatAt = 0;
+let _pkFloatLane = 0;
 function spawnParkingFloat(msg, col) {
 if (typeof floaties !== "undefined" && Array.isArray(floaties) && typeof iso === "function" && typeof PARKING_GATE_POS === "object") {
-const fp = iso(PARKING_GATE_POS.cu, PARKING_GATE_POS.cv, 56);
+const nowMs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+if (nowMs - _pkLastFloatAt < 1400) _pkFloatLane = (_pkFloatLane + 1) % 3;
+else _pkFloatLane = 0;
+_pkLastFloatAt = nowMs;
+const fp = iso(PARKING_GATE_POS.cu, PARKING_GATE_POS.cv, 58 + _pkFloatLane * 14);
 floaties.push({ x: fp.x, y: -fp.y, msg, col: col || "#22c55e", life: 2.2, max: 2.2 });
 }
 }
@@ -13229,9 +13275,23 @@ if (g.parkingFullSeen && parkingLot.cars.length < cap) {
 const bayIdx = getFreeParkingBayIndex();
 if (bayIdx < 0) break;
 const seed = (g.name ? g.name.charCodeAt(0) : 0) + bayIdx;
+const bay = PARKING_BAYS[bayIdx] || PARKING_BAYS[0];
 const col = PARKING_CAR_COLORS[seed % PARKING_CAR_COLORS.length];
-const kind = g.isVip ? "cabrio" : PARKING_CAR_KINDS[seed % PARKING_CAR_KINDS.length];
-parkingLot.cars.push({ bayIdx, col, kind, guestName: g.name || "", isVip: !!g.isVip });
+const kind = (bay && bay.isEv) ? "ev" : (g.isVip ? "cabrio" : PARKING_CAR_KINDS[seed % PARKING_CAR_KINDS.length]);
+const path = (typeof buildParkingEntryWaypoints === "function") ? buildParkingEntryWaypoints(bayIdx) : null;
+const entCnt = parkingLot.cars.filter(cc => cc && cc.animState === "entering").length;
+parkingLot.cars.push({
+bayIdx, col, kind, guestName: g.name || "", isVip: !!g.isVip,
+animState: path ? "entering" : "parked",
+u: path ? path[0].u : bay.u,
+v: path ? path[0].v : bay.v,
+axis: "v",
+dir: path ? 1 : bay.facing,
+path,
+pathIdx: path ? 1 : 0,
+delay: entCnt * 0.95,
+pendingFeeFloat: 0
+});
 usedBays.add(bayIdx);
 g.parkedBay = bayIdx;
 g.parkingFullSeen = false;
@@ -13305,10 +13365,23 @@ const bay = PARKING_BAYS[bayIdx];
 const kind = (bay && bay.isEv) ? "ev" : (g.isVip ? "cabrio" : PARKING_CAR_KINDS[seed % PARKING_CAR_KINDS.length]);
 const col = PARKING_CAR_COLORS[seed % PARKING_CAR_COLORS.length];
 if (!Array.isArray(parkingLot.cars)) parkingLot.cars = [];
-parkingLot.cars.push({ bayIdx, col, kind, guestName: g.name || "", isVip: !!g.isVip });
+const path = (typeof buildParkingEntryWaypoints === "function") ? buildParkingEntryWaypoints(bayIdx) : null;
+const entCnt = parkingLot.cars.filter(cc => cc && cc.animState === "entering").length;
+const fee = getParkingFee();
+parkingLot.cars.push({
+bayIdx, col, kind, guestName: g.name || "", isVip: !!g.isVip,
+animState: path ? "entering" : "parked",
+u: path ? path[0].u : bay.u,
+v: path ? path[0].v : bay.v,
+axis: "v",
+dir: path ? 1 : bay.facing,
+path,
+pathIdx: path ? 1 : 0,
+delay: entCnt * 0.95,
+pendingFeeFloat: path ? fee : 0
+});
 g.parkedBay = bayIdx;
 g.parkingFullSeen = false;
-const fee = getParkingFee();
 if (fee > 0) {
 money += fee;
 if (typeof dayStats === "object" && dayStats) dayStats.income += fee;
@@ -13316,29 +13389,137 @@ parkingLot.carsToday = (parkingLot.carsToday || 0) + 1;
 parkingLot.revenueToday = (parkingLot.revenueToday || 0) + fee;
 parkingLot.carsTotal = (parkingLot.carsTotal || 0) + 1;
 parkingLot.revenueTotal = (parkingLot.revenueTotal || 0) + fee;
-spawnParkingFloat("+" + fee + " TL 🅿️", "#22c55e");
+if (!path) spawnParkingFloat("+" + fee + " TL 🅿️", "#22c55e");
 }
 return true;
 }
 function releaseCarForGuest(g) {
 if (!g || typeof parkingLot !== "object" || !parkingLot || !Array.isArray(parkingLot.cars)) return false;
-let removed = false;
+let idx = -1;
 if (typeof g.parkedBay === "number" && g.parkedBay >= 0) {
-const idx = parkingLot.cars.findIndex(c => c && c.bayIdx === g.parkedBay);
-if (idx >= 0) {
-parkingLot.cars.splice(idx, 1);
-removed = true;
+idx = parkingLot.cars.findIndex(c => c && c.bayIdx === g.parkedBay);
 }
-}
-if (!removed && g.name) {
-const idx2 = parkingLot.cars.findIndex(c => c && c.guestName === g.name);
-if (idx2 >= 0) {
-parkingLot.cars.splice(idx2, 1);
-removed = true;
-}
+if (idx < 0 && g.name) {
+idx = parkingLot.cars.findIndex(c => c && c.guestName === g.name);
 }
 g.parkedBay = -1;
-return removed;
+if (idx < 0) return false;
+const removedCar = parkingLot.cars.splice(idx, 1)[0];
+if (removedCar && isParkingOpen() && typeof buildParkingExitWaypoints === "function") {
+if (!(removedCar.animState === "entering" && (Number(removedCar.u) || 0) > 1250)) {
+const exitPath = buildParkingExitWaypoints(removedCar.bayIdx);
+const b = PARKING_BAYS[removedCar.bayIdx] || PARKING_BAYS[0];
+const startU = (typeof removedCar.u === "number") ? removedCar.u : b.u;
+const startV = (typeof removedCar.v === "number") ? removedCar.v : b.v;
+const skipBayStart = (removedCar.animState === "entering" && Math.abs(startV - (-360)) < 140);
+if (!Array.isArray(parkingLot.leavingCars)) parkingLot.leavingCars = [];
+parkingLot.leavingCars.push({
+col: removedCar.col || "#3b82f6",
+kind: removedCar.kind || "sedan",
+u: startU,
+v: startV,
+axis: removedCar.axis || "v",
+dir: removedCar.dir || -b.facing,
+path: exitPath,
+pathIdx: skipBayStart ? 2 : 1,
+delay: 0
+});
+}
+}
+return true;
+}
+function _stepParkingCarPath(c, dt) {
+if (!c || !Array.isArray(c.path) || c.pathIdx >= c.path.length) return true;
+if (c.delay > 0) {
+c.delay = Math.max(0, c.delay - dt);
+return false;
+}
+let rem = Math.max(0, dt);
+while (rem > 0 && c.pathIdx < c.path.length) {
+const wp = c.path[c.pathIdx];
+const du = wp.u - c.u;
+const dv = wp.v - c.v;
+const dist = Math.hypot(du, dv);
+const spd = Math.max(40, Number(wp.speed) || 120);
+if (dist <= 2) {
+c.u = wp.u;
+c.v = wp.v;
+c.pathIdx++;
+continue;
+}
+if (Math.abs(du) >= Math.abs(dv)) {
+c.axis = "u";
+c.dir = du >= 0 ? 1 : -1;
+} else {
+c.axis = "v";
+c.dir = dv >= 0 ? 1 : -1;
+}
+const step = spd * rem;
+if (step >= dist) {
+c.u = wp.u;
+c.v = wp.v;
+c.pathIdx++;
+rem -= dist / spd;
+} else {
+const k = step / dist;
+c.u += du * k;
+c.v += dv * k;
+rem = 0;
+}
+}
+return c.pathIdx >= c.path.length;
+}
+function updateParkingAnimations(dt) {
+if (typeof parkingLot !== "object" || !parkingLot || parkingLot.state !== "Built") return;
+const safeDt = Math.min(0.1, Math.max(0, Number(dt) || 0));
+if (safeDt <= 0) return;
+let nearBarrier = false;
+const checkSensor = (c) => {
+if (!c || c.delay > 0) return false;
+return c.u >= 865 && c.u <= 1110 && c.v >= -535 && c.v <= -395;
+};
+if (Array.isArray(parkingLot.cars)) {
+for (let i = 0; i < parkingLot.cars.length; i++) {
+const c = parkingLot.cars[i];
+if (!c || c.animState !== "entering") continue;
+const done = _stepParkingCarPath(c, safeDt);
+if (c.pendingFeeFloat > 0 && c.u <= 975 && c.v > -520 && c.v < -400) {
+spawnParkingFloat("+" + c.pendingFeeFloat + " TL 🅿️", "#22c55e");
+c.pendingFeeFloat = 0;
+}
+if (checkSensor(c)) nearBarrier = true;
+if (done) {
+const bay = PARKING_BAYS[c.bayIdx] || PARKING_BAYS[0];
+c.animState = "parked";
+c.u = bay.u;
+c.v = bay.v;
+c.axis = "v";
+c.dir = bay.facing;
+c.path = null;
+c.pathIdx = 0;
+if (c.pendingFeeFloat > 0) {
+spawnParkingFloat("+" + c.pendingFeeFloat + " TL 🅿️", "#22c55e");
+c.pendingFeeFloat = 0;
+}
+}
+}
+}
+if (Array.isArray(parkingLot.leavingCars)) {
+for (let i = parkingLot.leavingCars.length - 1; i >= 0; i--) {
+const lc = parkingLot.leavingCars[i];
+if (!lc) { parkingLot.leavingCars.splice(i, 1); continue; }
+const done = _stepParkingCarPath(lc, safeDt);
+if (checkSensor(lc)) nearBarrier = true;
+if (done || lc.v >= 2040) {
+parkingLot.leavingCars.splice(i, 1);
+}
+}
+}
+const targetAng = nearBarrier ? 1 : 0;
+const curAng = Number(parkingLot.barrierAngle) || 0;
+const stepAng = 3.8 * safeDt;
+if (Math.abs(targetAng - curAng) <= stepAng) parkingLot.barrierAngle = targetAng;
+else parkingLot.barrierAngle = clamp(curAng + (targetAng > curAng ? stepAng : -stepAng), 0, 1);
 }
 function awardParkingMaterialFromGuest(g, rVal) {
 if (!g || rVal < 4) return null;
@@ -18019,17 +18200,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 141;
-const APP_VERSION_NAME = "1.10.27";
+const APP_VERSION_CODE = 142;
+const APP_VERSION_NAME = "1.10.28";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.28",
+title: "Canlı Otopark Trafiği & Açılır Bariyer Animasyonu",
+latest: true,
+notes: "• 🚗 Canlı Otopark Giriş & Çıkış Animasyonu: Misafir araçları artık park yerinde birden belirip kaybolmuyor; otoyoldan dönüp giriş yoluna ilerliyor, koridordan geçip yerine park ediyor ve çıkışta geri çıkıp yoldan ayrılıyor.\n• 🚧 Otomatik Açılır 3B Bariyer: Araçlar yaklaşırken giriş bariyeri 3B olarak yukarı kalkıyor ve yeşil durum ışığı yanıyor; geçtikten sonra yumuşakça kapanıyor.\n• 💬 Düzenli Gelir Yazıları: Giriş kulübesinin üstündeki park ücreti yazıları artık üst üste binmeden sırayla yükseliyor."
+},
+{
 ver: "v1.10.27",
 title: "Otopark Güncellemesi, 1x1 Masa & Basit Yatak",
-latest: true,
+latest: false,
 notes: "• 🅿️ Yenilenen Tamir Edilebilir & Yükseltilebilir Otopark: Otopark baştan tasarlanarak yola doğrudan bağlandı. Yıkık haldeki otoparkı açmak için haritadan 8 parça malzeme (Bariyer, Asfalt, Boya, Lamba) toplayıp 450 TL ile tamir edebilirsin; giriş kulübesine tıklayarak Sv.1 (4 araç), Sv.2 EV (8 araç) ve Sv.3 Gölgelikli VIP Vale (12 araç) seviyelerine yükseltebilirsin.\n• 🪑 Kompakt Masa (1x1): Oda masası artık 2x1 yerine 1x1 kare kaplar ve yerinde döndürülebilir.\n• 🛏️ Basit Yatak → Normal Yatak: Yeni açılan her oda otomatik olarak Basit Yatak ile başlar; Normal Yatak alındığında mevcut yatağın üzerine yerinde yükselir."
 },
 {
@@ -24682,6 +24869,70 @@ ctx.fill();
 ctx.restore();
 }
 }
+function _pkDrawBayWheelU(uCenter, vSide, rU, rZ, rimCol) {
+const tirePts = [];
+for (let i = 0; i < 10; i++) {
+const a = (i / 10) * Math.PI * 2;
+tirePts.push(iso(uCenter + Math.cos(a) * rU, vSide + 0.9, rZ + Math.sin(a) * rZ));
+}
+drawPoly2D(tirePts, "#181d25", OUTLINE_COL, 1.3);
+const rimPts = [];
+for (let i = 0; i < 8; i++) {
+const a = (i / 8) * Math.PI * 2;
+rimPts.push(iso(uCenter + Math.cos(a) * (rU * 0.52), vSide + 1.2, rZ + Math.sin(a) * (rZ * 0.52)));
+}
+drawPoly2D(rimPts, rimCol || "#cbd5e1", "#475569", 0.8);
+}
+function drawDetailedCarAlongU(u, v, z, col = "#3b82f6", kind = "sedan", dir = -1, isNight = false) {
+const t = _pkCarTones(col);
+const hw = 18;
+const hl = kind === "suv" ? 37 : 34;
+isoQuad(u - hl - 3, v - hw - 3, u + hl + 5, v + hw + 5, z + 0.35, "rgba(15, 23, 42, 0.36)", null, 0);
+isoBox(u - hl, v - hw, u + hl, v + hw, z + 2, z + 5, "#1e293b", "#141a22", "#0f172a", OUTLINE_COL, 1.1);
+const bodyTop = kind === "suv" ? z + 17 : z + 14.5;
+isoBox(u - hl, v - hw, u + hl, v + hw, z + 4.5, bodyTop, t.top, t.side, t.end, OUTLINE_COL, 1.6);
+isoQuad(u - hl + 4, v + hw + 0.3, u + hl - 4, v + hw + 0.3, z + 8, "#334155", null, 0);
+_pkDrawBayWheelU(u - hl * 0.56, v + hw, 6.2, 5.4, "#cbd5e1");
+_pkDrawBayWheelU(u + hl * 0.56, v + hw, 6.2, 5.4, "#cbd5e1");
+if (kind === "ev") {
+isoBox(u - 14, v + hw - 0.5, u + 14, v + hw + 0.4, z + 8.5, z + 11.5, "#67e8f9", "#06b6d4", "#0891b2", null, 0);
+}
+if (kind === "cabrio") {
+isoBox(u - 14, v - hw + 3, u + 14, v + hw - 3, bodyTop - 1, bodyTop + 2.5, "#78350f", "#92400e", "#451a03", OUTLINE_COL, 1.1);
+const wsU = dir >= 0 ? (u + 12) : (u - 12);
+isoBox(wsU - 1.5, v - hw + 2.5, wsU + 1.5, v + hw - 2.5, bodyTop, bodyTop + 8.5, "#bae6fd", "#7dd3fc", "#38bdf8", OUTLINE_COL, 1.2);
+} else {
+const cU0 = kind === "suv" ? (u - 22) : (dir >= 0 ? (u - 18) : (u - 14));
+const cU1 = kind === "suv" ? (u + 20) : (dir >= 0 ? (u + 14) : (u + 18));
+const cabZ = kind === "suv" ? (z + 28) : (z + 25);
+isoBox(cU0, v - hw + 3.2, cU1, v + hw - 3.2, bodyTop, cabZ, t.top, "#334155", "#1e293b", OUTLINE_COL, 1.4);
+isoBox(cU0 + 2, v - hw + 2.7, cU1 - 2, v + hw - 2.7, bodyTop + 1.5, cabZ - 1.5, t.top, "#7dd3fc", "#38bdf8", "#1e293b", 1.0);
+isoQuad((cU0 + cU1) * 0.5 - 7, v - 9, (cU0 + cU1) * 0.5 + 7, v + 9, cabZ + 0.2, "#0f172a", "#475569", 0.9);
+}
+const fU = dir >= 0 ? (u + hl) : (u - hl);
+const rU = dir >= 0 ? (u - hl) : (u + hl);
+const fOff0 = dir >= 0 ? -0.2 : -1.0;
+const fOff1 = dir >= 0 ? 1.0 : 0.2;
+const rOff0 = dir >= 0 ? -1.0 : -0.2;
+const rOff1 = dir >= 0 ? 0.2 : 1.0;
+isoBox(fU + fOff0, v - 13, fU + fOff1, v - 6, z + 6.5, z + 11.5, "#fef9c3", "#fde047", "#eab308", null, 0);
+isoBox(fU + fOff0, v + 6, fU + fOff1, v + 13, z + 6.5, z + 11.5, "#fef9c3", "#fde047", "#eab308", null, 0);
+isoBox(rU + rOff0, v - 13, rU + rOff1, v - 6, z + 7, z + 11.5, "#f87171", "#ef4444", "#dc2626", null, 0);
+isoBox(rU + rOff0, v + 6, rU + rOff1, v + 13, z + 7, z + 11.5, "#f87171", "#ef4444", "#dc2626", null, 0);
+if (isNight) {
+const pHead = iso(fU + dir * 12, v, z + 4);
+ctx.save();
+ctx.fillStyle = "rgba(254, 249, 195, 0.22)";
+ctx.beginPath();
+ctx.ellipse(pHead.x, pHead.y, 16, 9, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+}
+function drawParkingVehicle(u, v, z, col, kind, axis, dir, isNight) {
+if (axis === "u") drawDetailedCarAlongU(u, v, z, col, kind, dir, isNight);
+else drawDetailedParkedCar(u, v, z, col, kind, dir, isNight);
+}
 function _pkDrawEvPedestal(u, v, z, isNight, glow) {
 isoBox(u - 9, v - 7, u + 9, v + 7, z, z + 3, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 1.1);
 isoBox(u - 6.5, v - 5, u + 6.5, v + 5, z + 3, z + 32, "#22c55e", "#16a34a", "#15803d", OUTLINE_COL, 1.4);
@@ -24929,11 +25180,16 @@ isoBox(u0 + 8, v0 + 8, u1 - 8, v1 - 8, zTop - 2, zTop + 4, "#1e293b", "#0f172a",
 isoBox(cu - 3, dwV0 - 8, cu + 3, dwV0 + 2, 0, 42, "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.2);
 isoBox(cu - 4, dwV0 - 4, cu + 4, dwV1 - 4, 40, 46, "#1e293b", "#facc15", "#eab308", OUTLINE_COL, 1.2);
 }
+const bAng = clamp(Number(parkingLot && parkingLot.barrierAngle) || 0, 0, 1);
+const bOpen = bAng > 0.35;
 isoBox(cu - 5, dwV1 - 12, cu + 5, dwV1 - 2, 0, 18, "#f59e0b", "#d97706", "#b45309", OUTLINE_COL, 1.2);
-const armP0 = iso(cu + 1, dwV1 - 6, 14);
-const armP1 = iso(cu + 1, dwV0 + 10, 14);
+isoBox(cu - 2.5, dwV1 - 9.5, cu + 2.5, dwV1 - 4.5, 18, 21.5, bOpen ? "#4ade80" : "#f87171", bOpen ? "#22c55e" : "#ef4444", bOpen ? "#16a34a" : "#dc2626", OUTLINE_COL, 0.8);
+const theta = bAng * (Math.PI * 0.42);
+const pivU = cu + 1, pivV = dwV1 - 6, pivZ = 14, armLen = 94;
+const armP0 = iso(pivU, pivV, pivZ);
+const armP1 = iso(pivU, pivV - Math.cos(theta) * armLen, pivZ + Math.sin(theta) * armLen);
 ctx.save();
-ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 4.4; ctx.lineCap = "round";
 ctx.beginPath(); ctx.moveTo(armP0.x, armP0.y); ctx.lineTo(armP1.x, armP1.y); ctx.stroke();
 ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
 ctx.beginPath(); ctx.moveTo(armP0.x, armP0.y); ctx.lineTo(armP1.x, armP1.y); ctx.stroke();
@@ -25007,29 +25263,44 @@ const st = parkingLot.state || "Ruin";
 const lv = (st === "Built" && typeof getParkingLevel === "function") ? getParkingLevel() : 0;
 const isVisit = (typeof window !== "undefined" && !!window.visitMode);
 if (st === "Built" && lv >= 1) {
-let carsToDraw = Array.isArray(parkingLot.cars) ? parkingLot.cars.slice() : [];
-if (isVisit && carsToDraw.length === 0) {
+const lotVehicles = [];
+const activeCars = Array.isArray(parkingLot.cars) ? parkingLot.cars : [];
+if (isVisit && activeCars.length === 0) {
 const cap = PARKING_CAPACITIES[lv] || 4;
 const demoCnt = Math.min(cap, Math.max(2, Math.floor(cap * 0.65)));
 for (let i = 0; i < demoCnt; i++) {
-carsToDraw.push({
-bayIdx: i,
+const b = PARKING_BAYS[i];
+if (!b || lv < b.unlockLv) continue;
+lotVehicles.push({
+u: b.u, v: b.v, axis: "v", dir: b.facing,
 col: PARKING_CAR_COLORS[i % PARKING_CAR_COLORS.length],
 kind: PARKING_CAR_KINDS[i % PARKING_CAR_KINDS.length]
 });
 }
-}
-carsToDraw.sort((a, b) => {
-const ba = PARKING_BAYS[a.bayIdx];
-const bb = PARKING_BAYS[b.bayIdx];
-if (!ba || !bb) return 0;
-return (ba.u + ba.v) - (bb.u + bb.v);
-});
-for (let i = 0; i < carsToDraw.length; i++) {
-const c = carsToDraw[i];
+} else {
+for (let i = 0; i < activeCars.length; i++) {
+const c = activeCars[i];
+if (!c) continue;
 const b = PARKING_BAYS[c.bayIdx];
 if (!b || lv < b.unlockLv) continue;
-drawDetailedParkedCar(b.u, b.v, 0, c.col, c.kind, b.facing, isNight);
+if (c.animState === "entering") {
+if (c.delay > 0 || (Number(c.u) || 0) >= 1215) continue;
+lotVehicles.push({ u: c.u, v: c.v, axis: c.axis || "u", dir: c.dir || -1, col: c.col, kind: c.kind });
+} else {
+lotVehicles.push({ u: b.u, v: b.v, axis: "v", dir: b.facing, col: c.col, kind: c.kind });
+}
+}
+const leaving = Array.isArray(parkingLot.leavingCars) ? parkingLot.leavingCars : [];
+for (let i = 0; i < leaving.length; i++) {
+const lc = leaving[i];
+if (!lc || lc.delay > 0 || (Number(lc.u) || 0) >= 1215) continue;
+lotVehicles.push({ u: lc.u, v: lc.v, axis: lc.axis || "u", dir: lc.dir || 1, col: lc.col, kind: lc.kind });
+}
+}
+lotVehicles.sort((a, b) => (a.u + a.v) - (b.u + b.v));
+for (let i = 0; i < lotVehicles.length; i++) {
+const vc = lotVehicles[i];
+drawParkingVehicle(vc.u, vc.v, 0, vc.col, vc.kind, vc.axis, vc.dir, isNight);
 }
 if (lv >= 3) {
 isoBox(200, -564, 416, -452, 48, 52, "#1e293b", "#0f172a", "#020617", "#eab308", 1.5);
@@ -25070,6 +25341,38 @@ for (let i = 0; i < parkingLot.pickups.length; i++) {
 const pk = parkingLot.pickups[i];
 if (!pk) continue;
 _pkDrawPickupProp(pk, i, timeNow);
+}
+}
+}
+function pushParkingStreetCars(streetItems, isNight, cw, ch) {
+if (!Array.isArray(streetItems) || typeof parkingLot !== "object" || !parkingLot || parkingLot.state !== "Built") return;
+const hasVis = typeof isIsoBoxVisible === "function";
+const addStreetCar = (c) => {
+if (!c || c.delay > 0) return;
+const cu = Number(c.u) || 0, cv = Number(c.v) || 0;
+if (cu < 1215) return;
+const axis = c.axis || "v";
+const hu = axis === "u" ? 36 : 20;
+const hv = axis === "u" ? 20 : 36;
+if (hasVis && !isIsoBoxVisible(cu - hu - 8, cv - hv - 8, cu + hu + 8, cv + hv + 8, 0, 32, 45, cw, ch)) return;
+streetItems.push({
+u0: cu - hu,
+u1: cu + hu,
+v0: cv - hv,
+v1: cv + hv,
+depth: (cu + cv) * 0.5,
+fn: () => drawParkingVehicle(cu, cv, 0, c.col, c.kind, axis, c.dir || 1, isNight)
+});
+};
+if (Array.isArray(parkingLot.cars)) {
+for (let i = 0; i < parkingLot.cars.length; i++) {
+const c = parkingLot.cars[i];
+if (c && c.animState === "entering") addStreetCar(c);
+}
+}
+if (Array.isArray(parkingLot.leavingCars)) {
+for (let i = 0; i < parkingLot.leavingCars.length; i++) {
+addStreetCar(parkingLot.leavingCars[i]);
 }
 }
 }
@@ -25667,6 +25970,9 @@ u0: pos.u - 28, u1: pos.u + 28, v0: pos.v - 66, v1: pos.v + 70,
 depth: (pos.u + pos.v) * 0.5,
 fn: () => drawIsoTruck(tr)
 });
+}
+if (typeof pushParkingStreetCars === "function") {
+pushParkingStreetCars(streetItems, isNight, cw, ch);
 }
 }
 if (typeof drawHighwayTunnelPortal === "function") {
@@ -36347,6 +36653,9 @@ refreshPanel();
 }
 }
 if (typeof parkingLot === "object" && parkingLot && !(typeof window !== "undefined" && window.visitMode)) {
+if (parkingLot.state === "Built" && typeof updateParkingAnimations === "function") {
+updateParkingAnimations(dt);
+}
 if (parkingLot.state === "Repairing") {
 const prevPkSec = Math.ceil(Number(parkingLot.repairLeft) || 0);
 parkingLot.repairLeft = Math.max(0, (Number(parkingLot.repairLeft) || 0) - dt);
