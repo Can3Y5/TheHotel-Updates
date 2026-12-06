@@ -1,11 +1,11 @@
 {
-  "versionCode": 143,
-  "versionName": "1.10.29",
+  "versionCode": 144,
+  "versionName": "1.10.30",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "Stüdyo Cilası: Organik ses çeşitliliği ve BGM kısma, dünya-odaklı mikro kamera sarsıntısı ve anlık HUD +/- değişim çipleri eklendi.",
-  "sha256": "e63d4caa4bd1c1e26cc95ecaecc644bd5d2be635025a2078a49acf48edfa3f6b"
+  "notes": "Arayüz Cilası & Fiyat Etiketi Düzeltmesi: Masaüstü 'Çalışan' butonu kaldırıldı, Oda 1 harita fiyatı gerçek bedelle senkronize edildi, HUD +/- çipleri araç çubuğunun altına hizalandı ve ana menü 'Bulut Kayıt & Hesap' butonu kesilmesi giderildi.",
+  "sha256": "9438fef3eef397b259843b825846d96712d189998cff730f0d072e69d26e3482"
 }

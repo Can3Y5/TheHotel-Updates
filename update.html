@@ -1434,7 +1434,7 @@ height: 26px; min-width: auto; padding: 2px 7px 2px 23px; font-size: 10.5px; bor
 .rhb-circle { width: 36px; height: 36px; font-size: 17px; border-width: 2px; }
 .rhb-label { font-size: 8px; padding: 1px 4px; margin-top: -4px; }
 .notif-dot { width: 14px; height: 14px; font-size: 9px; border-width: 1.5px; }
-#btn-staff, #btn-workers-hud { display: none !important; }
+#btn-staff { display: none !important; }
 #left-hud-bottom {
 left: calc(6px + var(--sal)); gap: 5px;
 }
@@ -2193,12 +2193,12 @@ color: #64748b;
 gap: 6px;
 }
 .menu-row-online #btn-online-menu {
-flex: 1.45 1 0;
+flex: 1.8 1 0;
 min-width: 0;
 background: linear-gradient(90deg, rgba(224,242,254,0.92), rgba(224,242,254,0.35));
 color: #0c4a6e;
 border: 1.5px solid rgba(12, 74, 110, 0.28);
-font-size: clamp(10.5px, 2.7vw, 13px);
+font-size: clamp(10px, 1.3vw, 11.8px);
 font-weight: 900;
 padding: 7px 6px;
 white-space: nowrap;
@@ -2211,7 +2211,7 @@ min-width: 0;
 background: linear-gradient(90deg, rgba(254,243,199,0.96), rgba(253,230,138,0.68));
 color: #78350f;
 border: 1.5px solid rgba(180, 83, 9, 0.35);
-font-size: clamp(10.5px, 2.7vw, 13px);
+font-size: clamp(10px, 1.3vw, 11.8px);
 font-weight: 900;
 padding: 7px 6px;
 white-space: nowrap;
@@ -3580,13 +3580,9 @@ scroll-behavior: auto !important;
         <div class="rhb-label">Başarımlar</div>
       </div>
     </div>
-    <div class="round-hud-btn" id="btn-staff" title="Personel Yönetimi">
+    <div class="round-hud-btn" id="btn-staff" title="Personel & Lojman Yönetimi">
       <div class="rhb-circle">👩‍💼</div>
       <div class="rhb-label">Personel</div>
-    </div>
-    <div class="round-hud-btn" id="btn-workers-hud" title="Çalışanlar & Lojman">
-      <div class="rhb-circle">🧑‍🔧</div>
-      <div class="rhb-label">Çalışan</div>
     </div>
   </div>
 
@@ -15885,8 +15881,16 @@ chip.textContent = text;
 const lane = hudDeltaByPill[pillId] || 0;
 hudDeltaByPill[pillId] = lane + 1;
 const stagger = (lane % 3) * 16;
+let baseTop = r.bottom + 4;
+const subBar = document.querySelector(".hud-sub-pill");
+if (subBar) {
+const sr = subBar.getBoundingClientRect();
+if (sr.width > 0 && sr.height > 0 && sr.left < r.right + 20 && sr.right > r.left - 20 && sr.top < r.bottom + 24) {
+baseTop = Math.max(baseTop, sr.bottom + 12);
+}
+}
 chip.style.left = Math.round(r.left + r.width * 0.5) + "px";
-chip.style.top = Math.round(r.bottom + 1 + stagger) + "px";
+chip.style.top = Math.round(baseTop + stagger) + "px";
 document.body.appendChild(chip);
 hudDeltaAlive++;
 const doneCleanup = () => {
@@ -15900,8 +15904,8 @@ const anim = reduced
 ? chip.animate([{ opacity: 0.98 }, { opacity: 0 }], { duration: 750, easing: "ease-out" })
 : chip.animate([
 { transform: "translate(-50%, 2px) scale(0.92)", opacity: 0.98 },
-{ transform: "translate(-50%, -4px) scale(1)", opacity: 1, offset: 0.25 },
-{ transform: "translate(-50%, -15px) scale(0.96)", opacity: 0 }
+{ transform: "translate(-50%, -2px) scale(1)", opacity: 1, offset: 0.25 },
+{ transform: "translate(-50%, -9px) scale(0.96)", opacity: 0 }
 ], { duration: 820, easing: "ease-out" });
 anim.onfinish = doneCleanup;
 } else {
@@ -16751,11 +16755,6 @@ setTimeout(() => {
 if (typeof syncCanvasResolution === "function") syncCanvasResolution();
 fitView();
 }, 60);
-};
-document.getElementById("btn-workers-hud").onclick = () => {
-play("tap");
-if (drawerOpen && sel === "Dorm") { closeDrawer(); return; }
-selectMode("Dorm");
 };
 document.getElementById("btn-bag-hud").onclick = () => {
 play("tap");
@@ -18307,17 +18306,23 @@ offerBtn.textContent = "💬 Teklif Ver";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 143;
-const APP_VERSION_NAME = "1.10.29";
+const APP_VERSION_CODE = 144;
+const APP_VERSION_NAME = "1.10.30";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.10.30",
+title: "Arayüz Cilası & Fiyat Etiketi Düzeltmesi",
+latest: true,
+notes: "• 👷 Masaüstü Sol Menü Sadeleştirildi: Gereksiz 'Çalışan' butonu kaldırıldı; Lojman yönetimine 'Personel' panelinden ve haritadaki binadan erişilir.\n• 🏷️ Harita Fiyat Etiketi Senkronu: '1. Odayı Kur' ve koridor parsel etiketleri artık sabit değer yerine gerçek inşa bedelini (roomCost() / CostCorridor) dinamik gösterir.\n• 📊 Üst HUD Çipleri & Menü Düğmesi: Para/elmas değişim (+/-) çipleri sağ üst araç çubuğunun altına taşındı; ana menüdeki 'Bulut Kayıt & Hesap' butonu kesilmeden sığacak şekilde düzenlendi."
+},
+{
 ver: "v1.10.29",
 title: "Stüdyo Cilası: Canlı Ses, Kamera Hissi & HUD Geri Bildirimi",
-latest: true,
+latest: false,
 notes: "• 🔊 Organik Ses Çeşitliliği: Tekrarlanan ses efektlerine ±45 cent perde kayması, 30 ms üst üste binme koruması ve önemli olaylarda arka plan müziğini (-8 dB) yumuşakça kısma özelliği eklendi.\n• 🎥 Dünya-Odaklı Mikro Sarsıntı: Yangın, gaz patlaması ve otopark/bahçe tamir-yükseltme anlarında yalnızca dünya haritası hafifçe sarsılır; üst HUD sabit kalır ve azaltılmış hareket (prefers-reduced-motion) tercihine uyar.\n• 💸 Anlık HUD +/- Çipleri: Para ve elmas değişimlerinde üst çubukta (+TL, -TL, +💎) anlık yüzen delta çipleri görünür."
 },
 {
@@ -26840,13 +26845,14 @@ const poly = isoQuad(u0, v0, u1, v1, z0, washCol, isSel ? "#ff8c00" : "#2ecc40",
 let badgeLabel = "➕ İNŞA ET";
 let badgeCol = "#164a20", badgeBg = "#d4f7dc";
 if (fIdx === 0 && s.idx === 26) {
-badgeLabel = "🚪 1. KORİDORU KUR\n(60 TL)";
+badgeLabel = "🚪 1. KORİDORU KUR\n(" + CostCorridor + " TL)";
 badgeCol = "#78350f"; badgeBg = "#fef3c7";
 } else if (fIdx === 0 && s.idx === 25) {
-badgeLabel = "🚪 2. KORİDORU KUR\n(60 TL)";
+badgeLabel = "🚪 2. KORİDORU KUR\n(" + CostCorridor + " TL)";
 badgeCol = "#78350f"; badgeBg = "#fef3c7";
 } else if (fIdx === 0 && s.idx === 31) {
-badgeLabel = "🛏️ 1. ODAYI KUR\n(100 TL)";
+const rCost = typeof roomCost === "function" ? roomCost() : CostRoom;
+badgeLabel = "🛏️ 1. ODAYI KUR\n(" + rCost + " TL)";
 badgeCol = "#14532d"; badgeBg = "#dcfce7";
 }
 isoLabel(badgeLabel, (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 26, 11, badgeCol, badgeBg, 7, 3.5);
