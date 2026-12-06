@@ -6728,7 +6728,9 @@ return {
 cur: Math.min(50, cnt),
 max: 50,
 pct: Math.round(ratio * 100),
-text: Math.min(50, cnt) + "/50 yorum · ort " + avg.toFixed(1) + "/4.5"
+text: (typeof L === "function"
+? L(Math.min(50, cnt) + "/50 yorum · ort " + avg.toFixed(1) + "/4.5", Math.min(50, cnt) + "/50 reviews · avg " + avg.toFixed(1) + "/4.5")
+: (Math.min(50, cnt) + "/50 yorum · ort " + avg.toFixed(1) + "/4.5"))
 };
 }
 },
@@ -10627,8 +10629,8 @@ updateDayNight();
 resetSpawn();
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 if (typeof invalidateLayerCache === "function") invalidateLayerCache();
-log("🆕 Yeni oyun başlatıldı! 1. Adım: Resepsiyon arkasındaki 1. Koridoru kur (60 TL).");
-log("💡 Adımlar: 1) 1. Koridoru kur, 2) 2. Koridoru kur, 3) 1. Odanı kur, 4) Kapısını tak ve Oteli Aç!");
+log(L("🆕 Yeni oyun başlatıldı! 1. Adım: Resepsiyon arkasındaki 1. Koridoru kur (60 TL).", "🆕 New game started! Step 1: Build Corridor 1 behind Reception (60 TL)."));
+log(L("💡 Adımlar: 1) 1. Koridoru kur, 2) 2. Koridoru kur, 3) 1. Odanı kur, 4) Kapısını tak ve Oteli Aç!", "💡 Steps: 1) Build Corridor 1, 2) Build Corridor 2, 3) Build Room 1, 4) Add a Door & Open Hotel!"));
 if (typeof prepareWeeklyNewspaper === "function") prepareWeeklyNewspaper(true);
 if (typeof spawnPaperboy === "function") spawnPaperboy();
 const box = document.getElementById("newgame-confirm-box");
@@ -10930,7 +10932,7 @@ const sumArr = a => a.reduce((x, y) => x + y, 0);
 function pay(cost) {
 if (money >= cost) { money -= cost; dayStats.spent += cost; return true; }
 play("reject");
-log("Para yetmiyor!"); return false;
+log(L("Para yetmiyor!", "Not enough money!")); return false;
 }
 let logFadeTimer = null;
 function log(msg) {
@@ -11014,16 +11016,24 @@ lastFront = f;
 if (f) curPrice = f.offer;
 }
 }
+const _ExpensiveAcceptEnLines = [
+"A bit pricey, but okay.",
+"That's a little steep for me…",
+"Expensive… alright then.",
+"Pushing my budget, but deal."
+];
 function pickExpensiveAcceptLine(g) {
 if (!g) return "";
 const idx = Math.floor(Math.random() * ExpensiveAcceptLines.length);
 g._acceptLineIdx = idx;
-return (g.chinese && !canTranslate()) ? ExpensiveAcceptCnLines[idx] : ExpensiveAcceptLines[idx];
+if (g.chinese && !canTranslate()) return ExpensiveAcceptCnLines[idx];
+return (typeof isEn === "function" && isEn()) ? (_ExpensiveAcceptEnLines[idx] || ExpensiveAcceptLines[idx]) : ExpensiveAcceptLines[idx];
 }
 function getExpensiveAcceptLine(g) {
 if (!g || typeof g._acceptLineIdx !== "number" || g._acceptLineIdx < 0) return "";
 const idx = g._acceptLineIdx % ExpensiveAcceptLines.length;
-return (g.chinese && !canTranslate()) ? ExpensiveAcceptCnLines[idx] : ExpensiveAcceptLines[idx];
+if (g.chinese && !canTranslate()) return ExpensiveAcceptCnLines[idx];
+return (typeof isEn === "function" && isEn()) ? (_ExpensiveAcceptEnLines[idx] || ExpensiveAcceptLines[idx]) : ExpensiveAcceptLines[idx];
 }
 function setBubbleText(g, index) {
 if (index !== 0) {
@@ -11259,8 +11269,8 @@ if (vacantRooms === 0 && queue.length >= 3 && Math.random() < 0.65) {
 reputation = Math.max(0, reputation - 5);
 applyRating(LeaveRating);
 play("reject");
-log("⚠️ [Kapasite Aşımı] " + g.name + " otelde boş yer kalmadığını ve sıranın taştığını görüp öfkeyle ayrıldı (-5 İtibar).");
-floatText(waitX() - 30, floors[0].WalkY + 145, "😡 Sıra çok uzun / Yer yok! (-5 İtibar)", "#bf2626");
+log(L("⚠️ [Kapasite Aşımı] " + g.name + " otelde boş yer kalmadığını ve sıranın taştığını görüp öfkeyle ayrıldı (-5 İtibar).", "⚠️ [Overcapacity] " + g.name + " saw there were no rooms and the queue was full, leaving angrily (-5 Rep)."));
+floatText(waitX() - 30, floors[0].WalkY + 145, L("😡 Sıra çok uzun / Yer yok! (-5 İtibar)", "😡 Queue too long / No rooms! (-5 Rep)"), "#bf2626");
 startLeaving(g);
 return;
 }
@@ -11292,29 +11302,29 @@ g.arrivedOnce = true;
 if (g.type === "Threat" && securityLevel >= 1) {
 play("done");
 reputation += 5;
-floatText(g.pawn.pos.x, g.pawn.pos.y + 145, "🛡️ Güvenlik Engelledi! +5 İtibar", "#1a8c26");
-dismissFront(g, "🛡️ Güvenlik görevlisi tehditkar " + g.name + " adlı kişiyi kapıdan çevirdi! (+5 İtibar)");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 145, L("🛡️ Güvenlik Engelledi! +5 İtibar", "🛡️ Blocked by Security! +5 Rep"), "#1a8c26");
+dismissFront(g, L("🛡️ Güvenlik görevlisi tehditkar " + g.name + " adlı kişiyi kapıdan çevirdi! (+5 İtibar)", "🛡️ Security turned away threatening guest " + g.name + " at the door! (+5 Rep)"));
 saveGame();
 return;
 }
 if (receptionistLevel >= 1) {
 if (recNoKids && g.kids > 0) {
 play("tap");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 140, "🛎️ Filtre: Çocuklu Alınmadı", "#6b4c9a");
-dismissFront(g, "🛎️ Resepsiyonist filtre gereği çocuklu müşteri " + g.name + " adlı kişiyi kibarca geri çevirdi.");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 140, L("🛎️ Filtre: Çocuklu Alınmadı", "🛎️ Filter: Kids Declined"), "#6b4c9a");
+dismissFront(g, L("🛎️ Resepsiyonist filtre gereği çocuklu müşteri " + g.name + " adlı kişiyi kibarca geri çevirdi.", "🛎️ Receptionist politely declined family guest " + g.name + " per filter."));
 return;
 }
 if ((g.type === "Needy" || g.type === "Freebie") && !recAllowFree) {
 play("tap");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 140, "🛎️ Filtre: Ücretsiz Alınmadı", "#6b4c9a");
-dismissFront(g, "🛎️ Resepsiyonist filtre gereği ücretsiz kalmak isteyen " + g.name + " adlı kişiyi geri çevirdi.");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 140, L("🛎️ Filtre: Ücretsiz Alınmadı", "🛎️ Filter: Free Stay Declined"), "#6b4c9a");
+dismissFront(g, L("🛎️ Resepsiyonist filtre gereği ücretsiz kalmak isteyen " + g.name + " adlı kişiyi geri çevirdi.", "🛎️ Receptionist declined free-stay guest " + g.name + " per filter."));
 return;
 }
 if (g.type === "Normal" && recMinPrice > 0) {
 if (g.budget < recMinPrice) {
 play("tap");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 140, "🛎️ Filtre: <" + recMinPrice + " TL", "#6b4c9a");
-dismissFront(g, "🛎️ Resepsiyonist alt fiyat sınırını (" + recMinPrice + " TL) karşılamayan " + g.name + " adlı kişiyi geri çevirdi.");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 140, L("🛎️ Filtre: <" + recMinPrice + " TL", "🛎️ Filter: <" + recMinPrice + " TL"), "#6b4c9a");
+dismissFront(g, L("🛎️ Resepsiyonist alt fiyat sınırını (" + recMinPrice + " TL) karşılamayan " + g.name + " adlı kişiyi geri çevirdi.", "🛎️ Receptionist declined " + g.name + " below minimum price (" + recMinPrice + " TL)."));
 return;
 } else if (g.offer < recMinPrice) {
 g.offer = recMinPrice;
@@ -11324,25 +11334,25 @@ setBubbleText(g, queue.indexOf(g));
 if (g.role === "Thief" && securityLevel >= 2 && recAutoPlace && receptionistLevel >= 3) {
 play("done");
 reputation += 10;
-floatText(g.pawn.pos.x, g.pawn.pos.y + 145, "🚨 Güvenlik Hırsızı Çevirdi! +10 İtibar", "#1a8c26");
-dismissFront(g, "🚨 Güvenlik görevlisi sırada gizlenen HIRSIZ " + g.name + " adlı kişiyi tespit edip kapıdan çevirdi! (+10 İtibar)");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 145, L("🚨 Güvenlik Hırsızı Çevirdi! +10 İtibar", "🚨 Security Stopped Thief! +10 Rep"), "#1a8c26");
+dismissFront(g, L("🚨 Güvenlik görevlisi sırada gizlenen HIRSIZ " + g.name + " adlı kişiyi tespit edip kapıdan çevirdi! (+10 İtibar)", "🚨 Security spotted disguised THIEF " + g.name + " in queue and threw them out! (+10 Rep)"));
 saveGame();
 return;
 }
 if (g.role === "Vampire" && securityLevel >= 3 && recAutoPlace && receptionistLevel >= 3) {
 play("done");
 reputation += 15;
-floatText(g.pawn.pos.x, g.pawn.pos.y + 145, "🚨 Güvenlik Vampiri Çevirdi! +15 İtibar", "#1a8c26");
-dismissFront(g, "🚨 Güvenlik görevlisi sırada gizlenen VAMPİR " + g.name + " adlı kişiyi tespit edip kapıdan çevirdi! (+15 İtibar)");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 145, L("🚨 Güvenlik Vampiri Çevirdi! +15 İtibar", "🚨 Security Stopped Vampire! +15 Rep"), "#1a8c26");
+dismissFront(g, L("🚨 Güvenlik görevlisi sırada gizlenen VAMPİR " + g.name + " adlı kişiyi tespit edip kapıdan çevirdi! (+15 İtibar)", "🚨 Security spotted disguised VAMPIRE " + g.name + " in queue and drove them out! (+15 Rep)"));
 saveGame();
 return;
 }
 }
 play("bell");
-if (g.type === "Normal") log(g.chinese && !canTranslate() ? (g.name + "：你好，我要房间（出价 " + g.offer + " 元）。") : (g.name + " geldi, oda istiyor (" + g.offer + " TL öneriyor)."));
-else if (g.type === "Needy") log(g.name + " (Depremzede) geldi: ücretsiz oda rica ediyor (+20 İtibar).");
-else if (g.type === "Freebie") log(g.name + " geldi: ücretsiz kalmak istiyor (+10 İtibar).");
-else { log(g.name + " geldi ve tehdit ediyor!"); play("alarm"); }
+if (g.type === "Normal") log(g.chinese && !canTranslate() ? (g.name + "：你好，我要房间（出价 " + g.offer + " 元）。") : L(g.name + " geldi, oda istiyor (" + g.offer + " TL öneriyor).", g.name + " arrived looking for a room (offering " + g.offer + " TL)."));
+else if (g.type === "Needy") log(L(g.name + " (Depremzede) geldi: ücretsiz oda rica ediyor (+20 İtibar).", g.name + " (Disaster Relief) arrived requesting a free room (+20 Rep)."));
+else if (g.type === "Freebie") log(L(g.name + " geldi: ücretsiz kalmak istiyor (+10 İtibar).", g.name + " arrived asking for a free stay (+10 Rep)."));
+else { log(L(g.name + " geldi ve tehdit ediyor!", g.name + " arrived making threats!")); play("alarm"); }
 }
 syncFront();
 refreshGuest();
@@ -11354,8 +11364,8 @@ if (pending === g) pending = null;
 applyRating(LeaveRating);
 reputation = Math.max(0, reputation - 5);
 play("reject");
-log("⚠️ [Müşteri Kaybı] " + g.name + " sırada çok bekletildiği için öfkeyle oteli terk etti (-5 İtibar)!");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 150, "😡 Çok bekledim! (-5 İtibar)", "#bf2626");
+log(L("⚠️ [Müşteri Kaybı] " + g.name + " sırada çok bekletildiği için öfkeyle oteli terk etti (-5 İtibar)!", "⚠️ [Lost Guest] " + g.name + " waited too long in queue and stormed out (-5 Rep)!"));
+floatText(g.pawn.pos.x, g.pawn.pos.y + 150, L("😡 Çok bekledim! (-5 İtibar)", "😡 Waited too long! (-5 Rep)"), "#bf2626");
 startLeaving(g);
 reflowQueue();
 refresh();
@@ -11382,7 +11392,7 @@ placeGuestIntoRoom(pending, targetRoom, pendingPrice, false);
 refresh();
 } else {
 play("reject");
-log("⚠️ Uygun boş oda yok! Önce bir odaya kapı al.");
+log(L("⚠️ Uygun boş oda yok! Önce bir odaya kapı al.", "⚠️ No suitable vacant room! Add a door to a room first."));
 }
 return;
 }
@@ -11392,34 +11402,34 @@ if (curPrice <= g.budget) { acceptGuest(g, curPrice); return; }
 g.attempts++;
 if (g.type === "Needy" || g.type === "Freebie") {
 play("reject");
-if (g.attempts >= 3) { dismissFront(g, g.name + ': "Param yok, gerçekten... Gidiyorum."'); return; }
+if (g.attempts >= 3) { dismissFront(g, g.name + L(': "Param yok, gerçekten... Gidiyorum."', ': "I really have no money... I\'m leaving."')); return; }
 curPrice = 0;
-log(g.name + ': "Param yok, ödeyemem!" (' + (3 - g.attempts) + ' hak kaldı)');
+log(g.name + L(': "Param yok, ödeyemem!" (' + (3 - g.attempts) + ' hak kaldı)', ': "I have no money, I can\'t pay!" (' + (3 - g.attempts) + ' tries left)'));
 refresh(); return;
 }
 if (g.type === "Threat") {
 play("alarm");
 if (g.attempts >= 3) { threatDamage(g); return; }
 curPrice = 0;
-log(g.name + ': "Ödemem diyorum, bedavaya al!" (' + (3 - g.attempts) + ' hak kaldı)');
+log(g.name + L(': "Ödemem diyorum, bedavaya al!" (' + (3 - g.attempts) + ' hak kaldı)', ': "I\'m not paying, let me in for free!" (' + (3 - g.attempts) + ' tries left)'));
 refresh(); return;
 }
 if (g.attempts >= 3) {
 play("reject");
-dismissFront(g, g.chinese ? (g.name + ': "太贵了，我走了！"') : (g.name + ': "Olmaz, çok pahalı. Gidiyorum!"')); return;
+dismissFront(g, g.chinese ? (g.name + ': "太贵了，我走了！"') : (g.name + L(': "Olmaz, çok pahalı. Gidiyorum!"', ': "No way, too expensive. I\'m leaving!"'))); return;
 }
 play("tap");
 let np = Math.min(g.budget, round5(g.offer + (g.budget - g.offer) * 0.4));
 if (np <= g.offer) np = Math.min(g.budget, g.offer + 5);
 g.offer = np; curPrice = np;
-log(g.chinese ? (g.name + ': "最多 ' + np + ' 元。" (' + (3 - g.attempts) + ' 次机会)') : (g.name + ': "Bu kadar vermem, en fazla ' + np + ' TL." (' + (3 - g.attempts) + ' hak kaldı)'));
+log(g.chinese ? (g.name + ': "最多 ' + np + ' 元。" (' + (3 - g.attempts) + ' 次机会)') : (g.name + L(': "Bu kadar vermem, en fazla ' + np + ' TL." (' + (3 - g.attempts) + ' hak kaldı)', ': "Too steep — best I can do is ' + np + ' TL." (' + (3 - g.attempts) + ' tries left)')));
 setBubbleText(g, 0);
 refresh();
 }
 function acceptGuest(g, price) {
 if (freeRoomCount() === 0) {
 play("reject");
-log("⚠️ Şu an boş oda yok! Önce süresi dolan bir müşteriyi gönder veya yeni oda aç (ya da oteli kapat).");
+log(L("⚠️ Şu an boş oda yok! Önce süresi dolan bir müşteriyi gönder veya yeni oda aç (ya da oteli kapat).", "⚠️ No vacant rooms right now! Check out a finished guest, build a new room, or close the hotel."));
 return;
 }
 play("place");
@@ -11430,10 +11440,10 @@ const line = pickExpensiveAcceptLine(g);
 g.hasBubble = true;
 g.bubbleLines = [g.name, line];
 if (g.pawn && g.pawn.pos) floatText(g.pawn.pos.x, g.pawn.pos.y + 145, '"' + line + '"', "#3a281f");
-log(g.name + ': "' + line + '" (' + price + " TL). Şimdi bir oda seç ve Yerleştir'e bas.");
+log(g.name + ': "' + line + '" (' + price + L(" TL). Şimdi bir oda seç ve Yerleştir'e bas.", " TL). Now select a room and press Place."));
 } else {
 g._acceptLineIdx = -1;
-log(g.name + " anlaştı (" + price + " TL). Şimdi bir oda seç ve Yerleştir'e bas.");
+log(L(g.name + " anlaştı (" + price + " TL). Şimdi bir oda seç ve Yerleştir'e bas.", g.name + " agreed (" + price + " TL). Now select a room and press Place."));
 }
 refresh();
 }
@@ -11445,10 +11455,10 @@ play("reject");
 const vacantRooms = allSlots.filter(s => s.type === "Room" && s.floor.state === "Built" && s.Ready && !s.guest && !s.onFire).length;
 if (g.type === "Normal" && g.role === "None" && vacantRooms > 0) {
 reputation = Math.max(0, reputation - 2);
-log(g.name + ' haksız yere geri çevrildi: "Boş odanız varken beni almadınız!" (-2 İtibar)');
-floatText(g.pawn.pos.x, g.pawn.pos.y + 140, "Geri Çevrildi (-2 İtibar)", "#bf2626");
+log(g.name + L(' haksız yere geri çevrildi: "Boş odanız varken beni almadınız!" (-2 İtibar)', ' unfairly turned away: "You had vacant rooms and turned me away!" (-2 Rep)'));
+floatText(g.pawn.pos.x, g.pawn.pos.y + 140, L("Geri Çevrildi (-2 İtibar)", "Turned Away (-2 Rep)"), "#bf2626");
 } else {
-log(g.name + " geri çevrildi.");
+log(g.name + L(" geri çevrildi.", " turned away."));
 }
 dismissFront(g);
 }
@@ -11565,19 +11575,19 @@ onGuestInRoom(g);
 play(g.isVip ? "vip" : "place");
 if (g.type === "Needy") {
 reputation += 20;
-floatText(room.X0 + SlotW * 0.5, room.floor.BaseY + FloorH * 0.65, "+20 İtibar (Depremzede)", "#1a8c26");
-log((byAuto ? "🛎️ Resepsiyonist: " : "") + g.name + " (Depremzede) " + room.roomNo + ". odaya yerleştirildi! (+20 İtibar)");
+floatText(room.X0 + SlotW * 0.5, room.floor.BaseY + FloorH * 0.65, L("+20 İtibar (Depremzede)", "+20 Rep (Disaster Relief)"), "#1a8c26");
+log((byAuto ? L("🛎️ Resepsiyonist: ", "🛎️ Receptionist: ") : "") + g.name + L(" (Depremzede) " + room.roomNo + ". odaya yerleştirildi! (+20 İtibar)", " (Disaster Relief) assigned to Room " + room.roomNo + "! (+20 Rep)"));
 } else if (g.type === "Freebie") {
 reputation += 10;
-floatText(room.X0 + SlotW * 0.5, room.floor.BaseY + FloorH * 0.65, "+10 İtibar (Misafir)", "#1a8c26");
-log((byAuto ? "🛎️ Resepsiyonist: " : "") + g.name + " ücretsiz misafir olarak " + room.roomNo + ". odaya alındı! (+10 İtibar)");
+floatText(room.X0 + SlotW * 0.5, room.floor.BaseY + FloorH * 0.65, L("+10 İtibar (Misafir)", "+10 Rep (Free Guest)"), "#1a8c26");
+log((byAuto ? L("🛎️ Resepsiyonist: ", "🛎️ Receptionist: ") : "") + g.name + L(" ücretsiz misafir olarak " + room.roomNo + ". odaya alındı! (+10 İtibar)", " checked into Room " + room.roomNo + " for free! (+10 Rep)"));
 } else {
 let autoQuote = "";
 if (byAuto && g.type === "Normal" && g.role !== "Bodyguard" && g.budget > 0 && price > g.budget * 0.9) {
 autoQuote = (typeof pickExpensiveAcceptLine === "function") ? pickExpensiveAcceptLine(g) : "";
 if (autoQuote) floatText(room.X0 + SlotW * 0.5, room.floor.BaseY + FloorH * 0.65, '"' + autoQuote + '"', "#3a281f");
 }
-log((byAuto ? "🛎️ Resepsiyonist: " : "") + g.name + " " + room.roomNo + ". odaya yerleştirildi (" + g.days + " gün, günlük " + g.price + " TL)" + (autoQuote ? (' — "' + autoQuote + '"') : "."));
+log((byAuto ? L("🛎️ Resepsiyonist: ", "🛎️ Receptionist: ") : "") + g.name + L(" " + room.roomNo + ". odaya yerleştirildi (" + g.days + " gün, günlük " + g.price + " TL)", " assigned to Room " + room.roomNo + " (" + g.days + "d, " + g.price + " TL/night)") + (autoQuote ? (' — "' + autoQuote + '"') : "."));
 }
 g._acceptLineIdx = -1;
 if (g.isVip && g.vipRule === "Bodyguard") {
@@ -11585,10 +11595,10 @@ const adjFree = adjacentSlots(room).find(sl => sl.Ready && !sl.guest && !sl.onFi
 if (adjFree) {
 spawnBodyguardInRoom(g, adjFree);
 } else {
-log("⚠️ " + g.name + " yan odada korumasının kalmasını istiyor! Yan odayı boşaltıp/açarsan koruması otomatik yerleşir.");
+log(L("⚠️ " + g.name + " yan odada korumasının kalmasını istiyor! Yan odayı boşaltıp/açarsan koruması otomatik yerleşir.", "⚠️ " + g.name + " wants their bodyguard in the adjacent room! Free up/open an adjacent room to place them automatically."));
 }
 } else if (g.isVip && g.vipRule === "Quiet" && isAdjacentNoisy(room)) {
-log("⚠️ Dikkat: " + g.name + " sessiz yan oda istemişti ama bu odanın yanında Spor/Tuvalet veya çocuklu aile var!");
+log(L("⚠️ Dikkat: " + g.name + " sessiz yan oda istemişti ama bu odanın yanında Spor/Tuvalet veya çocuklu aile var!", "⚠️ Heads up: " + g.name + " wanted a quiet neighbor, but there's a Gym/WC or family nearby!"));
 }
 todayServed++;
 if (!g._servedCounted) { totalServed++; g._servedCounted = true; }
@@ -11603,7 +11613,7 @@ return true;
 function placeGuest() {
 const g = pending, room = selSlot;
 if (!g) return;
-if (sel !== "Slot" || !room || !room.Ready || room.guest || room.onFire) { play("reject"); log("Bu oda uygun değil."); return; }
+if (sel !== "Slot" || !room || !room.Ready || room.guest || room.onFire) { play("reject"); log(L("Bu oda uygun değil.", "This room isn't available.")); return; }
 placeGuestIntoRoom(g, room, pendingPrice, false);
 }
 function bestAutoRoom(g) {
@@ -11645,7 +11655,7 @@ if (isKillerInitialBlocked(g)) {
 recAutoTimer = 0;
 if (!g._recKillerHoldLogged) {
 g._recKillerHoldLogged = true;
-log("🛎️ Resepsiyonist: " + g.name + " gazetedeki katil harfiyle ('" + killerLetter + "') başladığı için otomatik yerleştirilmedi; karar senin.");
+log(L("🛎️ Resepsiyonist: " + g.name + " gazetedeki katil harfiyle ('" + killerLetter + "') başladığı için otomatik yerleştirilmedi; karar senin.", "🛎️ Receptionist: " + g.name + " starts with the newspaper killer initial ('" + killerLetter + "'), so auto-assign held them for your call."));
 }
 return;
 }
@@ -11676,8 +11686,8 @@ if (!s) return;
 const fine = Math.max(30, g.price * 2);
 money += fine; reputation += 5;
 play("done");
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, "🕵️ Kaçak misafir! +" + fine + " TL", "#1a8c26");
-log("🕵️ " + s.roomNo + ". odada süresi bitmesine rağmen kalan " + g.name + " yakalandı! (+" + fine + " TL ceza, +5 İtibar)");
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, L("🕵️ Kaçak misafir! +", "🕵️ Overstaying guest! +") + fine + " TL", "#1a8c26");
+log(L("🕵️ " + s.roomNo + ". odada süresi bitmesine rağmen kalan " + g.name + " yakalandı! (+" + fine + " TL ceza, +5 İtibar)", "🕵️ Caught overstayer " + g.name + " in Room " + s.roomNo + "! (+" + fine + " TL fine, +5 Rep)"));
 g.prevRoom = s;
 s.guest = null; g.room = null; g.sneaky = false;
 startLeaving(g, s);
@@ -11696,21 +11706,21 @@ killersCaught++;
 reputation += 25;
 money += 200;
 play("police");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 135, "🚓 SERİ KATİL YAKALANDI! +200 TL", "#1a8c26");
-log("🚓 MÜTHİŞ DEDEKTİFLİK! Polise ihbar ettiğin " + g.name + " aranan SERİ KATİL çıktı! (+200 TL ödül, +25 İtibar)");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 135, L("🚓 SERİ KATİL YAKALANDI! +200 TL", "🚓 SERIAL KILLER CAUGHT! +200 TL"), "#1a8c26");
+log(L("🚓 MÜTHİŞ DEDEKTİFLİK! Polise ihbar ettiğin " + g.name + " aranan SERİ KATİL çıktı! (+200 TL ödül, +25 İtibar)", "🚓 GREAT DETECTIVE WORK! " + g.name + " was the wanted SERIAL KILLER! (+200 TL reward, +25 Rep)"));
 if (typeof checkAchievements === "function") checkAchievements();
 } else if (g.role === "Thief" || g.role === "Vampire") {
-const roleTr = g.role === "Vampire" ? "VAMPİR" : "HIRSIZ";
+const roleTr = g.role === "Vampire" ? L("VAMPİR", "VAMPIRE") : L("HIRSIZ", "THIEF");
 reputation += 15;
 money += 50;
 play("police");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 130, "🎯 " + roleTr + " Kovuldu! +15 İtibar", "#1a8c26");
-log("🎯 Bravo! Kovduğun " + g.name + " gizli bir " + roleTr + " çıktı! (+50 TL ödül, +15 İtibar)");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 130, "🎯 " + roleTr + L(" Kovuldu! +15 İtibar", " Evicted! +15 Rep"), "#1a8c26");
+log(L("🎯 Bravo! Kovduğun " + g.name + " gizli bir " + roleTr + " çıktı! (+50 TL ödül, +15 İtibar)", "🎯 Nice catch! " + g.name + " turned out to be a disguised " + roleTr + "! (+50 TL reward, +15 Rep)"));
 } else {
 reputation = Math.max(0, reputation - 10);
 play("reject");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 130, "-10 İtibar (Kovuldu)", "#bf2626");
-log(g.name + " süresi dolmadan odadan çıkarıldı (-10 İtibar).");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 130, L("-10 İtibar (Kovuldu)", "-10 Rep (Evicted)"), "#bf2626");
+log(g.name + L(" süresi dolmadan odadan çıkarıldı (-10 İtibar).", " was evicted before checkout (-10 Rep)."));
 }
 startLeaving(g);
 refresh();
@@ -11720,7 +11730,7 @@ function markExpired(g) {
 if (g.expired) return;
 g.expired = true;
 play("bell");
-log(g.name + " süresi doldu. Balona tıklayıp gönder.");
+log(g.name + L(" süresi doldu. Balona tıklayıp gönder.", "'s stay has ended. Tap the bubble to check out."));
 }
 function sendOff(g) {
 if (!g || !g.room || g.state === "Leaving") return;
@@ -11731,8 +11741,8 @@ saveGame();
 function checkout(s) {
 const g = s.guest;
 if (g.role === "Bodyguard") {
-log(g.name + " koruma görevini tamamlayıp ayrıldı.");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 130, "Görev tamam!", "#1a5ccc");
+log(g.name + L(" koruma görevini tamamlayıp ayrıldı.", " finished bodyguard duty and left."));
+floatText(g.pawn.pos.x, g.pawn.pos.y + 130, L("Görev tamam!", "Duty complete!"), "#1a5ccc");
 s.guest = null; g.room = null;
 startLeaving(g);
 tryPlacePendingBodyguards();
@@ -11742,8 +11752,8 @@ return;
 if (g && !g._servedCounted) { totalServed++; g._servedCounted = true; }
 if (g && g.isVip && !g._vipCounted) { vipServed++; g._vipCounted = true; }
 if (g.type === "Freebie") {
-log(g.name + " (Ücretsiz Misafir) teşekkür ederek ayrıldı (Toplam +10 İtibar).");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 130, "Teşekkürler!", "#1a8c26");
+log(g.name + L(" (Ücretsiz Misafir) teşekkür ederek ayrıldı (Toplam +10 İtibar).", " (Free Guest) said thanks and left (+10 Rep total)."));
+floatText(g.pawn.pos.x, g.pawn.pos.y + 130, L("Teşekkürler!", "Thank you!"), "#1a8c26");
 s.guest = null; g.room = null;
 startLeaving(g);
 tryPlacePendingBodyguards();
@@ -11751,8 +11761,8 @@ saveGame();
 return;
 }
 if (g.type === "Needy") {
-log(g.name + " (Depremzede) dualarla ayrıldı: \"Allah razı olsun!\"");
-floatText(g.pawn.pos.x, g.pawn.pos.y + 130, "Çok teşekkürler!", "#1a8c26");
+log(g.name + L(" (Depremzede) dualarla ayrıldı: \"Allah razı olsun!\"", " (Disaster Relief) left deeply grateful: \"Bless you!\""));
+floatText(g.pawn.pos.x, g.pawn.pos.y + 130, L("Çok teşekkürler!", "Thank you so much!"), "#1a8c26");
 s.guest = null; g.room = null;
 startLeaving(g);
 tryPlacePendingBodyguards();
@@ -11762,32 +11772,33 @@ return;
 let r = 5;
 const reasons = [];
 for (let k = 0; k < ItemCount; k++) {
-if (g.wants[k] && !s.items[k]) { r -= 1; reasons.push(ItemNames[k] + " yoktu"); }
+const iNm = (typeof getItemName === "function") ? getItemName(k) : ItemNames[k];
+if (g.wants[k] && !s.items[k]) { r -= 1; reasons.push(L(iNm + " yoktu", "no " + iNm)); }
 }
-if (g.wantsToilet && !hasToilet() && !s.hasEnsuite) { r -= 1; reasons.push("tuvalet/banyo yoktu"); }
-if (g.wantsBalcony && !s.hasBalcony) { r -= 1; reasons.push("balkon yoktu"); }
+if (g.wantsToilet && !hasToilet() && !s.hasEnsuite) { r -= 1; reasons.push(L("tuvalet/banyo yoktu", "no toilet/bath")); }
+if (g.wantsBalcony && !s.hasBalcony) { r -= 1; reasons.push(L("balkon yoktu", "no balcony")); }
 else if (s.hasBalcony && r < 5) { r += 0.5; }
-if (allSlots.some(sl => sl.hasCorpse)) { r -= 1; reasons.push("otelde olay yeri vardı"); }
+if (allSlots.some(sl => sl.hasCorpse)) { r -= 1; reasons.push(L("otelde olay yeri vardı", "crime scene in hotel")); }
 if (g.isVip) {
 if (g.vipRule === "Bodyguard") {
 if (g.bodyguardBooked) {
 reputation += 30;
 money += 150;
 dayStats.income += 150;
-reasons.push("koruması yan odada kaldı +150 TL bahşiş & +30 İtibar");
+reasons.push(L("koruması yan odada kaldı +150 TL bahşiş & +30 İtibar", "bodyguard next door +150 TL tip & +30 Rep"));
 } else {
 r -= 2;
-reasons.push("yan odada koruması kalamadı");
+reasons.push(L("yan odada koruması kalamadı", "bodyguard couldn't stay next door"));
 }
 } else if (g.vipRule === "Quiet") {
 if (!isAdjacentNoisy(s)) {
 reputation += 30;
 money += 150;
 dayStats.income += 150;
-reasons.push("yan odalar sessizdi +150 TL bahşiş & +30 İtibar");
+reasons.push(L("yan odalar sessizdi +150 TL bahşiş & +30 İtibar", "quiet neighbors +150 TL tip & +30 Rep"));
 } else {
 r -= 2;
-reasons.push("yan odada gürültü/aktivite vardı");
+reasons.push(L("yan odada gürültü/aktivite vardı", "noisy neighbors"));
 }
 }
 for (const adj of adjacentSlots(s)) {
@@ -11800,14 +11811,14 @@ startLeaving(bg);
 } else if (g.eventTag === "Wedding" && r >= 4) {
 money += 40;
 dayStats.income += 40;
-reasons.push("düğün bahşişi +40 TL");
+reasons.push(L("düğün bahşişi +40 TL", "wedding tip +40 TL"));
 } else if (g.eventTag === "Festival" && s.hasBalcony && r >= 4) {
 reputation += 12;
-reasons.push("festival balkon bonusu +12 İtibar");
+reasons.push(L("festival balkon bonusu +12 İtibar", "festival balcony bonus +12 Rep"));
 }
 const hasPark = (typeof hasBuiltPark === "function") ? hasBuiltPark() : (parkState === "Built");
-if (g.kids > 0 && !hasPark) { r -= 1; reasons.push("park yoktu"); }
-else if (g.kids > 0 && g.parkFullSeen) { r -= 0.5; reasons.push("park doluydu"); }
+if (g.kids > 0 && !hasPark) { r -= 1; reasons.push(L("park yoktu", "no playground park")); }
+else if (g.kids > 0 && g.parkFullSeen) { r -= 0.5; reasons.push(L("park doluydu", "park was full")); }
 if (g.petType) {
 const petOk = (typeof hasPetFriendlyAmenity === "function") && hasPetFriendlyAmenity();
 if (petOk) {
@@ -11815,55 +11826,55 @@ if (r >= 4) {
 money += 30;
 dayStats.income += 30;
 reputation += 4;
-reasons.push("evcil hayvan dostu +30 TL bahşiş");
+reasons.push(L("evcil hayvan dostu +30 TL bahşiş", "pet-friendly +30 TL tip"));
 }
 } else {
 r -= 0.5;
-reasons.push("evcil hayvan alanı yoktu");
+reasons.push(L("evcil hayvan alanı yoktu", "no pet area"));
 }
 }
-if (g.price > g.budget * 0.9) { r -= 1; reasons.push("pahalıydı"); }
-if (s.maintenance < 20) { r -= 2; reasons.push("oda bakımsızdı"); }
-else if (s.maintenance < 50) { r -= 1; reasons.push("oda biraz eskiydi"); }
+if (g.price > g.budget * 0.9) { r -= 1; reasons.push(L("pahalıydı", "pricey")); }
+if (s.maintenance < 20) { r -= 2; reasons.push(L("oda bakımsızdı", "poorly maintained room")); }
+else if (s.maintenance < 50) { r -= 1; reasons.push(L("oda biraz eskiydi", "room was worn")); }
 const season = seasonIdx();
-if (season === 3 && !heated(s)) { r -= 1; reasons.push("oda soğuktu"); }
-if (season === 1 && !s.items[IKlima]) { r -= 1; reasons.push("oda sıcaktı"); }
-if (dirts.length >= 5) { r -= 1; reasons.push("otelin dışı kirliydi"); }
-if (g.overstay >= 2) { r -= 1; reasons.push("çıkışı geciktirildi"); }
-if (g.fed && r < 5) { r += 1; reasons.push("yemekten memnun kaldı"); }
+if (season === 3 && !heated(s)) { r -= 1; reasons.push(L("oda soğuktu", "room was cold")); }
+if (season === 1 && !s.items[IKlima]) { r -= 1; reasons.push(L("oda sıcaktı", "room was hot")); }
+if (dirts.length >= 5) { r -= 1; reasons.push(L("otelin dışı kirliydi", "messy exterior")); }
+if (g.overstay >= 2) { r -= 1; reasons.push(L("çıkışı geciktirildi", "late checkout")); }
+if (g.fed && r < 5) { r += 1; reasons.push(L("yemekten memnun kaldı", "loved the meal")); }
 let leisureBonus = 0;
 if (g.poolServed) {
 leisureBonus += 0.5;
-reasons.push("havuz keyfi");
+reasons.push(L("havuz keyfi", "enjoyed the pool"));
 }
 if (g.terraceServed) {
 leisureBonus += 0.5;
-reasons.push("teras manzarası");
+reasons.push(L("teras manzarası", "rooftop terrace view"));
 }
 if (leisureBonus > 0) {
 r = Math.min(5, r + Math.min(1, leisureBonus));
 }
 if (typeof g.parkedBay === "number" && g.parkedBay >= 0) {
 reputation += (typeof getParkingLevel === "function" && getParkingLevel() >= 3) ? 4 : 2;
-reasons.push("otopark rahattı");
+reasons.push(L("otopark rahattı", "easy parking"));
 }
 let st = clamp(Math.round(r), 1, 5);
 if (g.spaRelaxed && (st === 3 || st === 4)) {
 st = Math.min(5, st + 1);
-reasons.push("spa & hamamdan çok rahatladı");
+reasons.push(L("spa & hamamdan çok rahatladı", "relaxed at Spa & Hammam"));
 }
-const words = ["", "Berbat", "Kötü", "İdare eder", "Güzeldi", "Harika"];
+const words = isEn() ? ["", "Awful", "Poor", "Okay", "Nice", "Amazing"] : ["", "Berbat", "Kötü", "İdare eder", "Güzeldi", "Harika"];
 applyRating(st);
 play(st >= 3 ? "checkout" : "reject");
 const extra = reasons.length > 0 ? " (" + reasons.join(", ") + ")" : "";
-log(g.name + " çıktı: " + st + "/5 " + words[st] + extra);
+log(g.name + L(" çıktı: ", " checked out: ") + st + "/5 " + words[st] + extra);
 const col = st >= 4 ? "#1a8c26" : st === 3 ? "#b3800d" : "#bf2626";
 floatText(g.pawn.pos.x, g.pawn.pos.y + 130, st + "/5 " + words[st], col);
 if (st >= 4 && Math.random() < GiftChance) {
 const n = rndInt(1, 3);
 tools += n;
-floatText(g.pawn.pos.x, g.pawn.pos.y + 175, "+" + n + " alet (hediye)", "#2666cc");
-log(g.name + " hediye olarak " + n + " alet bıraktı.");
+floatText(g.pawn.pos.x, g.pawn.pos.y + 175, "+" + n + L(" alet (hediye)", " tools (gift)"), "#2666cc");
+log(g.name + L(" hediye olarak " + n + " alet bıraktı.", " left " + n + " tools as a gift."));
 }
 if (g.eventTag === "Tennis" && st >= 4) {
 awardTennisKitForGuest(g, st);
@@ -12877,10 +12888,10 @@ g.state = "Attacking";
 g.attackSlot = targetSlot;
 g.attackTimer = 0;
 g.hasBubble = true;
-g.bubbleLines = [g.name, "Kırıp dökeceğim!"];
+g.bubbleLines = [g.name, L("Kırıp dökeceğim!", "I'll trash the place!")];
 play("alarm");
-const targetName = targetSlot.type === "Room" ? (targetSlot.roomNo + ". odaya") : "Genel WC'ye";
-log("⚠️ " + g.name + " öfkelendi! Zarar vermek için " + targetName + " gidiyor!");
+const targetName = targetSlot.type === "Room" ? L(targetSlot.roomNo + ". odaya", "Room " + targetSlot.roomNo) : L("Genel WC'ye", "the Public WC");
+log(L("⚠️ " + g.name + " öfkelendi! Zarar vermek için " + targetName + " gidiyor!", "⚠️ " + g.name + " is furious and heading to " + targetName + " to cause damage!"));
 p.wander = false;
 p.speed = WalkSpeed * 1.2;
 p.path = [];
@@ -12896,8 +12907,8 @@ play("alarm");
 play("build");
 const dmg = (targetSlot.type === "Room" && targetSlot.items[IKamera]) ? 25 : 55;
 targetSlot.maintenance = Math.max(0, targetSlot.maintenance - dmg);
-floatText(targetSlot.X0 + SlotW * 0.5, targetSlot.floor.BaseY + FloorH * 0.65, "💥 ZARAR VERDİ! (-%" + dmg + ")", "#cc1a1a");
-log("💥 " + g.name + " " + targetName + " zarar verdi ve otelden çıkıyor!");
+floatText(targetSlot.X0 + SlotW * 0.5, targetSlot.floor.BaseY + FloorH * 0.65, L("💥 ZARAR VERDİ! (-%", "💥 VANDALIZED! (-") + dmg + (isEn() ? "%)" : ")"), "#cc1a1a");
+log(L("💥 " + g.name + " " + targetName + " zarar verdi ve otelden çıkıyor!", "💥 " + g.name + " vandalized " + targetName + " and is leaving!"));
 refresh();
 saveGame();
 };
@@ -12917,9 +12928,9 @@ if ((s.items[IKamera] && !sabotaged) || securityLevel >= 2) {
 play("police");
 money += 100;
 reputation += 15;
-const byWho = securityLevel >= 2 ? "Güvenlik Görevlisine (Sv." + securityLevel + ")" : "Güvenlik Kamerasına";
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, "🚓 Hırsız Yakalandı! +100 TL", "#1a8c26");
-log("🚓 " + s.roomNo + ". odadaki " + g.name + " hırsızlık yaparken " + byWho + " yakalandı! (+100 TL, +15 İtibar)");
+const byWho = securityLevel >= 2 ? L("Güvenlik Görevlisine (Sv." + securityLevel + ")", "Security (Lv." + securityLevel + ")") : L("Güvenlik Kamerasına", "the Security Cam");
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, L("🚓 Hırsız Yakalandı! +100 TL", "🚓 Thief Caught! +100 TL"), "#1a8c26");
+log(L("🚓 " + s.roomNo + ". odadaki " + g.name + " hırsızlık yaparken " + byWho + " yakalandı! (+100 TL, +15 İtibar)", "🚓 Thief " + g.name + " in Room " + s.roomNo + " was caught by " + byWho + "! (+100 TL, +15 Rep)"));
 s.guest = null; g.room = null;
 startLeaving(g);
 } else {
@@ -12927,11 +12938,11 @@ play("alarm");
 const stolen = Math.min(money, rndInt(80, 160));
 money = Math.max(0, money - stolen);
 let itemMsg = "";
-if (s.items[ITv]) { s.items[ITv] = false; itemMsg = " ve TV'yi"; }
-else if (s.items[IBuz]) { s.items[IBuz] = false; itemMsg = " ve Buzdolabını"; }
-const sabMsg = sabotaged ? "odadaki Kamerayı sabote edip bozdu, ardından " : "gece ";
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, (sabotaged ? "🔧 Kamera Bozuldu! " : "🕵️ HIRSIZ! ") + "-" + stolen + " TL", "#cc1a1a");
-log("🕵️ HIRSIZ SABOTAJI! " + g.name + " " + sabMsg + stolen + " TL" + itemMsg + " çalıp kaçtı!");
+if (s.items[ITv]) { s.items[ITv] = false; itemMsg = L(" ve TV'yi", " and the TV"); }
+else if (s.items[IBuz]) { s.items[IBuz] = false; itemMsg = L(" ve Buzdolabını", " and the Fridge"); }
+const sabMsg = sabotaged ? L("odadaki Kamerayı sabote edip bozdu, ardından ", "sabotaged the room Camera, then ") : L("gece ", "overnight ");
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, (sabotaged ? L("🔧 Kamera Bozuldu! ", "🔧 Camera Sabotaged! ") : L("🕵️ HIRSIZ! ", "🕵️ THIEF! ")) + "-" + stolen + " TL", "#cc1a1a");
+log(L("🕵️ HIRSIZ SABOTAJI! " + g.name + " " + sabMsg + stolen + " TL" + itemMsg + " çalıp kaçtı!", "🕵️ THIEF SABOTAGE! " + g.name + " " + sabMsg + "stole " + stolen + " TL" + itemMsg + " and fled!"));
 s.guest = null; g.room = null;
 g.pawn.speed = WalkSpeed * 1.45;
 startLeaving(g);
@@ -13046,8 +13057,8 @@ killersCaught++;
 reputation += 25;
 money += 200;
 play("police");
-floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, "🕶️ KORUMA SERİ KATİLİ YAKALADI! +200 TL", "#1a8c26");
-log("🕶️ KAHRAMAN KORUMA! " + victim.name + " odasına sızan Seri Katil " + g.name + " yatağın başında suçüstü yakalandı! (+200 TL ödül, +25 İtibar)");
+floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, L("🕶️ KORUMA SERİ KATİLİ YAKALADI! +200 TL", "🕶️ BODYGUARD CAUGHT THE KILLER! +200 TL"), "#1a8c26");
+log(L("🕶️ KAHRAMAN KORUMA! " + victim.name + " odasına sızan Seri Katil " + g.name + " yatağın başında suçüstü yakalandı! (+200 TL ödül, +25 İtibar)", "🕶️ HEROIC BODYGUARD! Serial Killer " + g.name + " was caught red-handed breaking into " + victim.name + "'s room! (+200 TL reward, +25 Rep)"));
 if (typeof checkAchievements === "function") checkAchievements();
 if (g.room) g.room.guest = null;
 g.room = null;
@@ -13065,8 +13076,8 @@ vSlot.corpseName = victim.name;
 vSlot.corpseSkin = victim.pawn ? victim.pawn.skin : "#fcd9b8";
 vSlot.corpseHair = victim.pawn ? victim.pawn.hair : "#1a1412";
 vSlot.corpseShirt = victim.pawn ? victim.pawn.shirt : "#d94d4d";
-floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, "🔪 CİNAYET! " + victim.name + " Yatağında Öldürüldü!", "#cc1a1a");
-log("🔪 KORKUNÇ CİNAYET! Seri Katil " + g.name + ", koridordan " + vSlot.roomNo + ". odaya sızıp " + victim.name + " adlı konuğu yatağının başında öldürdü! Katil hâlâ otelde (Gazetedeki '" + killerLetter + "' harfine dikkat et)!");
+floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, L("🔪 CİNAYET! " + victim.name + " Yatağında Öldürüldü!", "🔪 MURDER! " + victim.name + " Killed in Bed!"), "#cc1a1a");
+log(L("🔪 KORKUNÇ CİNAYET! Seri Katil " + g.name + ", koridordan " + vSlot.roomNo + ". odaya sızıp " + victim.name + " adlı konuğu yatağının başında öldürdü! Katil hâlâ otelde (Gazetedeki '" + killerLetter + "' harfine dikkat et)!", "🔪 HORRIFIC MURDER! Serial Killer " + g.name + " slipped into Room " + vSlot.roomNo + " and murdered " + victim.name + "! The killer is still in the hotel (watch for initial '" + killerLetter + "' from the newspaper)!"));
 if (typeof freeTennisSlot === "function") freeTennisSlot(victim);
 destroyPawn(victim.pawn);
 for (const kp of victim.kidPawns) destroyPawn(kp);
@@ -13087,11 +13098,11 @@ if (!p.isoPath || p.isoPath.length === 0) executeKillAtBedside();
 function cleanCorpse(s) {
 if (!s || !s.hasCorpse) return;
 s.hasCorpse = false;
-const cname = s.corpseName || "Kurban";
+const cname = s.corpseName || L("Kurban", "Victim");
 s.corpseName = "";
 play("clean");
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, "🚓 Olay Yeri Temizlendi", "#2666cc");
-log("🚓 Polis ve ekipler " + s.roomNo + ". odadaki cenazeyi (" + cname + ") kaldırdı. Oda tekrar kullanıma açıldı.");
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, L("🚓 Olay Yeri Temizlendi", "🚓 Crime Scene Cleared"), "#2666cc");
+log(L("🚓 Polis ve ekipler " + s.roomNo + ". odadaki cenazeyi (" + cname + ") kaldırdı. Oda tekrar kullanıma açıldı.", "🚓 Police removed the body (" + cname + ") from Room " + s.roomNo + ". Room is usable again."));
 refresh();
 saveGame();
 }
@@ -13114,7 +13125,7 @@ p.iso = p.iso || getRoomBedIso(s);
 p.path = [];
 addPath(p, floorOf(p.pos.y), vSlot.floor.idx, vSlot.X0 + SlotW * 0.5);
 p.isoPath = buildIsoPathBetweenRooms(s, vSlot, true);
-log("🌙 Gece koridorda gizemli ayak sesleri yankılanıyor... Vampir avına doğru ilerliyor!");
+log(L("🌙 Gece koridorda gizemli ayak sesleri yankılanıyor... Vampir avına doğru ilerliyor!", "🌙 Eerie footsteps echo down the night corridor... The Vampire stalks its prey!"));
 const executeVampireAttack = () => {
 if (g.state !== "VampireHunt" || !g.room) return;
 const victim = vSlot.guest;
@@ -13126,11 +13137,11 @@ if ((vSlot.items[IKamera] && vSlot.items[IAmpul]) || securityLevel >= 3) {
 play("police");
 const bonusRep = securityLevel >= 3 ? 20 : 15;
 reputation += bonusRep;
-floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, "🧛 Vampir Kaçtı! +" + bonusRep + " İtibar", "#1a8c26");
+floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, L("🧛 Vampir Kaçtı! +", "🧛 Vampire Fled! +") + bonusRep + L(" İtibar", " Rep"), "#1a8c26");
 if (securityLevel >= 3) {
-log("🛡️ Sv.3 Güvenlik Görevlisi, Vampir " + g.name + " " + vSlot.roomNo + ". odada yatağın başında saldırırken müdahale edip otelden kovdu! (+20 İtibar)");
+log(L("🛡️ Sv.3 Güvenlik Görevlisi, Vampir " + g.name + " " + vSlot.roomNo + ". odada yatağın başında saldırırken müdahale edip otelden kovdu! (+20 İtibar)", "🛡️ Lv.3 Security intercepted Vampire " + g.name + " attacking in Room " + vSlot.roomNo + " and drove them out! (+20 Rep)"));
 } else {
-log("🧛 Vampir " + g.name + ", " + vSlot.roomNo + ". odaya sızıp yatağın yanına kadar gitti ama Kamera ve Ampul ışığı sayesinde panikleyip kaçtı!");
+log(L("🧛 Vampir " + g.name + ", " + vSlot.roomNo + ". odaya sızıp yatağın yanına kadar gitti ama Kamera ve Ampul ışığı sayesinde panikleyip kaçtı!", "🧛 Vampire " + g.name + " snuck into Room " + vSlot.roomNo + " but panicked and fled under the Camera & Lamp light!"));
 }
 if (g.room) g.room.guest = null;
 g.room = null;
@@ -13139,8 +13150,8 @@ startLeaving(g);
 play("alarm");
 reputation = Math.max(0, reputation - 35);
 vSlot.maintenance = Math.max(0, vSlot.maintenance - 50);
-floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, "🧛 ÇIĞLIK! " + victim.name + " Isırıldı!", "#cc1a1a");
-log("😱 KORKUNÇ GECE! Vampir " + g.name + ", " + vSlot.roomNo + ". odaya gizlice girip " + victim.name + " adlı konuğu yatağının başında ısırarak öldürdü! (-35 İtibar)");
+floatText(vSlot.X0 + SlotW * 0.5, vSlot.floor.BaseY + FloorH * 0.65, L("🧛 ÇIĞLIK! " + victim.name + " Isırıldı!", "🧛 SCREAM! " + victim.name + " Bitten!"), "#cc1a1a");
+log(L("😱 KORKUNÇ GECE! Vampir " + g.name + ", " + vSlot.roomNo + ". odaya gizlice girip " + victim.name + " adlı konuğu yatağının başında ısırarak öldürdü! (-35 İtibar)", "😱 TERRIBLE NIGHT! Vampire " + g.name + " snuck into Room " + vSlot.roomNo + " and killed " + victim.name + "! (-35 Rep)"));
 if (typeof freeTennisSlot === "function") freeTennisSlot(victim);
 destroyPawn(victim.pawn);
 for (const kp of victim.kidPawns) destroyPawn(kp);
@@ -13165,8 +13176,8 @@ s.onFire = true;
 s.fireLeft = FireSec;
 play("alarm");
 if (typeof triggerWorldShake === "function") triggerWorldShake(4, 0.22);
-log(s.roomNo + ". odada YANGIN çıktı! Odayı seçip söndür.");
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, "YANGIN!", "#d91a1a");
+log(L(s.roomNo + ". odada YANGIN çıktı! Odayı seçip söndür.", "FIRE broke out in Room " + s.roomNo + "! Select the room to extinguish."));
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, L("YANGIN!", "FIRE!"), "#d91a1a");
 const g = s.guest;
 if (g && (g.state === "InRoom" || g.state === "ToRoom" || g.state === "Sleeping" || g.state === "ToBed" || g.state === "ToTennis" || g.state === "PlayingTennis" || g.state === "ToSpa" || g.state === "InSpa" || g.state === "ToCafe" || g.state === "InCafe" || g.state === "ToPool" || g.state === "InPool" || g.state === "ToTerrace" || g.state === "InTerrace" || g.state === "ToGym" || g.state === "Exercising" || g.state === "ToToilet" || g.state === "UsingToilet")) {
 if (typeof freeTennisSlot === "function") freeTennisSlot(g);
@@ -13205,8 +13216,8 @@ else if (!pay(FireCost)) return;
 s.onFire = false;
 firesExtinguished++;
 play("extinguish");
-log(s.roomNo + ". odadaki yangın söndürüldü.");
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, "Söndü!", "#1a80cc");
+log(L(s.roomNo + ". odadaki yangın söndürüldü.", "Fire in Room " + s.roomNo + " extinguished."));
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, L("Söndü!", "Extinguished!"), "#1a80cc");
 if (typeof checkAchievements === "function") checkAchievements();
 refresh();
 }
@@ -13223,12 +13234,12 @@ s.onFire = false;
 for (let k = 0; k < ItemCount; k++) s.items[k] = false;
 s.hasDoor = false;
 s.maintenance = 0;
-log(s.roomNo + ". oda yandı! Eşyalar ve kapı gitti.");
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, "Oda yandı!", "#d91a1a");
+log(L(s.roomNo + ". oda yandı! Eşyalar ve kapı gitti.", "Room " + s.roomNo + " burned down! Items and door lost."));
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, L("Oda yandı!", "Room burned!"), "#d91a1a");
 const g = s.guest;
 if (g) {
 applyRating(1);
-log(g.name + " odası yandığı için çok kızgın (1/5).");
+log(g.name + L(" odası yandığı için çok kızgın (1/5).", " is furious their room burned down (1/5)."));
 s.guest = null;
 g.room = null;
 startLeaving(g);
@@ -13240,10 +13251,10 @@ gasOn = !gasOn;
 if (!gasOn && gasLeak) {
 gasLeak = false;
 gasLeaksFixed++;
-log("Vana kapatıldı, gaz kaçağı durdu.");
+log(L("Vana kapatıldı, gaz kaçağı durdu.", "Valve closed — gas leak stopped."));
 if (typeof checkAchievements === "function") checkAchievements();
 } else {
-log(gasOn ? "Doğalgaz vanası açıldı." : "Doğalgaz vanası kapatıldı.");
+log(gasOn ? L("Doğalgaz vanası açıldı.", "Gas valve opened.") : L("Doğalgaz vanası kapatıldı.", "Gas valve closed."));
 }
 }
 function startLeak() {
@@ -13252,8 +13263,8 @@ if (!gs || gasLeak) return;
 gasLeak = true;
 gasLeakLeft = GasLeakSec;
 play("alarm");
-log("GAZ KAÇAĞI! Doğalgaz odasına gidip vanayı kapat!");
-floatText(gs.X0 + SlotW * 0.5, gs.floor.BaseY + FloorH * 0.6, "Gaz kaçağı!", "#d9660d");
+log(L("GAZ KAÇAĞI! Doğalgaz odasına gidip vanayı kapat!", "GAS LEAK! Go to the Heating Plant and shut the valve!"));
+floatText(gs.X0 + SlotW * 0.5, gs.floor.BaseY + FloorH * 0.6, L("Gaz kaçağı!", "Gas leak!"), "#d9660d");
 refresh();
 }
 function gasExplode() {
@@ -13264,7 +13275,7 @@ play("alarm");
 if (typeof triggerWorldShake === "function") triggerWorldShake(8, 0.34);
 if (gs) {
 gs.maintenance = 0;
-floatText(gs.X0 + SlotW * 0.5, gs.floor.BaseY + FloorH * 0.6, "PATLAMA!", "#d91a1a");
+floatText(gs.X0 + SlotW * 0.5, gs.floor.BaseY + FloorH * 0.6, L("PATLAMA!", "EXPLOSION!"), "#d91a1a");
 }
 const cand = allSlots.filter(s => s.type === "Room" && !isSlotBuilding(s) && s.floor.state === "Built" && !s.onFire);
 for (let n = 0; n < 2 && cand.length > 0; n++) {
@@ -13272,7 +13283,7 @@ const idx = rndInt(0, cand.length);
 startFire(cand[idx]);
 cand.splice(idx, 1);
 }
-log("Gaz patladı! Odalarda yangın çıktı, vana kapandı.");
+log(L("Gaz patladı! Odalarda yangın çıktı, vana kapandı.", "Gas exploded! Rooms caught fire and the valve shut."));
 refresh();
 }
 function isTennisEventEligible() {
@@ -13310,14 +13321,14 @@ awarded.push(second);
 if (awarded.length > 0) {
 const fx = (g.pawn && g.pawn.pos) ? g.pawn.pos.x : ((typeof ElevX !== "undefined") ? ElevX + 260 : 500);
 const fy = (g.pawn && g.pawn.pos) ? (g.pawn.pos.y + 205) : ((floors[0] && floors[0].WalkY ? floors[0].WalkY : 0) + 180);
-const parts = awarded.map(k => "+1 " + TennisKitEmojis[k] + " " + TennisKitShortLabels[k]);
+const parts = awarded.map(k => "+1 " + TennisKitEmojis[k] + " " + (typeof getTennisKitShortLabel === "function" ? getTennisKitShortLabel(k) : TennisKitShortLabels[k]));
 floatText(fx, fy, parts.join(" "), "#16a34a");
-const logLabels = awarded.map(k => TennisKitEmojis[k] + " " + TennisKitLabels[k] + " (" + tennisKit[k] + "/" + TennisKitNeeds[k] + ")");
-log("🎾 Tenisçi konuk memnun ayrıldı ve malzeme bıraktı: " + logLabels.join(", ") + " [Toplam: " + tennisMaterialsCount() + "/" + TennisKitTotal + "]");
+const logLabels = awarded.map(k => TennisKitEmojis[k] + " " + (typeof getTennisKitLabel === "function" ? getTennisKitLabel(k) : TennisKitLabels[k]) + " (" + tennisKit[k] + "/" + TennisKitNeeds[k] + ")");
+log(L("🎾 Tenisçi konuk memnun ayrıldı ve malzeme bıraktı: " + logLabels.join(", ") + " [Toplam: " + tennisMaterialsCount() + "/" + TennisKitTotal + "]", "🎾 Tennis guest left happy and dropped gear: " + logLabels.join(", ") + " [Total: " + tennisMaterialsCount() + "/" + TennisKitTotal + "]"));
 if (tennisMaterialsComplete() && !tennisKitAnnounced) {
 tennisKitAnnounced = true;
-floatText(fx, fy + 40, "🎾 Tenis Malzemeleri Tamam (8/8)!", "#d97706");
-log("🏆 Tüm tenis kulübü malzemeleri toplandı (8/8)! Yıkık Tenis Kulübü'nün onarımı yakında yapılabilecek.");
+floatText(fx, fy + 40, L("🎾 Tenis Malzemeleri Tamam (8/8)!", "🎾 Tennis Gear Complete (8/8)!"), "#d97706");
+log(L("🏆 Tüm tenis kulübü malzemeleri toplandı (8/8)! Yıkık Tenis Kulübü'nün onarımı yakında yapılabilecek.", "🏆 All Tennis Club materials collected (8/8)! You can repair the ruined Tennis Club."));
 }
 }
 return awarded;
@@ -13326,17 +13337,18 @@ function scheduleNextEventIfEligible() {
 if (stars() >= 1 && !activeEvent && nextEventDay <= 0) {
 nextEventDay = day + rndInt(8, 11);
 nextEventType = pickEventType();
-log("⭐ Otelin 1 Yıldız oldu! Artık 8–10 günde bir özel etkinlikler başlayacak. (İlk etkinlik: Gün " + nextEventDay + " - " + EventTitles[nextEventType] + ")");
+const evLbl = (typeof getEventTitle === "function") ? getEventTitle(nextEventType) : (EventTitles[nextEventType] || nextEventType);
+log(L("⭐ Otelin 1 Yıldız oldu! Artık 8–10 günde bir özel etkinlikler başlayacak. (İlk etkinlik: Gün " + nextEventDay + " - " + evLbl + ")", "⭐ Your hotel reached 1 Star! Special city events will now run every 8–10 days. (First event: Day " + nextEventDay + " - " + evLbl + ")"));
 }
 }
 function spawnBodyguardInRoom(vipGuest, bgRoom) {
 if (!vipGuest || !bgRoom || !bgRoom.Ready || bgRoom.guest || bgRoom.onFire) return false;
 const shortVip = vipGuest.name.replace("🌟 Ünlü: ", "");
 const bg = {
-type: "Normal", role: "Bodyguard", hint: "Ünlü konuk " + shortVip + " için koruma görevindeyim.",
+type: "Normal", role: "Bodyguard", hint: L("Ünlü konuk " + shortVip + " için koruma görevindeyim.", "On bodyguard duty for VIP guest " + shortVip + "."),
 isVip: false, vipRule: "", bodyguardBooked: false, eventTag: "VIP",
 chinese: false, wantsToilet: false, wantsBalcony: false, expired: false, kids: 0, overstay: 0,
-name: "🕶️ Koruma (" + shortVip + ")",
+name: L("🕶️ Koruma (" + shortVip + ")", "🕶️ Bodyguard (" + shortVip + ")"),
 budget: BodyguardDailyPrice, offer: BodyguardDailyPrice,
 days: vipGuest.daysLeft || vipGuest.days || 1,
 daysLeft: vipGuest.daysLeft || vipGuest.days || 1,
@@ -13362,8 +13374,8 @@ guests.push(bg);
 addPath(bg.pawn, floorOf(bg.pawn.pos.y), bgRoom.floor.idx, bgRoom.X0 + SlotW * 0.5);
 bg.pawn.onArrive = () => onGuestInRoom(bg);
 vipGuest.bodyguardBooked = true;
-floatText(bgRoom.X0 + SlotW * 0.5, bgRoom.floor.BaseY + FloorH * 0.65, "🕶️ Koruma Yerleşti! (+" + BodyguardDailyPrice + " TL/gün)", "#1a5ccc");
-log("🕶️ " + vipGuest.name + " yan odaya (" + bgRoom.roomNo + ". oda) Korumasını da yerleştirdi! (+" + BodyguardDailyPrice + " TL/gün ek gelir)");
+floatText(bgRoom.X0 + SlotW * 0.5, bgRoom.floor.BaseY + FloorH * 0.65, L("🕶️ Koruma Yerleşti! (+" + BodyguardDailyPrice + " TL/gün)", "🕶️ Bodyguard Assigned! (+" + BodyguardDailyPrice + " TL/day)"), "#1a5ccc");
+log(L("🕶️ " + vipGuest.name + " yan odaya (" + bgRoom.roomNo + ". oda) Korumasını da yerleştirdi! (+" + BodyguardDailyPrice + " TL/gün ek gelir)", "🕶️ " + vipGuest.name + " also booked their Bodyguard into Room " + bgRoom.roomNo + "! (+" + BodyguardDailyPrice + " TL/day bonus)"));
 return true;
 }
 function tryPlacePendingBodyguards() {
@@ -13375,31 +13387,32 @@ if (adjFree) spawnBodyguardInRoom(g, adjFree);
 }
 }
 function installItem(s, k) {
-if (!s || isSlotBuilding(s)) { play("reject"); log("🔨 İnşaat sürüyor."); return false; }
+if (!s || isSlotBuilding(s)) { play("reject"); log(L("🔨 İnşaat sürüyor.", "🔨 Construction in progress.")); return false; }
 if (s.items[k]) return false;
 let spot = null;
 if (typeof findFirstFreeFurnSpot === "function") {
 spot = findFirstFreeFurnSpot(s, k, typeof furnRot === "number" ? furnRot : 0);
 if (!spot) {
 play("reject");
-log("⚠️ Odada yer yok! Önce bir eşyayı çıkar veya yerini değiştir.");
+log(L("⚠️ Odada yer yok! Önce bir eşyayı çıkar veya yerini değiştir.", "⚠️ No space in the room! Remove or move an item first."));
 return false;
 }
 }
 const cost = (typeof getItemCost === "function") ? getItemCost(k) : ItemCosts[k];
+const iNm = (typeof getItemName === "function") ? getItemName(k) : ItemNames[k];
 if (stock[k] > 0) {
 stock[k]--; s.items[k] = true;
 if (spot && s.furnLayout) s.furnLayout[k] = spot;
 play("build");
-log(s.roomNo + ". oda: " + ItemNames[k] + " depodan takıldı.");
+log(L(s.roomNo + ". oda: " + iNm + " depodan takıldı.", "Room " + s.roomNo + ": " + iNm + " installed from stock."));
 saveGame();
 return true;
 } else if (pay(cost)) {
 s.items[k] = true;
 if (spot && s.furnLayout) s.furnLayout[k] = spot;
 play("build");
-const hikeTag = (marketEvent && marketEvent.active && marketEvent.itemKey === k && marketEvent.daysLeft > 0) ? (marketEvent.isHike ? " (Zamlı)" : " (İndirimli)") : "";
-log(s.roomNo + ". oda: " + ItemNames[k] + " eklendi (" + cost + " TL" + hikeTag + ").");
+const hikeTag = (marketEvent && marketEvent.active && marketEvent.itemKey === k && marketEvent.daysLeft > 0) ? (marketEvent.isHike ? L(" (Zamlı)", " (Hike)") : L(" (İndirimli)", " (Sale)")) : "";
+log(L(s.roomNo + ". oda: " + iNm + " eklendi (" + cost + " TL" + hikeTag + ").", "Room " + s.roomNo + ": " + iNm + " added (" + cost + " TL" + hikeTag + ")."));
 saveGame();
 return true;
 }
@@ -13417,10 +13430,10 @@ dirts.splice(idx, 1);
 cleanCount++;
 if (cleanCount % 2 === 0) {
 tools++;
-floatText(d.x + 25, d.y + 40, "+1 alet", "#2666cc");
+floatText(d.x + 25, d.y + 40, L("+1 alet", "+1 tool"), "#2666cc");
 play("coin");
 } else {
-floatText(d.x + 25, d.y + 40, "temizlendi", "#4d734d");
+floatText(d.x + 25, d.y + 40, L("temizlendi", "cleaned"), "#4d734d");
 play("clean");
 }
 refreshHud();
@@ -13456,9 +13469,9 @@ c.idleTimer = 3.5;
 const nowSec = (typeof timeNow === "number" ? timeNow : Date.now() / 1000);
 if (nowSec - lastCleanerNoToolLog >= 30) {
 lastCleanerNoToolLog = nowSec;
-log("Temizlikçi alet bekliyor; üst bardaki + Alet butonundan veya Personel menüsünden alet al.");
+log(L("Temizlikçi alet bekliyor; üst bardaki + Alet butonundan veya Personel menüsünden alet al.", "Cleaner is waiting for tools; buy Tools from the top bar or Staff menu."));
 }
-floatText(p.pos.x, p.pos.y + 125, "Alet yok!", "#cc2929");
+floatText(p.pos.x, p.pos.y + 125, L("Alet yok!", "No tools!"), "#cc2929");
 continue;
 }
 const route = buildIsoRouteToRoom(p.iso, t);
@@ -13467,7 +13480,7 @@ c.idleTimer = 2;
 continue;
 }
 tools--;
-floatText(p.pos.x, p.pos.y + 125, "-1 Alet (Temizlik)", "#2666cc");
+floatText(p.pos.x, p.pos.y + 125, L("-1 Alet (Temizlik)", "-1 Tool (Cleaning)"), "#2666cc");
 refreshHud();
 c.target = t;
 c.state = 1;
@@ -13534,26 +13547,26 @@ c.idleTimer = 1.5;
 }
 }
 function buyTool() {
-if (!hasReadyRoom()) { play("reject"); log("Önce ilk odanı ve kapısını kur!"); return; }
+if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı ve kapısını kur!", "Build your first room and door first!")); return; }
 if (!pay(25)) return;
 tools++;
 play("coin");
-log("+1 Alet satın alındı (25 TL).");
+log(L("+1 Alet satın alındı (25 TL).", "+1 Tool purchased (25 TL)."));
 refresh();
 saveGame();
 }
 function doMaint(s) {
-if (!s || isSlotBuilding(s)) { play("reject"); log("🔨 İnşaat sürüyor."); return false; }
+if (!s || isSlotBuilding(s)) { play("reject"); log(L("🔨 İnşaat sürüyor.", "🔨 Construction in progress.")); return false; }
 if (s.maintenance >= 99.5) return false;
 const cost = maintCost(s);
 if (tools < 1) {
 play("reject");
-log("Bakım için " + cost + " TL + 1 Alet gerekli! (Personel'den Alet al veya dış kirleri temizle)");
+log(L("Bakım için " + cost + " TL + 1 Alet gerekli! (Personel'den Alet al veya dış kirleri temizle)", "Maintenance requires " + cost + " TL + 1 Tool! (Buy Tools in Staff or clean outdoor litter)"));
 return false;
 }
 if (money < cost) {
 play("reject");
-log("Bakım için " + cost + " TL + 1 Alet gerekli! Para yetmiyor.");
+log(L("Bakım için " + cost + " TL + 1 Alet gerekli! Para yetmiyor.", "Maintenance requires " + cost + " TL + 1 Tool! Not enough money."));
 return false;
 }
 money -= cost;
@@ -13561,7 +13574,7 @@ tools--;
 s.maintenance = 100;
 cleanCount++;
 play("clean");
-log("Bakım yapıldı (-" + cost + " TL ve -1 Alet).");
+log(L("Bakım yapıldı (-" + cost + " TL ve -1 Alet).", "Maintenance done (-" + cost + " TL and -1 Tool)."));
 if (typeof checkAchievements === "function") checkAchievements();
 saveGame();
 return true;
@@ -13575,18 +13588,18 @@ return Math.round(raw * staffWageMult());
 }
 function canTranslate() { return receptionistLevel >= 1; }
 function hireOrUpgradeCook() {
-if (!hasKitchen()) { play("reject"); log("Aşçı işe almak için önce Mutfak katını kurmalısın!"); return; }
+if (!hasKitchen()) { play("reject"); log(L("Aşçı işe almak için önce Mutfak katını kurmalısın!", "Build the Kitchen floor first before hiring a Chef!")); return; }
 if (cookLevel >= 3) return;
 if (cookLevel === 0 && totalStaffCount() >= staffCap()) {
 play("reject");
-log("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! Lojmanı yükselt.");
+log(L("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! Lojmanı yükselt.", "Staff capacity full (" + totalStaffCount() + "/" + staffCap() + ")! Upgrade the Staff Dorm."));
 return;
 }
 if (!pay(CookHireCost[cookLevel + 1])) return;
 cookLevel++;
 syncStaffPawns();
 play("done");
-log("🍳 Aşçı " + (cookLevel === 1 ? "işe alındı" : "Seviye " + cookLevel + " oldu") + "! Günde " + CookMeals[cookLevel] + " müşteriye yemek servis edebilir.");
+log(L("🍳 Aşçı " + (cookLevel === 1 ? "işe alındı" : "Seviye " + cookLevel + " oldu") + "! Günde " + CookMeals[cookLevel] + " müşteriye yemek servis edebilir.", "🍳 Chef " + (cookLevel === 1 ? "hired" : "upgraded to Level " + cookLevel) + "! Can serve " + CookMeals[cookLevel] + " meals per day."));
 refresh(); saveGame();
 }
 function fireCook() {
@@ -13594,7 +13607,7 @@ if (cookLevel === 0) return;
 cookLevel = 0;
 syncStaffPawns();
 play("tap");
-log("🍳 Aşçı işten çıkarıldı.");
+log(L("🍳 Aşçı işten çıkarıldı.", "🍳 Chef dismissed."));
 refresh(); saveGame();
 }
 function syncTowerPawns() {
@@ -13665,18 +13678,18 @@ barmenPawn = null;
 }
 }
 function hireBarmen() {
-if (!hasBuiltCafe()) { play("reject"); log("Önce Kafe & Bar kurmalısın!"); return false; }
+if (!hasBuiltCafe()) { play("reject"); log(L("Önce Kafe & Bar kurmalısın!", "Build a Cafe & Bar first!")); return false; }
 if (barmenHired) return false;
 if (totalStaffCount() >= staffCap()) {
 play("reject");
-log("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! Lojmanı yükselt.");
+log(L("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! Lojmanı yükselt.", "Staff capacity full (" + totalStaffCount() + "/" + staffCap() + ")! Upgrade the Staff Dorm."));
 return false;
 }
 if (!pay(BarmenHireCost)) return false;
 barmenHired = true;
 syncStaffPawns();
 play("done");
-log("☕ Barmen işe alındı! Kafe (06–18) ve Bar (18–24) hizmete açık.");
+log(L("☕ Barmen işe alındı! Kafe (06–18) ve Bar (18–24) hizmete açık.", "☕ Bartender hired! Cafe (06–18) and Bar (18–24) are now open."));
 refresh(); saveGame();
 return true;
 }
@@ -13690,7 +13703,7 @@ if (typeof rescueCafeGuest === "function") rescueCafeGuest(g);
 }
 syncStaffPawns();
 play("tap");
-log("☕ Barmen işten çıkarıldı. Kafe & Bar geçici olarak kapatıldı.");
+log(L("☕ Barmen işten çıkarıldı. Kafe & Bar geçici olarak kapatıldı.", "☕ Bartender dismissed. Cafe & Bar temporarily closed."));
 refresh(); saveGame();
 return true;
 }
@@ -13701,12 +13714,12 @@ syncStaffPawns();
 }
 }
 function hireOrUpgradeReceptionist() {
-if (!hasReadyRoom()) { play("reject"); log("Önce ilk odanı ve kapısını kur!"); return; }
-if (!hasReception()) { play("reject"); log("Resepsiyonist işe almak için önce zemin kata Resepsiyon kurmalısın!"); return; }
+if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı ve kapısını kur!", "Build your first room and door first!")); return; }
+if (!hasReception()) { play("reject"); log(L("Resepsiyonist işe almak için önce zemin kata Resepsiyon kurmalısın!", "Build a Reception desk on 1F before hiring a Receptionist!")); return; }
 if (receptionistLevel >= 3) return;
 if (receptionistLevel === 0 && totalStaffCount() >= staffCap()) {
 play("reject");
-log("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! İnşa menüsünden Personel Lojmanı kur veya yükselt.");
+log(L("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! İnşa menüsünden Personel Lojmanı kur veya yükselt.", "Staff capacity full (" + totalStaffCount() + "/" + staffCap() + ")! Build or upgrade the Staff Dorm in Build menu."));
 return;
 }
 const cost = RecHireCost[receptionistLevel + 1];
@@ -13714,9 +13727,9 @@ if (!pay(cost)) return;
 receptionistLevel++;
 syncStaffPawns();
 play("done");
-if (receptionistLevel === 1) log("🛎️ Resepsiyonist işe alındı (Sv.1)! Çince çeviri ve müşteri filtreleri (Çocuk/Alt Fiyat) açıldı.");
-else if (receptionistLevel === 2) log("🛎️ Resepsiyonist Seviye 2 oldu! Müşteri bütçe ve tekliflerine +%15 pazarlık bonusu eklendi.");
-else log("🛎️ Resepsiyonist Seviye 3 oldu! +%25 pazarlık bonusu ve Otomatik Kabul & Oda Yerleştirme açıldı! Gazetedeki katil harfiyle başlayan misafirleri otomatik yerleştirmez.");
+if (receptionistLevel === 1) log(L("🛎️ Resepsiyonist işe alındı (Sv.1)! Çince çeviri ve müşteri filtreleri (Çocuk/Alt Fiyat) açıldı.", "🛎️ Receptionist hired (Lv.1)! Chinese translation and guest filters (Kids/Min Price) unlocked."));
+else if (receptionistLevel === 2) log(L("🛎️ Resepsiyonist Seviye 2 oldu! Müşteri bütçe ve tekliflerine +%15 pazarlık bonusu eklendi.", "🛎️ Receptionist reached Level 2! +15% negotiation bonus added to guest budgets and offers."));
+else log(L("🛎️ Resepsiyonist Seviye 3 oldu! +%25 pazarlık bonusu ve Otomatik Kabul & Oda Yerleştirme açıldı! Gazetedeki katil harfiyle başlayan misafirleri otomatik yerleştirmez.", "🛎️ Receptionist reached Level 3! +25% bargaining bonus & Auto-Accept/Room Assign unlocked! Suspects matching the killer initial are held for you."));
 refresh(); saveGame();
 }
 function fireReceptionist() {
@@ -13724,15 +13737,15 @@ if (receptionistLevel === 0) return;
 receptionistLevel = 0;
 syncStaffPawns();
 play("tap");
-log("🛎️ Resepsiyonist işten çıkarıldı.");
+log(L("🛎️ Resepsiyonist işten çıkarıldı.", "🛎️ Receptionist dismissed."));
 refresh(); saveGame();
 }
 function hireOrUpgradeSecurity() {
-if (!hasReadyRoom()) { play("reject"); log("Önce ilk odanı ve kapısını kur!"); return; }
+if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı ve kapısını kur!", "Build your first room and door first!")); return; }
 if (securityLevel >= 3) return;
 if (securityLevel === 0 && totalStaffCount() >= staffCap()) {
 play("reject");
-log("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! İnşa menüsünden Personel Lojmanı kur veya yükselt.");
+log(L("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! İnşa menüsünden Personel Lojmanı kur veya yükselt.", "Staff capacity full (" + totalStaffCount() + "/" + staffCap() + ")! Build or upgrade the Staff Dorm in Build menu."));
 return;
 }
 const cost = SecHireCost[securityLevel + 1];
@@ -13740,9 +13753,9 @@ if (!pay(cost)) return;
 securityLevel++;
 syncStaffPawns();
 play("done");
-if (securityLevel === 1) log("🛡️ Güvenlik Görevlisi işe alındı (Sv.1)! Tehdit edenleri kapıda engeller ve kaçak kalanları yakalar. Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.");
-else if (securityLevel === 2) log("🛡️ Güvenlik Seviye 2 oldu! Gizli Hırsızları tespit eder ve gece kamerasız odalarda bile yakalar. Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.");
-else log("🛡️ Güvenlik Seviye 3 oldu! Gizli Vampirleri tespit eder ve gece saldırılarını engeller! Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.");
+if (securityLevel === 1) log(L("🛡️ Güvenlik Görevlisi işe alındı (Sv.1)! Tehdit edenleri kapıda engeller ve kaçak kalanları yakalar. Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.", "🛡️ Security Guard hired (Lv.1)! Stops threatening guests and overstayers. Ineffective vs. Serial Killer — check the newspaper initial and report to police."));
+else if (securityLevel === 2) log(L("🛡️ Güvenlik Seviye 2 oldu! Gizli Hırsızları tespit eder ve gece kamerasız odalarda bile yakalar. Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.", "🛡️ Security reached Level 2! Spots Thieves and catches them even without cameras. Ineffective vs. Serial Killer — report suspects via the newspaper initial."));
+else log(L("🛡️ Güvenlik Seviye 3 oldu! Gizli Vampirleri tespit eder ve gece saldırılarını engeller! Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.", "🛡️ Security reached Level 3! Spots Vampires and prevents night attacks! Still ineffective vs. Serial Killer — report suspects manually."));
 refresh(); saveGame();
 }
 function fireSecurity() {
@@ -13750,39 +13763,39 @@ if (securityLevel === 0) return;
 securityLevel = 0;
 syncStaffPawns();
 play("tap");
-log("🛡️ Güvenlik görevlisi işten çıkarıldı.");
+log(L("🛡️ Güvenlik görevlisi işten çıkarıldı.", "🛡️ Security Guard dismissed."));
 refresh(); saveGame();
 }
 function toggleRecNoKids() {
 if (receptionistLevel < 1) return;
 recNoKids = !recNoKids; play("tap");
-log("🛎️ Resepsiyonist Çocuklu Müşteri Filtresi: " + (recNoKids ? "REDDET (Çocuklu aileler alınmaz)" : "KABUL ET"));
+log(L("🛎️ Resepsiyonist Çocuklu Müşteri Filtresi: ", "🛎️ Receptionist Family Filter: ") + (recNoKids ? L("REDDET (Çocuklu aileler alınmaz)", "DECLINE (No families with kids)") : L("KABUL ET", "ACCEPT")));
 refresh(); saveGame();
 }
 function cycleRecMinPrice() {
 if (receptionistLevel < 1) return;
 const idx = (RecMinPriceOpts.indexOf(recMinPrice) + 1) % RecMinPriceOpts.length;
 recMinPrice = RecMinPriceOpts[idx]; play("tap");
-log("🛎️ Resepsiyonist Alt Fiyat Sınırı: " + (recMinPrice > 0 ? (recMinPrice + " TL altı reddedilir") : "YOK"));
+log(L("🛎️ Resepsiyonist Alt Fiyat Sınırı: ", "🛎️ Receptionist Min Price Limit: ") + (recMinPrice > 0 ? L(recMinPrice + " TL altı reddedilir", "Decline under " + recMinPrice + " TL") : L("YOK", "NONE")));
 refresh(); saveGame();
 }
 function toggleRecAllowFree() {
 if (receptionistLevel < 1) return;
 recAllowFree = !recAllowFree; play("tap");
-log("🛎️ Resepsiyonist Ücretsiz Misafir Filtresi: " + (recAllowFree ? "KABUL ET" : "REDDET"));
+log(L("🛎️ Resepsiyonist Ücretsiz Misafir Filtresi: ", "🛎️ Receptionist Free Stay Filter: ") + (recAllowFree ? L("KABUL ET", "ACCEPT") : L("REDDET", "DECLINE")));
 refresh(); saveGame();
 }
 function toggleRecAutoPlace() {
 if (receptionistLevel < 3) return;
 recAutoPlace = !recAutoPlace; play("tap");
-log("🛎️ Resepsiyonist Otomatik Yerleştirme: " + (recAutoPlace ? "AÇIK" : "KAPALI"));
+log(L("🛎️ Resepsiyonist Otomatik Yerleştirme: ", "🛎️ Receptionist Auto-Assign: ") + (recAutoPlace ? L("AÇIK", "ON") : L("KAPALI", "OFF")));
 refresh(); saveGame();
 }
 function hireCleaner() {
-if (!hasReadyRoom()) { play("reject"); log("Önce ilk odanı ve kapısını kur!"); return; }
+if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı ve kapısını kur!", "Build your first room and door first!")); return; }
 if (cleaners.length >= MaxCleaners || totalStaffCount() >= staffCap()) {
 play("reject");
-log("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + "). İnşa menüsünden Personel Lojmanı kur veya yükselt!");
+log(L("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + "). İnşa menüsünden Personel Lojmanı kur veya yükselt!", "Staff capacity full (" + totalStaffCount() + "/" + staffCap() + "). Build or upgrade the Staff Dorm in Build menu!"));
 return;
 }
 if (!pay(CleanerHire)) return;
@@ -13795,14 +13808,14 @@ p.isStaff = true;
 p.isCleaner = true;
 p.iso = { u: spawnPt.u + (cleaners.length % 3) * 15, v: spawnPt.v + Math.floor(cleaners.length / 3) * 10, z: spawnPt.z };
 cleaners.push({ pawn: p, target: null, state: 0, cleanLeft: 0, idleTimer: 1 });
-play("build"); log("Temizlikçi işe alındı (Bakım yaparken 1 Alet kullanır).");
+play("build"); log(L("Temizlikçi işe alındı (Bakım yaparken 1 Alet kullanır).", "Cleaner hired (uses 1 Tool per maintenance)."));
 saveGame();
 }
 function fireCleaner() {
 if (cleaners.length === 0) return;
 const c = cleaners.pop();
 destroyPawn(c.pawn);
-log("Temizlikçi işten çıkarıldı.");
+log(L("Temizlikçi işten çıkarıldı.", "Cleaner dismissed."));
 saveGame();
 }
 function hasDorm() { return dormState === "Built"; }
@@ -13831,22 +13844,23 @@ return null;
 }
 function startTower(type) { if (!towerOrder.includes(type)) towerOrder.push(type); }
 function getSlotBuildName(s) {
-if (!s) return "Yapı";
-if (s.type === "Room") return (s.roomNo || "?") + ". Oda";
+if (!s) return (typeof L === "function") ? L("Yapı", "Structure") : "Yapı";
+if (s.type === "Room") return (typeof L === "function") ? L((s.roomNo || "?") + ". Oda", "Room " + (s.roomNo || "?")) : ((s.roomNo || "?") + ". Oda");
+const en = (typeof isEn === "function") && isEn();
 const names = {
-Corridor: "Koridor & Hol",
-Elevator: "Asansör",
-Toilet: "Genel Tuvalet",
-Gym: "Spor Odası",
-Gas: "Doğalgaz Dairesi",
-Kitchen: "Restoran & Mutfak",
-Storage: "Depo Binası",
-Dorm: "Personel Lojmanı",
-Park: "Dinlenme Parkı",
-RoofTerrace: "Çatı Terası",
-Pool: "Açık Yüzme Havuzu",
-Spa: "Spa & Hamam",
-Cafe: "Kafe & Bar"
+Corridor: en ? "Corridor & Hall" : "Koridor & Hol",
+Elevator: en ? "Elevator" : "Asansör",
+Toilet: en ? "Public WC" : "Genel Tuvalet",
+Gym: en ? "Gym" : "Spor Odası",
+Gas: en ? "Heating Plant" : "Doğalgaz Dairesi",
+Kitchen: en ? "Restaurant & Kitchen" : "Restoran & Mutfak",
+Storage: en ? "Warehouse" : "Depo Binası",
+Dorm: en ? "Staff Dorm" : "Personel Lojmanı",
+Park: en ? "Lounge Park" : "Dinlenme Parkı",
+RoofTerrace: en ? "Roof Terrace" : "Çatı Terası",
+Pool: en ? "Outdoor Pool" : "Açık Yüzme Havuzu",
+Spa: en ? "Spa & Hammam" : "Spa & Hamam",
+Cafe: en ? "Cafe & Bar" : "Kafe & Bar"
 };
 return names[s.type] || s.type;
 }
@@ -13868,7 +13882,7 @@ return false;
 s.buildTotal = dur;
 s.buildLeft = dur;
 play("build");
-log("🔨 " + getSlotBuildName(s) + " inşaatı başladı (" + Math.round(dur) + " sn).");
+log(L("🔨 " + getSlotBuildName(s) + " inşaatı başladı (" + Math.round(dur) + " sn).", "🔨 " + getSlotBuildName(s) + " construction started (" + Math.round(dur) + "s)."));
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 if (typeof invalidateLayerCache === "function") invalidateLayerCache();
 refresh();
@@ -13892,9 +13906,9 @@ if (typeof syncStaffPawns === "function") syncStaffPawns();
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 if (typeof invalidateLayerCache === "function") invalidateLayerCache();
 play("done");
-log("🔨 " + name + " tamamlandı!");
+log(L("🔨 " + name + " tamamlandı!", "🔨 " + name + " completed!"));
 if (typeof floatText === "function" && s.floor) {
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, "🔨 " + name + " tamamlandı", "#10b981");
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, L("🔨 " + name + " tamamlandı", "🔨 " + name + " complete"), "#10b981");
 }
 if (typeof checkAchievements === "function") checkAchievements();
 refresh();
@@ -13902,7 +13916,7 @@ saveGame();
 return true;
 }
 function tryBuildStorage() {
-if (!hasReadyRoom()) { play("reject"); log("Önce ilk odanı ve kapısını kur!"); return; }
+if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı ve kapısını kur!", "Build your first room and door first!")); return; }
 if (storageState !== "Locked" || (typeof hasAnySlotOfType === "function" && hasAnySlotOfType("Storage")) || !pay(CostStorage)) return;
 storageState = "Building"; storageLeft = StorageSec;
 for (let i = 0; i < 2; i++) {
@@ -13911,7 +13925,7 @@ w.speed = 60; w.wander = true; w.wMinX = StorageX + 40; w.wMaxX = StorageX + Sto
 storageWorkers.push(w);
 }
 play("build");
-log("📦 Dış Depo binası inşaatı başladı (" + Math.round(StorageSec) + " sn).");
+log(L("📦 Dış Depo binası inşaatı başladı (" + Math.round(StorageSec) + " sn).", "📦 Warehouse construction started (" + Math.round(StorageSec) + "s)."));
 refresh(); saveGame();
 }
 function finishStorage() {
@@ -13926,11 +13940,11 @@ cand.parcelBuilt = true;
 }
 }
 play("done");
-log("📦 Depo binası tamamlandı (kapasite " + StorageCap[storageLevel] + ")! Artık indirimli eşya siparişi verebilirsin.");
+log(L("📦 Depo binası tamamlandı (kapasite " + StorageCap[storageLevel] + ")! Artık indirimli eşya siparişi verebilirsin.", "📦 Warehouse completed (capacity " + StorageCap[storageLevel] + ")! You can now order discounted items."));
 refresh(); saveGame();
 }
 function tryBuildDorm() {
-if (!hasReadyRoom()) { play("reject"); log("Önce ilk odanı ve kapısını kur!"); return; }
+if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı ve kapısını kur!", "Build your first room and door first!")); return; }
 if (dormState !== "Locked" || (typeof hasAnySlotOfType === "function" && hasAnySlotOfType("Dorm")) || !pay(CostDorm)) return;
 dormState = "Building"; dormLeft = DormSec; startTower("Dorm");
 for (let i = 0; i < 2; i++) {
@@ -13939,7 +13953,7 @@ w.speed = 60; w.wander = true; w.wMinX = DormX + 40; w.wMaxX = DormX + DormW - 4
 dormWorkers.push(w);
 }
 play("build");
-log("🏠 Personel Lojmanı binası inşaatı başladı (" + Math.round(DormSec) + " sn).");
+log(L("🏠 Personel Lojmanı binası inşaatı başladı (" + Math.round(DormSec) + " sn).", "🏠 Staff Dorm construction started (" + Math.round(DormSec) + "s)."));
 refresh(); saveGame();
 }
 function finishDorm() {
@@ -13954,16 +13968,16 @@ cand.parcelBuilt = true;
 }
 }
 play("done");
-log("🏠 Personel Lojmanı binası tamamlandı (personel kapasitesi " + staffCap() + " kişi)!");
+log(L("🏠 Personel Lojmanı binası tamamlandı (personel kapasitesi " + staffCap() + " kişi)!", "🏠 Staff Dorm completed (staff capacity: " + staffCap() + ")!"));
 refresh(); saveGame();
 }
 function upgradeDorm() {
 if (!hasDorm() || dormLevel >= 3) return;
 if (!pay(DormUpCost[dormLevel + 1])) return;
-dormLevel++; play("done"); log("🏠 Personel Lojmanı Seviye " + dormLevel + " oldu (personel kapasitesi " + staffCap() + " kişi, kat yüksekliği arttı)."); refresh(); saveGame();
+dormLevel++; play("done"); log(L("🏠 Personel Lojmanı Seviye " + dormLevel + " oldu (personel kapasitesi " + staffCap() + " kişi, kat yüksekliği arttı).", "🏠 Staff Dorm upgraded to Level " + dormLevel + " (staff cap: " + staffCap() + ").")); refresh(); saveGame();
 }
 function tryBuildKitchen() {
-if (!hasReadyRoom()) { play("reject"); log("Önce ilk odanı ve kapısını kur!"); return; }
+if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı ve kapısını kur!", "Build your first room and door first!")); return; }
 if (kitchenState !== "Locked" || (typeof hasAnySlotOfType === "function" && hasAnySlotOfType("Kitchen")) || !pay(CostKitchen)) return;
 kitchenState = "Building"; kitchenLeft = KitchenSec; startTower("Kitchen");
 for (let i = 0; i < 2; i++) {
@@ -13972,7 +13986,7 @@ w.speed = 60; w.wander = true; w.wMinX = DormX + 40; w.wMaxX = DormX + DormW - 4
 kitchenWorkers.push(w);
 }
 play("build");
-log("🍳 Mutfak katı inşaatı başladı (" + KitchenSec + " sn). Lojman kulesine eklenecek.");
+log(L("🍳 Mutfak katı inşaatı başladı (" + KitchenSec + " sn). Lojman kulesine eklenecek.", "🍳 Kitchen construction started (" + KitchenSec + "s). Adding to the Dorm wing."));
 refresh(); saveGame();
 }
 function finishKitchen() {
@@ -13980,7 +13994,7 @@ kitchenState = "Built";
 for (const w of kitchenWorkers) destroyPawn(w);
 kitchenWorkers.length = 0;
 play("done");
-log("🍳 Mutfak tamamlandı! Bir Aşçı işe alarak müşterilere yemek (+" + MealPrice + " TL/porsiyon) satabilirsin.");
+log(L("🍳 Mutfak tamamlandı! Bir Aşçı işe alarak müşterilere yemek (+" + MealPrice + " TL/porsiyon) satabilirsin.", "🍳 Kitchen completed! Hire a Chef to serve meals (+" + MealPrice + " TL/serving)."));
 refresh(); saveGame();
 }
 function focusBuilding(mode) {
@@ -13997,7 +14011,7 @@ w.speed = 60; w.wander = true; w.wMinX = ParkX + 40; w.wMaxX = ParkX + ParkW - 4
 parkWorkers.push(w);
 }
 play("build");
-log("Park alanı inşaatı başladı (" + Math.round(ParkSec) + " sn).");
+log(L("Park alanı inşaatı başladı (" + Math.round(ParkSec) + " sn).", "Park construction started (" + Math.round(ParkSec) + "s)."));
 refresh();
 }
 function finishPark() {
@@ -14005,7 +14019,7 @@ parkState = "Built";
 for (const w of parkWorkers) destroyPawn(w);
 parkWorkers.length = 0;
 play("done");
-log("Park alanı tamamlandı! Çocuklar burada oynayabilir.");
+log(L("Park alanı tamamlandı! Çocuklar burada oynayabilir.", "Park completed! Kids can play here."));
 refresh();
 }
 function tryBuildFloor(fl) {
@@ -14013,11 +14027,11 @@ const n = fl.idx;
 if (fl.state !== "Locked") return;
 if (n > 0 && !hasElevator()) {
 play("reject");
-log("⚠️ Üst katları (" + (n + 1) + ". Kat) açabilmek için önce oteline bir '🛗 Asansör' (150 TL) kurmalısın!");
+log(L("⚠️ Üst katları (" + (n + 1) + ". Kat) açabilmek için önce oteline bir '🛗 Asansör' (150 TL) kurmalısın!", "⚠️ To unlock upper floors (" + (n + 1) + "F), build an '🛗 Elevator' (150 TL) first!"));
 return;
 }
-if (stars() < n) { log((n + 1) + ". kat için " + n + " yıldız gerekli (itibar " + StarTargets[n - 1] + ")."); return; }
-if (floors[n - 1].state !== "Built") { log("Önce alttaki katı tamamla."); return; }
+if (stars() < n) { log(L((n + 1) + ". kat için " + n + " yıldız gerekli (itibar " + StarTargets[n - 1] + ").", "Floor " + (n + 1) + " requires " + n + " stars (" + StarTargets[n - 1] + " Rep).")); return; }
+if (floors[n - 1].state !== "Built") { log(L("Önce alttaki katı tamamla.", "Finish the floor below first.")); return; }
 if (!pay(FloorCost[n])) return;
 fl.state = "Building"; fl.buildTotal = FloorBuildSec[n]; fl.buildLeft = fl.buildTotal;
 for (let i = 0; i < 2; i++) {
@@ -14026,7 +14040,7 @@ w.speed = 60; w.wander = true; w.wMinX = ElevW + 60; w.wMaxX = TotalW - 60; w.wT
 fl.workers.push(w);
 }
 play("build");
-log((n + 1) + ". kat inşaatı başladı (" + Math.round(fl.buildTotal) + " sn).");
+log(L((n + 1) + ". kat inşaatı başladı (" + Math.round(fl.buildTotal) + " sn).", "Floor " + (n + 1) + " construction started (" + Math.round(fl.buildTotal) + "s)."));
 refresh();
 }
 function finishFloor(fl) {
@@ -14034,7 +14048,7 @@ fl.state = "Built";
 for (const w of fl.workers) destroyPawn(w);
 fl.workers.length = 0;
 play("done");
-log((fl.idx + 1) + ". kat tamamlandı! Artık oda kurabilirsin.");
+log(L((fl.idx + 1) + ". kat tamamlandı! Artık oda kurabilirsin.", "Floor " + (fl.idx + 1) + " completed! You can build rooms here now."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh();
 }
@@ -14045,7 +14059,7 @@ const st = tc.tennisState || "Ruin";
 if (st !== "Ruin") return false;
 if (typeof tennisMaterialsComplete === "function" && !tennisMaterialsComplete()) {
 play("reject");
-log("⚠️ Binayı onarmak için önce 8 tenis malzemesini tamamla!");
+log(L("⚠️ Binayı onarmak için önce 8 tenis malzemesini tamamla!", "⚠️ Collect all 8 tennis materials before repairing!"));
 return false;
 }
 if (!pay(TennisRepairCost)) return false;
@@ -14055,9 +14069,9 @@ const repairDur = TennisRepairDays * dayLen;
 tennisRepairLeft = repairDur;
 tennisRepairTickedDt = false;
 play("build");
-log("🔨 Tenis kulübü binası onarımı başladı (" + TennisRepairDays + " gün / " + Math.round(repairDur) + " sn).");
+log(L("🔨 Tenis kulübü binası onarımı başladı (" + TennisRepairDays + " gün / " + Math.round(repairDur) + " sn).", "🔨 Tennis Club repair started (" + TennisRepairDays + " days / " + Math.round(repairDur) + "s)."));
 if (typeof floatText === "function") {
-floatText(tc.X0 + SlotW * 0.5, tc.floor.WalkY, "🔨 Onarım Başladı", "#f59e0b");
+floatText(tc.X0 + SlotW * 0.5, tc.floor.WalkY, L("🔨 Onarım Başladı", "🔨 Repair Started"), "#f59e0b");
 }
 refresh();
 saveGame();
@@ -14070,9 +14084,9 @@ tc.tennisState = "Repaired";
 tennisRepairLeft = 0;
 tennisRepairTickedDt = false;
 play("done");
-log("🎾 Tenis kulübü binası onarıldı! Şimdi otel koridorunu kulübe bağla.");
+log(L("🎾 Tenis kulübü binası onarıldı! Şimdi otel koridorunu kulübe bağla.", "🎾 Tennis Club repaired! Connect a hotel corridor to open it."));
 if (typeof floatText === "function") {
-floatText(tc.X0 + SlotW * 0.5, tc.floor.WalkY, "🎾 Kulüp Onarıldı!", "#10b981");
+floatText(tc.X0 + SlotW * 0.5, tc.floor.WalkY, L("🎾 Kulüp Onarıldı!", "🎾 Club Repaired!"), "#10b981");
 }
 checkTennisClubAutoOpen(false);
 if (typeof checkAchievements === "function") checkAchievements();
@@ -14087,9 +14101,9 @@ if (typeof isTennisClubConnected === "function" && isTennisClubConnected()) {
 tc.tennisState = "Open";
 if (!silent) {
 play("open");
-log("🎾 Tenis kulübü açıldı!");
+log(L("🎾 Tenis kulübü açıldı!", "🎾 Tennis Club is now open!"));
 if (typeof floatText === "function") {
-floatText(tc.X0 + SlotW * 0.5, tc.floor.WalkY, "🎾 Tenis Kulübü Açıldı!", "#22c55e");
+floatText(tc.X0 + SlotW * 0.5, tc.floor.WalkY, L("🎾 Tenis Kulübü Açıldı!", "🎾 Tennis Club Open!"), "#22c55e");
 }
 if (typeof checkAchievements === "function") checkAchievements();
 refresh();
@@ -14112,7 +14126,7 @@ if (typeof window !== "undefined" && window.visitMode) return false;
 if (typeof gardenShed !== "object" || !gardenShed || gardenShed.state !== "Ruin") return false;
 if (money < GardenShedRepairCost) {
 play("reject");
-log("⚠️ Yetersiz para! Bahçe Kulübesi tamiri " + GardenShedRepairCost + " TL.");
+log(L("⚠️ Yetersiz para! Bahçe Kulübesi tamiri " + GardenShedRepairCost + " TL.", "⚠️ Not enough money! Repairing the Garden Shed costs " + GardenShedRepairCost + " TL."));
 return false;
 }
 if (!pay(GardenShedRepairCost)) return false;
@@ -14120,8 +14134,8 @@ gardenShed.state = "Repairing";
 gardenShed.level = 0;
 gardenShed.repairLeft = GardenShedRepairSec;
 play("build");
-log("🔨 Bahçe Kulübesi tamiri başladı! (" + GardenShedRepairSec + " sn)");
-spawnGardenShedFloat("🔨 Onarım Başladı", "#f59e0b");
+log(L("🔨 Bahçe Kulübesi tamiri başladı! (" + GardenShedRepairSec + " sn)", "🔨 Garden Shed repair started! (" + GardenShedRepairSec + "s)"));
+spawnGardenShedFloat(L("🔨 Onarım Başladı", "🔨 Repair Started"), "#f59e0b");
 refresh();
 saveGame();
 return true;
@@ -14133,8 +14147,8 @@ gardenShed.level = 1;
 gardenShed.repairLeft = 0;
 play("upgrade");
 if (typeof triggerWorldShake === "function") triggerWorldShake(2.2, 0.14);
-log("🏡 Bahçe Kulübesi tamir edildi! Alt menüde 🌳 Bahçe açıldı (Ön Bahçe: 10 küçük yuva hazır).");
-spawnGardenShedFloat("🏡 Bahçe Açıldı!", "#22c55e");
+log(L("🏡 Bahçe Kulübesi tamir edildi! Alt menüde 🌳 Bahçe açıldı (Ön Bahçe: 10 küçük yuva hazır).", "🏡 Garden Shed repaired! 🌳 Garden unlocked in bottom dock (Front Garden: 10 small slots ready)."));
+spawnGardenShedFloat(L("🏡 Bahçe Açıldı!", "🏡 Garden Unlocked!"), "#22c55e");
 refresh();
 saveGame();
 return true;
@@ -14148,7 +14162,8 @@ if (nextLv > 3) return false;
 const cost = GardenShedUpgradeCosts[nextLv] || 0;
 if (money < cost) {
 play("reject");
-log("⚠️ Yetersiz para! Sv." + nextLv + " " + GardenShedTierNames[nextLv] + " için " + cost + " TL gerekli.");
+const tierNm = (typeof getGardenShedTierName === "function") ? getGardenShedTierName(nextLv) : GardenShedTierNames[nextLv];
+log(L("⚠️ Yetersiz para! Sv." + nextLv + " " + tierNm + " için " + cost + " TL gerekli.", "⚠️ Not enough money! Lv." + nextLv + " " + tierNm + " costs " + cost + " TL."));
 return false;
 }
 if (!pay(cost)) return false;
@@ -14156,11 +14171,11 @@ gardenShed.level = nextLv;
 play("upgrade");
 if (typeof triggerWorldShake === "function") triggerWorldShake(2.2, 0.14);
 if (nextLv === 2) {
-log("🌿 Cam Sera (Sv.2) kuruldu! Sol & Sağ Bahçe + Orta (O) süsler açıldı (21/24 yuva).");
-spawnGardenShedFloat("🌿 Cam Sera (Sv.2)!", "#38bdf8");
+log(L("🌿 Cam Sera (Sv.2) kuruldu! Sol & Sağ Bahçe + Orta (O) süsler açıldı (21/24 yuva).", "🌿 Glass Conservatory (Lv.2) built! Left & Right Gardens + Medium (M) decor unlocked (21/24 slots)."));
+spawnGardenShedFloat(L("🌿 Cam Sera (Sv.2)!", "🌿 Conservatory (Lv.2)!"), "#38bdf8");
 } else {
-log("👑 Kraliyet Botanik Köşkü (Sv.3) kuruldu! Büyük (B) anıt yuvaları ve tüm süsler açıldı (24/24 yuva).");
-spawnGardenShedFloat("👑 Botanik Köşk (Sv.3)!", "#eab308");
+log(L("👑 Kraliyet Botanik Köşkü (Sv.3) kuruldu! Büyük (B) anıt yuvaları ve tüm süsler açıldı (24/24 yuva).", "👑 Royal Botanical Pavilion (Lv.3) built! Large (L) monument slots & all decor unlocked (24/24 slots)."));
+spawnGardenShedFloat(L("👑 Botanik Köşk (Sv.3)!", "👑 Botanical Pavilion (Lv.3)!"), "#eab308");
 }
 refresh();
 saveGame();
@@ -14183,12 +14198,12 @@ if (typeof window !== "undefined" && window.visitMode) return false;
 if (typeof parkingLot !== "object" || !parkingLot || parkingLot.state !== "Ruin") return false;
 if (typeof parkingMaterialsComplete !== "function" || !parkingMaterialsComplete()) {
 play("reject");
-log("⚠️ Otoparkı tamir etmek için önce haritadan 8 malzemeyi toplamalısın! (" + parkingMaterialsCount() + "/" + PARKING_KIT_TOTAL + ")");
+log(L("⚠️ Otoparkı tamir etmek için önce haritadan 8 malzemeyi toplamalısın! (" + parkingMaterialsCount() + "/" + PARKING_KIT_TOTAL + ")", "⚠️ Collect all 8 materials around the map before repairing Parking! (" + parkingMaterialsCount() + "/" + PARKING_KIT_TOTAL + ")"));
 return false;
 }
 if (money < PARKING_REPAIR_COST) {
 play("reject");
-log("⚠️ Yetersiz para! Otopark tamiri " + PARKING_REPAIR_COST + " TL.");
+log(L("⚠️ Yetersiz para! Otopark tamiri " + PARKING_REPAIR_COST + " TL.", "⚠️ Not enough money! Parking repair costs " + PARKING_REPAIR_COST + " TL."));
 return false;
 }
 if (!pay(PARKING_REPAIR_COST)) return false;
@@ -14198,8 +14213,8 @@ parkingLot.repairLeft = PARKING_REPAIR_SEC;
 parkingLot.pickups = [];
 if (typeof invalidateLayerCache === "function") invalidateLayerCache();
 play("build");
-log("🔨 Otopark onarımı başladı! (" + PARKING_REPAIR_SEC + " sn)");
-spawnParkingFloat("🔨 Onarım Başladı", "#f59e0b");
+log(L("🔨 Otopark onarımı başladı! (" + PARKING_REPAIR_SEC + " sn)", "🔨 Parking Lot repair started! (" + PARKING_REPAIR_SEC + "s)"));
+spawnParkingFloat(L("🔨 Onarım Başladı", "🔨 Repair Started"), "#f59e0b");
 refresh();
 saveGame();
 return true;
@@ -14267,8 +14282,8 @@ if (typeof invalidateLayerCache === "function") invalidateLayerCache();
 reconcileParkingCarsWithGuests();
 play("upgrade");
 if (typeof triggerWorldShake === "function") triggerWorldShake(2.2, 0.14);
-log("🅿️ Otopark onarıldı ve açıldı! (Sv.1 Standart Otopark • Kapasite: " + getParkingCapacity() + " araç • +" + getParkingFee() + " TL/araç)");
-spawnParkingFloat("🅿️ Otopark Açıldı!", "#22c55e");
+log(L("🅿️ Otopark onarıldı ve açıldı! (Sv.1 Standart Otopark • Kapasite: " + getParkingCapacity() + " araç • +" + getParkingFee() + " TL/araç)", "🅿️ Parking Lot repaired and opened! (Lv.1 Standard Parking • Capacity: " + getParkingCapacity() + " cars • +" + getParkingFee() + " TL/car)"));
+spawnParkingFloat(L("🅿️ Otopark Açıldı!", "🅿️ Parking Open!"), "#22c55e");
 refresh();
 saveGame();
 return true;
@@ -14282,7 +14297,8 @@ if (nextLv > 3) return false;
 const cost = PARKING_UPGRADE_COSTS[nextLv] || 0;
 if (money < cost) {
 play("reject");
-log("⚠️ Yetersiz para! Sv." + nextLv + " " + PARKING_TIER_NAMES[nextLv] + " için " + cost + " TL gerekli.");
+const pTier = (typeof getParkingTierName === "function") ? getParkingTierName(nextLv) : PARKING_TIER_NAMES[nextLv];
+log(L("⚠️ Yetersiz para! Sv." + nextLv + " " + pTier + " için " + cost + " TL gerekli.", "⚠️ Not enough money! Lv." + nextLv + " " + pTier + " requires " + cost + " TL."));
 return false;
 }
 if (!pay(cost)) return false;
@@ -14294,11 +14310,11 @@ if (typeof triggerWorldShake === "function") triggerWorldShake(2.2, 0.14);
 const cap = getParkingCapacity();
 const fee = getParkingFee();
 if (nextLv === 2) {
-log("⚡ Modern & EV Otopark (Sv.2) açıldı! Kapasite " + cap + " araca çıktı, EV şarj istasyonları eklendi (" + fee + " TL/araç).");
-spawnParkingFloat("⚡ Otopark Sv.2 (8 Yer)!", "#38bdf8");
+log(L("⚡ Modern & EV Otopark (Sv.2) açıldı! Kapasite " + cap + " araca çıktı, EV şarj istasyonları eklendi (" + fee + " TL/araç).", "⚡ Modern & EV Parking (Lv.2) unlocked! Capacity increased to " + cap + " cars with EV chargers (" + fee + " TL/car)."));
+spawnParkingFloat(L("⚡ Otopark Sv.2 (8 Yer)!", "⚡ Parking Lv.2 (8 Bays)!"), "#38bdf8");
 } else {
-log("👑 VIP & Vale Otoparkı (Sv.3) açıldı! Gölgelikli VIP alanlar ile kapasite " + cap + " araca çıktı (" + fee + " TL/araç).");
-spawnParkingFloat("👑 VIP Otopark Sv.3 (12 Yer)!", "#eab308");
+log(L("👑 VIP & Vale Otoparkı (Sv.3) açıldı! Gölgelikli VIP alanlar ile kapasite " + cap + " araca çıktı (" + fee + " TL/araç).", "👑 VIP & Valet Parking (Lv.3) unlocked! Shaded VIP bays expand capacity to " + cap + " cars (" + fee + " TL/car)."));
+spawnParkingFloat(L("👑 VIP Otopark Sv.3 (12 Yer)!", "👑 VIP Parking Lv.3 (12 Bays)!"), "#eab308");
 }
 refresh();
 saveGame();
@@ -14315,7 +14331,7 @@ const cap = getParkingCapacity();
 if (bayIdx < 0) {
 g.parkedBay = -1;
 g.parkingFullSeen = true;
-log("🅿️ Otopark dolu (" + cap + "/" + cap + ")! Giriş kulübesine tıklayarak kapasiteyi artırabilirsin.");
+log(L("🅿️ Otopark dolu (" + cap + "/" + cap + ")! Giriş kulübesine tıklayarak kapasiteyi artırabilirsin.", "🅿️ Parking Lot is full (" + cap + "/" + cap + ")! Tap the entry booth to upgrade capacity."));
 return false;
 }
 const seed = ((g.name && g.name.charCodeAt(0)) || 0) + bayIdx + (parkingLot.carsTotal || 0);
@@ -14504,15 +14520,17 @@ const cnt = parkingLot.kit[key];
 const need = PARKING_KIT_NEEDS[key];
 const tot = parkingMaterialsCount();
 if (typeof floatText === "function" && g.pawn && g.pawn.pos) {
-floatText(g.pawn.pos.x, g.pawn.pos.y + 195, "+1 " + PARKING_KIT_EMOJIS[key] + " " + PARKING_KIT_SHORT[key], "#0284c7");
+const pShort = (typeof getParkingKitShort === "function") ? getParkingKitShort(key) : PARKING_KIT_SHORT[key];
+floatText(g.pawn.pos.x, g.pawn.pos.y + 195, "+1 " + PARKING_KIT_EMOJIS[key] + " " + pShort, "#0284c7");
 }
-log("🅿️ " + g.name + " memnun ayrıldı ve otopark tamiri için " + PARKING_KIT_EMOJIS[key] + " " + PARKING_KIT_LABELS[key] + " bıraktı (" + cnt + "/" + need + ") [Toplam: " + tot + "/" + PARKING_KIT_TOTAL + "]");
+const pLbl = (typeof getParkingKitLabel === "function") ? getParkingKitLabel(key) : PARKING_KIT_LABELS[key];
+log(L("🅿️ " + g.name + " memnun ayrıldı ve otopark tamiri için " + PARKING_KIT_EMOJIS[key] + " " + pLbl + " bıraktı (" + cnt + "/" + need + ") [Toplam: " + tot + "/" + PARKING_KIT_TOTAL + "]", "🅿️ " + g.name + " left happy and dropped " + PARKING_KIT_EMOJIS[key] + " " + pLbl + " for Parking repair (" + cnt + "/" + need + ") [Total: " + tot + "/" + PARKING_KIT_TOTAL + "]"));
 if (parkingMaterialsComplete()) {
 parkingLot.pickups = [];
 if (!parkingLot.kitAnnounced) {
 parkingLot.kitAnnounced = true;
-spawnParkingFloat("🅿️ Malzemeler Tamam (8/8)!", "#d97706");
-log("🏆 Tüm otopark malzemeleri toplandı (8/8)! Giriş kulübesine tıklayıp " + PARKING_REPAIR_COST + " TL ile otoparkı açabilirsin.");
+spawnParkingFloat(L("🅿️ Malzemeler Tamam (8/8)!", "🅿️ Materials Complete (8/8)!"), "#d97706");
+log(L("🏆 Tüm otopark malzemeleri toplandı (8/8)! Giriş kulübesine tıklayıp " + PARKING_REPAIR_COST + " TL ile otoparkı açabilirsin.", "🏆 All Parking materials collected (8/8)! Tap the entry booth to unlock Parking for " + PARKING_REPAIR_COST + " TL."));
 }
 }
 return key;
@@ -14532,7 +14550,7 @@ return (typeof getItemName === "function") ? getItemName(k) : ItemNames[k];
 }
 function addToCart(k) {
 if (!hasStorage()) return;
-if (storageUsed() >= storageCap()) { play("reject"); log("Depo kapasitesi dolu! Depoyu yükselt veya stok kullan."); return; }
+if (storageUsed() >= storageCap()) { play("reject"); log(L("Depo kapasitesi dolu! Depoyu yükselt veya stok kullan.", "Warehouse is full! Upgrade Warehouse or use stock.")); return; }
 cart[k]++; play("tap"); refreshPanel();
 }
 function clearCart() { cart.fill(0); play("tap"); refresh(); }
@@ -14547,13 +14565,13 @@ const sec = DeliverySec[storageLevel];
 shipments.push({ items: cart.slice(), left: sec, total: sec });
 cart.fill(0);
 play("build");
-log("📦 Sipariş verildi (" + n + " eşya, " + cost + " TL). Kamyon " + sec + " sn içinde Depo önüne gelir.");
+log(L("📦 Sipariş verildi (" + n + " eşya, " + cost + " TL). Kamyon " + sec + " sn içinde Depo önüne gelir.", "📦 Order placed (" + n + " items, " + cost + " TL). Truck arrives in " + sec + "s."));
 refresh(); saveGame();
 }
 function upgradeStorage() {
 if (!hasStorage() || storageLevel >= 3) return;
 if (!pay(StorageUpCost[storageLevel + 1])) return;
-storageLevel++; play("upgrade"); log("📦 Depo binası Seviye " + storageLevel + " oldu (kapasite " + StorageCap[storageLevel] + ")."); refresh(); saveGame();
+storageLevel++; play("upgrade"); log(L("📦 Depo binası Seviye " + storageLevel + " oldu (kapasite " + StorageCap[storageLevel] + ").", "📦 Warehouse upgraded to Level " + storageLevel + " (capacity " + StorageCap[storageLevel] + ").")); refresh(); saveGame();
 }
 function getStorageDeliveryPos() {
 const dep = allSlots.find(s => s.type === "Storage" && s.floor && s.floor.idx === 0);
@@ -14576,7 +14594,7 @@ return { stopX: TruckStopX, centerV: 350, crateU: 1280, crateV: 350 };
 function spawnTruck(sh) {
 trucks.push({ x: -2100, y: -102, dir: 1, state: "driving", timer: 0, wheelRot: 0, speed: 380, sh });
 play("truck_horn");
-log("🚚 Kargo kamyonu Depo binasına yaklaşıyor!");
+log(L("🚚 Kargo kamyonu Depo binasına yaklaşıyor!", "🚚 Delivery truck approaching the Warehouse!"));
 }
 function updateDeliveries(dt) {
 for (let i = shipments.length - 1; i >= 0; i--) {
@@ -14594,7 +14612,7 @@ if (t.x >= dPos.stopX) {
 t.x = dPos.stopX;
 t.state = "unloading";
 t.timer = 3;
-log("🚚 Kargo kamyonu Depo önüne yanaştı! Sipariş kolileri teslimat rampasına bırakılıyor...");
+log(L("🚚 Kargo kamyonu Depo önüne yanaştı! Sipariş kolileri teslimat rampasına bırakılıyor...", "🚚 Delivery truck parked at the Warehouse! Unloading crates onto the dock..."));
 }
 } else if (t.state === "unloading") {
 t.timer -= dt;
@@ -14602,8 +14620,8 @@ if (t.timer <= 0) {
 for (let k = 0; k < ItemCount; k++) crateItems[k] += t.sh.items[k];
 t.sh = null; t.state = "leaving";
 play("crate");
-floatText(dPos.stopX + 40, SlabH + 140, "📦 Teslimat Depo Önünde! Dokun", "#1a5ccc");
-log("📦 Sipariş kolileri Depo teslimat rampasına bırakıldı. Depoya aktarmak için dokun.");
+floatText(dPos.stopX + 40, SlabH + 140, L("📦 Teslimat Depo Önünde! Dokun", "📦 Delivery at Warehouse! Tap"), "#1a5ccc");
+log(L("📦 Sipariş kolileri Depo teslimat rampasına bırakıldı. Depoya aktarmak için dokun.", "📦 Order crates dropped on the Warehouse dock. Tap to store them."));
 saveGame();
 }
 } else {
@@ -14615,12 +14633,12 @@ if (t.x > TotalW + 2400) trucks.splice(i, 1);
 function collectCrate() {
 const n = sumArr(crateItems);
 if (n === 0) return;
-if (!hasStorage()) { log("Kolileri koyacak bir Depo yok!"); return; }
+if (!hasStorage()) { log(L("Kolileri koyacak bir Depo yok!", "No Warehouse to store crates!")); return; }
 for (let k = 0; k < ItemCount; k++) { stock[k] += crateItems[k]; crateItems[k] = 0; }
 play("crate");
 const dPos = getStorageDeliveryPos();
-floatText(dPos.stopX + 40, SlabH + 140, "+" + n + " eşya Depoya alındı", "#1a8c26");
-log("📦 " + n + " eşya Depo stoklarına yerleştirildi.");
+floatText(dPos.stopX + 40, SlabH + 140, "+" + n + L(" eşya Depoya alındı", " items stored"), "#1a8c26");
+log(L("📦 " + n + " eşya Depo stoklarına yerleştirildi.", "📦 Stored " + n + " items into Warehouse stock."));
 refresh(); saveGame();
 }
 function addPath(p, from, to, x) {
@@ -15148,13 +15166,13 @@ day++;
 if (typeof syncDayLength === "function") syncDayLength();
 todayServed = 0;
 if (typeof tennisSessionsToday === "number" && tennisSessionsToday > 0) {
-log("🎾 Tenis: " + tennisSessionsToday + " seans, +" + (tennisRevenueToday || 0) + " TL");
+log(L("🎾 Tenis: " + tennisSessionsToday + " seans, +" + (tennisRevenueToday || 0) + " TL", "🎾 Tennis: " + tennisSessionsToday + " sessions, +" + (tennisRevenueToday || 0) + " TL"));
 }
 tennisSessionsToday = 0;
 tennisRevenueToday = 0;
 if (typeof parkingLot === "object" && parkingLot) {
 if ((parkingLot.carsToday || 0) > 0) {
-log("🅿️ Otopark: " + parkingLot.carsToday + " araç, +" + (parkingLot.revenueToday || 0) + " TL");
+log(L("🅿️ Otopark: " + parkingLot.carsToday + " araç, +" + (parkingLot.revenueToday || 0) + " TL", "🅿️ Parking: " + parkingLot.carsToday + " cars, +" + (parkingLot.revenueToday || 0) + " TL"));
 }
 parkingLot.carsToday = 0;
 parkingLot.revenueToday = 0;
@@ -15174,7 +15192,7 @@ money = Math.max(0, money - spaPaidCost);
 dayStats.spaCost = (dayStats.spaCost || 0) + spaPaidCost;
 }
 if ((typeof spaSessionsToday === "number" && spaSessionsToday > 0) || spaPaidCost > 0) {
-log("♨️ Spa: " + (spaSessionsToday || 0) + " seans, +" + (spaRevenueToday || 0) + " TL, gider −" + spaPaidCost + " TL");
+log(L("♨️ Spa: " + (spaSessionsToday || 0) + " seans, +" + (spaRevenueToday || 0) + " TL, gider −" + spaPaidCost + " TL", "♨️ Spa: " + (spaSessionsToday || 0) + " sessions, +" + (spaRevenueToday || 0) + " TL, cost −" + spaPaidCost + " TL"));
 }
 spaSessionsToday = 0;
 spaRevenueToday = 0;
@@ -15195,7 +15213,7 @@ const barmenWagePart = (typeof barmenHired !== "undefined" && barmenHired)
 : 0;
 const cafeTotalExpenseLog = cafePaidCost + barmenWagePart;
 if ((typeof cafeSessionsToday === "number" && cafeSessionsToday > 0) || cafeTotalExpenseLog > 0) {
-log("☕ Kafe: " + (cafeSessionsToday || 0) + " seans, +" + (cafeRevenueToday || 0) + " TL, gider −" + cafeTotalExpenseLog + " TL");
+log(L("☕ Kafe: " + (cafeSessionsToday || 0) + " seans, +" + (cafeRevenueToday || 0) + " TL, gider −" + cafeTotalExpenseLog + " TL", "☕ Cafe: " + (cafeSessionsToday || 0) + " sessions, +" + (cafeRevenueToday || 0) + " TL, cost −" + cafeTotalExpenseLog + " TL"));
 }
 cafeSessionsToday = 0;
 cafeRevenueToday = 0;
@@ -15212,7 +15230,7 @@ const leisurePaid = leisureMaintDue > 0 ? Math.min(leisureMaintDue, money) : 0;
 if (leisurePaid > 0) {
 money = Math.max(0, money - leisurePaid);
 dayStats.leisureCost = (dayStats.leisureCost || 0) + leisurePaid;
-log("🏊 Havuz & Teras günlük bakım gideri: -" + leisurePaid + " TL");
+log(L("🏊 Havuz & Teras günlük bakım gideri: -" + leisurePaid + " TL", "🏊 Pool & Terrace daily upkeep: -" + leisurePaid + " TL"));
 }
 const petCareDue = (typeof getHotelPetDailyCareCost === "function") ? getHotelPetDailyCareCost() : 0;
 if (petCareDue > 0) {
@@ -15220,10 +15238,10 @@ const petPaid = Math.min(petCareDue, money);
 if (petPaid > 0) {
 money = Math.max(0, money - petPaid);
 dayStats.petCare = (dayStats.petCare || 0) + petPaid;
-floatText(waitX(), floors[0].WalkY + 115, "-" + petPaid + " TL hayvan bakımı", "#b33333");
+floatText(waitX(), floors[0].WalkY + 115, "-" + petPaid + L(" TL hayvan bakımı", " TL pet care"), "#b33333");
 }
-const petLabel = (typeof hotelPet === "object" && hotelPet && hotelPet.name) ? hotelPet.name : "Evcil Hayvan";
-log("🐾 " + petLabel + " günlük bakım/mama gideri: -" + petPaid + " TL");
+const petLabel = (typeof hotelPet === "object" && hotelPet && hotelPet.name) ? hotelPet.name : L("Evcil Hayvan", "Hotel Pet");
+log(L("🐾 " + petLabel + " günlük bakım/mama gideri: -" + petPaid + " TL", "🐾 " + petLabel + " daily care/food cost: -" + petPaid + " TL"));
 }
 for (const g of guests) {
 g.tennisToday = 0;
@@ -15251,7 +15269,7 @@ g.sneakyDays = (g.sneakyDays || 0) + 1;
 s.maintenance = Math.max(0, s.maintenance - 5);
 if (securityLevel >= 1 || (s.items[IKamera] && Math.random() < 0.6)) { catchSneaky(g); continue; }
 if (g.sneakyDays >= 2) {
-log("🕵️ " + g.name + " " + s.roomNo + ". odadan fark edilmeden sıvıştı! (-3 İtibar)");
+log(L("🕵️ " + g.name + " " + s.roomNo + ". odadan fark edilmeden sıvıştı! (-3 İtibar)", "🕵️ " + g.name + " slipped out of Room " + s.roomNo + " unnoticed! (-3 Rep)"));
 reputation = Math.max(0, reputation - 3);
 s.guest = null; g.room = null; g.sneaky = false;
 startLeaving(g);
@@ -15281,18 +15299,21 @@ const wage = totalDailyWage();
 if (wage > 0) {
 dayStats.wage += Math.min(wage, money);
 money = Math.max(0, money - wage);
-floatText(ElevX, floors[0].WalkY + 150, "-" + wage + " TL maaş", "#b33333");
+floatText(ElevX, floors[0].WalkY + 150, "-" + wage + L(" TL maaş", " TL wages"), "#b33333");
 }
 const prev = lastSeason;
 applySeason();
-if (lastSeason !== prev) log("Mevsim değişti: " + SeasonNames[lastSeason] + ".");
+if (lastSeason !== prev) {
+const sLabel = (typeof getSeasonName === "function") ? getSeasonName(lastSeason) : SeasonNames[lastSeason];
+log(L("Mevsim değişti: " + sLabel + ".", "Season changed: " + sLabel + "."));
+}
 const yearLen = SeasonDays * 4;
 const dayOfYear = ((day - 1) % yearLen) + 1;
 const curYear = Math.floor((day - 1) / yearLen);
 if (dayOfYear === 70 && winterGasWarnedYear !== curYear && needsWinterGasWarning()) {
 winterGasWarnedYear = curYear;
-log("❄️ Kış yaklaşıyor: odaları ısıtmak için doğalgaz odası gerekli.");
-floatText(waitX(), floors[0].WalkY + 150, "❄️ Kış yaklaşıyor: Doğalgaz gerekli!", "#1d4ed8");
+log(L("❄️ Kış yaklaşıyor: odaları ısıtmak için doğalgaz odası gerekli.", "❄️ Winter is approaching: build a Heating Plant to heat rooms."));
+floatText(waitX(), floors[0].WalkY + 150, L("❄️ Kış yaklaşıyor: Doğalgaz gerekli!", "❄️ Winter approaching: Heating required!"), "#1d4ed8");
 }
 const gs = gasSlot();
 if (gs && gasOn && seasonIdx() === 3) {
@@ -15301,7 +15322,7 @@ const bill = rc * GasPerRoom;
 if (bill > 0) {
 dayStats.gas += Math.min(bill, money);
 money = Math.max(0, money - bill);
-floatText(gs.X0 + SlotW * 0.5, gs.floor.BaseY + FloorH * 0.8, "-" + bill + " TL doğalgaz", "#b33333");
+floatText(gs.X0 + SlotW * 0.5, gs.floor.BaseY + FloorH * 0.8, "-" + bill + L(" TL doğalgaz", " TL gas"), "#b33333");
 }
 const lc = (0.06 + (100 - gs.maintenance) / 100 * 0.2) * 1.5;
 if (!gasLeak && Math.random() < lc) startLeak();
@@ -15325,7 +15346,8 @@ finishTennisRepair();
 if (activeEvent) {
 eventDaysLeft--;
 if (eventDaysLeft <= 0) {
-log("🏁 Etkinlik sona erdi: " + (EventTitles[activeEvent] || activeEvent) + ".");
+const evLbl = (typeof getEventTitle === "function") ? getEventTitle(activeEvent) : (EventTitles[activeEvent] || activeEvent);
+log(L("🏁 Etkinlik sona erdi: " + evLbl + ".", "🏁 Event ended: " + evLbl + "."));
 activeEvent = "";
 vipSpawnedThisEvent = false;
 tennisGuestsThisEvent = 0;
@@ -15348,18 +15370,23 @@ vipSpawnedThisEvent = false;
 tennisGuestsThisEvent = 0;
 nextEventDay = 0;
 play("achievement");
-floatText(ElevX + 360, floors[0].WalkY + 180, "🎉 ETKİNLİK: " + EventTitles[activeEvent], "#d97706");
-log("🎉 ETKİNLİK BAŞLADI (" + EventTitles[activeEvent] + " - 2 Gün)! Detaylar için 📰 Gazete'ye bak.");
+const evLbl = (typeof getEventTitle === "function") ? getEventTitle(activeEvent) : (EventTitles[activeEvent] || activeEvent);
+floatText(ElevX + 360, floors[0].WalkY + 180, L("🎉 ETKİNLİK: ", "🎉 EVENT: ") + evLbl, "#d97706");
+log(L("🎉 ETKİNLİK BAŞLADI (" + evLbl + " - 2 Gün)! Detaylar için 📰 Gazete'ye bak.", "🎉 EVENT STARTED (" + evLbl + " - 2 Days)! Check 📰 News for details."));
 }
 }
 tryPlacePendingBodyguards();
 if (marketEvent && marketEvent.active && marketEvent.daysLeft > 0) {
 marketEvent.daysLeft--;
+const mItemNm = (typeof getItemName === "function" && marketEvent.itemKey !== undefined) ? getItemName(marketEvent.itemKey) : marketEvent.itemName;
 if (marketEvent.daysLeft <= 0) {
 marketEvent.active = false;
-log("📢 [Piyasa Normalleşti] " + marketEvent.itemName + " üzerindeki piyasa dalgalanması sona erdi, fiyatlar normale döndü.");
+log(L("📢 [Piyasa Normalleşti] " + mItemNm + " üzerindeki piyasa dalgalanması sona erdi, fiyatlar normale döndü.", "📢 [Market Normalized] Price swing for " + mItemNm + " ended; prices are back to normal."));
 } else {
-log("📢 [Piyasa Hatırlatması] " + marketEvent.itemName + " " + (marketEvent.isHike ? "zamlı" : "indirimli") + " fiyatı devam ediyor (Kalan: " + marketEvent.daysLeft + " gün).");
+log(L(
+"📢 [Piyasa Hatırlatması] " + mItemNm + " " + (marketEvent.isHike ? "zamlı" : "indirimli") + " fiyatı devam ediyor (Kalan: " + marketEvent.daysLeft + " gün).",
+"📢 [Market Reminder] " + mItemNm + " " + (marketEvent.isHike ? "price hike" : "discount") + " continues (" + marketEvent.daysLeft + "d left)."
+));
 }
 }
 if (paid) play("coin");
@@ -15388,8 +15415,8 @@ p.onIsoWaypoint = (wpt, remaining) => {
 if (remaining === 1) {
 unreadNewspaper = true;
 play("tap");
-floatText(waitX(), floors[0].WalkY + 140, "🗞️ Gazete Geldi!", "#2d5fa1");
-log("🗞️ [Otel Postası] Gazeteci haftalık gazeteyi kapıya bıraktı! Okumak için yerdeki gazeteye dokun veya sol üstteki Gazete butonuna bas.");
+floatText(waitX(), floors[0].WalkY + 140, L("🗞️ Gazete Geldi!", "🗞️ Newspaper Arrived!"), "#2d5fa1");
+log(L("🗞️ [Otel Postası] Gazeteci haftalık gazeteyi kapıya bıraktı! Okumak için yerdeki gazeteye dokun veya sol üstteki Gazete butonuna bas.", "🗞️ [Hotel Post] The paperboy dropped off the weekly newspaper! Tap it on the ground or press News at top-left."));
 refresh();
 saveGame();
 }
@@ -15776,20 +15803,21 @@ function getDemolishActionIdx(type) {
 return Object.prototype.hasOwnProperty.call(_DEMOLISH_BTN_IDX, type) ? _DEMOLISH_BTN_IDX[type] : -1;
 }
 function getDemolishSlotName(s) {
-if (!s) return "Yapı";
-if (s.type === "Room") return (s.roomNo || "?") + ". Oda";
+if (!s) return (typeof L === "function") ? L("Yapı", "Structure") : "Yapı";
+if (s.type === "Room") return (typeof L === "function") ? L((s.roomNo || "?") + ". Oda", "Room " + (s.roomNo || "?")) : ((s.roomNo || "?") + ". Oda");
+const en = (typeof isEn === "function") && isEn();
 const names = {
-Corridor: "Koridor & Hol",
-Elevator: "Asansör",
-Gym: "Spor Odası",
-Toilet: "Genel Tuvalet",
-Spa: "Spa & Hamam",
-Cafe: "Kafe & Bar",
-Gas: "Doğalgaz Dairesi",
-Kitchen: "Restoran & Mutfak",
-Pool: "Açık Yüzme Havuzu",
-Park: "Dinlenme Parkı",
-RoofTerrace: "Çatı Terası"
+Corridor: en ? "Corridor & Hall" : "Koridor & Hol",
+Elevator: en ? "Elevator" : "Asansör",
+Gym: en ? "Gym" : "Spor Odası",
+Toilet: en ? "Public WC" : "Genel Tuvalet",
+Spa: en ? "Spa & Hammam" : "Spa & Hamam",
+Cafe: en ? "Cafe & Bar" : "Kafe & Bar",
+Gas: en ? "Heating Plant" : "Doğalgaz Dairesi",
+Kitchen: en ? "Restaurant & Kitchen" : "Restoran & Mutfak",
+Pool: en ? "Outdoor Pool" : "Açık Yüzme Havuzu",
+Park: en ? "Lounge Park" : "Dinlenme Parkı",
+RoofTerrace: en ? "Roof Terrace" : "Çatı Terası"
 };
 return names[s.type] || s.type;
 }
@@ -15845,24 +15873,24 @@ return Math.max(0, Math.round(total * 0.5));
 }
 function canDemolishSlot(s) {
 if (!s || getDemolishActionIdx(s.type) < 0) return { ok: false, reason: "" };
-if (isSlotBuilding(s)) return { ok: false, reason: "İnşaat bitmeden yıkılamaz" };
+if (isSlotBuilding(s)) return { ok: false, reason: L("İnşaat bitmeden yıkılamaz", "Cannot demolish during construction") };
 if (s.floor && s.floor.idx < FloorCount - 1) {
 const aboveFloor = floors[s.floor.idx + 1];
 const above = aboveFloor && aboveFloor.slots ? aboveFloor.slots[s.idx] : null;
 if (above && above.type !== "Empty") {
-return { ok: false, reason: "Üst Katı Yık" };
+return { ok: false, reason: L("Üst Katı Yık", "Demolish Upper Floor") };
 }
 }
-if (s.onFire) return { ok: false, reason: "Yangını Söndür" };
-if (s.hasCorpse) return { ok: false, reason: "Polise Bildir" };
-if (s.type === "Room" && s.guest) return { ok: false, reason: "Misafiri Çıkar" };
+if (s.onFire) return { ok: false, reason: L("Yangını Söndür", "Extinguish Fire") };
+if (s.hasCorpse) return { ok: false, reason: L("Polise Bildir", "Call Police") };
+if (s.type === "Room" && s.guest) return { ok: false, reason: L("Misafiri Çıkar", "Evict Guest") };
 return { ok: true, reason: "" };
 }
 function demolishSlot(s) {
 const chk = canDemolishSlot(s);
 if (!chk.ok) {
 play("reject");
-if (chk.reason) log("⚠️ Bu yapı şu an yıkılamaz: " + chk.reason);
+if (chk.reason) log(L("⚠️ Bu yapı şu an yıkılamaz: ", "⚠️ Cannot demolish right now: ") + chk.reason);
 return false;
 }
 const prevType = s.type;
@@ -15939,7 +15967,7 @@ for (const qg of [...queue]) if (typeof startLeaving === "function") startLeavin
 queue.length = 0; pending = null;
 if (typeof syncFront === "function") syncFront();
 }
-log("⚠️ Hazır oda kalmadığı için otel kapatıldı.");
+log(L("⚠️ Hazır oda kalmadığı için otel kapatıldı.", "⚠️ No ready rooms remaining — hotel closed."));
 }
 if (typeof clearCafeStaffIfNoCafe === "function") clearCafeStaffIfNoCafe();
 else if (typeof barmenHired !== "undefined" && !allSlots.some(sl => sl.type === "Cafe" && !isSlotBuilding(sl))) barmenHired = false;
@@ -15948,9 +15976,9 @@ if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 if (typeof invalidateLayerCache === "function") invalidateLayerCache();
 play("build");
 if (typeof floatText === "function") {
-floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, "🧱 Yıkıldı +" + refund + " TL", "#f59e0b");
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, L("🧱 Yıkıldı +", "🧱 Demolished +") + refund + " TL", "#f59e0b");
 }
-log("🧱 " + label + " yıkıldı! Parsel boşaltıldı (+" + refund + " TL iade).");
+log(L("🧱 " + label + " yıkıldı! Parsel boşaltıldı (+" + refund + " TL iade).", "🧱 " + label + " demolished! Parcel cleared (+" + refund + " TL refund)."));
 refresh(); saveGame();
 return true;
 }
@@ -15965,14 +15993,14 @@ const chk = canDemolishSlot(s);
 if (!chk.ok) {
 _demolishConfirmSlot = null;
 play("reject");
-log("⚠️ Bu yapı şu an yıkılamaz: " + chk.reason);
+log(L("⚠️ Bu yapı şu an yıkılamaz: ", "⚠️ Cannot demolish right now: ") + chk.reason);
 refresh();
 return;
 }
 if (_demolishConfirmSlot !== s) {
 _demolishConfirmSlot = s;
 play("tap");
-log("🧱 Yıkmayı onaylamak için butona tekrar dokun (+" + getDemolishRefund(s) + " TL iade).");
+log(L("🧱 Yıkmayı onaylamak için butona tekrar dokun (+" + getDemolishRefund(s) + " TL iade).", "🧱 Tap again to confirm demolition (+" + getDemolishRefund(s) + " TL refund)."));
 refresh();
 return;
 }
@@ -15982,7 +16010,7 @@ return;
 }
 if (s.type !== "Empty" && s.type !== "TennisClub" && isSlotBuilding(s)) {
 play("reject");
-log("🔨 İnşaat sürüyor (" + Math.ceil(s.buildLeft) + " sn kaldı).");
+log(L("🔨 İnşaat sürüyor (" + Math.ceil(s.buildLeft) + " sn kaldı).", "🔨 Construction in progress (" + Math.ceil(s.buildLeft) + "s left)."));
 refresh();
 return;
 }
@@ -16009,7 +16037,7 @@ if (i === 0) {
 s.hasTree = false;
 tools++;
 play("build");
-log("🪓 Yol kenarındaki palmiye ağacı kesildi! Parsel temizlendi ve Depo/tesis inşaatına açıldı (+1 Alet).");
+log(L("🪓 Yol kenarındaki palmiye ağacı kesildi! Parsel temizlendi ve Depo/tesis inşaatına açıldı (+1 Alet).", "🪓 Roadside palm cut down! Parcel cleared for Warehouse/facility construction (+1 Tool)."));
 selectSlot(s);
 refresh(); saveGame();
 }
@@ -16019,13 +16047,13 @@ if (s.floor.idx === 0 && i === 5) {
 const { gu } = parcelCoords(s.idx);
 if (gu !== 5) {
 play("reject");
-log("⚠️ Depo ve mal kabul alanı, kargo kamyonlarının yanaşabilmesi için sadece yola paralel ilk sıraya (ön cepheye) kurulabilir!");
+log(L("⚠️ Depo ve mal kabul alanı, kargo kamyonlarının yanaşabilmesi için sadece yola paralel ilk sıraya (ön cepheye) kurulabilir!", "⚠️ Warehouse & receiving can only be built on the front row facing the street so delivery trucks can dock!"));
 return;
 }
 const existingStorage = allSlots.find(sl => sl.type === "Storage");
 if (existingStorage) {
 if (isSlotBuilding(existingStorage)) {
-play("reject"); log("🔨 Depo inşaatı sürüyor, taşınamaz."); refresh(); return;
+play("reject"); log(L("🔨 Depo inşaatı sürüyor, taşınamaz.", "🔨 Warehouse is under construction and cannot be moved.")); refresh(); return;
 }
 existingStorage.type = "Empty";
 existingStorage.parcelBuilt = false;
@@ -16035,17 +16063,17 @@ s.parcelBuilt = true;
 s.buildLeft = 0; s.buildTotal = 0;
 storageState = "Built";
 play("done");
-log("📦 Depo Binası yola bakan yeni parsele taşındı! Kargo araçları doğrudan buraya yanaşacak.");
+log(L("📦 Depo Binası yola bakan yeni parsele taşındı! Kargo araçları doğrudan buraya yanaşacak.", "📦 Warehouse moved to this roadside parcel! Trucks will deliver here directly."));
 selectSlot(s);
 refresh(); saveGame(); return;
 } else if (storageState === "Building") {
-play("reject"); log("🔨 Depo inşaatı zaten sürüyor."); refresh(); return;
+play("reject"); log(L("🔨 Depo inşaatı zaten sürüyor.", "🔨 Warehouse is already under construction.")); refresh(); return;
 } else if (storageState === "Built") {
 s.type = "Storage";
 s.parcelBuilt = true;
 s.buildLeft = 0; s.buildTotal = 0;
 play("done");
-log("📦 Depo Binası yola bakan bu parsele yerleştirildi! Kargo araçları doğrudan buraya yanaşacak.");
+log(L("📦 Depo Binası yola bakan bu parsele yerleştirildi! Kargo araçları doğrudan buraya yanaşacak.", "📦 Warehouse placed on this roadside parcel! Trucks will deliver here directly."));
 selectSlot(s);
 refresh(); saveGame(); return;
 } else {
@@ -16056,7 +16084,7 @@ s.parcelBuilt = true;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 storageState = "Built";
 play("done");
-log("📦 Depo Binası ön cepheye kuruldu! Yoldan gelen kargo kamyonu siparişleri doğrudan buraya teslim edecek.");
+log(L("📦 Depo Binası ön cepheye kuruldu! Yoldan gelen kargo kamyonu siparişleri doğrudan buraya teslim edecek.", "📦 Warehouse built on the front row! Delivery trucks will drop orders directly here."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16070,9 +16098,9 @@ if (!isParcelBuildable(s.floor.idx, s.idx)) {
 play("reject");
 const balBlocker = (typeof getParcelBalconyBlocker === "function") ? getParcelBalconyBlocker(s.floor.idx, s.idx) : null;
 if (balBlocker) {
-log("🌿 " + (balBlocker.roomNo ? (balBlocker.roomNo + ". odanın") : "Bitişik odanın") + " balkonu bu parsele bakıyor; buraya yapı kurulamaz!");
+log(L("🌿 " + (balBlocker.roomNo ? (balBlocker.roomNo + ". odanın") : "Bitişik odanın") + " balkonu bu parsele bakıyor; buraya yapı kurulamaz!", "🌿 " + (balBlocker.roomNo ? ("Room " + balBlocker.roomNo + "'s") : "An adjacent room's") + " balcony overlooks this parcel; you can't build here!"));
 } else {
-log("Önce bu parselin yanındaki (veya altındaki) parsele bina kurmalısın!");
+log(L("Önce bu parselin yanındaki (veya altındaki) parsele bina kurmalısın!", "Build next to (or directly below) this parcel first!"));
 }
 return;
 }
@@ -16083,13 +16111,13 @@ s.type = "Corridor"; s.parcelBuilt = true; builtRooms += 0.5;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
 if (s.floor.idx === 0 && s.idx === 26) {
-log("🎉 1. Koridor kuruldu! Şimdi yanındaki 2. Koridoru kur (60 TL).");
+log(L("🎉 1. Koridor kuruldu! Şimdi yanındaki 2. Koridoru kur (60 TL).", "🎉 Corridor 1 built! Now build Corridor 2 next to it (60 TL)."));
 selSlot = floors[0].slots[25];
 } else if (s.floor.idx === 0 && s.idx === 25) {
-log("🎉 2. Koridor da kuruldu! Şimdi 1. Odanı inşa et (" + roomCost() + " TL).");
+log(L("🎉 2. Koridor da kuruldu! Şimdi 1. Odanı inşa et (" + roomCost() + " TL).", "🎉 Corridor 2 built too! Now build Room 1 (" + roomCost() + " TL)."));
 selSlot = floors[0].slots[31];
 } else {
-log("🚪 Koridor & Hol seçilen parsele kuruldu! Odaları birbirine bağlar.");
+log(L("🚪 Koridor & Hol seçilen parsele kuruldu! Odaları birbirine bağlar.", "🚪 Corridor & Hall built on the selected parcel! Connects nearby rooms."));
 }
 if (typeof checkTennisClubAutoOpen === "function") checkTennisClubAutoOpen(false);
 if (typeof syncStaffPawns === "function") syncStaffPawns();
@@ -16102,12 +16130,12 @@ return;
 if (i === 9) {
 if (typeof hasElevatorBelow === "function" && !hasElevatorBelow(s)) {
 play("reject");
-log("⚠️ Üst katlarda asansör yalnızca alt kattaki asansörün tam üzerine kurulabilir!");
+log(L("⚠️ Üst katlarda asansör yalnızca alt kattaki asansörün tam üzerine kurulabilir!", "⚠️ Upper-floor elevators can only be built directly above the elevator below!"));
 return;
 }
 if (!hasAdjacentCorridor(s)) {
 play("reject");
-log("⚠️ Asansör inşa edebilmek için bu parselin hemen yanına bir '🚪 Koridor & Hol' (60 TL) kurmalısın!");
+log(L("⚠️ Asansör inşa edebilmek için bu parselin hemen yanına bir '🚪 Koridor & Hol' (60 TL) kurmalısın!", "⚠️ Build a '🚪 Corridor & Hall' (60 TL) right next to this parcel before adding an Elevator!"));
 return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
@@ -16115,7 +16143,7 @@ if (pay(CostElevator)) {
 s.type = "Elevator"; s.parcelBuilt = true; builtRooms += 0.5;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
-log("🛗 Lüks Otel Asansörü kuruldu! Katlar arası hızlı geçiş ve üst kat açılışı sağlandı.");
+log(L("🛗 Lüks Otel Asansörü kuruldu! Katlar arası hızlı geçiş ve üst kat açılışı sağlandı.", "🛗 Luxury Hotel Elevator built! Fast floor access & upper floors unlocked."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16132,9 +16160,9 @@ furnSelectedKey = null;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
 if (getRoomDoorWall(s)) {
-log("🛏️ " + s.roomNo + ". Oda Basit Yatak ile kuruldu! Şimdi Kapı al (50 TL) ve 4x4 ızgaraya eşya diz.");
+log(L("🛏️ " + s.roomNo + ". Oda Basit Yatak ile kuruldu! Şimdi Kapı al (50 TL) ve 4x4 ızgaraya eşya diz.", "🛏️ Room " + s.roomNo + " built with a Basic Bed! Now buy a Door (50 TL) and furnish the 4x4 grid."));
 } else {
-log("🛏️ " + s.roomNo + ". Oda Basit Yatak ile kuruldu! Odayı açmak için hemen yanına bir '🚪 Koridor & Hol' (60 TL) inşa et.");
+log(L("🛏️ " + s.roomNo + ". Oda Basit Yatak ile kuruldu! Odayı açmak için hemen yanına bir '🚪 Koridor & Hol' (60 TL) inşa et.", "🛏️ Room " + s.roomNo + " built with a Basic Bed! Build a '🚪 Corridor & Hall' (60 TL) next to it to open it."));
 }
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
@@ -16144,7 +16172,7 @@ return;
 }
 if (!hasReadyRoom()) {
 play("reject");
-log("Önce en az 1 odayı ve koridorunu tamamlayıp kapısını almalısın!");
+log(L("Önce en az 1 odayı ve koridorunu tamamlayıp kapısını almalısın!", "Finish at least 1 room with its corridor and door first!"));
 refresh(); return;
 }
 if (i === 1) {
@@ -16152,7 +16180,7 @@ const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(gymCost())) {
 s.type = "Gym"; s.parcelBuilt = true; s.gymLevel = 1; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log("🏋️ Spor odası seçilen parsele kuruldu!");
+play("build"); log(L("🏋️ Spor odası seçilen parsele kuruldu!", "🏋️ Gym built on the selected parcel!"));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16164,7 +16192,7 @@ const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(toiletCost())) {
 s.type = "Toilet"; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log("🚽 Genel Tuvalet & Banyo seçilen parsele kuruldu!");
+play("build"); log(L("🚽 Genel Tuvalet & Banyo seçilen parsele kuruldu!", "🚽 Public WC & Bath built on the selected parcel!"));
 refresh(); saveGame();
 }
 return;
@@ -16178,7 +16206,7 @@ s.type = "Kitchen"; s.parcelBuilt = true;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 kitchenState = "Built";
 if (typeof syncStaffPawns === "function") syncStaffPawns();
-play("done"); log("🍳 Restoran & Mutfak seçtiğin parsele kuruldu! Artık Aşçı işe alabilirsin.");
+play("done"); log(L("🍳 Restoran & Mutfak seçtiğin parsele kuruldu! Artık Aşçı işe alabilirsin.", "🍳 Restaurant & Kitchen built! You can now hire a Chef."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16188,14 +16216,14 @@ return;
 if (i === 4) {
 const poolCnt = (typeof countTotalType === "function") ? countTotalType("Pool") : (poolState === "Built" ? 1 : 0);
 if (poolCnt >= LeisureMaxCount) {
-play("reject"); log("⚠️ En fazla " + LeisureMaxCount + " Açık Yüzme Havuzu kurabilirsin."); refresh(); return;
+play("reject"); log(L("⚠️ En fazla " + LeisureMaxCount + " Açık Yüzme Havuzu kurabilirsin.", "⚠️ You can build at most " + LeisureMaxCount + " Outdoor Pool(s).")); refresh(); return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(PoolCost)) {
 s.type = "Pool"; s.parcelBuilt = true; s.servedToday = 0; s.poolBusy = new Array(LeisureDailyCap).fill(false);
 if (!startSlotBuild(s, { instant: instantBuild })) {
 poolState = "Built";
-play("done"); log("🏊 Açık Yüzme Havuzu seçtiğin parsele kuruldu! İlkbahar ve yaz gündüz günde " + LeisureDailyCap + " misafir ağırlayabilir.");
+play("done"); log(L("🏊 Açık Yüzme Havuzu seçtiğin parsele kuruldu! İlkbahar ve yaz gündüz günde " + LeisureDailyCap + " misafir ağırlayabilir.", "🏊 Outdoor Pool built! Hosts up to " + LeisureDailyCap + " guests/day in Spring & Summer."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16205,17 +16233,17 @@ return;
 if (i === 10) {
 const parkCnt = (typeof countTotalType === "function") ? countTotalType("Park") : (parkState === "Built" ? 1 : 0);
 if (parkCnt >= LeisureMaxCount) {
-play("reject"); log("⚠️ En fazla " + LeisureMaxCount + " Dinlenme Parkı kurabilirsin."); refresh(); return;
+play("reject"); log(L("⚠️ En fazla " + LeisureMaxCount + " Dinlenme Parkı kurabilirsin.", "⚠️ You can build at most " + LeisureMaxCount + " Lounge Park(s).")); refresh(); return;
 }
 if (parkState === "Building") {
-play("reject"); log("🔨 Park inşaatı zaten sürüyor."); refresh(); return;
+play("reject"); log(L("🔨 Park inşaatı zaten sürüyor.", "🔨 Park is already under construction.")); refresh(); return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(ParkCost)) {
 s.type = "Park"; s.parcelBuilt = true; s.servedToday = 0;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 parkState = "Built";
-play("done"); log("🌳 Dinlenme Parkı & Çocuk Bahçesi seçtiğin parsele kuruldu! Günde en fazla " + LeisureDailyCap + " çocuklu aile ağırlayabilir.");
+play("done"); log(L("🌳 Dinlenme Parkı & Çocuk Bahçesi seçtiğin parsele kuruldu! Günde en fazla " + LeisureDailyCap + " çocuklu aile ağırlayabilir.", "🌳 Lounge Park & Playground built! Hosts up to " + LeisureDailyCap + " families/day."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16226,13 +16254,13 @@ if (i === 5) {
 const { gu } = parcelCoords(s.idx);
 if (gu !== 5) {
 play("reject");
-log("⚠️ Depo ve mal kabul alanı, kargo kamyonlarının yanaşabilmesi için sadece yola paralel ilk sıraya (ön cepheye) kurulabilir!");
+log(L("⚠️ Depo ve mal kabul alanı, kargo kamyonlarının yanaşabilmesi için sadece yola paralel ilk sıraya (ön cepheye) kurulabilir!", "⚠️ Warehouse & receiving can only be built on the front row facing the street!"));
 return;
 }
 const existingStorage = allSlots.find(sl => sl.type === "Storage");
 if (existingStorage) {
 if (isSlotBuilding(existingStorage)) {
-play("reject"); log("🔨 Depo inşaatı sürüyor, taşınamaz."); refresh(); return;
+play("reject"); log(L("🔨 Depo inşaatı sürüyor, taşınamaz.", "🔨 Warehouse is under construction and cannot be moved.")); refresh(); return;
 }
 existingStorage.type = "Empty";
 existingStorage.parcelBuilt = false;
@@ -16242,17 +16270,17 @@ s.parcelBuilt = true;
 s.buildLeft = 0; s.buildTotal = 0;
 storageState = "Built";
 play("done");
-log("📦 Depo Binası yola bakan yeni parsele taşındı!");
+log(L("📦 Depo Binası yola bakan yeni parsele taşındı!", "📦 Warehouse moved to this roadside parcel!"));
 selectSlot(s);
 refresh(); saveGame(); return;
 } else if (storageState === "Building") {
-play("reject"); log("🔨 Depo inşaatı zaten sürüyor."); refresh(); return;
+play("reject"); log(L("🔨 Depo inşaatı zaten sürüyor.", "🔨 Warehouse is already under construction.")); refresh(); return;
 } else if (storageState === "Built") {
 s.type = "Storage";
 s.parcelBuilt = true;
 s.buildLeft = 0; s.buildTotal = 0;
 play("done");
-log("📦 Depo Binası yola bakan bu parsele yerleştirildi!");
+log(L("📦 Depo Binası yola bakan bu parsele yerleştirildi!", "📦 Warehouse placed on this roadside parcel!"));
 selectSlot(s);
 refresh(); saveGame(); return;
 } else {
@@ -16263,7 +16291,7 @@ s.parcelBuilt = true;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 storageState = "Built";
 play("done");
-log("📦 Depo Binası ön cepheye kuruldu!");
+log(L("📦 Depo Binası ön cepheye kuruldu!", "📦 Warehouse built on the front row!"));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16276,7 +16304,7 @@ if (i === 6) {
 const existingDorm = allSlots.find(sl => sl.type === "Dorm");
 if (existingDorm) {
 if (isSlotBuilding(existingDorm)) {
-play("reject"); log("🔨 Lojman inşaatı sürüyor, taşınamaz."); refresh(); return;
+play("reject"); log(L("🔨 Lojman inşaatı sürüyor, taşınamaz.", "🔨 Staff Dorm is under construction and cannot be moved.")); refresh(); return;
 }
 existingDorm.type = "Empty";
 existingDorm.parcelBuilt = false;
@@ -16286,17 +16314,17 @@ s.parcelBuilt = true;
 s.buildLeft = 0; s.buildTotal = 0;
 dormState = "Built";
 play("done");
-log("🏠 Personel Lojmanı yeni parsele taşındı!");
+log(L("🏠 Personel Lojmanı yeni parsele taşındı!", "🏠 Staff Dorm moved to the new parcel!"));
 selectSlot(s);
 refresh(); saveGame(); return;
 } else if (dormState === "Building") {
-play("reject"); log("🔨 Lojman inşaatı zaten sürüyor."); refresh(); return;
+play("reject"); log(L("🔨 Lojman inşaatı zaten sürüyor.", "🔨 Staff Dorm is already under construction.")); refresh(); return;
 } else if (dormState === "Built") {
 s.type = "Dorm";
 s.parcelBuilt = true;
 s.buildLeft = 0; s.buildTotal = 0;
 play("done");
-log("🏠 Personel Lojmanı bu parsele yerleştirildi!");
+log(L("🏠 Personel Lojmanı bu parsele yerleştirildi!", "🏠 Staff Dorm placed on this parcel!"));
 selectSlot(s);
 refresh(); saveGame(); return;
 } else {
@@ -16307,7 +16335,7 @@ s.parcelBuilt = true;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 dormState = "Built";
 play("done");
-log("🏠 Personel Lojmanı seçtiğin parsele kuruldu!");
+log(L("🏠 Personel Lojmanı seçtiğin parsele kuruldu!", "🏠 Staff Dorm built on the selected parcel!"));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16320,13 +16348,13 @@ return;
 if (i === 3) {
 const terCnt = (typeof countTotalType === "function") ? countTotalType("RoofTerrace") : 0;
 if (terCnt >= LeisureMaxCount) {
-play("reject"); log("⚠️ En fazla " + LeisureMaxCount + " Çatı Terası kurabilirsin."); refresh(); return;
+play("reject"); log(L("⚠️ En fazla " + LeisureMaxCount + " Çatı Terası kurabilirsin.", "⚠️ You can build at most " + LeisureMaxCount + " Roof Terrace(s).")); refresh(); return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostRoofTerrace)) {
 s.type = "RoofTerrace"; s.parcelBuilt = true; s.servedToday = 0; s.terraceBusy = new Array(LeisureDailyCap).fill(false);
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("done"); log("🏖️ Çatı Terası üst kata kuruldu! Akşamları (17–23, kış hariç) günde " + LeisureDailyCap + " misafir ağırlayabilir.");
+play("done"); log(L("🏖️ Çatı Terası üst kata kuruldu! Akşamları (17–23, kış hariç) günde " + LeisureDailyCap + " misafir ağırlayabilir.", "🏖️ Roof Terrace built upstairs! Hosts up to " + LeisureDailyCap + " guests in evenings (17–23, except Winter)."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16344,7 +16372,7 @@ const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(gasCost())) {
 s.type = "Gas"; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log("🔥 Doğalgaz kazan dairesi seçilen parsele kuruldu. Kışın tüm odaları ısıtır.");
+play("build"); log(L("🔥 Doğalgaz kazan dairesi seçilen parsele kuruldu. Kışın tüm odaları ısıtır.", "🔥 Heating Plant built! Keeps all rooms warm in Winter."));
 refresh(); saveGame();
 }
 return;
@@ -16355,7 +16383,7 @@ const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostCorridor)) {
 s.type = "Corridor"; s.parcelBuilt = true; builtRooms += 0.5;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log("🚪 Koridor & Hol seçilen parsele kuruldu! Odaları birbirine bağlar.");
+play("build"); log(L("🚪 Koridor & Hol seçilen parsele kuruldu! Odaları birbirine bağlar.", "🚪 Corridor & Hall built! Connects nearby rooms."));
 if (typeof syncStaffPawns === "function") syncStaffPawns();
 refresh(); saveGame();
 }
@@ -16366,7 +16394,7 @@ if (i === 11) {
 const spaTot = (typeof countTotalType === "function") ? countTotalType("Spa") : countBuiltSpas();
 if (spaTot >= SpaMaxCount) {
 play("reject");
-log("⚠️ Otelde en fazla " + SpaMaxCount + " Spa & Hamam kurulabilir!");
+log(L("⚠️ Otelde en fazla " + SpaMaxCount + " Spa & Hamam kurulabilir!", "⚠️ Maximum of " + SpaMaxCount + " Spa & Hammam allowed!"));
 return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
@@ -16380,8 +16408,8 @@ if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
 const conn = (typeof isSpaConnected === "function") ? isSpaConnected(s) : true;
 log(conn
-? "♨️ Spa & Hamam seçilen parsele kuruldu! Konuklar hamam ve saunadan faydalanabilir."
-: "♨️ Spa & Hamam kuruldu! Açılması için bir koridorla bağlamayı unutma.");
+? L("♨️ Spa & Hamam seçilen parsele kuruldu! Konuklar hamam ve saunadan faydalanabilir.", "♨️ Spa & Hammam built! Guests can now enjoy the hammam & sauna.")
+: L("♨️ Spa & Hamam kuruldu! Açılması için bir koridorla bağlamayı unutma.", "♨️ Spa & Hammam built! Connect it to a corridor to open."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16392,7 +16420,7 @@ if (i === 12) {
 const cafeTot = (typeof countTotalType === "function") ? countTotalType("Cafe") : countBuiltCafes();
 if (cafeTot >= CafeMaxCount) {
 play("reject");
-log("⚠️ Otelde en fazla " + CafeMaxCount + " Kafe & Bar kurulabilir!");
+log(L("⚠️ Otelde en fazla " + CafeMaxCount + " Kafe & Bar kurulabilir!", "⚠️ Maximum of " + CafeMaxCount + " Cafe & Bar allowed!"));
 return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
@@ -16406,8 +16434,8 @@ if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
 const conn = (typeof isCafeConnected === "function") ? isCafeConnected(s) : true;
 log(conn
-? "☕ Kafe & Bar seçilen parsele kuruldu! Açılması için bir Barmen işe al."
-: "☕ Kafe & Bar kuruldu! Açılması için bir koridorla bağla ve Barmen işe al.");
+? L("☕ Kafe & Bar seçilen parsele kuruldu! Açılması için bir Barmen işe al.", "☕ Cafe & Bar built! Hire a Bartender to open.")
+: L("☕ Kafe & Bar kuruldu! Açılması için bir koridorla bağla ve Barmen işe al.", "☕ Cafe & Bar built! Connect it to a corridor and hire a Bartender."));
 if (typeof checkAchievements === "function") checkAchievements();
 if (typeof syncStaffPawns === "function") syncStaffPawns();
 refresh(); saveGame();
@@ -16431,7 +16459,7 @@ if (s.type === "Dorm" && i !== ActCount - 1) {
 if (i === 0) upgradeDorm();
 else if (i === 1) {
 play("tap");
-log("📍 Lojmanı taşımak istediğin boş parsele dokun ve '🔄 Lojmanı Buraya Taşı' butonuna bas!");
+log(L("📍 Lojmanı taşımak istediğin boş parsele dokun ve '🔄 Lojmanı Buraya Taşı' butonuna bas!", "📍 Tap the empty parcel where you want to move Staff Dorm and press '🔄 Move Dorm Here'!"));
 }
 else if (i === 2) selectMode("Staff");
 refresh(); return;
@@ -16465,7 +16493,7 @@ const curLv = s.spaLevel || 1;
 if (curLv < 3 && pay(spaUpgradeCost(curLv))) {
 s.spaLevel = curLv + 1;
 play("build");
-log("♨️ Spa & Hamam Seviye " + s.spaLevel + "'e yükseltildi! Kapasite: " + s.spaLevel + " kişi.");
+log(L("♨️ Spa & Hamam Seviye " + s.spaLevel + "'e yükseltildi! Kapasite: " + s.spaLevel + " kişi.", "♨️ Spa & Hammam upgraded to Level " + s.spaLevel + "! Capacity: " + s.spaLevel + " guests."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16493,7 +16521,7 @@ const curLv = s.cafeLevel || 1;
 if (curLv < 3 && pay(cafeUpgradeCost(curLv))) {
 s.cafeLevel = curLv + 1;
 play("build");
-log("☕ Kafe & Bar Seviye " + s.cafeLevel + "'e yükseltildi! Kapasite: " + s.cafeLevel + " tabure.");
+log(L("☕ Kafe & Bar Seviye " + s.cafeLevel + "'e yükseltildi! Kapasite: " + s.cafeLevel + " tabure.", "☕ Cafe & Bar upgraded to Level " + s.cafeLevel + "! Capacity: " + s.cafeLevel + " stools."));
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -16513,7 +16541,7 @@ if (i === 0) {
 if (!s.hasDoor) {
 if (pay(CostDoor)) {
 s.hasDoor = true; play("build");
-log("🚪 " + s.roomNo + ". oda için kapı alındı! Artık sol alttan Oteli Açabilirsin.");
+log(L("🚪 " + s.roomNo + ". oda için kapı alındı! Artık sol alttan Oteli Açabilirsin.", "🚪 Door bought for Room " + s.roomNo + "! You can now Open the Hotel at bottom-left."));
 tryPlacePendingBodyguards();
 saveGame();
 }
@@ -16529,13 +16557,13 @@ if (typeof setFurnEditMode === "function") setFurnEditMode(true, s);
 furnSelectedKey = IBanyo;
 furnRot = (s.furnLayout[IBanyo] && s.furnLayout[IBanyo].rot) || 0;
 play("tap");
-log("🚿 Özel Banyo seçildi. Odadaki yeşil karelere dokunarak taşıyabilir veya 🔄 Döndür'e basabilirsin!");
+log(L("🚿 Özel Banyo seçildi. Odadaki yeşil karelere dokunarak taşıyabilir veya 🔄 Döndür'e basabilirsin!", "🚿 Private Bath selected. Tap green tiles to move or press 🔄 Rotate!"));
 }
 } else if (hasReadyRoom()) {
 const placedPlan = resolveRoomFurnPlacement(s, IBanyo, furnRot);
 if (!placedPlan) {
 play("reject");
-log("⚠️ Odada yer kalmadı! Önce bir eşyayı kaldır.");
+log(L("⚠️ Odada yer kalmadı! Önce bir eşyayı kaldır.", "⚠️ No space left in room! Remove an item first."));
 refresh();
 return;
 }
@@ -16547,7 +16575,7 @@ if (typeof setFurnEditMode === "function") setFurnEditMode(true, s);
 furnRot = (s.furnLayout[IBanyo] && s.furnLayout[IBanyo].rot) || 0;
 furnSelectedKey = IBanyo;
 play("build");
-log("🚿 " + s.roomNo + ". odaya Özel Banyo eklendi! Odadaki karelere dokunarak yerini değiştirebilirsin.");
+log(L("🚿 " + s.roomNo + ". odaya Özel Banyo eklendi! Odadaki karelere dokunarak yerini değiştirebilirsin.", "🚿 Private Bath added to Room " + s.roomNo + "! Tap room tiles to reposition it."));
 saveGame();
 }
 }
@@ -16558,10 +16586,11 @@ return;
 if (i >= 1 && i <= ItemCount) {
 if (!hasReadyRoom()) {
 play("reject");
-log("Eşya almadan önce odanın kapısını almalısın (50 TL)!");
+log(L("Eşya almadan önce odanın kapısını almalısın (50 TL)!", "Buy a door for the room first (50 TL) before placing items!"));
 refresh(); return;
 }
 const k = i - 1;
+const kNm = (typeof getItemName === "function") ? getItemName(k) : ItemNames[k];
 if (s.items[k]) {
 if (furnSelectedKey === k) {
 furnSelectedKey = null;
@@ -16571,7 +16600,7 @@ if (typeof setFurnEditMode === "function") setFurnEditMode(true, s);
 furnSelectedKey = k;
 furnRot = (s.furnLayout[k] && s.furnLayout[k].rot) || 0;
 play("tap");
-log(ITEM_FOOTPRINTS[k].icon + " " + ItemNames[k] + " seçildi! Odadaki yeşil kareye taşı, mavi eşyayla değiştir veya 🔄 Döndür.");
+log(ITEM_FOOTPRINTS[k].icon + " " + kNm + L(" seçildi! Odadaki yeşil kareye taşı, mavi eşyayla değiştir veya 🔄 Döndür.", " selected! Move to a green tile, swap on blue, or 🔄 Rotate."));
 }
 refresh();
 return;
@@ -16580,7 +16609,7 @@ const upgradeBedInPlace = (k === IYatak && s.furnLayout && s.furnLayout[IYatak])
 const placedPlan = upgradeBedInPlace ? { spot: { ...s.furnLayout[IYatak] } } : resolveRoomFurnPlacement(s, k, furnRot);
 if (!placedPlan) {
 play("reject");
-log("⚠️ Odada yer kalmadı! Önce bir eşyayı kaldır.");
+log(L("⚠️ Odada yer kalmadı! Önce bir eşyayı kaldır.", "⚠️ No space left in room! Remove an item first."));
 refresh();
 return;
 }
@@ -16591,9 +16620,9 @@ if (typeof setFurnEditMode === "function") setFurnEditMode(true, s);
 furnRot = (s.furnLayout[k] && s.furnLayout[k].rot) || 0;
 furnSelectedKey = k;
 if (upgradeBedInPlace) {
-log("🛏️ Basit Yatak, Normal Yatak'a yükseltildi! Yeşil kareye dokunarak yerini değiştirebilirsin.");
+log(L("🛏️ Basit Yatak, Normal Yatak'a yükseltildi! Yeşil kareye dokunarak yerini değiştirebilirsin.", "🛏️ Basic Bed upgraded to Normal Bed! Tap a green tile to move it."));
 } else {
-log(ITEM_FOOTPRINTS[k].icon + " " + ItemNames[k] + " odaya yerleştirildi! Yeşil kareye dokunarak yerini değiştirebilirsin.");
+log(ITEM_FOOTPRINTS[k].icon + " " + kNm + L(" odaya yerleştirildi! Yeşil kareye dokunarak yerini değiştirebilirsin.", " placed in the room! Tap a green tile to move it."));
 }
 saveGame();
 }
@@ -16674,9 +16703,9 @@ cand.parcelBuilt = true;
 selectSlot(cand);
 if (typeof focusIsoSlot === "function") focusIsoSlot(cand);
 play("done");
-log("🏠 Personel Lojmanı haritaya yerleştirildi!");
+log(L("🏠 Personel Lojmanı haritaya yerleştirildi!", "🏠 Staff Dorm placed on the map!"));
 } else {
-log("⚠️ Haritada lojman koyacak boş inşa edilebilir parsel bulunamadı.");
+log(L("⚠️ Haritada lojman koyacak boş inşa edilebilir parsel bulunamadı.", "⚠️ No buildable empty parcel found for the Staff Dorm."));
 }
 }
 } else if (i === 2) selectMode("Staff");
@@ -16708,7 +16737,7 @@ refresh();
 return;
 }
 if (sel === "Park") {
-if (!hasReadyRoom()) { play("reject"); log("Önce ilk odanı kur ve kapısını al!"); return; }
+if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı kur ve kapısını al!", "Build your first room and door first!")); return; }
 if (i === 0) tryBuildPark();
 refresh(); saveGame(); return;
 }
@@ -16718,7 +16747,7 @@ const s = selSlot;
 if (!s) return;
 if (s.type !== "Empty" && s.type !== "TennisClub" && isSlotBuilding(s)) {
 play("reject");
-log("🔨 İnşaat sürüyor (" + Math.ceil(s.buildLeft) + " sn kaldı).");
+log(L("🔨 İnşaat sürüyor (" + Math.ceil(s.buildLeft) + " sn kaldı).", "🔨 Construction in progress (" + Math.ceil(s.buildLeft) + "s left)."));
 refresh();
 return;
 }
@@ -16728,7 +16757,7 @@ const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostCorridor)) {
 s.type = "Corridor"; s.parcelBuilt = true; builtRooms += 0.5;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log("Koridor & Hol kuruldu."); saveGame(); refresh();
+play("build"); log(L("Koridor & Hol kuruldu.", "Corridor & Hall built.")); saveGame(); refresh();
 }
 return;
 }
@@ -16739,7 +16768,7 @@ const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(roomCost())) {
 s.type = "Room"; s.parcelBuilt = true; s.roomNo = ++roomCounter; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log(s.roomNo + ". oda kuruldu. Şimdi kapısını al (50 TL)!");
+play("build"); log(L(s.roomNo + ". oda kuruldu. Şimdi kapısını al (50 TL)!", "Room " + s.roomNo + " built. Now buy a door (50 TL)!"));
 if (typeof checkAchievements === "function") checkAchievements();
 saveGame(); refresh();
 }
@@ -16749,7 +16778,7 @@ return;
 } else {
 if (!hasReadyRoom()) {
 play("reject");
-log("Önce en az 1 odayı ve koridorunu tamamlayıp kapısını almalısın!");
+log(L("Önce en az 1 odayı ve koridorunu tamamlayıp kapısını almalısın!", "Finish at least 1 room with its corridor and door first!"));
 refresh(); return;
 }
 if (i === 1) {
@@ -16757,7 +16786,7 @@ const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(gymCost())) {
 s.type = "Gym"; s.parcelBuilt = true; s.gymLevel = 1; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log("Spor odası kuruldu (seviye 1).");
+play("build"); log(L("Spor odası kuruldu (seviye 1).", "Gym built (level 1)."));
 if (typeof checkAchievements === "function") checkAchievements();
 saveGame();
 }
@@ -16767,17 +16796,17 @@ const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(toiletCost())) {
 s.type = "Toilet"; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log("Tuvalet kuruldu."); saveGame();
+play("build"); log(L("Tuvalet kuruldu.", "Public WC built.")); saveGame();
 }
 }
 } else if (i === 3 && s.floor.idx === 0 && pay(CostReception)) {
-s.type = "Reception"; play("build"); log("Resepsiyon kuruldu. Artık Resepsiyonist işe alabilirsin!"); syncStaffPawns(); reflowQueue(); saveGame();
+s.type = "Reception"; play("build"); log(L("Resepsiyon kuruldu. Artık Resepsiyonist işe alabilirsin!", "Reception built. You can now hire a Receptionist!")); syncStaffPawns(); reflowQueue(); saveGame();
 } else if (i === 4 && !hasAnySlotOfType("Gas")) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(gasCost())) {
 s.type = "Gas"; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
-play("build"); log("Doğalgaz kazan dairesi kuruldu. Kışın tüm odaları ısıtır."); saveGame();
+play("build"); log(L("Doğalgaz kazan dairesi kuruldu. Kışın tüm odaları ısıtır.", "Heating Plant built. Heats all rooms in Winter.")); saveGame();
 }
 }
 } else if (i === 5) {
@@ -16801,13 +16830,13 @@ if (i === 0) { toggleGas(); saveGame(); }
 else if (i === 1) doMaint(s);
 } else if (s.type === "Gym") {
 if (i === 0 && s.gymLevel < 3 && pay(gymUpgradeCost(s.gymLevel))) {
-s.gymLevel++; play("build"); log("Spor odası seviye " + s.gymLevel + " oldu (" + s.gymLevel + " kişi)."); saveGame();
+s.gymLevel++; play("build"); log(L("Spor odası seviye " + s.gymLevel + " oldu (" + s.gymLevel + " kişi).", "Gym upgraded to Level " + s.gymLevel + " (" + s.gymLevel + " guests).")); saveGame();
 }
 } else if (s.type === "Toilet") {
 if (i === 0) doMaint(s);
 } else if (s.type === "Room") {
 if (i === 0 && !s.hasDoor && pay(CostDoor)) {
-s.hasDoor = true; play("build"); log(s.roomNo + ". oda için kapı alındı! Artık sol alttan Oteli Açabilirsin.");
+s.hasDoor = true; play("build"); log(L(s.roomNo + ". oda için kapı alındı! Artık sol alttan Oteli Açabilirsin.", "Door bought for Room " + s.roomNo + "! You can now Open the Hotel at bottom-left."));
 tryPlacePendingBodyguards();
 saveGame();
 } else if (i === 0 && s.hasDoor && s.floor.idx >= 1 && !s.hasBalcony) {
@@ -16815,7 +16844,7 @@ buildBalconyOnRoom(s);
 } else if (i >= 1 && i <= ItemCount) {
 if (!hasReadyRoom()) {
 play("reject");
-log("Eşya almadan önce odanın kapısını almalısın (50 TL)!");
+log(L("Eşya almadan önce odanın kapısını almalısın (50 TL)!", "Buy a door for the room first (50 TL) before placing items!"));
 refresh(); return;
 }
 const k = i - 1;
@@ -16831,7 +16860,7 @@ if (!s || isSlotBuilding(s) || s.type !== "Room" || !s.floor || s.floor.idx < 1 
 const avail = (typeof getRoomAvailableBalconyWalls === "function") ? getRoomAvailableBalconyWalls(s) : ["front"];
 if (!avail.length) {
 play("reject");
-log("⚠️ Bu odanın dışarıya açılan boş bir kenarı yok! Çevresi tamamen dolu odalara balkon yapılamaz.");
+log(L("⚠️ Bu odanın dışarıya açılan boş bir kenarı yok! Çevresi tamamen dolu odalara balkon yapılamaz.", "⚠️ This room has no exterior wall! Surrounded rooms can't have a balcony."));
 return false;
 }
 if (!pay(CostBalcony)) return false;
@@ -16839,7 +16868,7 @@ s.hasBalcony = true;
 s.balconyWall = avail[0];
 play("build");
 const wTr = (typeof getWallTrName === "function") ? getWallTrName(s.balconyWall) : "";
-log("🌿 " + s.roomNo + ". odaya " + (wTr ? (wTr + " cepheye ") : "") + "Balkon eklendi!");
+log(L("🌿 " + s.roomNo + ". odaya " + (wTr ? (wTr + " cepheye ") : "") + "Balkon eklendi!", "🌿 Balcony added to Room " + s.roomNo + (wTr ? (" (" + wTr + " facade)") : "") + "!"));
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 saveGame();
 return true;
@@ -19420,25 +19449,39 @@ guestText.textContent = t;
 } else {
 guestText.textContent = "🛎️ " + g.name + " • " + g.days + L(" gün", "d") + kidTr + petTr + " • 💰 " + g.offer + L(" TL öneriyor", " TL offer") + "\n📌 " + L("İstek: ", "Wants: ") + wantList(g, false) + "  |  " + status + hintLine;
 }
-if (pending) offerBtn.textContent = L("✔ Odaya Yerleştir", "✔ Place in Room");
-else if (g.type !== "Normal") offerBtn.textContent = curPrice <= 0 ? L("🤝 Bedava Al", "🤝 Accept Free") : L("💬 Teklif Ver", "💬 Make Offer");
-else offerBtn.textContent = curPrice <= g.offer ? L("✅ Kabul Et", "✅ Accept") : L("💬 Teklif Ver", "💬 Make Offer");
+if (pending) {
+offerBtn.textContent = L("✔ Odaya Yerleştir", "✔ Place in Room");
+offerBtn.setAttribute("aria-label", L("Odaya Yerleştir", "Place in Room"));
+} else if (g.type !== "Normal") {
+offerBtn.textContent = curPrice <= 0 ? L("🤝 Bedava Al", "🤝 Accept Free") : L("💬 Teklif Ver", "💬 Make Offer");
+offerBtn.setAttribute("aria-label", curPrice <= 0 ? L("Bedava Al", "Accept Free") : L("Teklif Ver", "Make Offer"));
+} else {
+offerBtn.textContent = curPrice <= g.offer ? L("✅ Kabul Et", "✅ Accept") : L("💬 Teklif Ver", "💬 Make Offer");
+offerBtn.setAttribute("aria-label", curPrice <= g.offer ? L("Kabul Et", "Accept") : L("Teklif Ver", "Make Offer"));
+}
 } else {
 offerBtn.textContent = L("💬 Teklif Ver", "💬 Make Offer");
+offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 145;
-const APP_VERSION_NAME = "1.11.0";
+const APP_VERSION_CODE = 146;
+const APP_VERSION_NAME = "1.11.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.1",
+title: "İngilizce Bildirim Tamamlama & Erişilebilirlik Cilası",
+latest: true,
+notes: "• 💬 Oyun İçi Bildirimler (EN): Yeni oyun adımları, inşaat/oda/kapı öğreticileri, misafir geliş/pazarlık/yerleştirme/ayrılış mesajları ve tüm personel/bakım/olay bildirimleri İngilizce modda tamamen İngilizce gösterilir (Çince misafirler çevirisiz modda Çince kalır).\n• 🏆 Başarım & Sürüm Akışı Cilası: 'Beş Yıldız Hizmet' ilerleme satırı İngilizceye çevrildi; Sürümler zaman akışı başlıkları ve rozetleri çift dilli yapıldı (geçmiş notlar korundu) ve 'Kabul Et / Teklif Ver' butonunun erişilebilirlik etiketi (aria-label) canlı duruma eşitlendi."
+},
+{
 ver: "v1.11.0",
 title: "Tam İngilizce / Türkçe (TR / EN) Dil Desteği & Arayüz Cilası",
-latest: true,
+latest: false,
 notes: "• 🌐 TR / EN Dil Seçici: Giriş ekranına Türkçe / English dil seçimi eklendi; tüm HUD, paneller, inşaat/oda menüleri, personeller, başarımlar, bahçe dekorları, haftalık gazete, misafir defteri, evcil hayvan/kulübe, arkadaş/çevrimiçi pencereleri, misafir diyalogları ve harita tabelaları anında seçilen dilde görüntülenir.\n• ✨ Arayüz Cilası: 'Sürümler' penceresine Escape ile kapatma desteği eklendi; ana menü açıldığında alttaki misafir kartı ve başarım bildirimleri temiz şekilde gizlenir."
 },
 {
@@ -20837,12 +20880,21 @@ highlights: f.highlights || []
 _rmCachedModel = { nodes, centerCol, totalCols, pastCount };
 return _rmCachedModel;
 }
+function _rmVerLabel(v) {
+if (v === "Yakında") return (typeof L === "function") ? L("Yakında", "Soon") : v;
+return v;
+}
+function _rmBranchLabel(b) {
+if (b === "Güncel Sürüm") return (typeof L === "function") ? L("Güncel Sürüm", "Current Version") : b;
+return b;
+}
 function _rmStatusMeta(st) {
-if (st === "current") return { label: "Güncel", cls: "current", icon: "★", pill: "⭐ Güncel Sürüm" };
-if (st === "past") return { label: "Yayınlandı", cls: "past", icon: "✓", pill: "📜 Eski Sürüm" };
-if (st === "wip") return { label: "Geliştiriliyor", cls: "wip", icon: "⚡", pill: "🔨 Geliştiriliyor" };
-if (st === "mystery") return { label: "Gizemli", cls: "mystery", icon: "✦", pill: "🔮 Gizemli Plan" };
-return { label: "Gizemli Ufuk", cls: "mystery_far", icon: "?", pill: "🌌 Gizli Gelecek" };
+const trEn = (tr, en) => (typeof L === "function") ? L(tr, en) : tr;
+if (st === "current") return { label: trEn("Güncel", "Current"), cls: "current", icon: "★", pill: trEn("⭐ Güncel Sürüm", "⭐ Current Version") };
+if (st === "past") return { label: trEn("Yayınlandı", "Released"), cls: "past", icon: "✓", pill: trEn("📜 Eski Sürüm", "📜 Past Version") };
+if (st === "wip") return { label: trEn("Geliştiriliyor", "In Progress"), cls: "wip", icon: "⚡", pill: trEn("🔨 Geliştiriliyor", "🔨 In Progress") };
+if (st === "mystery") return { label: trEn("Gizemli", "Mysterious"), cls: "mystery", icon: "✦", pill: trEn("🔮 Gizemli Plan", "🔮 Mystery Plan") };
+return { label: trEn("Gizemli Ufuk", "Mystery Horizon"), cls: "mystery_far", icon: "?", pill: trEn("🌌 Gizli Gelecek", "🌌 Hidden Future") };
 }
 function _rmGetAncestorSet(nodes, nodeId) {
 const byId = {};
@@ -20896,9 +20948,9 @@ rgba(11, 10, 24, 0.84) 100%)`;
 const atmoHtml = `
 <div id="rm-atmo-layer" style="background:${atmoBg};">
 <div class="rm-center-glow" style="left:${centerPos.cx}px; top:${centerPos.cy}px;"></div>
-<div class="rm-zone-lbl rm-zone-past" style="left:${Math.max(24, centerPos.cx - _RM_CFG.COL_GAP * 2.1)}px;">← ESKİ SÜRÜMLER</div>
-<div class="rm-zone-lbl rm-zone-now" style="left:${centerPos.cx}px;">★ GÜNCEL SÜRÜM</div>
-<div class="rm-zone-lbl rm-zone-fut" style="left:${centerPos.cx + _RM_CFG.COL_GAP * 2.0}px;">GİZEMLİ GELECEK →</div>
+<div class="rm-zone-lbl rm-zone-past" style="left:${Math.max(24, centerPos.cx - _RM_CFG.COL_GAP * 2.1)}px;">${(typeof L === "function") ? L("← ESKİ SÜRÜMLER", "← PAST VERSIONS") : "← ESKİ SÜRÜMLER"}</div>
+<div class="rm-zone-lbl rm-zone-now" style="left:${centerPos.cx}px;">${(typeof L === "function") ? L("★ GÜNCEL SÜRÜM", "★ CURRENT VERSION") : "★ GÜNCEL SÜRÜM"}</div>
+<div class="rm-zone-lbl rm-zone-fut" style="left:${centerPos.cx + _RM_CFG.COL_GAP * 2.0}px;">${(typeof L === "function") ? L("GİZEMLİ GELECEK →", "MYSTERIOUS FUTURE →") : "GİZEMLİ GELECEK →"}</div>
 </div>`;
 let linesSvg = `<svg class="rm-lines" viewBox="0 0 ${stageW} ${stageH}" width="${stageW}" height="${stageH}" aria-hidden="true">`;
 for (const n of nodes) {
@@ -20936,10 +20988,11 @@ const dim = Math.max(0.36, 1 - Math.min(n.ageSteps, 12) * 0.052).toFixed(2);
 const op = Math.max(0.46, 1 - Math.min(n.ageSteps, 12) * 0.042).toFixed(2);
 wrapStyle += `--rm-dim:${dim};--rm-op:${op};`;
 }
+const verDisp = _rmVerLabel(n.ver);
 const hoverTag = `
 <div class="rm-node-hover-tag${onRightEdge ? " is-left" : ""}">
 <span class="rm-ht-head">${_rmEsc(n.title)}</span>
-<span class="rm-ht-sub rm-ht-${n.status}">${_rmEsc(n.ver)} • ${_rmEsc(st.label)}</span>
+<span class="rm-ht-sub rm-ht-${n.status}">${_rmEsc(verDisp)} • ${_rmEsc(st.label)}</span>
 </div>`;
 nodesHtml += `
 <div class="rm-node-wrap${isSel ? " is-sel-wrap" : ""}" style="${wrapStyle}">
@@ -20947,7 +21000,7 @@ nodesHtml += `
 <span class="rm-node-ico">${n.icon}</span>
 <span class="rm-node-badge">${st.icon}</span>
 </button>
-<div class="rm-node-ver">${_rmEsc(n.ver)}</div>
+<div class="rm-node-ver">${_rmEsc(verDisp)}</div>
 ${hoverTag}
 </div>`;
 }
@@ -20988,8 +21041,8 @@ box.innerHTML = `
 <div class="rm-det-body">
 <div class="rm-det-top">
 <span class="rm-det-title">${_rmEsc(node.title)}</span>
-<span class="rm-det-branch">${_rmEsc(node.branch)}</span>
-<span class="rm-det-ver">${_rmEsc(node.ver)}</span>
+<span class="rm-det-branch">${_rmEsc(_rmBranchLabel(node.branch))}</span>
+<span class="rm-det-ver">${_rmEsc(_rmVerLabel(node.ver))}</span>
 <span class="rm-det-pill rm-pill-${st.cls}">${st.pill}</span>
 </div>
 ${node.desc ? `<div class="rm-det-desc">${_rmEsc(node.desc)}</div>` : ""}
