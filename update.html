@@ -5503,7 +5503,7 @@ const BGM_NOTES = [
 ];
 let bgmIdx = 0, bgmTimer = 0;
 function updateBgm(dt) {
-if (!bgmEnabled || inMenu) return;
+if (!bgmEnabled) return;
 bgmTimer -= dt;
 if (bgmTimer <= 0) {
 bgmTimer = 0.55;
@@ -5642,6 +5642,20 @@ if (audioCtx && audioCtx.state === "suspended") {
 audioCtx.resume().catch(() => {});
 }
 };
+function _unlockAudioOnGesture() {
+if (!bgmEnabled && !sfxEnabled) return;
+if (!audioCtx || audioCtx.state === "suspended") {
+initAudio();
+}
+}
+if (typeof window !== "undefined") {
+["pointerdown", "touchstart", "keydown"].forEach(ev => {
+window.addEventListener(ev, _unlockAudioOnGesture, { passive: true });
+});
+if (bgmEnabled) {
+try { initAudio(); } catch (_) {}
+}
+}
 if (typeof document !== "undefined") {
 document.addEventListener("visibilitychange", () => {
 if (!audioCtx) return;
@@ -5904,7 +5918,7 @@ let _curTrackId = "bossa";
 let _bgmStep = 0;
 bgmTimer = 0.25;
 updateBgm = function (dt) {
-if (!bgmEnabled || (typeof inMenu !== "undefined" && inMenu)) return;
+if (!bgmEnabled) return;
 const safeDt = Math.min(Math.max(Number(dt) || 0, 0), 0.1);
 const wantTrack = getActiveBgmTrackId();
 if (wantTrack !== _curTrackId) {
@@ -5995,6 +6009,10 @@ saveAudioPrefs();
 function setBgmEnabled(val) {
 bgmEnabled = !!val;
 saveAudioPrefs();
+if (bgmEnabled) {
+initAudio();
+bgmTimer = Math.min(bgmTimer, 0.1);
+}
 }
 const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool"]);
 const _SFX_STINGER_DUR = { open: 0.65, alarm: 0.60, vip: 0.65, achievement: 0.85, upgrade: 0.60, police: 0.60 };
@@ -8938,7 +8956,7 @@ const rots = (sp0.du === sp1.du && sp0.dv === sp1.dv) ? [0] : [0, 1];
 const list = [];
 for (const rot of rots) {
 const sp = rot === 1 ? sp1 : sp0;
-for (let ru = 0; ru <= 3 - sp.du; ru++) {
+for (let ru = 0; ru <= 4 - sp.du; ru++) {
 for (let rv = 0; rv <= 4 - sp.dv; rv++) {
 list.push({ ru, rv, rot });
 }
@@ -9054,7 +9072,7 @@ return ru1 < ru2 + du2 && ru1 + du1 > ru2 && rv1 < rv2 + dv2 && rv1 + dv1 > rv2;
 }
 function canPlaceInLayout(layout, isKeyActive, key, ru, rv, rot) {
 const { du, dv } = itemSpan(key, rot);
-if (ru < 0 || rv < 0 || ru + du > 3 || rv + dv > 4) return false;
+if (ru < 0 || rv < 0 || ru + du > 4 || rv + dv > 4) return false;
 const fp = ITEM_FOOTPRINTS[key];
 if (fp && fp.wall) return true;
 for (let k = 0; k <= 9; k++) {
@@ -9080,13 +9098,13 @@ function findSpotInLayout(layout, isKeyActive, key, preferRot = 0) {
 const pRot = preferRot ? 1 : 0;
 const fp = ITEM_FOOTPRINTS[key];
 if (fp && fp.wall) {
-const wu = Math.min(2, Math.max(0, fp.defU || 0));
+const wu = Math.min(3, Math.max(0, fp.defU || 0));
 const wv = Math.min(3, Math.max(0, fp.defV || 0));
 return { ru: wu, rv: wv, rot: pRot };
 }
 for (const r of [pRot, 1 - pRot]) {
 for (let rv = 0; rv < 4; rv++) {
-for (let ru = 0; ru < 3; ru++) {
+for (let ru = 0; ru < 4; ru++) {
 if (canPlaceInLayout(layout, isKeyActive, key, ru, rv, r)) return { ru, rv, rot: r };
 }
 }
@@ -9113,15 +9131,15 @@ if (ru >= pos.ru && ru < pos.ru + sp.du && rv >= pos.rv && rv < pos.rv + sp.dv) 
 return null;
 }
 function getWallPlacementFromCell(s, key, ru, rv, cornerRot) {
-if (key === IAmpul) return { ru: clamp(ru, 0, 2), rv: clamp(rv, 0, 3), rot: cornerRot ? 1 : 0 };
+if (key === IAmpul) return { ru: clamp(ru, 0, 3), rv: clamp(rv, 0, 3), rot: cornerRot ? 1 : 0 };
 if (ru === 0 && rv === 0) {
 const rot = (typeof cornerRot === "number") ? (cornerRot ? 1 : 0) : 0;
 return { ru: 0, rv: 0, rot };
 }
 if (ru === 0) return { ru: 0, rv: clamp(rv, 0, 3), rot: 0 };
-if (rv === 0) return { ru: clamp(ru, 0, 2), rv: 0, rot: 1 };
+if (rv === 0) return { ru: clamp(ru, 0, 3), rv: 0, rot: 1 };
 if (ru <= rv) return { ru: 0, rv: clamp(rv, 0, 3), rot: 0 };
-return { ru: clamp(ru, 0, 2), rv: 0, rot: 1 };
+return { ru: clamp(ru, 0, 3), rv: 0, rot: 1 };
 }
 function _cellInFootprint(ru, rv, ancRu, ancRv, du, dv) {
 return ru >= ancRu && ru < ancRu + du && rv >= ancRv && rv < ancRv + dv;
@@ -9134,7 +9152,7 @@ for (const r of rots) {
 const sp = itemSpan(key, r);
 const cands = [
 { ru: tapRu, rv: tapRv },
-{ ru: Math.min(tapRu, 3 - sp.du), rv: Math.min(tapRv, 4 - sp.dv) },
+{ ru: Math.min(tapRu, 4 - sp.du), rv: Math.min(tapRv, 4 - sp.dv) },
 { ru: tapRu - (sp.du - 1), rv: tapRv },
 { ru: tapRu, rv: tapRv - (sp.dv - 1) }
 ];
@@ -9240,7 +9258,7 @@ if (key === IKlima || key === IKamera) {
 if (curPos.ru === 0 && curPos.rv === 0) {
 curPos.rot = newRot;
 } else if (curPos.ru === 0) {
-curPos.ru = clamp(curPos.rv, 0, 2);
+curPos.ru = clamp(curPos.rv, 0, 3);
 curPos.rv = 0;
 curPos.rot = 1;
 } else {
@@ -9258,7 +9276,7 @@ return { ok: true, local: true, pos: { ...curPos } };
 const sp = itemSpan(key, newRot);
 const nearOffsets = [
 [0, 0],
-[clamp(curPos.ru, 0, 3 - sp.du) - curPos.ru, clamp(curPos.rv, 0, 4 - sp.dv) - curPos.rv],
+[clamp(curPos.ru, 0, 4 - sp.du) - curPos.ru, clamp(curPos.rv, 0, 4 - sp.dv) - curPos.rv],
 [0, -1], [-1, 0], [0, 1], [1, 0]
 ];
 for (const [du, dv] of nearOffsets) {
@@ -9298,10 +9316,10 @@ if (presetIdx === 1) {
 if (hasBanyo) _placeFirstValid(placed, isPlaced, IBanyo, [{ ru: 0, rv: 2, rot: 1 }, { ru: 0, rv: 3, rot: 0 }, { ru: 0, rv: 0, rot: 1 }], 1);
 if (hasDolap) _placeFirstValid(placed, isPlaced, IDolap, [{ ru: 0, rv: 0, rot: 1 }, { ru: 0, rv: 1, rot: 0 }, { ru: 0, rv: 2, rot: 1 }], 1);
 _placeFirstValid(placed, isPlaced, 4, [{ ru: 1, rv: 0, rot: 1 }, { ru: 2, rv: 0, rot: 1 }, { ru: 0, rv: 0, rot: 1 }], 1);
-if (hasMasa) _placeFirstValid(placed, isPlaced, IMasa, [{ ru: 2, rv: 2, rot: 1 }, { ru: 1, rv: 2, rot: 1 }, { ru: 2, rv: 1, rot: 1 }, { ru: 1, rv: 3, rot: 0 }], 1);
-if (hasBuz) _placeFirstValid(placed, isPlaced, IBuz, [{ ru: 1, rv: 3, rot: 0 }, { ru: 0, rv: 3, rot: 0 }, { ru: 2, rv: 3, rot: 0 }, { ru: 2, rv: 1, rot: 0 }], 0);
-if (hasTv) _placeFirstValid(placed, isPlaced, ITv, [{ ru: 1, rv: 2, rot: 0 }, { ru: 1, rv: 2, rot: 1 }, { ru: 2, rv: 1, rot: 0 }, { ru: 0, rv: 2, rot: 0 }], 0);
-if (hasBebek) _placeFirstValid(placed, isPlaced, IBebek, [{ ru: 2, rv: 0, rot: 1 }, { ru: 0, rv: 0, rot: 1 }, { ru: 2, rv: 1, rot: 1 }, { ru: 1, rv: 2, rot: 1 }], 1);
+if (hasMasa) _placeFirstValid(placed, isPlaced, IMasa, [{ ru: 3, rv: 2, rot: 1 }, { ru: 2, rv: 2, rot: 1 }, { ru: 3, rv: 1, rot: 1 }, { ru: 2, rv: 3, rot: 0 }], 1);
+if (hasBuz) _placeFirstValid(placed, isPlaced, IBuz, [{ ru: 2, rv: 3, rot: 0 }, { ru: 3, rv: 3, rot: 0 }, { ru: 1, rv: 3, rot: 0 }, { ru: 2, rv: 1, rot: 0 }], 0);
+if (hasTv) _placeFirstValid(placed, isPlaced, ITv, [{ ru: 1, rv: 2, rot: 0 }, { ru: 3, rv: 1, rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 0, rv: 2, rot: 0 }], 0);
+if (hasBebek) _placeFirstValid(placed, isPlaced, IBebek, [{ ru: 3, rv: 0, rot: 1 }, { ru: 2, rv: 0, rot: 1 }, { ru: 3, rv: 1, rot: 1 }, { ru: 1, rv: 2, rot: 1 }], 1);
 wallList = [
 [IAmpul, { ru: 1, rv: 1, rot: 0 }],
 [IKamera, { ru: 0, rv: 0, rot: 1 }],
@@ -9311,10 +9329,10 @@ wallList = [
 if (hasBanyo) _placeFirstValid(placed, isPlaced, IBanyo, [{ ru: 0, rv: 0, rot: 0 }, { ru: 0, rv: 2, rot: 1 }], 0);
 if (hasDolap) _placeFirstValid(placed, isPlaced, IDolap, [{ ru: 0, rv: 3, rot: 0 }, { ru: 0, rv: 0, rot: 0 }, { ru: 0, rv: 1, rot: 0 }], 0);
 _placeFirstValid(placed, isPlaced, 4, [{ ru: 0, rv: 1, rot: 1 }, { ru: 1, rv: 1, rot: 1 }, { ru: 0, rv: 2, rot: 0 }], 1);
-if (hasMasa) _placeFirstValid(placed, isPlaced, IMasa, [{ ru: 2, rv: 1, rot: 1 }, { ru: 2, rv: 2, rot: 1 }, { ru: 2, rv: 0, rot: 1 }, { ru: 1, rv: 1, rot: 1 }], 1);
-if (hasBebek) _placeFirstValid(placed, isPlaced, IBebek, [{ ru: 1, rv: 1, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 1, rv: 2, rot: 0 }], 0);
-if (hasBuz) _placeFirstValid(placed, isPlaced, IBuz, [{ ru: 2, rv: 0, rot: 1 }, { ru: 1, rv: 0, rot: 1 }, { ru: 2, rv: 3, rot: 1 }], 1);
-if (hasTv) _placeFirstValid(placed, isPlaced, ITv, [{ ru: 2, rv: 3, rot: 1 }, { ru: 1, rv: 2, rot: 1 }, { ru: 2, rv: 0, rot: 1 }], 1);
+if (hasMasa) _placeFirstValid(placed, isPlaced, IMasa, [{ ru: 3, rv: 1, rot: 1 }, { ru: 2, rv: 1, rot: 1 }, { ru: 3, rv: 2, rot: 1 }, { ru: 2, rv: 2, rot: 1 }], 1);
+if (hasBebek) _placeFirstValid(placed, isPlaced, IBebek, [{ ru: 2, rv: 1, rot: 0 }, { ru: 3, rv: 0, rot: 0 }, { ru: 1, rv: 2, rot: 0 }], 0);
+if (hasBuz) _placeFirstValid(placed, isPlaced, IBuz, [{ ru: 3, rv: 0, rot: 1 }, { ru: 2, rv: 0, rot: 1 }, { ru: 3, rv: 3, rot: 1 }], 1);
+if (hasTv) _placeFirstValid(placed, isPlaced, ITv, [{ ru: 3, rv: 3, rot: 1 }, { ru: 2, rv: 3, rot: 1 }, { ru: 3, rv: 0, rot: 1 }], 1);
 wallList = [
 [IAmpul, { ru: 1, rv: 2, rot: 0 }],
 [IKamera, { ru: 0, rv: 3, rot: 0 }],
@@ -9333,13 +9351,13 @@ _placeFirstValid(placed, isPlaced, colKeys[i], [{ ru: 0, rv: colSlots[i], rot: 0
 }
 const bedRv = placed[4] ? placed[4].rv : 2;
 if (hasMasa) _placeFirstValid(placed, isPlaced, IMasa, [
-{ ru: 2, rv: 3, rot: 0 }, { ru: 0, rv: 3, rot: 0 },
-{ ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 2, rot: 0 },
-{ ru: 2, rv: 1, rot: 0 }, { ru: 1, rv: 3, rot: 0 }
+{ ru: 3, rv: 3, rot: 0 }, { ru: 2, rv: 3, rot: 0 },
+{ ru: 3, rv: 0, rot: 0 }, { ru: 3, rv: 2, rot: 0 },
+{ ru: 3, rv: 1, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 1, rv: 3, rot: 0 }
 ], 0);
-if (hasBuz) _placeFirstValid(placed, isPlaced, IBuz, [{ ru: 2, rv: 3, rot: 0 }, { ru: 0, rv: 3, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 2, rv: 1, rot: 0 }], 0);
-if (hasBebek) _placeFirstValid(placed, isPlaced, IBebek, [{ ru: 2, rv: Math.max(0, bedRv - 1), rot: 0 }, { ru: 2, rv: bedRv, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 1, rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 2, rv: 3, rot: 0 }], 0);
-if (hasTv) _placeFirstValid(placed, isPlaced, ITv, [{ ru: 2, rv: bedRv, rot: 0 }, { ru: 2, rv: Math.min(3, bedRv + 1), rot: 0 }, { ru: 2, rv: Math.max(0, bedRv - 1), rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 2, rv: 1, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 3, rot: 0 }], 0);
+if (hasBuz) _placeFirstValid(placed, isPlaced, IBuz, [{ ru: 2, rv: 3, rot: 0 }, { ru: 3, rv: 3, rot: 0 }, { ru: 3, rv: 0, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 3, rv: 2, rot: 0 }, { ru: 3, rv: 1, rot: 0 }], 0);
+if (hasBebek) _placeFirstValid(placed, isPlaced, IBebek, [{ ru: 2, rv: Math.max(0, bedRv - 1), rot: 0 }, { ru: 3, rv: bedRv, rot: 0 }, { ru: 3, rv: 0, rot: 0 }, { ru: 3, rv: 1, rot: 0 }, { ru: 3, rv: 2, rot: 0 }, { ru: 3, rv: 3, rot: 0 }, { ru: 2, rv: 0, rot: 0 }], 0);
+if (hasTv) _placeFirstValid(placed, isPlaced, ITv, [{ ru: 3, rv: bedRv, rot: 0 }, { ru: 3, rv: Math.min(3, bedRv + 1), rot: 0 }, { ru: 3, rv: Math.max(0, bedRv - 1), rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 2, rv: 1, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 3, rot: 0 }], 0);
 wallList = [
 [IAmpul, { ru: 1, rv: bedRv, rot: 0 }],
 [IKamera, { ru: 0, rv: 0, rot: 0 }],
@@ -9401,7 +9419,7 @@ if (mask & 16) dummy.items[ITv] = true;
 if (mask & 32) dummy.items[IBuz] = true;
 autoArrangeRoom(dummy, presetIdx);
 sigs.add(_layoutSignature(dummy.furnLayout));
-const grid = [[null, null, null, null], [null, null, null, null], [null, null, null, null]];
+const grid = Array.from({ length: 4 }, () => [null, null, null, null]);
 const activeFloorKeys = [4];
 for (const k of optKeys) {
 const pres = (k === IBanyo) ? dummy.hasEnsuite : !!dummy.items[k];
@@ -9412,7 +9430,7 @@ for (const k of activeFloorKeys) {
 const pos = dummy.furnLayout[k];
 if (!pos) { missing++; ok = false; failures.push({ mask, presetIdx, k, err: "missing" }); continue; }
 const sp = itemSpan(k, pos.rot || 0);
-if (pos.ru < 0 || pos.rv < 0 || pos.ru + sp.du > 3 || pos.rv + sp.dv > 4) {
+if (pos.ru < 0 || pos.rv < 0 || pos.ru + sp.du > 4 || pos.rv + sp.dv > 4) {
 outOfBounds++; ok = false; failures.push({ mask, presetIdx, k, err: "oob", pos, sp });
 continue;
 }
@@ -19761,17 +19779,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 149;
-const APP_VERSION_NAME = "1.11.4";
+const APP_VERSION_CODE = 150;
+const APP_VERSION_NAME = "1.11.5";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.5",
+title: "Menüde Devam Eden Müzik, Canlı Yangın Efekti & Tam 4×4 Oda Yerleşimi",
+latest: true,
+items: [
+"🎵 Menü Müziği: Giriş menüsü, otel ziyaret modu ve haftalık gazete ekranlarında da arka plan müziğinin kesintisiz devam etmesi sağlandı; ilk dokunuşta otomatik ses kilidi açılıyor.",
+"🔥 Gerçekçi Yangın Görseli: Yanan odalarda titreyen çok katmanlı alev dilleri, yükselen duman bulutları, kıvılcımlar, kor zemin parıltısı ve saniye sayacı içeren canlı rozet eklendi.",
+"🛏️ Tam 4×4 (16 Kare) Oda İçi: Odalardaki ön sıra kısıtı kaldırılarak 3×4 (12 kare) yerleşim alanı tam 4×4 (16 kare) yapıya genişletildi; otomatik dizilim şablonları tüm 192 kombinasyonda ferah yerleşime güncellendi."
+]
+},
+{
 ver: "v1.11.4",
 title: "Mobil WebView Performans, Bellek (VRAM) Optimizasyonu & Sol Hizalı Yatay Menü",
-latest: true,
+latest: false,
 items: [
 "⚡ Kare Hızı & Arka Plan Tasarrufu: Mobil ekranlarda ~60 FPS tavanı, başlangıç menüsünde ~20 FPS çizim ve modal/özet pencereleri açıkken tuval çizimini duraklatma/kısma ile ısınma ve pil tüketimi azaltıldı.",
 "🧠 Katman & Parsel Önbelleği: Kullanılmayan katman tuvalleri otomatik temizleniyor, yakınlaştırmada mevcut bitmap yeniden kullanılıyor ve parsel önbellek belleği düşük RAM'li cihazlarda 36 MB ile sınırlandırıldı.",
@@ -24138,8 +24166,9 @@ if (!isParcelInViewport(fIdx, sIdx)) return;
 }
 const wallDropping = s && s.type === "Corridor" && typeof isCorridorWallDropping === "function" && isCorridorWallDropping(s);
 const isBuildingSlot = !!(s && s.type !== "Empty" && typeof isSlotBuilding === "function" && isSlotBuilding(s));
+const isOnFire = !!(s && s.onFire);
 const hasActivePawns = typeof _pcHasActiveSlotPawns === "function" && _pcHasActiveSlotPawns(fIdx, sIdx);
-if (!PARCEL_CACHE_ON || wallDropping || isBuildingSlot || hasActivePawns || ctx === PC_REC) { drawIsoModularParcel(s, fIdx, sIdx, canBuildHere, showBuildGrid); return; }
+if (!PARCEL_CACHE_ON || wallDropping || isBuildingSlot || isOnFire || hasActivePawns || ctx === PC_REC) { drawIsoModularParcel(s, fIdx, sIdx, canBuildHere, showBuildGrid); return; }
 const real = ctx;
 const m = real.getTransform();
 const zoomKey = canvas.width + "x" + canvas.height + "|" + m.a + "," + m.d;
@@ -31233,6 +31262,81 @@ return;
 }
 }
 }
+function drawRoomFireEffect(s, u0, v0, u1, v1, z0, z1) {
+const t = (typeof timeNow === "number" ? timeNow : 0);
+const phase = (s.idx || 0) * 1.7;
+const uw = u1 - u0, vw = v1 - v0;
+const glowA = (0.16 + 0.10 * Math.sin(t * 9 + phase)).toFixed(3);
+isoQuad(u0 + 6, v0 + 6, u1 - 6, v1 - 6, z0 + 1.2, "rgba(35, 16, 10, 0.28)", null, 0);
+isoQuad(u0 + 6, v0 + 6, u1 - 6, v1 - 6, z0 + 1.35, `rgba(255, 84, 16, ${glowA})`, null, 0);
+const flameSpots = [
+[0.26, 0.30, 1.05],
+[0.64, 0.28, 0.92],
+[0.48, 0.54, 1.18],
+[0.28, 0.72, 0.95],
+[0.72, 0.68, 1.02]
+];
+ctx.save();
+for (let i = 0; i < flameSpots.length; i++) {
+const [fuFrac, fvFrac, sc] = flameSpots[i];
+const base = iso(u0 + uw * fuFrac, v0 + vw * fvFrac, z0 + 4);
+const sway = Math.sin(t * 8.5 + i * 2.1 + phase) * 4.5 * sc;
+const hOuter = (33 + 11 * Math.sin(t * 11.3 + i * 1.4)) * sc;
+const wOuter = 11.5 * sc;
+ctx.fillStyle = "rgba(220, 45, 10, 0.90)";
+ctx.beginPath();
+ctx.moveTo(base.x - wOuter, base.y);
+ctx.bezierCurveTo(base.x - wOuter * 1.15, base.y - hOuter * 0.42, base.x - wOuter * 0.35 + sway, base.y - hOuter * 0.80, base.x + sway, base.y - hOuter);
+ctx.bezierCurveTo(base.x + wOuter * 0.35 + sway, base.y - hOuter * 0.80, base.x + wOuter * 1.15, base.y - hOuter * 0.42, base.x + wOuter, base.y);
+ctx.closePath();
+ctx.fill();
+const hMid = hOuter * 0.72;
+const wMid = wOuter * 0.66;
+ctx.fillStyle = "rgba(251, 146, 20, 0.95)";
+ctx.beginPath();
+ctx.moveTo(base.x - wMid, base.y);
+ctx.bezierCurveTo(base.x - wMid * 1.05, base.y - hMid * 0.44, base.x - wMid * 0.3 + sway * 0.65, base.y - hMid * 0.82, base.x + sway * 0.7, base.y - hMid);
+ctx.bezierCurveTo(base.x + wMid * 0.3 + sway * 0.65, base.y - hMid * 0.82, base.x + wMid * 1.05, base.y - hMid * 0.44, base.x + wMid, base.y);
+ctx.closePath();
+ctx.fill();
+const hCore = hOuter * 0.40;
+const wCore = wOuter * 0.34;
+ctx.fillStyle = "rgba(254, 243, 199, 0.96)";
+ctx.beginPath();
+ctx.moveTo(base.x - wCore, base.y);
+ctx.quadraticCurveTo(base.x + sway * 0.35, base.y - hCore * 1.15, base.x + wCore, base.y);
+ctx.closePath();
+ctx.fill();
+}
+for (let k = 0; k < 6; k++) {
+const pLoop = (t * 0.55 + k * 0.17 + phase * 0.13) % 1;
+const su = u0 + uw * (0.34 + 0.32 * ((k * 37) % 10) / 10);
+const sv = v0 + vw * (0.34 + 0.32 * ((k * 53) % 10) / 10);
+const sz = z0 + 30 + pLoop * ((z1 - z0) + 28);
+const sp = iso(su, sv, sz);
+const driftX = Math.sin(t * 2.2 + k * 1.9 + phase) * 9 * pLoop;
+const rad = 7 + pLoop * 14;
+const alpha = Math.max(0, 0.42 * (1 - pLoop) * Math.min(1, pLoop * 4));
+ctx.fillStyle = `rgba(42, 36, 36, ${alpha.toFixed(3)})`;
+ctx.beginPath();
+ctx.arc(sp.x + driftX, sp.y, rad, 0, Math.PI * 2);
+ctx.fill();
+}
+for (let e = 0; e < 6; e++) {
+const eLoop = (t * 1.15 + e * 0.19 + phase * 0.21) % 1;
+const eu = u0 + uw * (0.24 + 0.52 * ((e * 29) % 10) / 10);
+const ev = v0 + vw * (0.24 + 0.52 * ((e * 43) % 10) / 10);
+const ez = z0 + 18 + eLoop * 86;
+const ep = iso(eu, ev, ez);
+const ex = ep.x + Math.sin(t * 7 + e * 2.5) * 6;
+const ea = Math.max(0, (1 - eLoop) * 0.95);
+ctx.fillStyle = e % 2 === 0 ? `rgba(253, 224, 71, ${ea.toFixed(3)})` : `rgba(251, 146, 60, ${ea.toFixed(3)})`;
+ctx.beginPath();
+ctx.arc(ex, ep.y, 1.6 + (e % 2) * 0.8, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+}
 function drawParcelRoomContents(s, u0, v0, u1, v1, z0, z1, isSel, doorWall, roomPoly, deferFg = false) {
 if (s.type === "Room") {
 ensureRoomFurnLayout(s);
@@ -31255,7 +31359,7 @@ play("tap");
 refreshPanel();
 }
 });
-for (let ru = 0; ru < 3; ru++) {
+for (let ru = 0; ru < 4; ru++) {
 for (let rv = 0; rv < 4; rv++) {
 const cu0 = u0 + ru * cellU, cv0 = v0 + rv * cellV;
 const cu1 = cu0 + cellU, cv1 = cv0 + cellV;
@@ -31311,11 +31415,16 @@ if ((balWall === "front" || balWall === "right") && !lowerHasFacadeBal) {
 drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, getRoomPalette(), balWall, s);
 }
 }
+if (s.onFire) drawRoomFireEffect(s, u0, v0, u1, v1, z0, z1);
 const rLvlBadge = getRoomLevel(s);
 let badgeTxt = L("🚪 " + s.roomNo + ". Oda", "🚪 Room " + s.roomNo) + (rLvlBadge > 1 ? (" (" + L("Sv.", "Lv.") + rLvlBadge + ")") : "");
 let badgeBg = "#fffdf5";
 let badgeFg = "#3a281f";
-if (s.onFire) { badgeTxt = L("🔥 YANGIN!", "🔥 FIRE!"); badgeBg = "#ffebee"; badgeFg = "#c62828"; }
+if (s.onFire) {
+const fSec = Math.max(0, Math.ceil(s.fireLeft || 0));
+badgeTxt = L("🔥 YANGIN!", "🔥 FIRE!") + (fSec > 0 ? (" " + fSec + "s") : "");
+badgeBg = "#ffebee"; badgeFg = "#c62828";
+}
 else if (s.hasCorpse) { badgeTxt = L("💀 OLAY YERİ!", "💀 CRIME SCENE!"); badgeBg = "#ffebee"; badgeFg = "#8c1414"; }
 else if (!s.hasDoor) {
 if (!doorWall) { badgeTxt += L("\n(Koridor Gerekli!)", "\n(Corridor Required!)"); badgeBg = "#fee2e2"; badgeFg = "#991b1b"; }
@@ -31811,7 +31920,8 @@ const bathWallL = pal.bathWallL;
 const bathWallR = pal.bathWallR;
 const bathGlass = pal.bathGlass;
 const bu0 = u0 + p.ru * cellU + 3, bv0 = v0 + p.rv * cellV + 3;
-const bu1 = u0 + (p.ru + sp.du) * cellU - 3, bv1 = v0 + (p.rv + sp.dv) * cellV - 3;
+const bu1 = Math.min(u0 + (p.ru + sp.du) * cellU - 3, u0 + PARCEL_SIZE - 4.5);
+const bv1 = v0 + (p.rv + sp.dv) * cellV - 3;
 const hi = furnSelectedKey === 9 ? "#ff8c00" : OUTLINE_COL;
 isoQuad(bu0, bv0, bu1, bv1, z0 + 1, bathTile, hi, furnSelectedKey === 9 ? 3 : 1.5);
 isoBox(bu0, bv0, bu1, bv0 + 5, z0 + 2, z0 + 64, bathWallTop, bathWallL, bathWallR, hi, 1.3);
@@ -32172,7 +32282,7 @@ const hi = isSel ? "#ff8c00" : OUTLINE_COL;
 const lw = isSel ? 2.6 : 1.5;
 let b;
 if (onLeft) {
-const ku0 = u0 + clamp(p.ru || 0, 0, 2) * cellU + 4;
+const ku0 = u0 + clamp(p.ru || 0, 0, 3) * cellU + 4;
 const ku1 = ku0 + cellU - 8;
 const kv0 = v0 + 10, kv1 = v0 + 21;
 isoBox(ku0, kv0, ku1, kv1, z0 + 67, z0 + 81, "#ffffff", "#e6edf5", "#cfdbe8", hi, lw);
@@ -32199,7 +32309,7 @@ const hi = isSel ? "#ff8c00" : OUTLINE_COL;
 const lw = isSel ? 2.5 : 1.2;
 let cu, cv;
 if (onLeft) {
-cu = u0 + (clamp(p.ru || 0, 0, 2) + 0.5) * cellU;
+cu = u0 + (clamp(p.ru || 0, 0, 3) + 0.5) * cellU;
 cv = v0 + 14;
 isoBox(cu - 3, v0 + 10, cu + 3, cv, z0 + 76, z0 + 82, "#64748b", "#475569", "#334155", hi, 1);
 isoBox(cu - 5, cv - 1, cu + 5, cv + 9, z0 + 74, z0 + 81, "#e2e8f0", "#cbd5e1", "#94a3b8", hi, lw);
@@ -32222,7 +32332,7 @@ ctx.restore();
 return [cu - 9, cv - 9, cu + 9, cv + 9, z0 + 70, z0 + 86];
 }
 function drawFurnAmpul(p, u0, v0, z0, z1, cellU, cellV) {
-const ru = clamp(p.ru || 0, 0, 2), rv = clamp(p.rv || 0, 0, 3);
+const ru = clamp(p.ru || 0, 0, 3), rv = clamp(p.rv || 0, 0, 3);
 const lu = (ru === 0 && rv > 0) ? (u0 + 16) : u0 + (ru + 0.5) * cellU;
 const lv = (rv === 0 && ru > 0) ? (v0 + 16) : v0 + (rv + 0.5) * cellV;
 const lz = z0 + 76;
@@ -38201,6 +38311,7 @@ if (typeof updateHotelMascot === "function") updateHotelMascot(dt);
 if (typeof updateAmbientAnimals === "function") updateAmbientAnimals(dt);
 if (typeof updateWallPeekDrops === "function") updateWallPeekDrops(dt);
 if (inMenu || (typeof window !== "undefined" && window.visitMode)) {
+updateBgm(dt);
 if (inMenu && typeof updateMenuAmbient === "function") updateMenuAmbient(dt);
 updateParticles(dt);
 if (inMenu && typeof menuLogoCanvas !== "undefined" && menuLogoCanvas && menuLogoCanvas.offsetParent !== null) {
@@ -38224,6 +38335,7 @@ return;
 }
 if (dayStats.money0 === undefined) { dayStats.money0 = money; dayStats.rep0 = reputation; }
 if (summaryOpen) {
+updateBgm(dt);
 if (!_summaryPaintedOnce) {
 _summaryPaintedOnce = true;
 drawWorld();

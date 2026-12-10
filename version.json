@@ -1,11 +1,11 @@
 {
-  "versionCode": 149,
-  "versionName": "1.11.4",
+  "versionCode": 150,
+  "versionName": "1.11.5",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "Mobil WebView Performans, Bellek (VRAM) Optimizasyonu & Sol Hizalı Yatay Menü: Mobil FPS/DPR adaptasyonu, menü/modal çizim tasarrufu, katman/parsel VRAM temizliği, dikey kamera ortalaması ve sol yarıya hizalı yatay başlangıç menüsü eklendi.",
-  "sha256": "ec677d4b5dbd2c89fcff316775aead0379fe1a96e4661eb6b8e8a01fb93fc5fa"
+  "notes": "Menüde Devam Eden Müzik, Canlı Yangın Efekti & Tam 4×4 Oda Yerleşimi: Giriş menüsünde müziğin devam etmesi sağlandı; yanan odalara canlı alev/duman/kıvılcım efekti eklendi ve oda içi mobilya yerleşimi 3×4'ten tam 4×4 (16 kare) alanına genişletildi.",
+  "sha256": "678f1d83ddb8e94a0b77f116eff0b9b71d1eba1b7efa5c4dfc2f974c1a4c634e"
 }
