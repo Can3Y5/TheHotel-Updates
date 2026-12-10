@@ -5063,19 +5063,29 @@ const FireCost = 60, FireSec = 25, GasPerRoom = 50, GasLeakSec = 25;
 const MaxDirt = 8, GiftChance = 0.18, Ach1Reward = 250, Ach2Reward = 400;
 const ChanceThreat = 0.08, ChanceNeedy = 0.12, ChanceFamily = 0.22, ChanceChinese = 0.07;
 const ChancePetGuest = 0.14, PetGuestCooldown = 3;
-const PetTypes = ["cat", "dog", "ginger", "corgi"];
-const PetNames = ["Pati", "Pamuk", "Boncuk", "Tarçın", "Karamel", "Lokum", "Badem", "Duman", "Fındık", "Bisküvi"];
+const PetTypes = ["cat", "ginger", "tuxedo", "siamese", "dog", "corgi", "husky", "bunny", "fox", "panda"];
+const PetNames = ["Pati", "Pamuk", "Boncuk", "Tarçın", "Karamel", "Lokum", "Badem", "Duman", "Fındık", "Bisküvi", "Zeytin", "Pofuduk", "Köpük", "Mişa", "Mochi", "Tilki"];
 const PET_SPECIES = {
-cat:    { id: "cat",    label: "Tekir Kedi",   icon: "🐱", adoptCost: 150, dailyCost: 12 },
-ginger: { id: "ginger", label: "Sarman Kedi",  icon: "🐈", adoptCost: 150, dailyCost: 12 },
-dog:    { id: "dog",    label: "Golden Köpek", icon: "🐶", adoptCost: 200, dailyCost: 16 },
-corgi:  { id: "corgi",  label: "Korgi Köpek",  icon: "🐕", adoptCost: 220, dailyCost: 16 }
+cat:     { id: "cat",     label: "Tekir Kedi",    icon: "🐱", adoptCost: 150, dailyCost: 12 },
+ginger:  { id: "ginger",  label: "Sarman Kedi",   icon: "🐈", adoptCost: 150, dailyCost: 12 },
+tuxedo:  { id: "tuxedo",  label: "Smokin Kedi",   icon: "🐈‍⬛", adoptCost: 175, dailyCost: 13 },
+siamese: { id: "siamese", label: "Siyam Kedisi",  icon: "🐱", adoptCost: 190, dailyCost: 14 },
+dog:     { id: "dog",     label: "Golden Köpek",  icon: "🐶", adoptCost: 200, dailyCost: 16 },
+corgi:   { id: "corgi",   label: "Korgi Köpek",   icon: "🐕", adoptCost: 220, dailyCost: 16 },
+husky:   { id: "husky",   label: "Sibirya Kurdu", icon: "🐺", adoptCost: 250, dailyCost: 18 },
+bunny:   { id: "bunny",   label: "Lop Tavşan",    icon: "🐰", adoptCost: 180, dailyCost: 10 },
+fox:     { id: "fox",     label: "Kızıl Tilki",   icon: "🦊", adoptCost: 280, dailyCost: 20 },
+panda:   { id: "panda",   label: "Dev Panda",     icon: "🐼", adoptCost: 320, dailyCost: 22 }
 };
 const PET_COATS = [
 { id: "default",  name: "Doğal",       cost: 0,  currency: "tl", swatch: "#cbd5e1", overrides: null },
 { id: "snow",     name: "Kar Beyazı",  cost: 40, currency: "tl", swatch: "#f8fafc", overrides: { body: "#f8fafc", belly: "#ffffff", ear: "#cbd5e1", earIn: "#fda4af", tail: "#e2e8f0", spots: "#cbd5e1" } },
 { id: "midnight", name: "Gece Siyahı", cost: 40, currency: "tl", swatch: "#334155", overrides: { body: "#334155", belly: "#94a3b8", ear: "#1e293b", earIn: "#fda4af", tail: "#1e293b", spots: "#0f172a" } },
-{ id: "caramel",  name: "Karamel",     cost: 40, currency: "tl", swatch: "#d97706", overrides: { body: "#d97706", belly: "#fef3c7", ear: "#92400e", earIn: "#fda4af", tail: "#b45309", spots: "#78350f" } }
+{ id: "caramel",  name: "Karamel",     cost: 40, currency: "tl", swatch: "#d97706", overrides: { body: "#d97706", belly: "#fef3c7", ear: "#92400e", earIn: "#fda4af", tail: "#b45309", spots: "#78350f" } },
+{ id: "cream",    name: "Krem Latte",  cost: 45, currency: "tl", swatch: "#fde68a", overrides: { body: "#f5deb3", belly: "#fffbeb", ear: "#d97706", earIn: "#fda4af", tail: "#eab308", spots: "#b45309" } },
+{ id: "cocoa",    name: "Kakao",       cost: 50, currency: "tl", swatch: "#78350f", overrides: { body: "#7c4a2d", belly: "#f3e2d0", ear: "#4a2713", earIn: "#fda4af", tail: "#5c3317", spots: "#3b1f0e" } },
+{ id: "silver",   name: "Gümüş Gri",   cost: 55, currency: "tl", swatch: "#94a3b8", overrides: { body: "#94a3b8", belly: "#f8fafc", ear: "#475569", earIn: "#f9a8d4", tail: "#64748b", spots: "#334155" } },
+{ id: "sakura",   name: "Pembe Bulut", cost: 65, currency: "tl", swatch: "#f9a8d4", overrides: { body: "#fbcfe8", belly: "#fff1f2", ear: "#db2777", earIn: "#fda4af", tail: "#f472b6", spots: "#be185d" } }
 ];
 const PET_COLLARS = [
 { id: "red",      name: "Klasik Kırmızı", cost: 0,  currency: "tl", col: "#ef4444" },
@@ -6014,7 +6024,7 @@ initAudio();
 bgmTimer = Math.min(bgmTimer, 0.1);
 }
 }
-const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool", "bush", "bird"]);
+const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool", "bush", "bird", "trash"]);
 const _SFX_STINGER_DUR = { open: 0.65, alarm: 0.60, vip: 0.65, achievement: 0.85, upgrade: 0.60, police: 0.60 };
 const _sfxLastPlayedAt = Object.create(null);
 function _sfxJitter(name) {
@@ -6191,6 +6201,11 @@ return true;
 case "bird":
 _playTone(1850 * pf, t, 0.07, 0.085, "sine", out, 2450 * pf, 0.008);
 _playTone(2200 * pf, t + 0.085, 0.08, 0.075, "sine", out, 2750 * pf, 0.008);
+return true;
+case "trash":
+_playTone(420 * pf, t, 0.06, 0.12, "triangle", out, 280 * pf, 0.004);
+_playTone(680 * pf, t + 0.025, 0.05, 0.09, "sine", out, 520 * pf, 0.003);
+_playNoiseBurst(t + 0.015, 0.11, "bandpass", 1900 * pf, 1.1, 0.09, out);
 return true;
 default:
 return false;
@@ -6511,8 +6526,41 @@ phase: rnd(0, Math.PI * 2),
 gliding: Math.random() < 0.25,
 glideTimer: rnd(1.0, 2.8),
 scale: rnd(0.85, 1.18),
-body: pal.body, wing: pal.wing, belly: pal.belly
+body: pal.body, wing: pal.wing, belly: pal.belly,
+mode: "fly",
+landTimer: initialSpread ? rnd(0.5, 2.2) : rnd(3.0, 8.5),
+landU: 0, landV: 0,
+groundTimer: 0,
+groundAct: "look",
+actTimer: 0,
+hopFromU: 0, hopFromV: 0, hopToU: 0, hopToV: 0, hopT: 0, hopDur: 0.28,
+peckPhase: rnd(0, Math.PI * 2)
 });
+}
+if (initialSpread) {
+const startSpots = [
+{ u: 1695, v: 320, pal: palettes[0] },
+{ u: 1745, v: 740, pal: palettes[1] }
+];
+for (let k = 0; k < startSpots.length && birds.length < 10; k++) {
+const sp = startSpots[k];
+birds.push({
+u: sp.u, v: sp.v, z: 2, baseZ: rnd(195, 270), boostZ: 0,
+heading: rnd(0, Math.PI * 2),
+turnRate: 0, turnTimer: 2, speed: rnd(76, 108),
+flapSpeed: rnd(11, 14), phase: rnd(0, Math.PI * 2),
+gliding: false, glideTimer: 1.5, scale: rnd(0.92, 1.12),
+body: sp.pal.body, wing: sp.pal.wing, belly: sp.pal.belly,
+mode: "ground",
+landTimer: rnd(6, 12),
+landU: sp.u, landV: sp.v,
+groundTimer: rnd(4.5, 8.5),
+groundAct: k === 0 ? "peck" : "look",
+actTimer: rnd(0.8, 1.6),
+hopFromU: sp.u, hopFromV: sp.v, hopToU: sp.u, hopToV: sp.v, hopT: 0, hopDur: 0.28,
+peckPhase: rnd(0, Math.PI * 2)
+});
+}
 }
 }
 spawnCar(200);
@@ -9048,6 +9096,7 @@ return dfs(0) ? working : null;
 }
 function autoArrangeRoomSmart(s) {
 if (!s || s.type !== "Room") return false;
+if (typeof isBedOccupiedBySleeper === "function" && isBedOccupiedBySleeper(s)) return false;
 ensureRoomFurnLayout(s);
 const seed = ((s._autoSolveIdx || 0) + 1) % 12;
 const solved = solveRoomFloorLayout(s, [], seed);
@@ -9267,9 +9316,15 @@ return spot ? "move" : "blocked";
 const swap = _trySwapLayout(s, selKey, occ, ru, rv, preferRot);
 return swap ? "swap" : "select";
 }
+function isBedOccupiedBySleeper(s) {
+if (!s || !s.guest) return false;
+const st = s.guest.state;
+return st === "Sleeping" || st === "ToBed" || !!(s.guest.pawn && s.guest.pawn.sleeping);
+}
 function trySmartPlaceOrSwapFurn(s, key, tapRu, tapRv, preferRot) {
 if (!s || s.type !== "Room" || key === null || key === undefined) return { ok: false };
 ensureRoomFurnLayout(s);
+const bedKey = (typeof IYatak !== "undefined") ? IYatak : 4;
 if (isFurnWallItem(key)) {
 const cur = s.furnLayout[key];
 const target = getWallPlacementFromCell(s, key, tapRu, tapRv, (tapRu === 0 && tapRv === 0 && cur) ? (cur.rot || 0) : preferRot);
@@ -9281,6 +9336,17 @@ return { ok: true, action: "moved", key, pos: target };
 }
 const cur = s.furnLayout[key];
 const occ = findFloorItemAtCell(s, tapRu, tapRv);
+if (isBedOccupiedBySleeper(s)) {
+if (key === bedKey) {
+if (occ === key && cur && tapRu === cur.ru && tapRv === cur.rv) {
+return { ok: true, action: "deselect", key };
+}
+return { ok: false, reason: "bed_occupied" };
+}
+if (occ === bedKey) {
+return { ok: false, reason: "bed_occupied" };
+}
+}
 if (occ === key) {
 const sp = itemSpan(key, cur.rot || 0);
 if ((sp.du > 1 || sp.dv > 1) && !(tapRu === cur.ru && tapRv === cur.rv)) {
@@ -9309,6 +9375,8 @@ return { ok: true, action: "switch", key: occ, pos: s.furnLayout[occ] };
 function rotateSelectedRoomFurn(s, key, curRot) {
 if (!s || s.type !== "Room" || key === null || key === undefined) return { ok: false };
 ensureRoomFurnLayout(s);
+const bedKey = (typeof IYatak !== "undefined") ? IYatak : 4;
+if (key === bedKey && isBedOccupiedBySleeper(s)) return { ok: false, reason: "bed_occupied" };
 const curPos = s.furnLayout[key];
 if (!curPos) return { ok: false };
 const newRot = 1 - (curPos.rot || 0);
@@ -9445,6 +9513,7 @@ return k + ":" + p.ru + "," + p.rv + "," + (p.rot || 0);
 }
 function cycleRoomAutoPreset(s) {
 if (!s || s.type !== "Room") return null;
+if (isBedOccupiedBySleeper(s)) return { blocked: "bed_occupied" };
 ensureRoomFurnLayout(s);
 const curSig = _layoutSignature(s.furnLayout);
 let nextIdx = ((typeof s.furnPresetIdx === "number" ? s.furnPresetIdx : -1) + 1) % ROOM_FURN_PRESETS.length;
@@ -18052,7 +18121,15 @@ if (sel === "Slot" && selSlot && selSlot.type === "Room" && furnSelectedKey !== 
 const res = rotateSelectedRoomFurn(selSlot, furnSelectedKey, furnRot);
 if (!res.ok) {
 play("reject");
+if (res.reason === "bed_occupied") {
+const msg = L("🛏️ Yatakta uyuyan var!", "🛏️ Someone is sleeping in the bed!");
+log(msg);
+if (typeof floatText === "function" && selSlot.floor) {
+floatText(selSlot.X0 + SlotW * 0.5, selSlot.floor.BaseY + FloorH * 0.65, msg, "#d93025");
+}
+} else {
 log(L("⚠️ Odada yer yok! Önce başka bir eşyayı kaydır veya çıkar.", "⚠️ No space in room! Move or remove another item first."));
+}
 refreshPanel();
 return;
 }
@@ -18091,6 +18168,17 @@ furnSelectedKey = null;
 refresh(); saveGame();
 return;
 }
+if (k === IYatak) {
+if (typeof isBedOccupiedBySleeper === "function" && isBedOccupiedBySleeper(s)) {
+play("reject");
+const msg = L("🛏️ Yatakta uyuyan var!", "🛏️ Someone is sleeping in the bed!");
+log(msg);
+if (typeof floatText === "function" && s.floor) {
+floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, msg, "#d93025");
+}
+return;
+}
+}
 if (k === IYatak && s.items[IYatak]) {
 s.items[IYatak] = false;
 stock[IYatak]++;
@@ -18123,6 +18211,13 @@ document.getElementById("btn-furn-auto").onclick = () => {
 if (sel !== "Slot" || !selSlot || selSlot.type !== "Room") return;
 const fx = selSlot.X0 + SlotW * 0.5;
 const fy = selSlot.floor.BaseY + FloorH * 0.65;
+if (typeof isBedOccupiedBySleeper === "function" && isBedOccupiedBySleeper(selSlot)) {
+play("reject");
+const msg = L("🛏️ Yatakta uyuyan var!", "🛏️ Someone is sleeping in the bed!");
+log(msg);
+if (typeof floatText === "function") floatText(fx, fy, msg, "#d93025");
+return;
+}
 const ok = (typeof autoArrangeRoomSmart === "function") ? autoArrangeRoomSmart(selSlot) : false;
 if (!ok) {
 play("reject");
@@ -19861,17 +19956,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 152;
-const APP_VERSION_NAME = "1.11.7";
+const APP_VERSION_CODE = 153;
+const APP_VERSION_NAME = "1.11.8";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.8",
+title: "Hayvan Güncellemeleri, Kuş & Çöp Kutusu Etkileşimi, Uyku Yönü & Yatak Kilidi",
+latest: true,
+items: [
+"🐾 Yeni Hayvan Türleri & Tüyler: 10 evcil hayvan türü (Smokin & Siyam Kedisi, Sibirya Kurdu, Lop Tavşan, Kızıl Tilki, Dev Panda dahil) ve 8 tüy rengi; ayrıca gölette sarı ördek yavrusu ve parkta tıklanabilir zıplayan tavşan/tilki eklendi.",
+"🕊️ İnip Sekip Gagalayan Kuşlar: Uçan kuşlar artık park ve bahçe çimlerine inip seke seke yeri gagalıyor, etrafa bakınıp havalanıyor; kanatlar dolgun tüylü ve çizgili görünüme güncellendi.",
+"🛏️ Uyuyan Yatak Kilidi & Yönlü Uyku: Odada yatakta uyuyan müşteri varken yatak taşınamıyor, döndürülemiyor, silinemiyor ve 'Yatakta uyuyan var!' uyarısı veriyor; uyuyanlar artık yatağın yönüne göre yastıkta doğru açıyla yatıyor.",
+"🗑️ Tıklanabilir Dış Çöp Kutuları: Otel ve park kaldırımlarına dokununca kapağı zıplayan, teneke sesi çıkaran ve renkli kağıt/atık parçacıkları savuran çöp kutuları eklendi."
+]
+},
+{
 ver: "v1.11.7",
 title: "Koridor Işık & Halı Bağlantısı, Müşteri Yangın Paniği & Kademeli Uyku/Uyanma",
-latest: true,
+latest: false,
 items: [
 "🛋️ Koridor Sağ Taraf Işığı & Halı Bağlantısı: Sol duvar dibi gölge yönü hatası ve koridor gece ışık yarıçapı (165 → 215) düzeltilerek koridorların sağ yarısındaki kararma giderildi; kırmızı yolluk halılar artık sağ, sol ve ön duvardan açılan tüm oda kapı eşiklerine de bağlanıyor.",
 "😱 Yangın Paniği: Odada yangın çıkınca içerideki müşteri ellerini kaldırıp çığlık balonuyla (`🔥 YANGIN! İMDAT!`) odadan koşarak kaçıyor ve sönene kadar lobide panik içinde tur atıyor.",
@@ -22326,11 +22432,11 @@ const bx0 = b.u0 + bedPos.ru * cellU + 5, by0 = b.v0 + bedPos.rv * cellV + 5;
 const bx1 = b.u0 + (bedPos.ru + sp.du) * cellU - 5, by1 = b.v0 + (bedPos.rv + sp.dv) * cellV - 5;
 let headU, headV;
 if (!bedPos.rot) {
-headU = bx0 + 13;
-headV = (by0 + by1) * 0.5 + (isKid ? 14 : -3);
+headU = bx0 + 13.5;
+headV = (by0 + by1) * 0.5 + (isKid ? 12 : 0);
 } else {
-headU = (bx0 + bx1) * 0.5 + (isKid ? 14 : -3);
-headV = by0 + 13;
+headU = (bx0 + bx1) * 0.5 + (isKid ? 12 : 0);
+headV = by0 + 13.5;
 }
 if (isPet) {
 return {
@@ -22343,7 +22449,8 @@ inPool: false
 return {
 u: headU,
 v: headV,
-z: b.z0 + 17,
+z: b.z0 + 14.5,
+bedRot: bedPos.rot ? 1 : 0,
 inPool: false
 };
 }
@@ -24634,6 +24741,109 @@ ctx.ellipse(0, 0, lf.sz, lf.sz * 0.55, 0, 0, Math.PI * 2);
 ctx.fill();
 ctx.restore();
 }
+ctx.restore();
+}
+function triggerTrashBinBurst(u, v, z = 0, scale = 1.0, zone = "street") {
+const key = "trash:" + Math.round(u) + "," + Math.round(v);
+_foliageRustles.set(key, { t: 0, dur: 0.64, zone });
+if (typeof play === "function") play("trash");
+if (typeof iso !== "function") return;
+const p = iso(u, v, z + 22 * scale);
+const cols = ["#f8fafc", "#fef3c7", "#38bdf8", "#f97316", "#84cc16", "#94a3b8"];
+for (let i = 0; i < 10; i++) {
+if (_foliageLeaves.length >= 45) _foliageLeaves.shift();
+const ang = -Math.PI * 0.92 + Math.random() * Math.PI * 0.84;
+const spd = 28 + Math.random() * 52;
+_foliageLeaves.push({
+x: p.x + (Math.random() - 0.5) * 10 * scale,
+y: p.y + (Math.random() - 0.5) * 6 * scale,
+vx: Math.cos(ang) * spd,
+vy: Math.sin(ang) * spd - 22,
+rot: Math.random() * Math.PI * 2,
+vRot: (Math.random() - 0.5) * 12,
+sz: 2.3 + Math.random() * 2.0,
+t: 0,
+dur: 0.62 + Math.random() * 0.42,
+col: cols[i % cols.length]
+});
+}
+}
+function drawOutdoorTrashBin(u, v, z = 0, scale = 1.0, zone = "street") {
+if (typeof iso !== "function") return;
+const p = iso(u, v, z);
+const key = "trash:" + Math.round(u) + "," + Math.round(v);
+const rust = _foliageRustles.get(key);
+let rot = 0, sx = 1, sy = 1, lidPop = 0;
+if (rust) {
+const k = Math.sin(rust.t * 36) * Math.exp(-rust.t * 4.8);
+rot = k * 0.20;
+sx = 1 + Math.abs(k) * 0.11;
+sy = 1 - Math.abs(k) * 0.08;
+lidPop = Math.abs(k) * 7.5;
+}
+if (typeof addHitPoly === "function") {
+const hw = 16 * scale, top = 36 * scale, bot = 8 * scale;
+addHitPoly([
+{ x: p.x - hw, y: p.y - top }, { x: p.x + hw, y: p.y - top },
+{ x: p.x + hw, y: p.y + bot }, { x: p.x - hw, y: p.y + bot }
+], () => {
+if (typeof inMenu !== "undefined" && inMenu) return;
+triggerTrashBinBurst(u, v, z, scale, zone);
+});
+}
+ctx.save();
+ctx.translate(p.x, p.y);
+ctx.scale(scale, scale);
+ctx.fillStyle = "rgba(0,0,0,0.22)";
+ctx.beginPath();
+ctx.ellipse(2, 2, 10.5, 5.0, 0, 0, Math.PI * 2);
+ctx.fill();
+if (rust) {
+ctx.rotate(rot);
+ctx.scale(sx, sy);
+}
+ctx.fillStyle = "#14532d";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.7;
+ctx.beginPath();
+ctx.ellipse(0, 0, 8.2, 4.0, 0, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#166534";
+ctx.beginPath();
+ctx.moveTo(-8.2, -1);
+ctx.lineTo(-9.0, -21);
+ctx.ellipse(0, -21, 9.0, 4.3, 0, Math.PI, 0, true);
+ctx.lineTo(8.2, -1);
+ctx.ellipse(0, -1, 8.2, 4.0, 0, 0, Math.PI, false);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.strokeStyle = "#86efac";
+ctx.lineWidth = 1.4;
+ctx.beginPath();
+ctx.ellipse(0, -12, 8.6, 3.8, 0, 0.15 * Math.PI, 0.85 * Math.PI);
+ctx.stroke();
+ctx.fillStyle = "#dcfce7";
+ctx.beginPath();
+ctx.arc(0, -8.5, 2.4, 0, Math.PI * 2);
+ctx.fill();
+ctx.save();
+ctx.translate(0, -lidPop);
+ctx.fillStyle = "#334155";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.6;
+ctx.beginPath();
+ctx.ellipse(0, -21.5, 9.4, 4.5, 0, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#475569";
+ctx.beginPath();
+ctx.arc(0, -22, 8.5, Math.PI, 0);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#0f172a";
+ctx.beginPath();
+ctx.roundRect(-4.5, -24.5, 9, 2.6, 1.2);
+ctx.fill();
+ctx.restore();
 ctx.restore();
 }
 function drawPalmTree(u, v, z, scale = 1.0, flip = 1, animate = true) {
@@ -28011,6 +28221,23 @@ fn: () => drawVictorianStreetLamp(uFar, lv, 0, isNight, streetGlow)
 }
 }
 }
+if (typeof drawOutdoorTrashBin === "function") {
+const binSpots = [
+{ u: swU0 + 16, v: 325 },
+{ u: swU0 + 16, v: 645 },
+{ u: oppSwU1 - 16, v: 325 },
+{ u: oppSwU1 - 16, v: 645 }
+];
+for (const bs of binSpots) {
+if (!hasVisExt || isIsoBoxVisible(bs.u - 25, bs.v - 25, bs.u + 25, bs.v + 25, 0, 45, 50, cw, ch)) {
+streetItems.push({
+u0: bs.u - 8, u1: bs.u + 8, v0: bs.v - 8, v1: bs.v + 8,
+depth: (bs.u + bs.v) * 0.5,
+fn: () => drawOutdoorTrashBin(bs.u, bs.v, 0, 1.0, "street")
+});
+}
+}
+}
 if (!isVisit) {
 for (const car of cars) {
 const pos = (typeof getIsoCarPos === "function") ? getIsoCarPos(car) : { u: car.dir === 1 ? 1395 : 1485, v: -1150 + ((car.x + 2100) / Math.max(1, TotalW + 4200)) * 3400 };
@@ -28117,6 +28344,9 @@ drawParkLake(si);
 }
 if (typeof drawAmbientParkDucks === "function") {
 drawAmbientParkDucks(si);
+}
+if (typeof drawAmbientParkCritters === "function") {
+drawAmbientParkCritters(si);
 }
 }
 const guestBubbles = [];
@@ -31469,7 +31699,13 @@ if (furnSelectedKey !== null) {
 const res = trySmartPlaceOrSwapFurn(s, furnSelectedKey, ru, rv, furnRot);
 if (!res.ok) {
 play("reject");
+if (res.reason === "bed_occupied") {
+const msg = L("🛏️ Yatakta uyuyan var!", "🛏️ Someone is sleeping in the bed!");
+log(msg);
+if (typeof floatText === "function" && s.floor) floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, msg, "#d93025");
+} else {
 log(L("⚠️ Eşya buraya sığmıyor! Yeşil veya mavi karelerden birine dokun.", "⚠️ Item doesn't fit here! Tap a green or blue tile."));
+}
 return;
 }
 const _furnLabel = (key) => {
@@ -32748,7 +32984,9 @@ if (canPickWall && hb) addHitPoly(isoBoxSilhouette(hb[0], hb[1], hb[2], hb[3], h
 function drawSleepingCharacter(p, pt, uvz) {
 ctx.save();
 ctx.translate(pt.x, pt.y);
-const sc = (p.scale || 1) * 0.92;
+const bedRot = (uvz && uvz.bedRot) ? 1 : 0;
+ctx.rotate(bedRot ? -Math.PI / 3 : Math.PI / 3);
+const sc = (p.scale || 1) * 0.88;
 ctx.scale(sc, sc);
 const breath = Math.sin((timeNow || 0) * 2.8) * 1.4;
 ctx.fillStyle = p.shirt || "#4d8cd9";
@@ -34310,10 +34548,116 @@ if (birdTimer <= 0) {
 spawnBirdFlock(false);
 birdTimer = rnd(6.5, 13.5);
 }
+const nightNowB = (typeof isNight !== "undefined" && isNight);
+let activeLanders = 0;
+for (let i = 0; i < birds.length; i++) {
+if (birds[i] && birds[i].mode && birds[i].mode !== "fly") activeLanders++;
+}
+const _pickBirdLandingSpot = () => {
+const zones = [
+{ u0: 1655, u1: 1785, v0: 60, v1: 420 },
+{ u0: 1655, u1: 1785, v0: 560, v1: 980 },
+{ u0: 1845, u1: 2080, v0: 910, v1: 1120 },
+{ u0: 1845, u1: 2080, v0: -80, v1: 200 },
+{ u0: 1090, u1: 1200, v0: -430, v1: -230 },
+{ u0: 1090, u1: 1200, v0: 1250, v1: 1470 }
+];
+const z = zones[Math.floor(Math.random() * zones.length)];
+return { u: rnd(z.u0, z.u1), v: rnd(z.v0, z.v1) };
+};
 for (let i = birds.length - 1; i >= 0; i--) {
 const b = birds[i];
 if (typeof b.u !== "number" || typeof b.v !== "number") {
 birds.splice(i, 1);
+continue;
+}
+if (!b.mode) b.mode = "fly";
+if (b.mode === "ground") {
+b.groundTimer -= dt;
+b.actTimer -= dt;
+if (b.groundAct === "hop") {
+b.hopT += dt;
+const p = Math.min(1, b.hopT / (b.hopDur || 0.28));
+b.u = b.hopFromU + (b.hopToU - b.hopFromU) * p;
+b.v = b.hopFromV + (b.hopToV - b.hopFromV) * p;
+b.z = 2 + Math.sin(p * Math.PI) * 11;
+} else {
+b.z = 2;
+if (b.groundAct === "peck") b.peckPhase = (b.peckPhase || 0) + dt * 15;
+}
+if (b.actTimer <= 0) {
+const r = Math.random();
+if (r < 0.44) {
+b.groundAct = "peck";
+b.actTimer = rnd(0.65, 1.35);
+b.z = 2;
+} else if (r < 0.80) {
+b.groundAct = "hop";
+b.heading += rnd(-0.85, 0.85);
+const hopDist = rnd(11, 20);
+b.hopFromU = b.u;
+b.hopFromV = b.v;
+b.hopToU = b.u + Math.cos(b.heading) * hopDist;
+b.hopToV = b.v + Math.sin(b.heading) * hopDist;
+if ((b.hopToU >= 1330 && b.hopToU <= 1625) || (b.hopToU >= 1805 && b.hopToV >= 235 && b.hopToV <= 885)) {
+b.heading += Math.PI;
+b.hopToU = b.u + Math.cos(b.heading) * hopDist;
+b.hopToV = b.v + Math.sin(b.heading) * hopDist;
+}
+b.hopT = 0;
+b.hopDur = rnd(0.24, 0.34);
+b.actTimer = b.hopDur + rnd(0.18, 0.45);
+} else {
+b.groundAct = "look";
+b.heading += rnd(-1.1, 1.1);
+b.actTimer = rnd(0.45, 0.95);
+b.z = 2;
+}
+}
+if (b.groundTimer <= 0 || nightNowB) {
+b.mode = "takeoff";
+b.gliding = false;
+b.heading = rnd(0, Math.PI * 2);
+b.boostZ = 0;
+}
+continue;
+}
+if (b.mode === "landing") {
+const du = b.landU - b.u, dv = b.landV - b.v;
+const dist = Math.hypot(du, dv);
+if (dist > 1) {
+const wantH = Math.atan2(dv, du);
+let diff = wantH - b.heading;
+while (diff > Math.PI) diff -= Math.PI * 2;
+while (diff < -Math.PI) diff += Math.PI * 2;
+b.heading += Math.max(-3.2 * dt, Math.min(3.2 * dt, diff));
+}
+const sp = dist < 80 ? Math.max(42, b.speed * (dist / 80)) : b.speed;
+b.u += Math.cos(b.heading) * sp * dt;
+b.v += Math.sin(b.heading) * sp * dt;
+b.z = Math.max(2, b.z - Math.max(65, (b.z - 2) * 1.9) * dt);
+b.gliding = b.z > 28;
+if (dist < 16 && b.z <= 8) {
+b.u = b.landU; b.v = b.landV; b.z = 2;
+b.mode = "ground";
+b.groundTimer = rnd(4.5, 9.5);
+b.groundAct = Math.random() < 0.6 ? "peck" : "look";
+b.actTimer = rnd(0.5, 1.1);
+b.gliding = false;
+}
+continue;
+}
+if (b.mode === "takeoff") {
+b.gliding = false;
+b.heading += (b.turnRate || 0) * 0.4 * dt;
+b.u += Math.cos(b.heading) * b.speed * 0.95 * dt;
+b.v += Math.sin(b.heading) * b.speed * 0.95 * dt;
+b.z += 128 * dt;
+if (b.z >= b.baseZ) {
+b.mode = "fly";
+b.landTimer = rnd(7.5, 15.0);
+activeLanders = Math.max(0, activeLanders - 1);
+}
 continue;
 }
 b.turnTimer -= dt;
@@ -34325,6 +34669,16 @@ b.glideTimer -= dt;
 if (b.glideTimer <= 0) {
 b.gliding = !b.gliding;
 b.glideTimer = b.gliding ? rnd(0.9, 2.2) : rnd(1.6, 3.2);
+}
+b.landTimer = (b.landTimer != null ? b.landTimer : rnd(3, 9)) - dt;
+if (!nightNowB && b.landTimer <= 0 && activeLanders < 4 && b.u > 220 && b.u < 2100 && b.v > -380 && b.v < 1400) {
+const spot = _pickBirdLandingSpot();
+b.landU = spot.u;
+b.landV = spot.v;
+b.mode = "landing";
+b.gliding = true;
+activeLanders++;
+continue;
 }
 b.heading += b.turnRate * dt;
 b.u += Math.cos(b.heading) * b.speed * dt;
@@ -34350,19 +34704,21 @@ const sx = cw * 0.5 + (p.x - camCenter.x) * zoom;
 const sy = ch * 0.5 + (p.y + camCenter.y) * zoom;
 if (sx < -60 || sx > cw + 60 || sy < -60 || sy > ch + 60) continue;
 }
-if (!nightNow) {
+const s = b.scale || 1;
+const isGround = b.mode === "ground";
+const pAhead = iso(b.u + Math.cos(b.heading) * 12, b.v + Math.sin(b.heading) * 12, b.z);
+const ang = Math.atan2(pAhead.y - p.y, pAhead.x - p.x);
+if (!nightNow || isGround) {
 const gnd = iso(b.u, b.v, 2);
+const shAlpha = isGround ? 0.22 : Math.max(0.08, 0.16 - (b.z || 0) * 0.0002);
+const shR = isGround ? 5.6 * s : 7 * s;
 ctx.save();
-ctx.fillStyle = "rgba(18, 30, 20, 0.14)";
+ctx.fillStyle = `rgba(18, 30, 20, ${shAlpha.toFixed(2)})`;
 ctx.beginPath();
-ctx.ellipse(gnd.x, gnd.y, 7 * b.scale, 3.2 * b.scale, 0, 0, Math.PI * 2);
+ctx.ellipse(gnd.x, gnd.y + 1, shR, shR * 0.45, 0, 0, Math.PI * 2);
 ctx.fill();
 ctx.restore();
 }
-const pAhead = iso(b.u + Math.cos(b.heading) * 12, b.v + Math.sin(b.heading) * 12, b.z);
-const ang = Math.atan2(pAhead.y - p.y, pAhead.x - p.x);
-const flap = b.gliding ? 0.16 : Math.sin(tNow * b.flapSpeed + b.phase);
-const s = b.scale || 1;
 if (typeof addHitPoly === "function") {
 const hr = 16 * s;
 addHitPoly([
@@ -34371,52 +34727,118 @@ addHitPoly([
 ], () => {
 if (typeof inMenu !== "undefined" && inMenu) return;
 if (typeof play === "function") play("bird");
+if (b.mode === "ground" || b.mode === "landing") {
+b.mode = "takeoff";
+b.gliding = false;
+b.heading = rnd(0, Math.PI * 2);
+} else {
 b.boostZ = 22;
 b.gliding = false;
 b.turnRate = (Math.random() < 0.5 ? -1 : 1) * 0.55;
+}
 });
 }
+if (isGround) {
+const facing = (pAhead.x - p.x) >= 0 ? 1 : -1;
+const peckNod = b.groundAct === "peck" ? Math.max(0, Math.sin(b.peckPhase || 0)) * 0.58 : 0;
+const lookHead = b.groundAct === "look" ? Math.sin(tNow * 6 + b.phase) * 0.12 : 0;
+ctx.save();
+ctx.translate(p.x, p.y);
+ctx.scale(facing * s, s);
+ctx.strokeStyle = "#b45309";
+ctx.lineWidth = 1.3;
+ctx.beginPath();
+ctx.moveTo(-1.2, -3); ctx.lineTo(-1.8, 0.5);
+ctx.moveTo(1.5, -3); ctx.lineTo(2.0, 0.5);
+ctx.stroke();
+ctx.translate(0, -3.2);
+ctx.rotate(peckNod + lookHead);
+ctx.fillStyle = b.wing;
+ctx.strokeStyle = "#1e293b";
+ctx.lineWidth = 0.9;
+ctx.beginPath();
+ctx.moveTo(-4, -1);
+ctx.lineTo(-9.5, -4.5);
+ctx.lineTo(-8.2, -0.5);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = b.body;
+ctx.beginPath();
+ctx.ellipse(0, -2.0, 5.4, 3.6, -0.15, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = b.belly;
+ctx.beginPath();
+ctx.ellipse(0.8, -0.9, 3.4, 1.9, -0.1, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = b.wing;
+ctx.beginPath();
+ctx.ellipse(-1.0, -2.5, 4.1, 2.2, -0.18, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = b.body;
+ctx.beginPath();
+ctx.arc(4.2, -5.2, 3.0, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#111827";
+ctx.beginPath();
+ctx.arc(5.1, -5.7, 0.75, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = "#f59e0b";
+ctx.beginPath();
+ctx.moveTo(6.8, -5.6); ctx.lineTo(10.0, -4.7); ctx.lineTo(6.6, -4.0);
+ctx.closePath(); ctx.fill();
+ctx.restore();
+continue;
+}
+const flapMul = b.mode === "takeoff" ? 1.45 : 1.0;
+const flap = b.gliding ? 0.16 : Math.sin(tNow * b.flapSpeed * flapMul + b.phase);
 ctx.save();
 ctx.translate(p.x, p.y);
 ctx.rotate(ang);
 ctx.scale(s, s);
 ctx.fillStyle = b.wing;
+ctx.strokeStyle = "#1e293b";
+ctx.lineWidth = 0.8;
 ctx.beginPath();
 ctx.moveTo(-4, 0);
-ctx.lineTo(-10, -3.2);
+ctx.lineTo(-10.5, -3.6);
 ctx.lineTo(-8.5, 0);
-ctx.lineTo(-10, 3.2);
+ctx.lineTo(-10.5, 3.6);
 ctx.closePath();
-ctx.fill();
-const wingLift = -5.5 - flap * 7.5;
-ctx.strokeStyle = b.wing;
-ctx.lineWidth = 2.4;
-ctx.lineCap = "round";
+ctx.fill(); ctx.stroke();
+const wingLift = -6.8 - flap * 7.8;
+ctx.fillStyle = b.wing;
 ctx.beginPath();
-ctx.moveTo(-1, -1.5);
-ctx.quadraticCurveTo(2, wingLift, -5.5, wingLift - 1.5);
-ctx.stroke();
+ctx.moveTo(-2.6, -1.2);
+ctx.quadraticCurveTo(3.2, wingLift * 0.72, -3.5, wingLift);
+ctx.quadraticCurveTo(-7.2, wingLift * 0.55, -4.4, -0.4);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
 ctx.fillStyle = b.body;
 ctx.beginPath();
-ctx.ellipse(0, 0, 5.8, 2.9, 0, 0, Math.PI * 2);
-ctx.fill();
+ctx.ellipse(0, 0, 6.2, 3.2, 0, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
 ctx.fillStyle = b.belly;
 ctx.beginPath();
-ctx.ellipse(0.6, 0.8, 3.6, 1.5, 0, 0, Math.PI * 2);
+ctx.ellipse(0.6, 0.9, 3.8, 1.7, 0, 0, Math.PI * 2);
 ctx.fill();
-const wingBot = 4.5 - flap * 6.0;
-ctx.strokeStyle = b.wing;
-ctx.lineWidth = 2.2;
+const wingBot = 6.4 - flap * 6.4;
+ctx.fillStyle = b.wing;
 ctx.beginPath();
-ctx.moveTo(0, 1);
-ctx.quadraticCurveTo(2.5, wingBot, -5, wingBot);
-ctx.stroke();
+ctx.moveTo(-1.4, 0.8);
+ctx.quadraticCurveTo(3.5, wingBot * 0.78, -3.0, wingBot);
+ctx.quadraticCurveTo(-6.4, wingBot * 0.52, -3.8, 0.4);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
 ctx.fillStyle = "#f59e0b";
 ctx.beginPath();
-ctx.moveTo(5.2, -1);
-ctx.lineTo(8.5, 0);
-ctx.lineTo(5.2, 1.1);
+ctx.moveTo(5.5, -1.2);
+ctx.lineTo(9.0, 0);
+ctx.lineTo(5.5, 1.2);
 ctx.closePath();
+ctx.fill();
+ctx.fillStyle = "#111827";
+ctx.beginPath();
+ctx.arc(3.8, -0.9, 0.7, 0, Math.PI * 2);
 ctx.fill();
 ctx.restore();
 }
@@ -34551,23 +34973,36 @@ out.push({ p: a.pawn, uvz, pt: iso(a.u, a.v, a.z) });
 }
 return out;
 }
-const VALID_MASCOTS = ["cat", "dog", "ginger", "corgi", "none"];
+const VALID_MASCOTS = ["cat", "ginger", "tuxedo", "siamese", "dog", "corgi", "husky", "bunny", "fox", "panda", "none"];
 const MASCOT_KENNEL_POS = { u: 1212, v: 642, z: 0 };
 function sanitizeHotelMascot(v) {
 return VALID_MASCOTS.includes(v) ? v : "none";
 }
 function getMascotLabel(type) {
+if (type === "none") return "🚫 Yok";
+if (typeof PET_SPECIES !== "undefined" && PET_SPECIES[type]) {
+return `${PET_SPECIES[type].icon} ${PET_SPECIES[type].label}`;
+}
 if (type === "dog") return "🐶 Golden Köpek";
 if (type === "ginger") return "🐈 Sarman Kedi";
+if (type === "tuxedo") return "🐈‍⬛ Smokin Kedi";
+if (type === "siamese") return "🐱 Siyam Kedisi";
 if (type === "corgi") return "🐕 Korgi Köpek";
-if (type === "none") return "🚫 Yok";
+if (type === "husky") return "🐺 Sibirya Kurdu";
+if (type === "bunny") return "🐰 Lop Tavşan";
+if (type === "fox") return "🦊 Kızıl Tilki";
+if (type === "panda") return "🐼 Dev Panda";
 return "🐱 Tekir Kedi";
 }
 function isDogType(t) {
-return t === "dog" || t === "corgi";
+return t === "dog" || t === "corgi" || t === "husky";
 }
 function getPetTypeTr(t) {
-return isDogType(t) ? "Köpeği" : "Kedisi";
+if (isDogType(t)) return "Köpeği";
+if (t === "bunny") return "Tavşanı";
+if (t === "fox") return "Tilkiyi";
+if (t === "panda") return "Pandası";
+return "Kedisi";
 }
 function _getPetOpt(list, id) {
 if (!Array.isArray(list) || list.length === 0) return null;
@@ -34615,7 +35050,7 @@ const kennelStyle = kStyleObj ? kStyleObj.id : "classic";
 const kennelRoof = kRoofObj ? kRoofObj.id : "red";
 const kennelWall = kWallObj ? kWallObj.id : "wood";
 const kennelDecor = kDecorObj ? kDecorObj.id : "bowl";
-const validSpecies = spMap ? Object.keys(spMap) : ["cat", "ginger", "dog", "corgi"];
+const validSpecies = spMap ? Object.keys(spMap) : ["cat", "ginger", "tuxedo", "siamese", "dog", "corgi", "husky", "bunny", "fox", "panda"];
 const ownedSpecies = [];
 if (Array.isArray(raw.ownedSpecies)) {
 for (let i = 0; i < raw.ownedSpecies.length; i++) {
@@ -34830,10 +35265,16 @@ if (typeof hasPetDecor === "function" && hasPetDecor()) return true;
 return false;
 }
 const _PET_PALETTES = {
-cat:    { body: "#94a3b8", belly: "#f1f5f9", ear: "#64748b", earIn: "#fda4af", collar: "#ef4444", tail: "#64748b", spots: "#475569" },
-ginger: { body: "#f59e0b", belly: "#fef3c7", ear: "#d97706", earIn: "#fda4af", collar: "#14b8a6", tail: "#d97706", spots: "#b45309" },
-dog:    { body: "#f5b841", belly: "#fef3c7", ear: "#b45309", earIn: "#92400e", collar: "#e11d48", tail: "#d97706", spots: "#d97706" },
-corgi:  { body: "#ea8c38", belly: "#fffbeb", ear: "#c2621a", earIn: "#fda4af", collar: "#2563eb", tail: "#fffbeb", spots: "#ffffff" }
+cat:     { body: "#94a3b8", belly: "#f1f5f9", ear: "#64748b", earIn: "#fda4af", collar: "#ef4444", tail: "#64748b", spots: "#475569" },
+ginger:  { body: "#f59e0b", belly: "#fef3c7", ear: "#d97706", earIn: "#fda4af", collar: "#14b8a6", tail: "#d97706", spots: "#b45309" },
+tuxedo:  { body: "#1e293b", belly: "#f8fafc", ear: "#0f172a", earIn: "#fda4af", collar: "#ef4444", tail: "#1e293b", spots: "#f8fafc" },
+siamese: { body: "#f3e2c7", belly: "#fffbeb", ear: "#4a2c1d", earIn: "#d6a488", collar: "#3b82f6", tail: "#4a2c1d", spots: "#4a2c1d" },
+dog:     { body: "#f5b841", belly: "#fef3c7", ear: "#b45309", earIn: "#92400e", collar: "#e11d48", tail: "#d97706", spots: "#d97706" },
+corgi:   { body: "#ea8c38", belly: "#fffbeb", ear: "#c2621a", earIn: "#fda4af", collar: "#2563eb", tail: "#fffbeb", spots: "#ffffff" },
+husky:   { body: "#64748b", belly: "#f8fafc", ear: "#334155", earIn: "#fda4af", collar: "#0284c7", tail: "#475569", spots: "#334155" },
+bunny:   { body: "#f5f5f4", belly: "#ffffff", ear: "#e7e5e4", earIn: "#fda4af", collar: "#ec4899", tail: "#ffffff", spots: "#d6d3d1" },
+fox:     { body: "#ea580c", belly: "#fff7ed", ear: "#1e293b", earIn: "#fda4af", collar: "#10b981", tail: "#ea580c", spots: "#ffffff" },
+panda:   { body: "#f8fafc", belly: "#ffffff", ear: "#1e293b", earIn: "#334155", collar: "#16a34a", tail: "#1e293b", spots: "#1e293b" }
 };
 function _resolvePetPalette(kind, coatId, collarId) {
 const base = _PET_PALETTES[kind] || _PET_PALETTES.cat;
@@ -35009,16 +35450,28 @@ g.restore();
 }
 return;
 }
+const isBunny = kind === "bunny";
+const isFox = kind === "fox";
+const isPanda = kind === "panda";
+const isQuadSmall = dog || isFox || isPanda;
 const stepCycle = Math.sin(animT * 1.4);
 const happyJump = happyTimer > 0 ? Math.abs(Math.sin(t * 10)) * 5.2 : 0;
-const bob = (moving ? Math.abs(stepCycle) * 2.4 : Math.sin(t * 2.8 + animT) * 0.5) + happyJump;
-const tailWag = Math.sin(t * (happyTimer > 0 ? 15 : (dog ? 8 : 3.5)) + animT) * (dog ? 4.2 : 2.6);
+const bob = (moving ? Math.abs(stepCycle) * (isBunny ? 4.2 : 2.4) : Math.sin(t * 2.8 + animT) * 0.5) + happyJump;
+const tailWag = Math.sin(t * (happyTimer > 0 ? 15 : (isQuadSmall ? 8 : 3.5)) + animT) * (isQuadSmall ? 4.2 : 2.6);
 g.translate(0, -bob);
+if (isBunny || isPanda) {
+g.fillStyle = pal.tail;
 g.strokeStyle = OUTLINE_COL;
-g.lineWidth = dog && kind === "corgi" ? 4.2 : 3.6;
+g.lineWidth = 1.4;
+g.beginPath();
+g.arc(-7.6, -6.2, isBunny ? 3.1 : 2.5, 0, Math.PI * 2);
+g.fill(); g.stroke();
+} else {
+g.strokeStyle = OUTLINE_COL;
+g.lineWidth = (isFox ? 5.2 : (dog && kind === "corgi" ? 4.2 : 3.6));
 g.lineCap = "round";
 g.beginPath();
-if (dog) {
+if (isQuadSmall) {
 g.moveTo(-6, -6);
 g.quadraticCurveTo(-11, -11 + tailWag * 0.4, -9 + tailWag * 0.35, -14);
 } else {
@@ -35027,11 +35480,21 @@ g.bezierCurveTo(-10, -9, -11 + tailWag * 0.4, -17, -7 + tailWag * 0.5, -19);
 }
 g.stroke();
 g.strokeStyle = pal.tail;
-g.lineWidth = dog && kind === "corgi" ? 2.4 : 2.0;
+g.lineWidth = (isFox ? 3.2 : (dog && kind === "corgi" ? 2.4 : 2.0));
 g.stroke();
+if (isFox || kind === "husky") {
+g.fillStyle = "#ffffff";
+g.beginPath();
+g.arc(-9 + tailWag * 0.35, -14, isFox ? 2.2 : 1.6, 0, Math.PI * 2);
+g.fill();
+}
+}
 const legLiftA = moving ? Math.max(0, stepCycle) * 2.8 : 0;
 const legLiftB = moving ? Math.max(0, -stepCycle) * 2.8 : 0;
-g.fillStyle = kind === "corgi" || kind === "cat" ? pal.belly : pal.body;
+g.fillStyle = (kind === "corgi" || kind === "cat" || kind === "tuxedo" || kind === "husky")
+? pal.belly
+: (isFox || isPanda || kind === "siamese") ? pal.spots : pal.body;
+if (isFox || isPanda) g.fillStyle = "#1e293b";
 g.strokeStyle = OUTLINE_COL;
 g.lineWidth = 1.4;
 g.beginPath(); g.ellipse(-4.5, -1.5 - legLiftA, 2.3, 2.6, 0, 0, Math.PI * 2); g.fill(); g.stroke();
@@ -35040,8 +35503,14 @@ g.fillStyle = pal.body;
 g.strokeStyle = OUTLINE_COL;
 g.lineWidth = 1.7;
 g.beginPath();
-g.roundRect(-7.5, -11.5, 14.5, 9.5, 4.8);
+g.roundRect(-7.5, -11.5, 14.5, isPanda ? 10.2 : 9.5, 4.8);
 g.fill(); g.stroke();
+if (isPanda) {
+g.fillStyle = "#1e293b";
+g.beginPath();
+g.roundRect(-2.5, -11.2, 6.2, 9.2, 2.2);
+g.fill();
+}
 g.fillStyle = pal.belly;
 g.beginPath();
 g.ellipse(3.6, -6.5, 3.2, 3.6, 0.2, 0, Math.PI * 2);
@@ -35053,6 +35522,11 @@ g.beginPath();
 g.moveTo(-4, -10.8); g.lineTo(-2.8, -7.8);
 g.moveTo(-1, -10.8); g.lineTo(0.2, -7.8);
 g.stroke();
+} else if (kind === "husky") {
+g.fillStyle = pal.spots;
+g.beginPath();
+g.ellipse(-2.0, -10.0, 4.2, 1.8, 0, 0, Math.PI * 2);
+g.fill();
 }
 g.strokeStyle = pal.collar;
 g.lineWidth = 2.0;
@@ -35066,13 +35540,24 @@ g.fillStyle = pal.body;
 g.strokeStyle = OUTLINE_COL;
 g.lineWidth = 1.7;
 g.beginPath();
-g.ellipse(4.8, headY, dog ? 5.6 : 5.4, dog ? 5.2 : 4.8, 0, 0, Math.PI * 2);
+g.ellipse(4.8, headY, (isQuadSmall || isPanda) ? 5.7 : 5.4, isQuadSmall ? 5.2 : 4.8, 0, 0, Math.PI * 2);
 g.fill(); g.stroke();
 if (kind === "dog") {
 g.fillStyle = pal.ear;
 g.beginPath();
 g.ellipse(1.6, headY + 0.5, 2.0, 3.6, 0.25, 0, Math.PI * 2);
 g.fill(); g.stroke();
+} else if (isBunny) {
+g.fillStyle = pal.ear;
+g.beginPath(); g.ellipse(2.4, headY - 7.8, 1.9, 5.2, -0.18, 0, Math.PI * 2); g.fill(); g.stroke();
+g.beginPath(); g.ellipse(6.2, headY - 7.4, 1.9, 5.0, 0.22, 0, Math.PI * 2); g.fill(); g.stroke();
+g.fillStyle = pal.earIn;
+g.beginPath(); g.ellipse(2.5, headY - 7.6, 0.9, 3.2, -0.18, 0, Math.PI * 2); g.fill();
+g.beginPath(); g.ellipse(6.1, headY - 7.2, 0.9, 3.0, 0.22, 0, Math.PI * 2); g.fill();
+} else if (isPanda) {
+g.fillStyle = pal.ear;
+g.beginPath(); g.arc(1.5, headY - 4.2, 2.2, 0, Math.PI * 2); g.fill(); g.stroke();
+g.beginPath(); g.arc(7.6, headY - 4.0, 2.2, 0, Math.PI * 2); g.fill(); g.stroke();
 } else {
 g.fillStyle = pal.ear;
 g.beginPath();
@@ -35082,20 +35567,31 @@ g.beginPath();
 g.moveTo(4.6, headY - 4.0); g.lineTo(6.8, headY - 7.8); g.lineTo(7.8, headY - 2.8);
 g.closePath(); g.fill(); g.stroke();
 }
-g.fillStyle = pal.belly;
+if (kind === "siamese") {
+g.fillStyle = pal.spots;
+g.beginPath();
+g.ellipse(5.5, headY + 0.6, 3.4, 2.8, 0, 0, Math.PI * 2);
+g.fill();
+} else if (isPanda) {
+g.fillStyle = pal.spots;
+g.beginPath(); g.ellipse(3.6, headY - 0.5, 1.8, 1.4, -0.25, 0, Math.PI * 2); g.fill();
+g.beginPath(); g.ellipse(7.2, headY - 0.5, 1.8, 1.4, 0.25, 0, Math.PI * 2); g.fill();
+}
+g.fillStyle = (kind === "siamese") ? pal.spots : pal.belly;
 g.beginPath();
 g.ellipse(6.5, headY + 1.6, 3.0, 2.2, 0, 0, Math.PI * 2);
 g.fill();
-g.fillStyle = OUTLINE_COL;
+const eyeCol = (kind === "siamese" || kind === "husky") ? "#38bdf8" : (isPanda ? "#ffffff" : OUTLINE_COL);
+g.fillStyle = eyeCol;
 g.beginPath();
 g.arc(3.8, headY - 0.6, 1.0, 0, Math.PI * 2);
 g.arc(7.1, headY - 0.6, 1.0, 0, Math.PI * 2);
 g.fill();
-g.fillStyle = dog ? "#1c1917" : "#fb7185";
+g.fillStyle = (isQuadSmall || isPanda) ? "#1c1917" : "#fb7185";
 g.beginPath();
-g.arc(5.8, headY + 1.0, dog ? 1.3 : 1.0, 0, Math.PI * 2);
+g.arc(5.8, headY + 1.0, (isQuadSmall || isPanda) ? 1.3 : 1.0, 0, Math.PI * 2);
 g.fill();
-if (!dog) {
+if (!isQuadSmall && !isPanda) {
 g.strokeStyle = "#475569";
 g.lineWidth = 0.85;
 g.beginPath();
@@ -35548,24 +36044,41 @@ const _ambientButterflies = [
 { baseU: 1220, baseV: 110, phase: 5.2, speed: 1.5, cA: "#c084fc", cB: "#e9d5ff" }
 ];
 const _ambientDucks = [
-{ u: 1995, v: 490, centerU: 1995, centerV: 510, rU: 38, rV: 58, phase: 0.2, speed: 0.34, facing: 1 },
-{ u: 2045, v: 635, centerU: 2045, centerV: 625, rU: 32, rV: 52, phase: 2.8, speed: 0.28, facing: -1 }
+{ u: 1995, v: 490, centerU: 1995, centerV: 510, rU: 38, rV: 58, phase: 0.2, speed: 0.34, facing: 1, scale: 1.0, duckling: false },
+{ u: 2045, v: 635, centerU: 2045, centerV: 625, rU: 32, rV: 52, phase: 2.8, speed: 0.28, facing: -1, scale: 1.0, duckling: false },
+{ u: 1985, v: 472, centerU: 1995, centerV: 510, rU: 34, rV: 52, phase: -0.25, speed: 0.34, facing: 1, scale: 0.72, duckling: true }
+];
+const _ambientParkCritters = [
+{ kind: "bunny", coat: "caramel", baseU: 1656, baseV: 350, u: 1656, v: 350, rU: 18, rV: 32, phase: 0.6, speed: 0.65, facing: 1, animT: 0, happyTimer: 0 },
+{ kind: "fox", coat: "default", baseU: 1730, baseV: 840, u: 1730, v: 840, rU: 22, rV: 38, phase: 2.1, speed: 0.42, facing: -1, animT: 0, happyTimer: 0 }
 ];
 const _ambientDogWalker = {
 u: 1575, v: -60, dir: 1, speed: 28, pause: 0, animT: 0,
 dogU: 1585, dogV: -82,
 humanPawn: { skin: "#fcd9b8", hair: "#4a2c11", shirt: "#14b8a6", facing: 1, moving: true, animT: 0, scale: 0.92 },
-dogPawn: { isPet: true, isAmbientDog: true, petType: "corgi", facing: 1, moving: true, animT: 0, scale: 0.84 }
+dogPawn: { isPet: true, isAmbientDog: true, petType: "husky", facing: 1, moving: true, animT: 0, scale: 0.84 }
 };
 function updateAmbientAnimals(dt) {
+const t = typeof timeNow !== "undefined" ? timeNow : 0;
 for (let i = 0; i < _ambientDucks.length; i++) {
 const d = _ambientDucks[i];
 const prevU = d.u, prevV = d.v;
-const ang = (typeof timeNow !== "undefined" ? timeNow : 0) * d.speed + d.phase;
+const ang = t * d.speed + d.phase;
 d.u = d.centerU + Math.cos(ang) * d.rU;
 d.v = d.centerV + Math.sin(ang) * d.rV;
 const dScreen = (d.v - prevV) - (d.u - prevU);
 if (Math.abs(dScreen) > 0.01) d.facing = dScreen >= 0 ? 1 : -1;
+}
+for (let i = 0; i < _ambientParkCritters.length; i++) {
+const c = _ambientParkCritters[i];
+const prevU = c.u, prevV = c.v;
+const ang = t * c.speed + c.phase;
+c.u = c.baseU + Math.cos(ang) * c.rU;
+c.v = c.baseV + Math.sin(ang * 1.3) * c.rV;
+const dScreen = (c.v - prevV) - (c.u - prevU);
+if (Math.abs(dScreen) > 0.01) c.facing = dScreen >= 0 ? 1 : -1;
+c.animT += dt * 7.5;
+if (c.happyTimer > 0) c.happyTimer = Math.max(0, c.happyTimer - dt);
 }
 const w = _ambientDogWalker;
 if (w.pause > 0) {
@@ -35610,24 +36123,52 @@ const t = typeof timeNow !== "undefined" ? timeNow : 0;
 for (let i = 0; i < _ambientDucks.length; i++) {
 const d = _ambientDucks[i];
 const dp = iso(d.u, d.v, 1.5);
+const sc = d.scale || 1.0;
 const bob = Math.sin(t * 3 + d.phase) * 0.7;
 ctx.save();
 ctx.translate(dp.x, dp.y + bob);
+ctx.scale(sc, sc);
 ctx.strokeStyle = "rgba(255,255,255,0.45)";
 ctx.lineWidth = 1.1;
 ctx.beginPath();
 ctx.ellipse(0, 1.5, 6.5 + Math.sin(t * 4 + i) * 1.2, 2.8, 0, 0, Math.PI * 2);
 ctx.stroke();
 ctx.scale(d.facing, 1);
-ctx.fillStyle = "#f8fafc";
+ctx.fillStyle = d.duckling ? "#fde047" : "#f8fafc";
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 1.2;
 ctx.beginPath(); ctx.ellipse(0, -1, 4.8, 2.9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.fillStyle = i === 0 ? "#15803d" : "#a16207";
+ctx.fillStyle = d.duckling ? "#facc15" : (i === 0 ? "#15803d" : "#a16207");
 ctx.beginPath(); ctx.arc(3.6, -4.4, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.fillStyle = "#f97316";
 ctx.beginPath(); ctx.ellipse(6.0, -4.1, 1.8, 0.9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.restore();
+}
+}
+function drawAmbientParkCritters(si) {
+for (let i = 0; i < _ambientParkCritters.length; i++) {
+const c = _ambientParkCritters[i];
+const uvz = { u: c.u, v: c.v, z: 0, inPool: false };
+const pt = iso(c.u, c.v, 0);
+if (typeof addHitPoly === "function") {
+addHitPoly([
+{ x: pt.x - 14, y: pt.y - 24 }, { x: pt.x + 14, y: pt.y - 24 },
+{ x: pt.x + 14, y: pt.y + 6 }, { x: pt.x - 14, y: pt.y + 6 }
+], () => {
+if (typeof inMenu !== "undefined" && inMenu) return;
+c.happyTimer = 2.2;
+if (typeof play === "function") play(c.kind === "fox" ? "dog" : "tap");
+});
+}
+drawIsoAnimal(c.kind, pt, uvz, {
+coat: si === 3 && c.kind === "bunny" ? "snow" : c.coat,
+collar: "teal",
+moving: true,
+facing: c.facing,
+animT: c.animT,
+happyTimer: c.happyTimer,
+scale: c.kind === "bunny" ? 0.78 : 0.84
+});
 }
 }
 function drawAmbientButterflies(si, isNight) {

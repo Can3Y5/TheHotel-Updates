@@ -1,11 +1,11 @@
 {
-  "versionCode": 152,
-  "versionName": "1.11.7",
+  "versionCode": 153,
+  "versionName": "1.11.8",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "Koridor Işık & Halı Bağlantısı, Müşteri Yangın Paniği & Kademeli Uyku/Uyanma: Koridor sağ tarafındaki gece kararması ve duvar gölge yönü düzeltildi, halılar sol/sağ/ön oda kapılarına bağlandı, yanan odadaki müşteriye koşmalı/çığlıklı yangın paniği ve gece/sabah kademeli yatış/uyanış eklendi.",
-  "sha256": "4b9bb4a9f014c902362ce28981f5f3eb460c5592e07dfa9160d5088d5db30b57"
+  "notes": "Hayvan Güncellemeleri, Kuş & Çöp Kutusu Etkileşimi, Uyku Yönü & Yatak Kilidi: 10 evcil hayvan türü ve 8 tüy rengi, çimlere inip gagalayan/seken ve dolgun kanatlı kuşlar, tıklanınca parçacık fırlatan dış çöp kutuları, yatakta uyuyan varken yatak kilidi ve yatağın yönüne göre uyuma açısı eklendi.",
+  "sha256": "512c6fe2e22081880d144cd1928f1e7d858b39c5cd14854aef0ee1183ef7e940"
 }
