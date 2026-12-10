@@ -1343,38 +1343,46 @@ background: linear-gradient(0deg, rgba(252,245,230,0.98) 0%, rgba(252,245,230,0.
 @media (max-height: 520px) and (orientation: landscape) {
 #start-screen {
 flex-direction: row; justify-content: flex-start; align-items: center;
-padding: calc(8px + var(--sat)) calc(16px + var(--sar)) calc(8px + var(--sab)) calc(16px + var(--sal));
-background: linear-gradient(90deg, rgba(252,245,230,0.97) 0%, rgba(252,245,230,0.93) 56%, rgba(252,245,230,0.52) 76%, rgba(252,245,230,0.0) 92%);
+padding: calc(6px + var(--sat)) calc(14px + var(--sar)) calc(6px + var(--sab)) calc(14px + var(--sal));
+background: linear-gradient(90deg, rgba(252,245,230,0.97) 0%, rgba(252,245,230,0.93) 42%, rgba(252,245,230,0.45) 56%, rgba(252,245,230,0.0) 72%);
 }
 .menu-card-shell {
-max-width: min(760px, 100%); display: grid; grid-template-columns: minmax(210px, 265px) minmax(0, 1fr);
-gap: 8px 14px; align-items: start; margin: auto 0;
+width: 100%; max-width: min(390px, 50vw);
+display: flex; flex-direction: column; align-items: flex-start;
+gap: 4px; margin: auto 0;
 }
-.menu-hero { grid-column: 1; grid-row: 1; gap: 2px; }
-.menu-title { font-size: 26px; }
-.menu-sub { font-size: 10px; line-height: 1.25; }
-#menu-update-card { grid-column: 1; grid-row: 2; order: 0; padding: 5px 8px; gap: 4px; }
-#muc-status { font-size: 9.5px; }
+.menu-hero { gap: 1px; }
+.menu-title { font-size: 21px; }
+.menu-badge { font-size: 9.5px; padding: 1px 7px; }
+.menu-sub { display: none; }
+#menu-update-card { order: 4; padding: 3px 7px; gap: 3px; }
+#muc-status { font-size: 9px; }
+#muc-check-btn, #muc-history-btn { padding: 2px 5px; font-size: 9px; }
 .menu-btns {
-grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: 1fr 1fr;
-gap: 4px 6px; padding-left: 12px; align-items: stretch;
+display: grid; grid-template-columns: 1fr 1fr;
+gap: 3px 5px; border-left: 2px solid rgba(90, 62, 38, 0.34);
+padding-left: 9px; align-items: stretch;
 }
-.hotel-name-row { padding: 3px 8px; }
-.hotel-name-row label { font-size: 10.5px; }
-#hotel-name-input { font-size: 11.5px; }
-.lang-select-row { margin: 0; display: flex; flex-direction: column; justify-content: center; }
-.lang-select-row .lang-lbl { font-size: 9.5px; margin-bottom: 2px; }
-.lang-select-row .lang-btn { padding: 3px 4px; font-size: 10px; }
+.hotel-name-row { padding: 2px 6px; gap: 4px; }
+.hotel-name-row label { font-size: 9.5px; }
+#hotel-name-input { font-size: 10.5px; padding: 1px 2px; }
+.lang-select-row { margin: 0; display: flex; align-items: center; }
+.lang-select-row .lang-lbl { display: none; }
+.lang-select-row .menu-row-2 { gap: 3px; }
+.lang-select-row .lang-btn { padding: 3px 3px; font-size: 9.5px; }
 .theme-select-row { grid-column: 1 / -1; margin: 0 !important; }
-.theme-select-row label { font-size: 9.5px !important; margin-bottom: 2px !important; }
+.theme-select-row label { display: none !important; }
 .theme-select-row .theme-btn {
 flex-direction: row !important; align-items: center !important; justify-content: center !important;
-padding: 4px 6px !important; font-size: 10px !important; gap: 5px !important;
+padding: 3px 4px !important; font-size: 9.5px !important; gap: 4px !important;
 }
 #btn-start-game, #btn-new-game, .menu-row-online, #newgame-confirm-box, #how-to-box { grid-column: 1 / -1; }
-.m-btn { padding: 4px 6px; font-size: 11px; }
-#btn-start-game { padding: 6px 10px; font-size: 13px; }
-.menu-row-2 .m-btn { padding: 4px; font-size: 10px; }
+.m-btn { padding: 3px 6px; font-size: 10px; gap: 4px; }
+#btn-start-game { padding: 5px 8px; font-size: 12px; }
+#btn-new-game { padding: 3px 8px; font-size: 10.5px; }
+.menu-row-2 { gap: 3px; }
+.menu-row-2 .m-btn { padding: 3px 3px; font-size: 9.5px; }
+.menu-bgm-theme-btn { padding: 3px 4px; font-size: 9px; }
 }
 #ach-popup {
 position: absolute; left: 50%; top: calc(var(--ach-top, 144px) + var(--sat)); transform: translateX(-50%);
@@ -19753,17 +19761,29 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 148;
-const APP_VERSION_NAME = "1.11.3";
+const APP_VERSION_CODE = 149;
+const APP_VERSION_NAME = "1.11.4";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.4",
+title: "Mobil WebView Performans, Bellek (VRAM) Optimizasyonu & Sol Hizalı Yatay Menü",
+latest: true,
+items: [
+"⚡ Kare Hızı & Arka Plan Tasarrufu: Mobil ekranlarda ~60 FPS tavanı, başlangıç menüsünde ~20 FPS çizim ve modal/özet pencereleri açıkken tuval çizimini duraklatma/kısma ile ısınma ve pil tüketimi azaltıldı.",
+"🧠 Katman & Parsel Önbelleği: Kullanılmayan katman tuvalleri otomatik temizleniyor, yakınlaştırmada mevcut bitmap yeniden kullanılıyor ve parsel önbellek belleği düşük RAM'li cihazlarda 36 MB ile sınırlandırıldı.",
+"📱 Otomatik DPR & Dikey Kamera: Yavaş cihazlarda DPR otomatik 1.0×'e kadar kademeli inebiliyor; dikey telefon ekranında (`390×844`) `fitView()` lobiyi daha dengeli ortalıyor.",
+"⬅️ Sol Hizalı Yatay Menü: Yatay telefonlarda başlangıç menüsü tekrar sol yarıya hizalandı; sağ yarı otel manzarasına açık bırakıldı.",
+"🌙 Gece Farları & Metin İyileştirmesi: Kare başına gradient üretimi ve pahalı `shadowBlur` çağrısı kaldırıldı."
+]
+},
+{
 ver: "v1.11.3",
 title: "Ekonomi Dengeleme, Haftalık Elmas Primi, Tam EN Çeviri & Mobil/Erişilebilirlik",
-latest: true,
+latest: false,
 items: [
 "💎 Haftalık Elmas Primi & VIP Bonusu: Pazar gazetesi yüksek ortalama puanlara (+15/+8/+4 💎) ve 5★ VIP çıkışlarına (+1 💎) tekrarlı elmas ödülü eklendi.",
 "⚖️ Yıkım & Resepsiyon Dengesi: Oda/tesis yıkım iadesi gerçek ödenen maliyete sabitlendi; Resepsiyon Sv.3 otomatik fiyat tavanı haksız pahalı cezasını önleyecek şekilde dengelendi.",
@@ -21737,17 +21757,27 @@ const OUTLINE_COL = "#3b281e";
 const PARCEL_SIZE = 195;
 const FLOOR_Z = 96;
 const FRONT_GAP = 90;
-const DPR_STEPS = [2, 1.5];
-const RENDER_DPR_KEY = "hotelore_render_dpr_cap_v3";
+const DPR_STEPS = [2, 1.5, 1.25, 1];
+const RENDER_DPR_KEY = "hotelore_render_dpr_cap_v4";
 const LEGACY_RENDER_DPR_KEY = "hotelore_render_dpr_cap_v1";
 let _renderDprCap = (() => {
 try {
 localStorage.removeItem(LEGACY_RENDER_DPR_KEY);
 localStorage.removeItem("hotelore_render_dpr_cap_v2");
-const raw = parseFloat(localStorage.getItem(RENDER_DPR_KEY) || "2");
+localStorage.removeItem("hotelore_render_dpr_cap_v3");
+const raw = parseFloat(localStorage.getItem(RENDER_DPR_KEY) || "0");
 if (DPR_STEPS.includes(raw)) return raw;
 } catch (_) {}
-return 2;
+const isMobileLike = (typeof window !== "undefined") && (
+(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+Math.min(window.screen ? window.screen.width : 9999, window.screen ? window.screen.height : 9999) <= 900
+);
+if (isMobileLike && typeof navigator !== "undefined") {
+const lowMem = navigator.deviceMemory && navigator.deviceMemory <= 3;
+const lowCores = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+if (lowMem || lowCores) return 1.25;
+}
+return isMobileLike ? 1.5 : 2;
 })();
 let _dprWinStart = 0;
 let _dprSamples = [];
@@ -21843,7 +21873,7 @@ syncCanvasResolution();
 return true;
 }
 function recordFrameDprCheck(frameMs, isMenuNow) {
-if (isMenuNow || _dprChecked || _renderDprCap <= 1.5 || getRenderDpr() <= 1.5) return;
+if (isMenuNow || _dprChecked || _renderDprCap <= 1 || getRenderDpr() <= 1) return;
 if (!(frameMs > 0 && frameMs < 400)) return;
 const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
 if (_dprWinStart === 0) _dprWinStart = now;
@@ -21857,7 +21887,8 @@ if (median > 33.4) {
 _dprSlowWindows++;
 if (_dprSlowWindows >= 2) {
 stepDownRenderDpr();
-_dprChecked = true;
+_dprSlowWindows = 0;
+if (_renderDprCap <= 1 || getRenderDpr() <= 1) _dprChecked = true;
 }
 } else {
 _dprSlowWindows = 0;
@@ -22362,8 +22393,9 @@ return;
 const vw = viewport.clientWidth || 800, vh = viewport.clientHeight || 600;
 const worldW = 1650, worldH = 1020;
 zoom = clamp(Math.min(vw / worldW, vh / worldH) * 1.12, 0.48, 1.45);
-const p = iso(720, 480, 40);
-camCenter = { x: p.x, y: -p.y - 30 };
+const isNarrowPortrait = (vw < vh && vw <= 640);
+const p = isNarrowPortrait ? iso(980, 480, 40) : iso(720, 480, 40);
+camCenter = { x: p.x, y: -p.y - (isNarrowPortrait ? 20 : 30) };
 applyCam();
 }
 function zoomBy(f) { cancelCameraGlide(); zoom *= f; applyCam(); }
@@ -23275,9 +23307,22 @@ const layerStore = {};
 const LAYER_BUILD_BUDGET_MS = 4.5;
 let _layerBuildsLeft = 2;
 let _layerBuildMsSpent = 0;
+let _layerFrame = 0;
 function layerBeginFrame() {
 _layerBuildsLeft = 2;
 _layerBuildMsSpent = 0;
+_layerFrame++;
+if ((_layerFrame % 120) === 0) {
+for (const id in layerStore) {
+const L = layerStore[id];
+if (L && (_layerFrame - (L.lastUsed || 0)) > 180) {
+if (L.cv) { L.cv.width = 0; L.cv.height = 0; L.cv = null; }
+L.ready = false;
+L.hits = [];
+delete layerStore[id];
+}
+}
+}
 }
 const CTX_STATE_PROPS = ["lineWidth", "lineCap", "lineJoin", "miterLimit", "lineDashOffset", "fillStyle", "strokeStyle",
 "globalAlpha", "globalCompositeOperation", "font", "textAlign", "textBaseline", "shadowBlur", "shadowColor", "shadowOffsetX", "shadowOffsetY",
@@ -23293,6 +23338,8 @@ c.setLineDash(st.dash);
 }
 function invalidateLayerCache() {
 for (const id in layerStore) {
+const L = layerStore[id];
+if (L && L.cv) { L.cv.width = 0; L.cv.height = 0; L.cv = null; }
 delete layerStore[id];
 }
 }
@@ -23300,14 +23347,54 @@ function drawCachedLayer(id, key, drawFn) {
 if (!LAYER_CACHE_ON) { drawFn(); return; }
 const m = ctx.getTransform();
 const tVer = (typeof THEME !== "undefined" && THEME) ? THEME.version : 0;
-const fullKey = tVer + "|" + key + "|" + canvas.width + "x" + canvas.height + "|" + zoom + "|" + camCenter.x + "," + camCenter.y +
-"|" + m.a + "," + m.d + "," + m.e + "," + m.f;
+const contentKey = tVer + "|" + key + "|" + canvas.width + "x" + canvas.height;
+const camKey = zoom + "|" + camCenter.x + "," + camCenter.y + "|" + m.a + "," + m.d + "," + m.e + "," + m.f;
 let L = layerStore[id];
-if (!L) L = layerStore[id] = { key: null, seen: 0, ready: false, cv: null, hits: [], exit: null };
-if (L.key !== fullKey) { L.key = fullKey; L.seen = 0; L.ready = false; }
-if (!L.ready) {
+if (!L) {
+L = layerStore[id] = {
+contentKey: null, camKey: null, pendingCamKey: null,
+seen: 0, ready: false, cv: null, hits: [], exit: null,
+ma: 0, md: 0, me: 0, mf: 0, lastUsed: _layerFrame
+};
+}
+L.lastUsed = _layerFrame;
+if (L.contentKey !== contentKey) {
+L.contentKey = contentKey;
+L.camKey = camKey;
+L.pendingCamKey = null;
+L.seen = 0;
+L.ready = false;
+}
+const exactMatch = (L.ready && L.camKey === camKey);
+if (!exactMatch) {
+if (L.pendingCamKey !== camKey) {
+L.pendingCamKey = camKey;
+L.seen = 1;
+} else {
 L.seen++;
-if (L.seen < 2 || _layerBuildsLeft <= 0 || _layerBuildMsSpent >= LAYER_BUILD_BUDGET_MS) {
+}
+const canRebuild = (L.seen >= 2 && _layerBuildsLeft > 0 && _layerBuildMsSpent < LAYER_BUILD_BUDGET_MS);
+if (!canRebuild) {
+if (L.ready && L.cv && L.ma > 0 && L.md > 0) {
+const sx = m.a / L.ma;
+const sy = m.d / L.md;
+const dstX = m.e - L.me * sx;
+const dstY = m.f - L.mf * sy;
+if (sx >= 1 && sy >= 1 && sx <= 2.4 &&
+dstX <= 0.5 && dstY <= 0.5 &&
+(dstX + L.cv.width * sx) >= canvas.width - 0.5 &&
+(dstY + L.cv.height * sy) >= canvas.height - 0.5) {
+for (let i = 0; i < L.hits.length; i++) hitRegions.push(L.hits[i]);
+ctx.save();
+ctx.setTransform(1, 0, 0, 1, 0, 0);
+ctx.imageSmoothingEnabled = true;
+if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "medium";
+ctx.drawImage(L.cv, dstX, dstY, L.cv.width * sx, L.cv.height * sy);
+ctx.restore();
+if (L.exit) applyCtxState(ctx, L.exit);
+return;
+}
+}
 drawFn();
 return;
 }
@@ -23326,6 +23413,9 @@ ctx = octx;
 try { drawFn(); } finally { ctx = mainCtx; }
 L.exit = captureCtxState(octx);
 L.hits = hitRegions.slice(n0);
+L.camKey = camKey;
+L.pendingCamKey = camKey;
+L.ma = m.a; L.md = m.d; L.me = m.e; L.mf = m.f;
 L.ready = true;
 if (_lt0) _layerBuildMsSpent += (performance.now() - _lt0);
 } else {
@@ -23590,10 +23680,12 @@ if (!(frontN >= 0 && heights[frontN])) isoQuad(b.u1, b.v0 + 3, b.u1 + 8, b.v1 - 
 });
 }
 let PARCEL_CACHE_ON = true;
+const _PC_LOW_MEM = (typeof navigator !== "undefined" && navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+(typeof window !== "undefined" && Math.min(window.screen ? window.screen.width : 9999, window.screen ? window.screen.height : 9999) <= 900);
 var PC = {
 store: new Map(),
 bytes: 0, frame: 0, buildsLeft: 0, buildMsSpent: 0,
-MAX_BYTES: 96 * 1024 * 1024,
+MAX_BYTES: (_PC_LOW_MEM ? 36 : 64) * 1024 * 1024,
 BUILDS_PER_FRAME: 3,
 BUILD_BUDGET_MS: 4.5,
 scratch: null, sctx: null, measure: null,
@@ -23767,8 +23859,8 @@ case OP.SET: c[PC_PROPS[ops[i]]] = ops[i + 1]; break;
 i += (code === OP.DI3 ? 3 : code === OP.DI5 ? 5 : code === OP.DI9 ? 9 : OP_ARITY[code]);
 }
 }
-function pcDropEntry(e) { if (e.cv) { PC.bytes -= e.cv.width * e.cv.height * 4; e.cv = null; } }
-let _pcFrameActiveCount = 0, _pcFrameCafePeriod = "cafe", _pcFrameShLevel = 4, _pcFrameStockTotal = 0, _pcFrameStaffTotal = 0;
+function pcDropEntry(e) { if (e.cv) { PC.bytes -= e.cv.width * e.cv.height * 4; e.cv.width = 0; e.cv.height = 0; e.cv = null; } }
+let _pcFrameCafePeriod = "cafe", _pcFrameShLevel = 4, _pcFrameStockTotal = 0, _pcFrameStaffTotal = 0;
 function _pcBusyMask(arr) {
 if (!arr || !arr.length) return 0;
 let m = 0;
@@ -23791,6 +23883,7 @@ const guestTag = s.guest ? (s.guest.sleeping ? 2 : 1) : 0;
 let extra = "";
 const st = s.type;
 if (s.hasTree) extra = "|t" + _pcFrameShLevel;
+else if (st === "Empty") extra = "|eb" + (typeof builtRooms !== "undefined" ? builtRooms : 0);
 else if (st === "Dorm") extra = "|d" + dormLevel + ":" + _pcFrameStaffTotal;
 else if (st === "Storage") extra = "|s" + storageLevel + ":" + _pcFrameStockTotal;
 else if (st === "Reception") extra = "|r" + hotelName;
@@ -23798,9 +23891,11 @@ else if (st === "Gym" || st === "Spa" || st === "Cafe" || st === "Toilet" || st 
 extra = "|f" + (s.gymLevel || 1) + ":" + (s.spaLevel || 1) + ":" + (s.cafeLevel || 1) + ":" +
 (typeof barmenHired !== "undefined" && barmenHired ? 1 : 0) + ":" +
 _pcBusyMask(s.gymBusy) + ":" + _pcBusyMask(s.spaBusy) + ":" + _pcBusyMask(s.cafeBusy) + ":" +
-_pcBusyMask(s.toiletBusy) + ":" + _pcBusyMask(s.tennisCourtBusy);
+_pcBusyMask(s.toiletBusy) + ":" + _pcBusyMask(s.tennisCourtBusy) +
+(st === "Cafe" ? (":" + _pcFrameCafePeriod) : "");
 } else if (st === "Corridor") {
 if (typeof getCorridorBackWallDrop === "function" && getCorridorBackWallDrop(s) >= 1) extra = "|w1";
+extra += "|cp" + _pcFrameCafePeriod;
 } else if (st === "Pool" || st === "Park" || st === "RoofTerrace") {
 const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
 const hr = (typeof getGameHour === "function") ? Math.floor(getGameHour()) : 12;
@@ -23813,13 +23908,15 @@ _pcBusyMask(s.poolBusy) + ":" + _pcBusyMask(s.terraceBusy);
 }
 const tVer = (typeof THEME !== "undefined" && THEME) ? THEME.version : 0;
 const balBlock = (typeof getParcelBalconyBlocker === "function" && getParcelBalconyBlocker(fIdx, sIdx)) ? 1 : 0;
+const openFlag = (st === "Reception") ? (isOpen ? 1 : 0) : 0;
+const pendFlag = (st === "Room" && !s.guest && pending) ? 1 : 0;
 return st + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
 (s.hasEnsuite ? 1 : 0) + "|" + (s.hasBalcony ? 1 : 0) + "|" + (s.balconyWall || "") + "|" + balBlock + "|" + (s.level || 1) + "|" +
 Math.round(s.maintenance || 0) + "|" + (s.hasCorpse ? 1 : 0) + "|" + (s.onFire ? 1 : 0) + "|" +
 (s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + "|" +
 guestTag + "|" + itemMask + "|" + (isSel ? 1 : 0) + "|" + (canBuildHere ? 1 : 0) + "|" +
 (showBuildGrid ? 1 : 0) + "|" + viewFloor + "|" + tVer + "|" + (isNight ? 1 : 0) + "|" +
-(isOpen ? 1 : 0) + "|" + (pending ? 1 : 0) + "|" + _pcFrameActiveCount + "|" + _pcFrameCafePeriod + "|" +
+openFlag + "|" + pendFlag + "|" +
 _pcSlotNbrTag(fl, gu, gv - 1) + "|" + _pcSlotNbrTag(fl, gu, gv + 1) + "|" +
 _pcSlotNbrTag(fl, gu - 1, gv) + "|" + _pcSlotNbrTag(fl, gu + 1, gv) + extra;
 }
@@ -24141,14 +24238,6 @@ _pcPrevCamX = cx; _pcPrevCamY = cy; _pcPrevZoom = zm;
 }
 PC.buildsLeft = (_pcCamSettled >= 2) ? PC.BUILDS_PER_FRAME : 0;
 PC.buildMsSpent = 0;
-let ac = 0;
-if (typeof allSlots !== "undefined" && Array.isArray(allSlots)) {
-for (let i = 0; i < allSlots.length; i++) {
-const sl = allSlots[i];
-if (sl && sl.type === "Room" && sl.guest) ac++;
-}
-}
-_pcFrameActiveCount = ac;
 _pcFrameCafePeriod = (typeof getCafeTimePeriod === "function") ? getCafeTimePeriod() : "cafe";
 _pcFrameShLevel = (typeof shadowIntensity === "function") ? Math.round(shadowIntensity() * 4) : 4;
 let stSum = 0;
@@ -33124,9 +33213,11 @@ ctx.fill();
 ctx.font = "bold 8px sans-serif";
 ctx.textAlign = "center";
 ctx.textBaseline = "bottom";
+ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
+ctx.lineWidth = 2;
+ctx.lineJoin = "round";
+ctx.strokeText("%" + pct, 0, -barH / 2 - 1);
 ctx.fillStyle = "#ffffff";
-ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-ctx.shadowBlur = 2;
 ctx.fillText("%" + pct, 0, -barH / 2 - 1);
 ctx.restore();
 } else {
@@ -33263,22 +33354,24 @@ isoQuad(u0 - 2.5, v0 - 3, u1 + 4.5, v1 + 4.5, 0.4, "rgba(15, 20, 30, 0.34)", nul
 function _drawHeadlightCones(u, vFront, dir, halfW) {
 if (typeof isNight === "undefined" || !isNight) return;
 const vTip = vFront + dir * 86;
+const vCore = vFront + dir * 44;
 const lampOff = halfW * 0.56;
 for (const sgn of [-1, 1]) {
 const lu = u + sgn * lampOff;
-const pStart = iso(lu, vFront, 2);
-const pEnd = iso(lu + sgn * 7, vTip, 0.8);
-const grad = ctx.createLinearGradient(pStart.x, pStart.y, pEnd.x, pEnd.y);
-grad.addColorStop(0, "rgba(255, 245, 190, 0.36)");
-grad.addColorStop(0.55, "rgba(255, 242, 175, 0.14)");
-grad.addColorStop(1, "rgba(255, 240, 165, 0)");
-const pts = [
+const outerPts = [
 iso(lu - 3.5, vFront, 2.5),
 iso(lu + 3.5, vFront, 2.5),
 iso(lu + sgn * 7 + 12, vTip, 0.8),
 iso(lu + sgn * 7 - 12, vTip, 0.8)
 ];
-drawPoly2D(pts, grad, null, 0);
+drawPoly2D(outerPts, "rgba(255, 244, 185, 0.14)", null, 0);
+const corePts = [
+iso(lu - 2.6, vFront, 2.5),
+iso(lu + 2.6, vFront, 2.5),
+iso(lu + sgn * 3.5 + 6.5, vCore, 1.3),
+iso(lu + sgn * 3.5 - 6.5, vCore, 1.3)
+];
+drawPoly2D(corePts, "rgba(255, 248, 205, 0.22)", null, 0);
 }
 }
 function _drawIsoWheel(uSide, vCenter, rV, rZ, wheelRot, rimCol = "#cbd5e1") {
@@ -38062,6 +38155,26 @@ setFeedbackStatusMsg(res.error || L("Gönderilemedi, tekrar dene", "Failed to se
 let lastTime = performance.now();
 let _lastRawPerfNow = lastTime;
 let _bootFirstFramePainted = false;
+const _IS_MOBILE_FPS_CAP = (typeof window !== "undefined") && (
+(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+Math.min(window.screen ? window.screen.width : 9999, window.screen ? window.screen.height : 9999) <= 900
+);
+const _OVERLAY_MODAL_IDS = [
+"day-modal", "guestbook-modal", "changelog-modal", "roadmap-modal",
+"update-modal", "online-modal", "friends-modal", "feedback-modal", "pet-modal"
+];
+let _lastMenuDrawMs = 0;
+let _lastModalDrawMs = 0;
+let _summaryPaintedOnce = false;
+let _wasOverlayOpen = false;
+function _isAnyOverlayModalOpen() {
+if (typeof document === "undefined") return false;
+for (let i = 0; i < _OVERLAY_MODAL_IDS.length; i++) {
+const el = document.getElementById(_OVERLAY_MODAL_IDS[i]);
+if (el && el.style.display && el.style.display !== "none") return true;
+}
+return false;
+}
 function _signalBootReadyIfFirst() {
 if (_bootFirstFramePainted) return;
 _bootFirstFramePainted = true;
@@ -38071,6 +38184,10 @@ window._markBootReady();
 }
 function loop(now) {
 const rawFrameMs = Math.max(0, now - _lastRawPerfNow);
+if (_IS_MOBILE_FPS_CAP && _bootFirstFramePainted && rawFrameMs < 15.5) {
+requestAnimationFrame(loop);
+return;
+}
 _lastRawPerfNow = now;
 const dt = Math.max(0, Math.min(0.1, rawFrameMs / 1000));
 lastTime = now;
@@ -38089,13 +38206,33 @@ updateParticles(dt);
 if (inMenu && typeof menuLogoCanvas !== "undefined" && menuLogoCanvas && menuLogoCanvas.offsetParent !== null) {
 drawMenuLogo();
 }
+const menuOverlayOpen = inMenu && !window.visitMode && _isAnyOverlayModalOpen();
+if (!inMenu || window.visitMode || !_bootFirstFramePainted) {
+_lastMenuDrawMs = now;
+_wasOverlayOpen = false;
 drawWorld();
+} else if (menuOverlayOpen) {
+_wasOverlayOpen = true;
+} else if (_wasOverlayOpen || (now - _lastMenuDrawMs) >= 50) {
+_lastMenuDrawMs = now;
+_wasOverlayOpen = false;
+drawWorld();
+}
 _signalBootReadyIfFirst();
 requestAnimationFrame(loop);
 return;
 }
 if (dayStats.money0 === undefined) { dayStats.money0 = money; dayStats.rep0 = reputation; }
-if (summaryOpen) { drawWorld(); _signalBootReadyIfFirst(); requestAnimationFrame(loop); return; }
+if (summaryOpen) {
+if (!_summaryPaintedOnce) {
+_summaryPaintedOnce = true;
+drawWorld();
+}
+_signalBootReadyIfFirst();
+requestAnimationFrame(loop);
+return;
+}
+_summaryPaintedOnce = false;
 syncTowerPawns();
 updateBgm(dt);
 dayTimer += dt;
@@ -38566,7 +38703,18 @@ slotBuildingSel ||
 (gasLeak && sel === "Slot");
 if (buildingSel) refreshPanel();
 }
+const overlayOpen = _isAnyOverlayModalOpen();
+if (overlayOpen && _bootFirstFramePainted) {
+_wasOverlayOpen = true;
+if ((now - _lastModalDrawMs) >= 500) {
+_lastModalDrawMs = now;
 drawWorld();
+}
+} else {
+_lastModalDrawMs = now;
+_wasOverlayOpen = false;
+drawWorld();
+}
 _signalBootReadyIfFirst();
 requestAnimationFrame(loop);
 }
