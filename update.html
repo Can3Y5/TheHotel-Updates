@@ -1342,23 +1342,39 @@ background: linear-gradient(0deg, rgba(252,245,230,0.98) 0%, rgba(252,245,230,0.
 }
 @media (max-height: 520px) and (orientation: landscape) {
 #start-screen {
-flex-direction: row; justify-content: flex-start; align-items: flex-start;
-padding: calc(10px + var(--sat)) calc(20px + var(--sar)) calc(10px + var(--sab)) calc(20px + var(--sal));
-background: linear-gradient(90deg, rgba(252,245,230,0.97) 0%, rgba(252,245,230,0.92) 38%, rgba(252,245,230,0.45) 56%, rgba(252,245,230,0.0) 74%);
+flex-direction: row; justify-content: flex-start; align-items: center;
+padding: calc(8px + var(--sat)) calc(16px + var(--sar)) calc(8px + var(--sab)) calc(16px + var(--sal));
+background: linear-gradient(90deg, rgba(252,245,230,0.97) 0%, rgba(252,245,230,0.93) 56%, rgba(252,245,230,0.52) 76%, rgba(252,245,230,0.0) 92%);
 }
-.menu-card-shell { max-width: 285px; gap: 6px; margin: auto 0; }
-.menu-hero { gap: 2px; }
+.menu-card-shell {
+max-width: min(760px, 100%); display: grid; grid-template-columns: minmax(210px, 265px) minmax(0, 1fr);
+gap: 8px 14px; align-items: start; margin: auto 0;
+}
+.menu-hero { grid-column: 1; grid-row: 1; gap: 2px; }
 .menu-title { font-size: 26px; }
 .menu-sub { font-size: 10px; line-height: 1.25; }
-.hotel-name-row { padding: 3px 8px; }
-.theme-select-row { margin: 2px 0 4px 0 !important; }
-.theme-select-row .theme-btn { padding: 3px 4px !important; font-size: 10px !important; }
-.menu-btns { padding-left: 10px; gap: 3px; }
-.m-btn { padding: 4px 6px; font-size: 12px; }
-#btn-start-game { padding: 6px 10px; font-size: 13.5px; }
-.menu-row-2 .m-btn { padding: 4px; font-size: 10.5px; }
-#menu-update-card { padding: 4px 8px; }
+#menu-update-card { grid-column: 1; grid-row: 2; order: 0; padding: 5px 8px; gap: 4px; }
 #muc-status { font-size: 9.5px; }
+.menu-btns {
+grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: 1fr 1fr;
+gap: 4px 6px; padding-left: 12px; align-items: stretch;
+}
+.hotel-name-row { padding: 3px 8px; }
+.hotel-name-row label { font-size: 10.5px; }
+#hotel-name-input { font-size: 11.5px; }
+.lang-select-row { margin: 0; display: flex; flex-direction: column; justify-content: center; }
+.lang-select-row .lang-lbl { font-size: 9.5px; margin-bottom: 2px; }
+.lang-select-row .lang-btn { padding: 3px 4px; font-size: 10px; }
+.theme-select-row { grid-column: 1 / -1; margin: 0 !important; }
+.theme-select-row label { font-size: 9.5px !important; margin-bottom: 2px !important; }
+.theme-select-row .theme-btn {
+flex-direction: row !important; align-items: center !important; justify-content: center !important;
+padding: 4px 6px !important; font-size: 10px !important; gap: 5px !important;
+}
+#btn-start-game, #btn-new-game, .menu-row-online, #newgame-confirm-box, #how-to-box { grid-column: 1 / -1; }
+.m-btn { padding: 4px 6px; font-size: 11px; }
+#btn-start-game { padding: 6px 10px; font-size: 13px; }
+.menu-row-2 .m-btn { padding: 4px; font-size: 10px; }
 }
 #ach-popup {
 position: absolute; left: 50%; top: calc(var(--ach-top, 144px) + var(--sat)); transform: translateX(-50%);
@@ -1439,9 +1455,11 @@ height: 26px; min-width: auto; padding: 2px 7px 2px 23px; font-size: 10.5px; bor
 #hud-tool-pill { min-width: 54px; padding-right: 4px; }
 .curr-icon { width: 24px; height: 24px; font-size: 11px; left: -2px; top: 50%; transform: translateY(-50%); border-width: 2px; }
 .curr-icon.gem, .curr-icon.tool { font-size: 11px; }
-.curr-plus-btn { width: 22px; height: 22px; font-size: 13px; margin-left: 3px; margin-right: -2px; }
+.curr-plus-btn { position: relative; width: 22px; height: 22px; font-size: 13px; margin-left: 3px; margin-right: -2px; }
+.curr-plus-btn::after { content: ""; position: absolute; inset: -11px; }
 .hud-sub-pill { padding: 2px 5px; border-radius: 10px; gap: 4px; }
-.sub-icon-btn { width: 26px; height: 26px; font-size: 12px; border-radius: 6px; }
+.sub-icon-btn { position: relative; width: 26px; height: 26px; font-size: 12px; border-radius: 6px; }
+.sub-icon-btn::after { content: ""; position: absolute; inset: -9px -3px; }
 #left-hud-top { top: calc(46px + var(--sat)); left: calc(6px + var(--sal)); gap: 6px; }
 .left-top-row { gap: 5px; }
 .round-hud-btn { width: 40px; }
@@ -1468,7 +1486,8 @@ width: 92px; padding: 4px 6px; border-radius: 10px; border-width: 2px;
 .fl-tab-btn.has-alert::after { width: 13px; height: 13px; font-size: 8.5px; top: -5px; left: -5px; }
 .fl-tab-btn.locked { display: flex !important; opacity: 0.88; background: rgba(226, 232, 240, 0.92); color: #64748b; }
 .cam-mini-row { gap: 3px; }
-.vp-btn { width: 28px; height: 26px; font-size: 12px; border-radius: 6px; }
+.vp-btn { position: relative; width: 28px; height: 26px; font-size: 12px; border-radius: 6px; }
+.vp-btn::after { content: ""; position: absolute; inset: -9px -4px; }
 #bottom-dock {
 padding: 4px 8px calc(5px + var(--sab)) 8px; gap: 5px; border-radius: 16px 16px 0 0; border-width: 2.5px;
 max-width: calc(100% - 12px - var(--sal) - var(--sar));
@@ -3093,7 +3112,7 @@ filter: brightness(1.04);
 filter: brightness(1.03);
 }
 }
-button:focus-visible, input:focus-visible, textarea:focus-visible {
+button:focus-visible, [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible {
 outline: 2.5px solid #f59e0b;
 outline-offset: 2px;
 }
@@ -3376,10 +3395,12 @@ scroll-behavior: auto !important;
     if (fillEl) fillEl.style.width = rPct + "%";
     if (pctEl) pctEl.textContent = rPct + "%";
     if (statusEl) {
-      statusEl.textContent = rPct < 38 ? "Otel hazırlanıyor..."
-        : rPct < 78 ? "Lobi ve bahçe kuruluyor..."
-        : rPct < 100 ? "Neredeyse hazır..."
-        : "Hoş geldin!";
+      var _bootEn = false;
+      try { _bootEn = localStorage.getItem("hotelore_lang") === "en"; } catch (_) {}
+      statusEl.textContent = rPct < 38 ? (_bootEn ? "Preparing hotel..." : "Otel hazırlanıyor...")
+        : rPct < 78 ? (_bootEn ? "Setting up lobby & garden..." : "Lobi ve bahçe kuruluyor...")
+        : rPct < 100 ? (_bootEn ? "Almost ready..." : "Neredeyse hazır...")
+        : (_bootEn ? "Welcome!" : "Hoş geldin!");
     }
 
     // 2) Render starry night, clouds & 3D orbit ribbons
@@ -3526,15 +3547,15 @@ scroll-behavior: auto !important;
         <div class="curr-pill" id="hud-tool-pill" title="Tamir Aleti & Stok" data-i18n-title="top.tool_title">
           <div class="curr-icon tool">🔧</div>
           <span id="hud-tool-txt">1</span>
-          <button class="curr-plus-btn" id="hud-buy-tool-btn" title="+1 Alet Al (25 TL)" data-i18n-title="top.buy_tool_title">+</button>
+          <button class="curr-plus-btn" id="hud-buy-tool-btn" title="+1 Alet Al (25 TL)" aria-label="+1 Alet Al (25 TL)" data-i18n-title="top.buy_tool_title" data-i18n-aria="top.buy_tool_title">+</button>
         </div>
       </div>
       <div class="hud-sub-pill">
-        <button class="sub-icon-btn" id="hud-rotate-btn" title="Yatay / Dikey Görünüm" data-i18n-title="top.rotate_title">🔄</button>
-        <button class="sub-icon-btn" id="hud-music-btn" title="Müzik &amp; Ses Ayarları" data-i18n-title="top.music_title">🎵</button>
-        <button class="sub-icon-btn" id="hud-theme-btn" title="Otel Teması" data-i18n-title="top.theme_title">🎨</button>
-        <button class="sub-icon-btn" id="hud-friends-btn" title="Arkadaşlar" data-i18n-title="top.friends_title">👥<span class="fr-badge fr-hud-badge" id="fr-hud-badge" style="display:none;">0</span></button>
-        <button class="sub-icon-btn" id="hud-gear-btn" title="Menü & Ayarlar" data-i18n-title="top.gear_title">⚙️</button>
+        <button class="sub-icon-btn" id="hud-rotate-btn" title="Yatay / Dikey Görünüm" aria-label="Yatay / Dikey Görünüm" data-i18n-title="top.rotate_title" data-i18n-aria="top.rotate_title">🔄</button>
+        <button class="sub-icon-btn" id="hud-music-btn" title="Müzik &amp; Ses Ayarları" aria-label="Müzik ve Ses Ayarları" data-i18n-title="top.music_title" data-i18n-aria="top.music_title">🎵</button>
+        <button class="sub-icon-btn" id="hud-theme-btn" title="Otel Teması" aria-label="Otel Teması" data-i18n-title="top.theme_title" data-i18n-aria="top.theme_title">🎨</button>
+        <button class="sub-icon-btn" id="hud-friends-btn" title="Arkadaşlar" aria-label="Arkadaşlar" data-i18n-title="top.friends_title" data-i18n-aria="top.friends_title">👥<span class="fr-badge fr-hud-badge" id="fr-hud-badge" style="display:none;">0</span></button>
+        <button class="sub-icon-btn" id="hud-gear-btn" title="Menü & Ayarlar" aria-label="Menü ve Ayarlar" data-i18n-title="top.gear_title" data-i18n-aria="top.gear_title">⚙️</button>
       </div>
     </div>
   </div>
@@ -3584,17 +3605,17 @@ scroll-behavior: auto !important;
   <!-- SOL ÜST YUVARLAK İKONLAR -->
   <div id="left-hud-top">
     <div class="left-top-row">
-      <div class="round-hud-btn" id="btn-news" title="Haftalık Gazete & Rapor" data-i18n-title="hud.news_title">
+      <div class="round-hud-btn" id="btn-news" role="button" tabindex="0" title="Haftalık Gazete & Rapor" data-i18n-title="hud.news_title">
         <div class="rhb-circle">📰</div>
         <div class="notif-dot" id="news-notif-dot">!</div>
         <div class="rhb-label" data-i18n="hud.news">Gazete</div>
       </div>
-      <div class="round-hud-btn" id="btn-ach" title="Başarımlar" data-i18n-title="hud.ach">
+      <div class="round-hud-btn" id="btn-ach" role="button" tabindex="0" title="Başarımlar" data-i18n-title="hud.ach">
         <div class="rhb-circle">🏆</div>
         <div class="rhb-label" data-i18n="hud.ach">Başarımlar</div>
       </div>
     </div>
-    <div class="round-hud-btn" id="btn-staff" title="Personel & Lojman Yönetimi" data-i18n-title="hud.staff_title">
+    <div class="round-hud-btn" id="btn-staff" role="button" tabindex="0" title="Personel & Lojman Yönetimi" data-i18n-title="hud.staff_title">
       <div class="rhb-circle">👩‍💼</div>
       <div class="rhb-label" data-i18n="hud.staff">Personel</div>
     </div>
@@ -3622,7 +3643,7 @@ scroll-behavior: auto !important;
 
   <!-- SAĞ YÜZEN WİDGET'LAR -->
   <div id="right-hud">
-    <div class="round-hud-btn" id="btn-upgrade-hud" title="Üst Kat & Bina Yükseltmeleri" data-i18n-title="hud.upgrade_title">
+    <div class="round-hud-btn" id="btn-upgrade-hud" role="button" tabindex="0" title="Üst Kat & Bina Yükseltmeleri" data-i18n-title="hud.upgrade_title">
       <div class="rhb-circle">⬆️</div>
       <div class="rhb-label" data-i18n="hud.upgrade">Yükselt</div>
     </div>
@@ -3643,9 +3664,9 @@ scroll-behavior: auto !important;
         <button class="fl-tab-btn locked" data-floor="3">🔒 4. Kat</button>
       </div>
       <div class="cam-mini-row">
-        <button id="btn-zoom-in" class="vp-btn" title="Yakınlaştır" data-i18n-title="hud.zoom_in">+</button>
-        <button id="btn-zoom-out" class="vp-btn" title="Uzaklaştır" data-i18n-title="hud.zoom_out">−</button>
-        <button id="btn-fit" class="vp-btn" title="Merkezle" data-i18n-title="hud.fit">🎯</button>
+        <button id="btn-zoom-in" class="vp-btn" title="Yakınlaştır" aria-label="Yakınlaştır" data-i18n-title="hud.zoom_in" data-i18n-aria="hud.zoom_in">+</button>
+        <button id="btn-zoom-out" class="vp-btn" title="Uzaklaştır" aria-label="Uzaklaştır" data-i18n-title="hud.zoom_out" data-i18n-aria="hud.zoom_out">−</button>
+        <button id="btn-fit" class="vp-btn" title="Merkezle" aria-label="Merkezle" data-i18n-title="hud.fit" data-i18n-aria="hud.fit">🎯</button>
         <button id="btn-update" class="vp-btn">Güncelle</button>
       </div>
     </div>
@@ -3653,23 +3674,23 @@ scroll-behavior: auto !important;
 
   <!-- ALT ORTA 5'Lİ DOCK BARI -->
   <div id="bottom-dock">
-    <div class="dock-btn" id="dock-build" title="6x6 Parsel Izgarasında Oda ve Tesis İnşa Et" data-i18n-title="dock.build_title">
+    <div class="dock-btn" id="dock-build" role="button" tabindex="0" title="6x6 Parsel Izgarasında Oda ve Tesis İnşa Et" data-i18n-title="dock.build_title">
       <div class="dock-icon">🔨</div>
       <div class="dock-label" data-i18n="dock.build">İnşa et</div>
     </div>
-    <div class="dock-btn" id="dock-staff" title="Personel İşe Al ve Yönet" data-i18n-title="dock.staff_title">
+    <div class="dock-btn" id="dock-staff" role="button" tabindex="0" title="Personel İşe Al ve Yönet" data-i18n-title="dock.staff_title">
       <div class="dock-icon">👤</div>
       <div class="dock-label" data-i18n="dock.staff">Personel</div>
     </div>
-    <div class="dock-btn" id="dock-shop" title="4x4 Oda Eşyaları & Depo Siparişi" data-i18n-title="dock.shop_title">
+    <div class="dock-btn" id="dock-shop" role="button" tabindex="0" title="4x4 Oda Eşyaları & Depo Siparişi" data-i18n-title="dock.shop_title">
       <div class="dock-icon">🏪</div>
       <div class="dock-label" data-i18n="dock.shop">Mağaza</div>
     </div>
-    <div class="dock-btn" id="dock-upgrade" title="Üst Kat, Kapı, Balkon, Bakım ve Yükseltmeler" data-i18n-title="dock.upgrade_title">
+    <div class="dock-btn" id="dock-upgrade" role="button" tabindex="0" title="Üst Kat, Kapı, Balkon, Bakım ve Yükseltmeler" data-i18n-title="dock.upgrade_title">
       <div class="dock-icon">⬆️</div>
       <div class="dock-label" data-i18n="dock.upgrade">Yükselt</div>
     </div>
-    <div class="dock-btn" id="hud-garden-btn" title="Bahçe Süsleri (💎)" data-i18n-title="dock.garden_title" style="display:none">
+    <div class="dock-btn" id="hud-garden-btn" role="button" tabindex="0" title="Bahçe Süsleri (💎)" data-i18n-title="dock.garden_title" style="display:none">
       <div class="dock-icon">🌳</div>
       <div class="dock-label" data-i18n="dock.garden">Bahçe</div>
     </div>
@@ -3681,7 +3702,7 @@ scroll-behavior: auto !important;
   </div>
 
   <!-- MÜŞTERİ KİTABI -->
-  <div id="guestbook-modal">
+  <div id="guestbook-modal" role="dialog" aria-modal="true">
     <div class="gb-box">
       <div class="gb-header">
         <div class="gb-title" data-i18n="modal.guestbook">📖 Müşteri Kitabı</div>
@@ -3691,7 +3712,7 @@ scroll-behavior: auto !important;
     </div>
   </div>
   <!-- HAFTALIK GAZETE & RAPOR (OTANTİK GAZETE TASARIMI) -->
-  <div id="day-modal">
+  <div id="day-modal" role="dialog" aria-modal="true">
     <div class="ds-box newspaper-card">
       <div class="newspaper-header">
         <div class="newspaper-top-bar">
@@ -3798,7 +3819,7 @@ scroll-behavior: auto !important;
     <div class="menu-footer">HoteLore</div>
   </div>
   <!-- GÜNCELLEME GEÇMİŞİ MODALI -->
-  <div id="changelog-modal">
+  <div id="changelog-modal" role="dialog" aria-modal="true">
     <div class="cl-box">
       <div class="cl-header">
         <div class="cl-title" data-i18n="modal.changelog">📜 Güncelleme Geçmişi</div>
@@ -3808,7 +3829,7 @@ scroll-behavior: auto !important;
     </div>
   </div>
   <!-- GÜNCELLEME AKIŞI / YOL HARİTASI MODALI -->
-  <div id="roadmap-modal">
+  <div id="roadmap-modal" role="dialog" aria-modal="true">
     <div class="rm-box">
       <div class="rm-header">
         <div class="rm-title-wrap">
@@ -3827,7 +3848,7 @@ scroll-behavior: auto !important;
       <div id="rm-detail"></div>
     </div>
   </div>
-  <div id="update-modal">
+  <div id="update-modal" role="dialog" aria-modal="true">
     <div class="update-box">
       <div class="update-title" id="upd-title">🔔 Yeni Güncelleme Var!</div>
       <div class="update-ver" id="upd-ver"></div>
@@ -3840,7 +3861,7 @@ scroll-behavior: auto !important;
     </div>
   </div>
   <!-- BULUT KAYIT & HESAP MODALI -->
-  <div id="online-modal">
+  <div id="online-modal" role="dialog" aria-modal="true">
     <div class="onl-box">
       <div class="onl-header">
         <div class="onl-title" data-i18n="onl.title">☁️ HoteLore — Bulut Kayıt &amp; Hesap</div>
@@ -3923,7 +3944,7 @@ scroll-behavior: auto !important;
   <!-- BEĞENİ BİLDİRİM TOAST (O3) -->
   <div id="like-notif-toast" style="display:none;"></div>
   <!-- ARKADAŞLAR PENCERESİ (O2) -->
-  <div id="friends-modal">
+  <div id="friends-modal" role="dialog" aria-modal="true">
     <div class="onl-box fr-box">
       <div class="gb-header">
         <div class="gb-title" data-i18n="fr.title">👥 Arkadaşlar</div>
@@ -3956,7 +3977,7 @@ scroll-behavior: auto !important;
     </div>
   </div>
   <!-- ÖNERİLER & GERİ BİLDİRİM MODALI (F1) -->
-  <div id="feedback-modal">
+  <div id="feedback-modal" role="dialog" aria-modal="true">
     <div class="onl-box fb-box">
       <div class="gb-header">
         <div class="gb-title" data-i18n="fb.title">💡 Öneri &amp; Geri Bildirim</div>
@@ -3980,7 +4001,7 @@ scroll-behavior: auto !important;
     </div>
   </div>
   <!-- EVCİL HAYVAN & KULÜBE ÖZELLEŞTİRME MODALI -->
-  <div id="pet-modal">
+  <div id="pet-modal" role="dialog" aria-modal="true">
     <div class="onl-box pet-box">
       <div class="gb-header">
         <div class="gb-title" data-i18n="modal.pet_title">🐾 Evcil Hayvan &amp; Kulübe</div>
@@ -4912,6 +4933,100 @@ filler: [
 "Looks decent enough.",
 "Hmm, how are prices today?"
 ]
+};
+const GUEST_STORIES_EN = {
+needy: [
+"I have no money... Power and water are out at home. Lost my home in the quake — can I stay?",
+"Our house was damaged, no electricity or water. Earthquake survivor — may I stay for a bit?",
+"The quake left our home unlivable. I have no money — could I stay for free?",
+"My family is stranded outside, we just need a warm roof. Can we stay free of charge?",
+"We can't go back inside after the earthquake — please let us stay tonight."
+],
+freebie: [
+"I'm a student and ran out of allowance... Could you host me for free tonight?",
+"I'm a traveler who lost my wallet. Could I stay for free?",
+"Short on cash — just asking for a free room to sleep under a roof.",
+"Backpacking across the country and ran out of money on the last bus — can you help?",
+"I'm an intern waiting on my paycheck... One free night and I'll be forever grateful!"
+],
+thief: [
+"Hope there aren't security cameras in the rooms — I value my privacy...",
+"Are the hallways quiet at night? I tend to slip out early and unnoticed.",
+"Purely out of curiosity, where do you keep the hotel safe and valuables?",
+"I'd appreciate a tucked-away room with no security cameras.",
+"I like checking out quietly unseen — is reception empty at dawn?",
+"Carrying delicate gear with me... Camera lights keep me awake."
+],
+vampire: [
+"I'll only be resting at night — bright sunlight really hurts my eyes...",
+"Please tell me you don't cook with garlic here, I have a severe allergy.",
+"Arrived late tonight; I rarely step outside during daylight hours.",
+"A dim, quiet room please — I despise bright light bulbs.",
+"Got a room without mirrors? I'd rather not see myself in the mornings...",
+"Please keep the blackout curtains tightly shut by day — I can't stand the sun."
+],
+threat: [
+"Hey, let me stay for free or I'll trash your hotel!",
+"Give me a free room right now or I'll wreck this lobby!",
+"Open up a free room for me or I'll smash your fancy suites — fair warning!",
+"I'm not paying a dime! Hand over a key or I'll tear the place apart!"
+]
+};
+const ROADMAP_FUTURE_EN = {
+weather: {
+branch: "Atmosphere",
+title: "Dynamic Weather",
+desc: "Rainstorms, lightning, sunny rainbows, and seasonal atmospheric events are on the horizon.",
+highlights: ["Rainy day atmosphere", "Weather-driven guest reactions", "Ambient rain audio"]
+},
+restaurant: {
+branch: "Facility",
+title: "Expanded Restaurant",
+desc: "Dining and hospitality expand with special daily chef menus and animated room service.",
+highlights: ["Special daily menus", "Room service animations", "Gourmet guest tips"]
+},
+staff_skills: {
+branch: "Management",
+title: "Staff Progression",
+desc: "Your hotel crew gains specializations, speed bonuses, and theme-matching uniforms.",
+highlights: ["Specialization tiers", "Custom staff outfits", "Fatigue balance"]
+},
+mys_decor: {
+branch: "Mysterious",
+title: "Penthouse Luxury ???",
+desc: "An all-new level of comfort awaits upstairs guests. Details will unlock in time...",
+highlights: ["Exclusive suite surprise", "Rare luxury decor"]
+},
+mys_fun: {
+branch: "Mysterious",
+title: "Evening Entertainment ???",
+desc: "After sunset, a brand-new social venue and nightlife culture will come alive...",
+highlights: ["Nighttime activity", "New guest experience"]
+},
+mys_event: {
+branch: "Mysterious",
+title: "Seasonal Surprises ???",
+desc: "Secret limited-time events are on the way to transform your hotel's vibe...",
+highlights: ["Limited-time ambiance", "Secret rewards"]
+},
+mys_sky: {
+branch: "Big Surprise",
+title: "Grand Summit Project",
+desc: "An extraordinary VIP experience reaching the very top of your hotel. Kept under wraps for now...",
+highlights: ["Skyline milestone", "Special VIP arrivals"]
+},
+mys_coast: {
+branch: "Big Surprise",
+title: "New Horizons Expansion",
+desc: "A major resort district stretching beyond the hotel grounds is in the works...",
+highlights: ["New world zone", "Major content expansion"]
+},
+mys_social: {
+branch: "Big Surprise",
+title: "Community & Co-Play ???",
+desc: "An upcoming feature taking friend hotel visits and friendly competition to a whole new level...",
+highlights: ["Social features", "Special badges"]
+}
 };
 const GRID_SIZE = 6;
 const SlotCountPerFloor = 36;
@@ -9727,6 +9842,7 @@ buildLeft: fl.buildLeft,
 buildTotal: fl.buildTotal,
 slots: fl.slots.map(s => ({
 type: s.type,
+paidCost: Math.max(0, Math.round(Number(s.paidCost) || 0)),
 parcelBuilt: !!s.parcelBuilt,
 hasTree: !!s.hasTree,
 tennisState: s.type === "TennisClub" ? sanitizeTennisState(s.tennisState) : undefined,
@@ -10065,6 +10181,7 @@ if (!fl || !Array.isArray(fl.slots)) continue;
 for (const s of fl.slots) {
 if (!s) continue;
 s.guest = null;
+s.paidCost = 0;
 s.onFire = false;
 s.fireLeft = 0;
 s.hasCorpse = false;
@@ -10118,6 +10235,7 @@ s.type = "Kitchen";
 s.type = sd.type || "Empty";
 }
 s.parcelBuilt = sd.parcelBuilt !== undefined ? !!sd.parcelBuilt : (s.type !== "Empty" || (f === 0 && (targetIdx === 32 || targetIdx === 31)));
+s.paidCost = Math.floor(_fin(sd.paidCost, 0, 0));
 s.hasEnsuite = !!sd.hasEnsuite;
 s.furnPresetIdx = (typeof sd.furnPresetIdx === "number") ? sd.furnPresetIdx : 0;
 s.furnLayout = (sd.furnLayout && typeof sd.furnLayout === "object") ? JSON.parse(JSON.stringify(sd.furnLayout)) : {};
@@ -10666,6 +10784,7 @@ else if (i === 26 || i === 25) t = "Corridor";
 else if (i === 38) t = "TennisClub";
 }
 s.type = t;
+s.paidCost = 0;
 s.parcelBuilt = (f === 0 && (i === 32 || i === 31 || i === 26 || i === 25 || i === 38));
 s.hasTree = (f === 0 && (i === 36 || i === 37));
 s.tennisState = (f === 0 && i === 38) ? "Ruin" : null;
@@ -10713,6 +10832,18 @@ floors[0].slots[31].parcelBuilt = true;
 sel = "Slot";
 selSlot = floors[0].slots[26];
 selFloor = null;
+if (typeof closeDrawer === "function") {
+closeDrawer();
+} else {
+if (typeof activeDock !== "undefined") activeDock = "";
+if (typeof drawerOpen !== "undefined") drawerOpen = false;
+if (typeof updateDockHighlights === "function") updateDockHighlights();
+}
+if (typeof document !== "undefined") {
+document.querySelectorAll("#bottom-dock .dock-btn.active, #bottom-dock .dock-btn.active-dock").forEach(el => {
+el.classList.remove("active", "active-dock");
+});
+}
 logLines.length = 0;
 applySeason();
 updateDayNight();
@@ -11200,12 +11331,14 @@ g.role = "None";
 g.chinese = false;
 g.isVip = true;
 g.eventTag = "VIP";
-g.name = "🌟 Ünlü: " + pick(VipNames);
+g.name = L("🌟 Ünlü: ", "🌟 VIP: ") + pick(VipNames);
 g.vipRule = Math.random() < 0.5 ? "Bodyguard" : "Quiet";
 g.hint = g.vipRule === "Bodyguard"
-? ("Korumamın hemen yan odamda kalmasını istiyorum (Koruma için +" + BodyguardDailyPrice + " TL/gün ek öderim)!")
-: "Yan odalarımda gürültülü aktivite (Spor/Tuvalet) veya çocuklu aile istemiyorum, kafamı dinleyeceğim!";
+? L("Korumamın hemen yan odamda kalmasını istiyorum (Koruma için +" + BodyguardDailyPrice + " TL/gün ek öderim)!", "I want my bodyguard in the room right next door (I'll pay +" + BodyguardDailyPrice + " TL/day extra for them)!")
+: L("Yan odalarımda gürültülü aktivite (Spor/Tuvalet) veya çocuklu aile istemiyorum, kafamı dinleyeceğim!", "No noisy Gym/WC or families with kids next door, please — I need peace and quiet!");
 }
+const _enMode = typeof isEn === "function" && isEn();
+const _stEn = (_enMode && typeof GUEST_STORIES_EN === "object") ? GUEST_STORIES_EN : null;
 if (g.type === "Normal" && !g.chinese && !g.isVip) {
 const nightNow = isNight || brightness() < 0.45;
 const activeKiller = guests.some(x => x.role === "Killer" && x.state !== "Leaving");
@@ -11217,16 +11350,18 @@ const fn = matching.length > 0 ? pick(matching) : (killerLetter + "elçuk");
 g.name = fn + " " + pick(LastNames);
 } else if (nightNow && Math.random() < 0.24) {
 g.role = "Vampire";
-g.hint = (typeof _pickFreshDialogueLine === "function") ? _pickFreshDialogueLine(VampireHints) : pick(VampireHints);
+const vPool = _stEn ? _stEn.vampire : VampireHints;
+g.hint = (typeof _pickFreshDialogueLine === "function") ? _pickFreshDialogueLine(vPool) : pick(vPool);
 } else if (Math.random() < 0.14) {
 g.role = "Thief";
-g.hint = (typeof _pickFreshDialogueLine === "function") ? _pickFreshDialogueLine(ThiefHints) : pick(ThiefHints);
+const tPool = _stEn ? _stEn.thief : ThiefHints;
+g.hint = (typeof _pickFreshDialogueLine === "function") ? _pickFreshDialogueLine(tPool) : pick(tPool);
 } else if (activeEvent === "Wedding") {
 g.eventTag = "Wedding";
-g.hint = "Şehirdeki sosyete düğünü için geldik, en güzel odanızı hazırlayın!";
+g.hint = L("Şehirdeki sosyete düğünü için geldik, en güzel odanızı hazırlayın!", "We're here for the high-society wedding — prepare your finest suite!");
 } else if (activeEvent === "Festival") {
 g.eventTag = "Festival";
-g.hint = "Festival için şehre geldik! Üst katta balkonlu bir odanız varsa harika olur.";
+g.hint = L("Festival için şehre geldik! Üst katta balkonlu bir odanız varsa harika olur.", "In town for the festival! An upstairs room with a balcony would be lovely.");
 }
 }
 g.kids = (g.type !== "Threat" && g.role === "None" && !g.isVip && Math.random() < ChanceFamily) ? rndInt(1, 3) : 0;
@@ -11242,7 +11377,7 @@ g.petName = pick(PetNames);
 if (activeEvent === "Tennis" && g.type === "Normal" && g.role === "None" && !g.isVip && !g.chinese && g.kids === 0 && tennisGuestsThisEvent < TennisMaxGuestsPerEvent) {
 if (Math.random() < 0.90) {
 g.eventTag = "Tennis";
-g.hint = "Tenis turnuvası için geldik, dinlendirici bir oda rica ederiz!";
+g.hint = L("Tenis turnuvası için geldik, dinlendirici bir oda rica ederiz!", "Here for the tennis tournament — a relaxing room please!");
 tennisGuestsThisEvent++;
 }
 }
@@ -11274,7 +11409,10 @@ g.offer = Math.min(g.budget, round5(g.budget * rnd(offerMin, offerMax)));
 wantCount = rndInt(1, stars() > 0 ? 5 : 4);
 } else {
 wantCount = (g.type === "Needy" || g.type === "Freebie") ? rndInt(0, 2) : 0;
-g.story = g.type === "Needy" ? pick(NeedyStories) : g.type === "Freebie" ? pick(FreebieStories) : pick(ThreatStories);
+const nPool = _stEn ? _stEn.needy : NeedyStories;
+const fPool = _stEn ? _stEn.freebie : FreebieStories;
+const trPool = _stEn ? _stEn.threat : ThreatStories;
+g.story = g.type === "Needy" ? pick(nPool) : g.type === "Freebie" ? pick(fPool) : pick(trPool);
 }
 if (g.type !== "Threat") g.wants[IYatak] = true;
 let c = 0, tries = 0;
@@ -11759,7 +11897,8 @@ if (recAutoTimer >= 1.1) {
 recAutoTimer = 0;
 let autoPrice = 0;
 if (g.type === "Normal") {
-autoPrice = Math.min(g.budget, round5(g.offer + (g.budget - g.offer) * 0.5));
+const safeMax = Math.max(g.offer, Math.floor((g.budget * 0.9) / 5) * 5);
+autoPrice = Math.min(g.budget, safeMax, round5(g.offer + (g.budget - g.offer) * 0.5));
 }
 placeGuestIntoRoom(g, room, autoPrice, true);
 }
@@ -11952,6 +12091,10 @@ let st = clamp(Math.round(r), 1, 5);
 if (g.spaRelaxed && (st === 3 || st === 4)) {
 st = Math.min(5, st + 1);
 reasons.push(L("spa & hamamdan çok rahatladı", "relaxed at Spa & Hammam"));
+}
+if (g.isVip && st >= 5 && typeof addGems === "function") {
+addGems(1, { silent: true });
+reasons.push(L("+1 💎 VIP bonusu", "+1 💎 VIP bonus"));
 }
 const words = isEn() ? ["", "Awful", "Poor", "Okay", "Nice", "Amazing"] : ["", "Berbat", "Kötü", "İdare eder", "Güzeldi", "Harika"];
 applyRating(st);
@@ -13447,7 +13590,7 @@ log(L("⭐ Otelin 1 Yıldız oldu! Artık 8–10 günde bir özel etkinlikler ba
 }
 function spawnBodyguardInRoom(vipGuest, bgRoom) {
 if (!vipGuest || !bgRoom || !bgRoom.Ready || bgRoom.guest || bgRoom.onFire) return false;
-const shortVip = vipGuest.name.replace("🌟 Ünlü: ", "");
+const shortVip = vipGuest.name.replace(/^🌟 (Ünlü|VIP): /, "");
 const bg = {
 type: "Normal", role: "Bodyguard", hint: L("Ünlü konuk " + shortVip + " için koruma görevindeyim.", "On bodyguard duty for VIP guest " + shortVip + "."),
 isVip: false, vipRule: "", bodyguardBooked: false, eventTag: "VIP",
@@ -15843,6 +15986,15 @@ h += "<div class='ds-sep'></div>";
 h += row(en ? "💰 Weekly net profit/loss" : "💰 Haftalık net kâr/zarar", sg(net), net >= 0 ? "#166534" : "#991b1b");
 h += row(en ? "👥 Guests hosted" : "👥 Ağırlanan müşteri", String(st.served || 0));
 h += row(en ? "⭐ Weekly rating avg" : "⭐ Haftalık yorum ortalaması", avg + (st.rCnt > 0 ? (" (" + st.rCnt + (en ? " reviews)" : " yorum)")) : ""));
+let weeklyGems = 0;
+if (isWeekEnd && day > 1 && st.rCnt >= 5 && typeof addGems === "function") {
+const avgNum = st.rSum / st.rCnt;
+weeklyGems = avgNum >= 4.5 ? 15 : avgNum >= 4.0 ? 8 : avgNum >= 3.5 ? 4 : 0;
+if (weeklyGems > 0) {
+addGems(weeklyGems, { silent: false });
+h += row(en ? "💎 Weekly Quality Gem Bonus" : "💎 Haftalık Kalite Elmas Primi", "+" + weeklyGems + " 💎", "#0284c7");
+}
+}
 h += row(en ? "🏆 Reputation change" : "🏆 İtibar değişimi", (repD >= 0 ? "+" : "") + Math.round(repD), repD >= 0 ? "#166534" : "#991b1b");
 h += row(en ? "💵 Current Balance" : "💵 Güncel Kasa", money + " TL", "#1e3a8a");
 h += "</div>";
@@ -15939,11 +16091,11 @@ return names[s.type] || s.type;
 }
 function getDemolishRefund(s) {
 if (!s || getDemolishActionIdx(s.type) < 0) return 0;
-const stepBase = Math.max(0, (typeof builtRooms === "number" ? builtRooms : 1) - 1);
+const hasPaid = typeof s.paidCost === "number" && Number.isFinite(s.paidCost) && s.paidCost > 0;
 let total = 0;
 switch (s.type) {
 case "Room": {
-total = CostRoom + CostRoomStep * stepBase;
+total = hasPaid ? s.paidCost : CostRoom;
 if (s.hasDoor) total += CostDoor;
 if (s.hasBalcony) total += CostBalcony;
 if (s.hasEnsuite) total += CostEnsuite;
@@ -15956,34 +16108,34 @@ for (let k = 0; k < s.items.length; k++) if (s.items[k]) total += (ItemCosts[k] 
 break;
 }
 case "Gym": {
-total = CostGym + CostRoomStep * stepBase;
+total = hasPaid ? s.paidCost : CostGym;
 const lv = Math.max(1, s.gymLevel || 1);
 if (lv >= 2) total += 200;
 if (lv >= 3) total += 350;
 break;
 }
 case "Spa": {
-total = CostSpa + CostRoomStep * stepBase;
+total = hasPaid ? s.paidCost : CostSpa;
 const lv = Math.max(1, s.spaLevel || 1);
 if (lv >= 2) total += 300;
 if (lv >= 3) total += 500;
 break;
 }
 case "Cafe": {
-total = CostCafe + CostRoomStep * stepBase;
+total = hasPaid ? s.paidCost : CostCafe;
 const lv = Math.max(1, s.cafeLevel || 1);
 if (lv >= 2) total += 350;
 if (lv >= 3) total += 600;
 break;
 }
-case "Toilet": total = CostToilet + CostRoomStep * stepBase; break;
-case "Gas": total = CostGas + CostRoomStep * stepBase; break;
-case "Corridor": total = CostCorridor; break;
-case "Elevator": total = CostElevator; break;
-case "Kitchen": total = CostKitchen; break;
-case "Pool": total = PoolCost; break;
-case "Park": total = ParkCost; break;
-case "RoofTerrace": total = CostRoofTerrace; break;
+case "Toilet": total = hasPaid ? s.paidCost : CostToilet; break;
+case "Gas": total = hasPaid ? s.paidCost : CostGas; break;
+case "Corridor": total = hasPaid ? s.paidCost : CostCorridor; break;
+case "Elevator": total = hasPaid ? s.paidCost : CostElevator; break;
+case "Kitchen": total = hasPaid ? s.paidCost : CostKitchen; break;
+case "Pool": total = hasPaid ? s.paidCost : PoolCost; break;
+case "Park": total = hasPaid ? s.paidCost : ParkCost; break;
+case "RoofTerrace": total = hasPaid ? s.paidCost : CostRoofTerrace; break;
 }
 return Math.max(0, Math.round(total * 0.5));
 }
@@ -16054,6 +16206,7 @@ parkWorkers.length = 0;
 gasOn = false; gasLeak = false; gasLeakLeft = 0;
 }
 s.type = "Empty";
+s.paidCost = 0;
 s.parcelBuilt = false;
 s.hasDoor = false;
 s.doorWall = null;
@@ -16223,7 +16376,7 @@ return;
 if (i === 8 || (i === 0 && s.floor.idx === 0 && (s.idx === 26 || s.idx === 25) && s.parcelBuilt)) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostCorridor)) {
-s.type = "Corridor"; s.parcelBuilt = true; builtRooms += 0.5;
+s.type = "Corridor"; s.paidCost = CostCorridor; s.parcelBuilt = true; builtRooms += 0.5;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
 if (s.floor.idx === 0 && s.idx === 26) {
@@ -16256,7 +16409,7 @@ return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostElevator)) {
-s.type = "Elevator"; s.parcelBuilt = true; builtRooms += 0.5;
+s.type = "Elevator"; s.paidCost = CostElevator; s.parcelBuilt = true; builtRooms += 0.5;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
 log(L("🛗 Lüks Otel Asansörü kuruldu! Katlar arası hızlı geçiş ve üst kat açılışı sağlandı.", "🛗 Luxury Hotel Elevator built! Fast floor access & upper floors unlocked."));
@@ -16269,8 +16422,9 @@ return;
 }
 if (i === 0) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(roomCost())) {
-s.type = "Room"; s.parcelBuilt = true; s.roomNo = ++roomCounter; builtRooms++;
+const rPaid = roomCost();
+if (pay(rPaid)) {
+s.type = "Room"; s.paidCost = rPaid; s.parcelBuilt = true; s.roomNo = ++roomCounter; builtRooms++;
 autoArrangeRoom(s);
 furnSelectedKey = null;
 if (!startSlotBuild(s, { instant: instantBuild })) {
@@ -16293,8 +16447,9 @@ refresh(); return;
 }
 if (i === 1) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(gymCost())) {
-s.type = "Gym"; s.parcelBuilt = true; s.gymLevel = 1; builtRooms++;
+const gPaid = gymCost();
+if (pay(gPaid)) {
+s.type = "Gym"; s.paidCost = gPaid; s.parcelBuilt = true; s.gymLevel = 1; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L("🏋️ Spor odası seçilen parsele kuruldu!", "🏋️ Gym built on the selected parcel!"));
 if (typeof checkAchievements === "function") checkAchievements();
@@ -16305,8 +16460,9 @@ return;
 }
 if (i === 2) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(toiletCost())) {
-s.type = "Toilet"; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
+const tPaid = toiletCost();
+if (pay(tPaid)) {
+s.type = "Toilet"; s.paidCost = tPaid; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L("🚽 Genel Tuvalet & Banyo seçilen parsele kuruldu!", "🚽 Public WC & Bath built on the selected parcel!"));
 refresh(); saveGame();
@@ -16318,7 +16474,7 @@ if (s.floor.idx === 0) {
 if (i === 3 && !hasKitchen() && !hasAnySlotOfType("Kitchen") && kitchenState !== "Building") {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostKitchen)) {
-s.type = "Kitchen"; s.parcelBuilt = true;
+s.type = "Kitchen"; s.paidCost = CostKitchen; s.parcelBuilt = true;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 kitchenState = "Built";
 if (typeof syncStaffPawns === "function") syncStaffPawns();
@@ -16336,7 +16492,7 @@ play("reject"); log(L("⚠️ En fazla " + LeisureMaxCount + " Açık Yüzme Hav
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(PoolCost)) {
-s.type = "Pool"; s.parcelBuilt = true; s.servedToday = 0; s.poolBusy = new Array(LeisureDailyCap).fill(false);
+s.type = "Pool"; s.paidCost = PoolCost; s.parcelBuilt = true; s.servedToday = 0; s.poolBusy = new Array(LeisureDailyCap).fill(false);
 if (!startSlotBuild(s, { instant: instantBuild })) {
 poolState = "Built";
 play("done"); log(L("🏊 Açık Yüzme Havuzu seçtiğin parsele kuruldu! İlkbahar ve yaz gündüz günde " + LeisureDailyCap + " misafir ağırlayabilir.", "🏊 Outdoor Pool built! Hosts up to " + LeisureDailyCap + " guests/day in Spring & Summer."));
@@ -16356,7 +16512,7 @@ play("reject"); log(L("🔨 Park inşaatı zaten sürüyor.", "🔨 Park is alre
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(ParkCost)) {
-s.type = "Park"; s.parcelBuilt = true; s.servedToday = 0;
+s.type = "Park"; s.paidCost = ParkCost; s.parcelBuilt = true; s.servedToday = 0;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 parkState = "Built";
 play("done"); log(L("🌳 Dinlenme Parkı & Çocuk Bahçesi seçtiğin parsele kuruldu! Günde en fazla " + LeisureDailyCap + " çocuklu aile ağırlayabilir.", "🌳 Lounge Park & Playground built! Hosts up to " + LeisureDailyCap + " families/day."));
@@ -16468,7 +16624,7 @@ play("reject"); log(L("⚠️ En fazla " + LeisureMaxCount + " Çatı Terası ku
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostRoofTerrace)) {
-s.type = "RoofTerrace"; s.parcelBuilt = true; s.servedToday = 0; s.terraceBusy = new Array(LeisureDailyCap).fill(false);
+s.type = "RoofTerrace"; s.paidCost = CostRoofTerrace; s.parcelBuilt = true; s.servedToday = 0; s.terraceBusy = new Array(LeisureDailyCap).fill(false);
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("done"); log(L("🏖️ Çatı Terası üst kata kuruldu! Akşamları (17–23, kış hariç) günde " + LeisureDailyCap + " misafir ağırlayabilir.", "🏖️ Roof Terrace built upstairs! Hosts up to " + LeisureDailyCap + " guests in evenings (17–23, except Winter)."));
 if (typeof checkAchievements === "function") checkAchievements();
@@ -16485,8 +16641,9 @@ refresh(); saveGame(); return;
 }
 if (i === 7 && !hasAnySlotOfType("Gas")) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(gasCost())) {
-s.type = "Gas"; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
+const gsPaid = gasCost();
+if (pay(gsPaid)) {
+s.type = "Gas"; s.paidCost = gsPaid; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L("🔥 Doğalgaz kazan dairesi seçilen parsele kuruldu. Kışın tüm odaları ısıtır.", "🔥 Heating Plant built! Keeps all rooms warm in Winter."));
 refresh(); saveGame();
@@ -16497,7 +16654,7 @@ return;
 if (i === 8) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostCorridor)) {
-s.type = "Corridor"; s.parcelBuilt = true; builtRooms += 0.5;
+s.type = "Corridor"; s.paidCost = CostCorridor; s.parcelBuilt = true; builtRooms += 0.5;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L("🚪 Koridor & Hol seçilen parsele kuruldu! Odaları birbirine bağlar.", "🚪 Corridor & Hall built! Connects nearby rooms."));
 if (typeof syncStaffPawns === "function") syncStaffPawns();
@@ -16514,8 +16671,10 @@ log(L("⚠️ Otelde en fazla " + SpaMaxCount + " Spa & Hamam kurulabilir!", "�
 return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(spaCost())) {
+const spPaid = spaCost();
+if (pay(spPaid)) {
 s.type = "Spa";
+s.paidCost = spPaid;
 s.parcelBuilt = true;
 s.spaLevel = 1;
 s.spaBusy = [false, false, false];
@@ -16540,8 +16699,10 @@ log(L("⚠️ Otelde en fazla " + CafeMaxCount + " Kafe & Bar kurulabilir!", "�
 return;
 }
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(cafeCost())) {
+const cfPaid = cafeCost();
+if (pay(cfPaid)) {
 s.type = "Cafe";
+s.paidCost = cfPaid;
 s.parcelBuilt = true;
 s.cafeLevel = 1;
 s.cafeBusy = [false, false, false];
@@ -16871,7 +17032,7 @@ if (s.type === "Empty") {
 if (i === 8) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
 if (pay(CostCorridor)) {
-s.type = "Corridor"; s.parcelBuilt = true; builtRooms += 0.5;
+s.type = "Corridor"; s.paidCost = CostCorridor; s.parcelBuilt = true; builtRooms += 0.5;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L("Koridor & Hol kuruldu.", "Corridor & Hall built.")); saveGame(); refresh();
 }
@@ -16881,8 +17042,9 @@ return;
 }
 if (i === 0) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(roomCost())) {
-s.type = "Room"; s.parcelBuilt = true; s.roomNo = ++roomCounter; builtRooms++;
+const rPaid = roomCost();
+if (pay(rPaid)) {
+s.type = "Room"; s.paidCost = rPaid; s.parcelBuilt = true; s.roomNo = ++roomCounter; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L(s.roomNo + ". oda kuruldu. Şimdi kapısını al (50 TL)!", "Room " + s.roomNo + " built. Now buy a door (50 TL)!"));
 if (typeof checkAchievements === "function") checkAchievements();
@@ -16899,8 +17061,9 @@ refresh(); return;
 }
 if (i === 1) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(gymCost())) {
-s.type = "Gym"; s.parcelBuilt = true; s.gymLevel = 1; builtRooms++;
+const gPaid = gymCost();
+if (pay(gPaid)) {
+s.type = "Gym"; s.paidCost = gPaid; s.parcelBuilt = true; s.gymLevel = 1; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L("Spor odası kuruldu (seviye 1).", "Gym built (level 1)."));
 if (typeof checkAchievements === "function") checkAchievements();
@@ -16909,8 +17072,9 @@ saveGame();
 }
 } else if (i === 2) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(toiletCost())) {
-s.type = "Toilet"; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
+const tPaid = toiletCost();
+if (pay(tPaid)) {
+s.type = "Toilet"; s.paidCost = tPaid; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L("Tuvalet kuruldu.", "Public WC built.")); saveGame();
 }
@@ -16919,8 +17083,9 @@ play("build"); log(L("Tuvalet kuruldu.", "Public WC built.")); saveGame();
 s.type = "Reception"; play("build"); log(L("Resepsiyon kuruldu. Artık Resepsiyonist işe alabilirsin!", "Reception built. You can now hire a Receptionist!")); syncStaffPawns(); reflowQueue(); saveGame();
 } else if (i === 4 && !hasAnySlotOfType("Gas")) {
 const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
-if (pay(gasCost())) {
-s.type = "Gas"; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
+const gsPaid = gasCost();
+if (pay(gsPaid)) {
+s.type = "Gas"; s.paidCost = gsPaid; s.parcelBuilt = true; s.maintenance = 100; builtRooms++;
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build"); log(L("Doğalgaz kazan dairesi kuruldu. Kışın tüm odaları ısıtır.", "Heating Plant built. Heats all rooms in Winter.")); saveGame();
 }
@@ -18243,6 +18408,13 @@ if (typeof play === "function") play("tap");
 closeDrawer();
 e.preventDefault();
 }
+});
+document.addEventListener("keydown", (e) => {
+if (e.key !== "Enter" && e.key !== " ") return;
+const t = e.target;
+if (!t || !t.matches || !t.matches('[role="button"][tabindex="0"]')) return;
+e.preventDefault();
+t.click();
 });
 }
 function renderAchPanel() {
@@ -19581,17 +19753,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 147;
-const APP_VERSION_NAME = "1.11.2";
+const APP_VERSION_CODE = 148;
+const APP_VERSION_NAME = "1.11.3";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.3",
+title: "Ekonomi Dengeleme, Haftalık Elmas Primi, Tam EN Çeviri & Mobil/Erişilebilirlik",
+latest: true,
+items: [
+"💎 Haftalık Elmas Primi & VIP Bonusu: Pazar gazetesi yüksek ortalama puanlara (+15/+8/+4 💎) ve 5★ VIP çıkışlarına (+1 💎) tekrarlı elmas ödülü eklendi.",
+"⚖️ Yıkım & Resepsiyon Dengesi: Oda/tesis yıkım iadesi gerçek ödenen maliyete sabitlendi; Resepsiyon Sv.3 otomatik fiyat tavanı haksız pahalı cezasını önleyecek şekilde dengelendi.",
+"🌍 Tam İngilizce (EN) Desteği: Gelecek yol haritası kartları, güncelleme ekranı, başlangıç yükleme yazıları ve özel müşteri replikleri İngilizceye kazandırıldı.",
+"📱 Yatay Mobil Menü & Erişilebilirlik: 844×390 yatay telefonlarda başlangıç menüsü kaydırmasız 2 sütunlu hale getirildi; küçük ikon butonlara 44px dokunma alanı, aria-label, klavye aktivasyonu ve modal dialog rolleri eklendi; Yeni Oyun sonrası takılı kalan dock vurgusu temizlendi."
+]
+},
+{
 ver: "v1.11.2",
 title: "Kayıt Güvenliği Zırhı, Yangın Softlock Düzeltmesi & Güvenlik Kuralları",
-latest: true,
+latest: false,
 notes: "• 🛡️ Kayıt & Yedek Kurtarma Zırhı: Yerel kayıt (SAVE_KEY) bozulduğunda otomatik yedekten (LOCAL_BACKUP_KEY) kurtarma ve onarma eklendi; bulut kaydı yüklenirken eski odalarda hayalet misafir kalması ve NaN değer zincirlemesi engellendi; kayıt hash'i artık yalnızca yerel yazım başarılıysa güncellenir.\n• 🔥 Yangın Sonrası Kilitlenme (Softlock) Koruması: Son hazır oda yangında kapısını kaybettiğinde otel otomatik kapanır ve acil başlangıç bütçe desteği devreye girerek oyuncunun kilitlenmesi önlenir.\n• 🔒 Firestore Güvenlik Sertleştirmesi: Koleksiyon listeleme, kod güncelleme, kendini-takip/spam ve alan tipi/boyut kontrolleri sıkılaştırıldı; arkadaş ve takipçi sorgularına limit eklendi."
 },
 {
@@ -21007,8 +21190,29 @@ if (v === "Yakında") return (typeof L === "function") ? L("Yakında", "Soon") :
 return v;
 }
 function _rmBranchLabel(b) {
-if (b === "Güncel Sürüm") return (typeof L === "function") ? L("Güncel Sürüm", "Current Version") : b;
+if (typeof L !== "function") return b;
+if (b === "Güncel Sürüm") return L("Güncel Sürüm", "Current Version");
+if (b === "Geçmiş Sürüm") return L("Geçmiş Sürüm", "Past Version");
 return b;
+}
+function _rmLocalizedNode(n) {
+if (!n) return n;
+const en = typeof isEn === "function" && isEn();
+if (en && n.status !== "past" && n.status !== "current" && typeof ROADMAP_FUTURE_EN === "object" && ROADMAP_FUTURE_EN[n.id]) {
+const loc = ROADMAP_FUTURE_EN[n.id];
+return {
+branch: loc.branch || n.branch,
+title: loc.title || n.title,
+desc: loc.desc !== undefined ? loc.desc : n.desc,
+highlights: loc.highlights || n.highlights
+};
+}
+return {
+branch: _rmBranchLabel(n.branch),
+title: n.title,
+desc: n.desc,
+highlights: n.highlights
+};
 }
 function _rmStatusMeta(st) {
 const trEn = (tr, en) => (typeof L === "function") ? L(tr, en) : tr;
@@ -21111,14 +21315,15 @@ const op = Math.max(0.46, 1 - Math.min(n.ageSteps, 12) * 0.042).toFixed(2);
 wrapStyle += `--rm-dim:${dim};--rm-op:${op};`;
 }
 const verDisp = _rmVerLabel(n.ver);
+const locN = _rmLocalizedNode(n);
 const hoverTag = `
 <div class="rm-node-hover-tag${onRightEdge ? " is-left" : ""}">
-<span class="rm-ht-head">${_rmEsc(n.title)}</span>
+<span class="rm-ht-head">${_rmEsc(locN.title)}</span>
 <span class="rm-ht-sub rm-ht-${n.status}">${_rmEsc(verDisp)} • ${_rmEsc(st.label)}</span>
 </div>`;
 nodesHtml += `
 <div class="rm-node-wrap${isSel ? " is-sel-wrap" : ""}" style="${wrapStyle}">
-<button type="button" class="${cls}" data-rm-id="${_rmEsc(n.id)}" aria-label="${_rmEsc(n.title)}">
+<button type="button" class="${cls}" data-rm-id="${_rmEsc(n.id)}" aria-label="${_rmEsc(locN.title)}">
 <span class="rm-node-ico">${n.icon}</span>
 <span class="rm-node-badge">${st.icon}</span>
 </button>
@@ -21154,20 +21359,21 @@ const node = model.nodes.find(n => n.id === _rmSelectedId) || model.nodes.find(n
 if (!node) return;
 _syncRmNavPills(node);
 const st = _rmStatusMeta(node.status);
+const locNode = _rmLocalizedNode(node);
 const hasNotes = !!(node.notes && node.notes.trim().length > 0);
-const items = (node.highlights || [])
+const items = (locNode.highlights || [])
 .map(h => `<span class="rm-det-chip">• ${_rmEsc(h)}</span>`)
 .join("");
 box.innerHTML = `
 <div class="rm-det-ico rm-st-${node.status}${node.shape === "milestone" ? " rm-milestone" : ""}">${node.icon}</div>
 <div class="rm-det-body">
 <div class="rm-det-top">
-<span class="rm-det-title">${_rmEsc(node.title)}</span>
-<span class="rm-det-branch">${_rmEsc(_rmBranchLabel(node.branch))}</span>
+<span class="rm-det-title">${_rmEsc(locNode.title)}</span>
+<span class="rm-det-branch">${_rmEsc(locNode.branch)}</span>
 <span class="rm-det-ver">${_rmEsc(_rmVerLabel(node.ver))}</span>
 <span class="rm-det-pill rm-pill-${st.cls}">${st.pill}</span>
 </div>
-${node.desc ? `<div class="rm-det-desc">${_rmEsc(node.desc)}</div>` : ""}
+${locNode.desc ? `<div class="rm-det-desc">${_rmEsc(locNode.desc)}</div>` : ""}
 ${hasNotes ? `<div class="rm-det-notes">${_rmEsc(node.notes)}</div>` : ""}
 ${items ? `<div class="rm-det-chips">${items}</div>` : ""}
 </div>
@@ -21364,80 +21570,80 @@ const hasApkUpdate = isAndroidApp() && !!apkUrl && targetApkCode > curApkCode;
 const apkVerStr = "v" + (data.apkVersionName || data.versionName || targetApkCode);
 const apkNoteText = (typeof data.apkNotes === "string" && data.apkNotes.trim())
 ? data.apkNotes.trim()
-: "Yeni uygulama ikonu veya Android iyileştirmeleri mevcut. Mevcut kayıtların silinmeden üzerine kurulur.";
+: L("Yeni uygulama ikonu veya Android iyileştirmeleri mevcut. Mevcut kayıtların silinmeden üzerine kurulur.", "New app icon or Android improvements available. Installs over your current app without deleting saves.");
 if (hasHtmlUpdate || hasApkUpdate) {
 latestUpdateData = data;
 const newVerStr = "v" + (data.versionName || data.versionCode);
-const htmlNotes = data.notes || "Yeni özellikler ve iyileştirmeler.";
+const htmlNotes = data.notes || L("Yeni özellikler ve iyileştirmeler.", "New features and improvements.");
 if (hasHtmlUpdate && hasApkUpdate) {
-mucStatus.textContent = "🔔 Yeni Oyun & APK Güncellemesi! (" + newVerStr + ")";
+mucStatus.textContent = L("🔔 Yeni Oyun & APK Güncellemesi! (", "🔔 New Game & APK Update! (") + newVerStr + ")";
 mucStatus.style.color = "#d93333";
 mucNotes.style.display = "block";
-mucNotes.textContent = "Yenilikler (" + newVerStr + "):\n" + htmlNotes + "\n\n📱 APK Güncellemesi:\n" + apkNoteText;
+mucNotes.textContent = L("Yenilikler (", "What's New (") + newVerStr + "):\n" + htmlNotes + L("\n\n📱 APK Güncellemesi:\n", "\n\n📱 APK Update:\n") + apkNoteText;
 mucInstallBtn.style.display = "block";
 mucInstallBtn.disabled = false;
-mucInstallBtn.textContent = "⬇ GÜNCELLEMEYİ İNDİR VE KUR (" + newVerStr + ")";
+mucInstallBtn.textContent = L("⬇ GÜNCELLEMEYİ İNDİR VE KUR (", "⬇ DOWNLOAD & INSTALL UPDATE (") + newVerStr + ")";
 if (typeof mucApkBtn !== "undefined" && mucApkBtn) {
 mucApkBtn.style.display = "block";
 mucApkBtn.disabled = false;
-mucApkBtn.textContent = "📱 YENİ APK İNDİR — ÜZERİNE KUR (" + apkVerStr + ")";
+mucApkBtn.textContent = L("📱 YENİ APK İNDİR — ÜZERİNE KUR (", "📱 DOWNLOAD NEW APK — UPDATE (") + apkVerStr + ")";
 }
-updTitle.textContent = "🔔 Yeni Oyun & APK Güncellemesi!";
-updVer.textContent = "Mevcut: v" + curName + "  →  Yeni: " + newVerStr;
-updNotes.textContent = (data.notes || "Yeni özellikler ve iyileştirmeler eklendi.") + "\n\n📱 APK Güncellemesi:\n" + apkNoteText;
+updTitle.textContent = L("🔔 Yeni Oyun & APK Güncellemesi!", "🔔 New Game & APK Update!");
+updVer.textContent = L("Mevcut: v", "Current: v") + curName + L("  →  Yeni: ", "  →  New: ") + newVerStr;
+updNotes.textContent = (data.notes || L("Yeni özellikler ve iyileştirmeler eklendi.", "New features and improvements added.")) + L("\n\n📱 APK Güncellemesi:\n", "\n\n📱 APK Update:\n") + apkNoteText;
 btnDoUpdate.style.display = "block";
 btnDoUpdate.disabled = false;
-btnDoUpdate.textContent = "İndir ve Kur";
+btnDoUpdate.textContent = L("İndir ve Kur", "Download & Install");
 if (typeof btnDoApkUpdate !== "undefined" && btnDoApkUpdate) {
 btnDoApkUpdate.style.display = "block";
 btnDoApkUpdate.disabled = false;
-btnDoApkUpdate.textContent = "📱 APK İndir";
+btnDoApkUpdate.textContent = L("📱 APK İndir", "📱 Download APK");
 }
 btnUpdate.style.background = "#ffe666";
-btnUpdate.textContent = "YENİ!\n" + newVerStr;
-log("Yeni oyun ve APK güncellemesi bulundu: " + newVerStr);
+btnUpdate.textContent = L("YENİ!\n", "NEW!\n") + newVerStr;
+log(L("Yeni oyun ve APK güncellemesi bulundu: ", "New game & APK update found: ") + newVerStr);
 } else if (hasHtmlUpdate) {
-mucStatus.textContent = "🔔 Yeni Güncelleme Var! (" + newVerStr + ")";
+mucStatus.textContent = L("🔔 Yeni Güncelleme Var! (", "🔔 Update Available! (") + newVerStr + ")";
 mucStatus.style.color = "#d93333";
 mucNotes.style.display = "block";
-mucNotes.textContent = "Yenilikler (" + newVerStr + "):\n" + htmlNotes;
+mucNotes.textContent = L("Yenilikler (", "What's New (") + newVerStr + "):\n" + htmlNotes;
 mucInstallBtn.style.display = "block";
 mucInstallBtn.disabled = false;
-mucInstallBtn.textContent = "⬇ GÜNCELLEMEYİ İNDİR VE KUR (" + newVerStr + ")";
+mucInstallBtn.textContent = L("⬇ GÜNCELLEMEYİ İNDİR VE KUR (", "⬇ DOWNLOAD & INSTALL UPDATE (") + newVerStr + ")";
 if (typeof mucApkBtn !== "undefined" && mucApkBtn) mucApkBtn.style.display = "none";
-updTitle.textContent = "🔔 Yeni Güncelleme Var!";
-updVer.textContent = "Mevcut: v" + curName + "  →  Yeni: " + newVerStr;
-updNotes.textContent = data.notes || "Yeni özellikler ve iyileştirmeler eklendi.";
+updTitle.textContent = L("🔔 Yeni Güncelleme Var!", "🔔 Update Available!");
+updVer.textContent = L("Mevcut: v", "Current: v") + curName + L("  →  Yeni: ", "  →  New: ") + newVerStr;
+updNotes.textContent = data.notes || L("Yeni özellikler ve iyileştirmeler eklendi.", "New features and improvements added.");
 btnDoUpdate.style.display = "block";
 btnDoUpdate.disabled = false;
-btnDoUpdate.textContent = "İndir ve Kur";
+btnDoUpdate.textContent = L("İndir ve Kur", "Download & Install");
 if (typeof btnDoApkUpdate !== "undefined" && btnDoApkUpdate) btnDoApkUpdate.style.display = "none";
 btnUpdate.style.background = "#ffe666";
-btnUpdate.textContent = "YENİ!\n" + newVerStr;
-log("Yeni güncelleme bulundu: " + newVerStr);
+btnUpdate.textContent = L("YENİ!\n", "NEW!\n") + newVerStr;
+log(L("Yeni güncelleme bulundu: ", "Update found: ") + newVerStr);
 } else {
-mucStatus.textContent = "📱 Yeni APK Güncellemesi Var! (" + apkVerStr + ")";
+mucStatus.textContent = L("📱 Yeni APK Güncellemesi Var! (", "📱 New APK Update Available! (") + apkVerStr + ")";
 mucStatus.style.color = "#b35900";
 mucNotes.style.display = "block";
-mucNotes.textContent = "APK Güncellemesi (" + apkVerStr + "):\n" + apkNoteText;
+mucNotes.textContent = L("APK Güncellemesi (", "APK Update (") + apkVerStr + "):\n" + apkNoteText;
 mucInstallBtn.style.display = "none";
 if (typeof mucApkBtn !== "undefined" && mucApkBtn) {
 mucApkBtn.style.display = "block";
 mucApkBtn.disabled = false;
-mucApkBtn.textContent = "📱 YENİ APK İNDİR — ÜZERİNE KUR (" + apkVerStr + ")";
+mucApkBtn.textContent = L("📱 YENİ APK İNDİR — ÜZERİNE KUR (", "📱 DOWNLOAD NEW APK — UPDATE (") + apkVerStr + ")";
 }
-updTitle.textContent = "📱 Yeni APK Güncellemesi Var!";
-updVer.textContent = "Mevcut APK: #" + curApkCode + "  →  Yeni APK: #" + targetApkCode + " (" + apkVerStr + ")";
+updTitle.textContent = L("📱 Yeni APK Güncellemesi Var!", "📱 New APK Update Available!");
+updVer.textContent = L("Mevcut APK: #", "Current APK: #") + curApkCode + L("  →  Yeni APK: #", "  →  New APK: #") + targetApkCode + " (" + apkVerStr + ")";
 updNotes.textContent = apkNoteText;
 btnDoUpdate.style.display = "none";
 if (typeof btnDoApkUpdate !== "undefined" && btnDoApkUpdate) {
 btnDoApkUpdate.style.display = "block";
 btnDoApkUpdate.disabled = false;
-btnDoApkUpdate.textContent = "📱 APK İndir";
+btnDoApkUpdate.textContent = L("📱 APK İndir", "📱 Download APK");
 }
 btnUpdate.style.background = "#ffd27d";
 btnUpdate.textContent = "APK!\n" + apkVerStr;
-log("Yeni APK güncellemesi bulundu: " + apkVerStr);
+log(L("Yeni APK güncellemesi bulundu: ", "New APK update found: ") + apkVerStr);
 }
 play("bell");
 if (manual && !inMenu && updateModal) updateModal.style.display = "flex";
@@ -30890,9 +31096,14 @@ if (furnSelectedKey !== null) {
 const res = trySmartPlaceOrSwapFurn(s, furnSelectedKey, ru, rv, furnRot);
 if (!res.ok) {
 play("reject");
-log("⚠️ Eşya buraya sığmıyor! Yeşil veya mavi karelerden birine dokun.");
+log(L("⚠️ Eşya buraya sığmıyor! Yeşil veya mavi karelerden birine dokun.", "⚠️ Item doesn't fit here! Tap a green or blue tile."));
 return;
 }
+const _furnLabel = (key) => {
+if (key === IBanyo) return L("Özel Banyo", "Private Bath");
+if (typeof getItemName === "function" && key < ItemCount) return getItemName(key);
+return (ITEM_FOOTPRINTS[key] && ITEM_FOOTPRINTS[key].name) ? ITEM_FOOTPRINTS[key].name.replace(/\s*\(\dx\d\)/, "") : "";
+};
 if (res.action === "deselect") {
 furnSelectedKey = null;
 play("tap");
@@ -30901,20 +31112,20 @@ furnSelectedKey = res.key;
 furnRot = (res.pos && res.pos.rot) || 0;
 play("tap");
 const fp = ITEM_FOOTPRINTS[res.key];
-if (fp) log(fp.icon + " " + fp.name.replace(/\s*\(\dx\d\)/, "") + " seçildi!");
+if (fp) log(fp.icon + " " + _furnLabel(res.key) + L(" seçildi!", " selected!"));
 } else if (res.action === "swapped") {
 furnRot = (res.pos && res.pos.rot) || 0;
 play("build");
-const nA = ITEM_FOOTPRINTS[res.key].name.replace(/\s*\(\dx\d\)/, "");
-const nB = ITEM_FOOTPRINTS[res.otherKey].name.replace(/\s*\(\dx\d\)/, "");
-log("🔄 " + nA + " ↔ " + nB + " yer değiştirdi!");
+const nA = _furnLabel(res.key);
+const nB = _furnLabel(res.otherKey);
+log("🔄 " + nA + " ↔ " + nB + L(" yer değiştirdi!", " swapped!"));
 saveGame();
 } else {
 furnRot = (res.pos && res.pos.rot) || 0;
 play("build");
 if (res.autoRotated) {
-const nm = ITEM_FOOTPRINTS[res.key].name.replace(/\s*\(\dx\d\)/, "");
-log("🔄 " + nm + " alana sığacak şekilde döndürülüp yerleştirildi.");
+const nm = _furnLabel(res.key);
+log("🔄 " + nm + L(" alana sığacak şekilde döndürülüp yerleştirildi.", " rotated to fit and placed."));
 }
 saveGame();
 }

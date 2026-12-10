@@ -1,11 +1,11 @@
 {
-  "versionCode": 147,
-  "versionName": "1.11.2",
+  "versionCode": 148,
+  "versionName": "1.11.3",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "Kayıt Güvenliği Zırhı, Yangın Softlock Düzeltmesi & Güvenlik Kuralları: Bozuk yerel kayıtta otomatik yedekten kurtarma, hayalet misafir temizliği, NaN koruması, son oda yanmasında softlock koruması ve Firestore güvenlik kuralları sertleştirmesi eklendi.",
-  "sha256": "9da2092b4975d2e5dd740fe34438e6ee9a5bdc8561d25ade6fde8f70d7c199f6"
+  "notes": "Ekonomi Dengeleme, Haftalık Elmas Primi, Tam EN Çeviri & Mobil/Erişilebilirlik: Yıkım iadesi ve Resepsiyon Sv.3 fiyat dengesi düzeltildi; haftalık gazete & VIP elmas ödülleri eklendi; yol haritası/güncelleme/özel müşteri EN çevirileri tamamlandı ve yatay mobil menü ile erişilebilirlik cilalandı.",
+  "sha256": "6708fc0cc8b823c28df837a3323285bc6c479fc7da558213c0a934c5bdb6f3fb"
 }
