@@ -6014,7 +6014,7 @@ initAudio();
 bgmTimer = Math.min(bgmTimer, 0.1);
 }
 }
-const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool"]);
+const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool", "bush", "bird"]);
 const _SFX_STINGER_DUR = { open: 0.65, alarm: 0.60, vip: 0.65, achievement: 0.85, upgrade: 0.60, police: 0.60 };
 const _sfxLastPlayedAt = Object.create(null);
 function _sfxJitter(name) {
@@ -6183,6 +6183,14 @@ case "night":
 [659.25, 587.33, 523.25, 440.0].forEach((f, i) =>
 _playRhodes(f, t + i * 0.095, 0.45, 0.11, out)
 );
+return true;
+case "bush":
+_playNoiseBurst(t, 0.14, "bandpass", 1550 * pf, 1.2, 0.14, out);
+_playNoiseBurst(t + 0.055, 0.12, "highpass", 2400 * pf, 0.9, 0.09, out);
+return true;
+case "bird":
+_playTone(1850 * pf, t, 0.07, 0.085, "sine", out, 2450 * pf, 0.008);
+_playTone(2200 * pf, t + 0.085, 0.08, 0.075, "sine", out, 2750 * pf, 0.008);
 return true;
 default:
 return false;
@@ -6456,31 +6464,59 @@ speed,
 wheelRot: 0
 });
 }
-function spawnBirdFlock(initialX) {
-if (isNight && Math.random() < 0.75) return;
-const dir = Math.random() < 0.5 ? 1 : -1;
-const count = rndInt(1, 5);
-const baseX = typeof initialX === "number" ? initialX : (dir === 1 ? -1600 : TotalW + 1600);
-const baseY = rnd(380, 1280);
-const spd = rnd(115, 185);
-const birdCols = ["#2b3445", "#3d4f66", "#526075", "#f8fafc"];
-const col = pick(birdCols);
-for (let i = 0; i < count; i++) {
+function spawnBirdFlock(initialSpread = false) {
+if (birds.length >= 10) return;
+if (!initialSpread && isNight && Math.random() < 0.8) return;
+const edge = rndInt(0, 3);
+let anchorU, anchorV, heading;
+if (initialSpread) {
+anchorU = rnd(180, 1420);
+anchorV = rnd(80, 1020);
+heading = rnd(0, Math.PI * 2);
+} else if (edge === 0) {
+anchorU = -520; anchorV = rnd(100, 1100); heading = rnd(-0.45, 0.45);
+} else if (edge === 1) {
+anchorU = 2020; anchorV = rnd(100, 1100); heading = Math.PI + rnd(-0.45, 0.45);
+} else if (edge === 2) {
+anchorU = rnd(150, 1550); anchorV = -620; heading = Math.PI * 0.5 + rnd(-0.45, 0.45);
+} else {
+anchorU = rnd(150, 1550); anchorV = 1820; heading = -Math.PI * 0.5 + rnd(-0.45, 0.45);
+}
+const count = rndInt(1, 4);
+const baseZ = rnd(195, 330);
+const spd = rnd(72, 128);
+const palettes = [
+{ body: "#6b4f3a", wing: "#4a3322", belly: "#e7d3b8" },
+{ body: "#3b82f6", wing: "#1d4ed8", belly: "#dbeafe" },
+{ body: "#f8fafc", wing: "#cbd5e1", belly: "#ffffff" },
+{ body: "#334155", wing: "#1e293b", belly: "#94a3b8" },
+{ body: "#d97706", wing: "#92400e", belly: "#fef08a" }
+];
+const pal = pick(palettes);
+const cosH = Math.cos(heading), sinH = Math.sin(heading);
+for (let i = 0; i < count && birds.length < 10; i++) {
+const side = (i % 2 === 0 ? 1 : -1) * Math.ceil(i * 0.5);
+const trail = i * rnd(32, 54);
+const bu = anchorU - cosH * trail - sinH * side * rnd(24, 40);
+const bv = anchorV - sinH * trail + cosH * side * rnd(24, 40);
+const bz = baseZ + rnd(-18, 22);
 birds.push({
-x: baseX - dir * i * rnd(38, 62),
-y: baseY + (i % 2 === 0 ? 1 : -1) * i * rnd(16, 28),
-baseY: baseY + (i % 2 === 0 ? 1 : -1) * i * rnd(16, 28),
-dir, speed: spd * rnd(0.95, 1.05),
-flapSpeed: rnd(9, 13),
+u: bu, v: bv, z: bz, baseZ: bz, boostZ: 0,
+heading: heading + rnd(-0.12, 0.12),
+turnRate: rnd(-0.16, 0.16),
+turnTimer: rnd(2.5, 5.5),
+speed: spd * rnd(0.92, 1.08),
+flapSpeed: rnd(10, 15),
 phase: rnd(0, Math.PI * 2),
-scale: rnd(0.78, 1.12),
-col
+gliding: Math.random() < 0.25,
+glideTimer: rnd(1.0, 2.8),
+scale: rnd(0.85, 1.18),
+body: pal.body, wing: pal.wing, belly: pal.belly
 });
 }
 }
 spawnCar(200);
-spawnBirdFlock(450);
-spawnBirdFlock(1150);
+spawnBirdFlock(true);
 const parts = [];
 for (let i = 0; i < 40; i++) {
 parts.push({ x: Math.random(), y: Math.random(), spd: rnd(0.06, 0.16) });
@@ -8906,7 +8942,7 @@ const ROOM_FURN_PRESETS = [
 const ITEM_FOOTPRINTS = {
 0: { w: 1, h: 1, name: "Ampul", icon: "💡", defU: 1, defV: 2, wall: true },
 1: { w: 1, h: 1, name: "Masa (1x1)", icon: "🪑", defU: 2, defV: 3, wall: false },
-2: { w: 2, h: 1, name: "Dolap (2x1)", icon: "🗄️", defU: 0, defV: 1, wall: false },
+2: { w: 1, h: 1, name: "Dolap (1x1)", icon: "🗄️", defU: 0, defV: 1, wall: false },
 3: { w: 1, h: 1, name: "Kamera", icon: "📹", defU: 0, defV: 0, wall: true },
 4: { w: 2, h: 1, name: "Normal Yatak (2x1)", icon: "🛏️", defU: 0, defV: 2, wall: false },
 5: { w: 1, h: 1, name: "Beşik (1x1)", icon: "🍼", defU: 2, defV: 1, wall: false },
@@ -19779,17 +19815,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 150;
-const APP_VERSION_NAME = "1.11.5";
+const APP_VERSION_CODE = 151;
+const APP_VERSION_NAME = "1.11.6";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.6",
+title: "1×1 Tek Kare Dolap, Tıklanabilir Çalı/Ağaçlar & Etrafta Uçuşan Kuşlar",
+latest: true,
+items: [
+"🗄️ Tek Kare (1×1) Dolap: Oda içi dolap 2×1'den kompakt 1×1 boyuta küçültüldü; döndürdüğünde kapak ve altın kulplar seçili yöne göre dönüyor ve odada daha çok boş yer kalıyor.",
+"🌿 Tıklanabilir Çalılar & Palmiyeler: Otel bahçesi ve karşı parktaki çalılara veya palmiyelere dokununca kökünden esneyerek sallanıyor, yaprak/çiçek/kar tanecikleri savruluyor ve yaprak hışırtısı çalıyor.",
+"🕊️ Özgürce Uçuşan Kuşlar: Otelin, bahçenin ve parkın üzerinde kendi yolunu seçip kanat çırpan / süzülen sevimli kuş sürüleri eklendi; üstüne tıklayınca cıvıldayıp yükseliyorlar."
+]
+},
+{
 ver: "v1.11.5",
 title: "Menüde Devam Eden Müzik, Canlı Yangın Efekti & Tam 4×4 Oda Yerleşimi",
-latest: true,
+latest: false,
 items: [
 "🎵 Menü Müziği: Giriş menüsü, otel ziyaret modu ve haftalık gazete ekranlarında da arka plan müziğinin kesintisiz devam etmesi sağlandı; ilk dokunuşta otomatik ses kilidi açılıyor.",
 "🔥 Gerçekçi Yangın Görseli: Yanan odalarda titreyen çok katmanlı alev dilleri, yükselen duman bulutları, kıvılcımlar, kor zemin parıltısı ve saniye sayacı içeren canlı rozet eklendi.",
@@ -24440,10 +24486,115 @@ gradLeft.addColorStop(0, "rgba(25, 15, 8, 0.24)");
 gradLeft.addColorStop(1, "rgba(25, 15, 8, 0)");
 drawPoly2D([p0, p0_b, p3_r, p3], gradLeft, null, 0);
 }
+const _foliageRustles = new Map();
+const _foliageLeaves = [];
+function triggerFoliageRustle(u, v, z = 0, scale = 1.0, type = "normal", season = 0, zone = "garden", keyU = u, keyV = v) {
+const key = Math.round(keyU) + "," + Math.round(keyV);
+_foliageRustles.set(key, { t: 0, dur: 0.72, zone });
+if (typeof play === "function") play("bush");
+if (typeof iso !== "function") return;
+const p = iso(u, v, z + 18 * scale);
+const cols = season === 3
+? ["#f1f5f9", "#e2e8f0", "#cbd5e1"]
+: season === 2
+? ["#ea580c", "#f59e0b", "#b45309"]
+: (type === "flower"
+? ["#f472b6", "#ec4899", "#4ea832", "#6bc947"]
+: ["#4ea832", "#6bc947", "#3a8426"]);
+for (let i = 0; i < 7; i++) {
+if (_foliageLeaves.length >= 40) _foliageLeaves.shift();
+const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
+const spd = 24 + Math.random() * 44;
+_foliageLeaves.push({
+x: p.x + (Math.random() - 0.5) * 18 * scale,
+y: p.y + (Math.random() - 0.5) * 10 * scale,
+vx: Math.cos(ang) * spd,
+vy: Math.sin(ang) * spd - 12,
+rot: Math.random() * Math.PI * 2,
+vRot: (Math.random() - 0.5) * 9,
+sz: 2.6 + Math.random() * 1.8,
+t: 0,
+dur: 0.65 + Math.random() * 0.45,
+col: cols[i % cols.length]
+});
+}
+}
+function getFoliageRustleTransform(u, v) {
+if (_foliageRustles.size === 0) return null;
+const r = _foliageRustles.get(Math.round(u) + "," + Math.round(v));
+if (!r) return null;
+const k = Math.sin(r.t * 30) * Math.exp(-r.t * 4.5);
+return {
+rot: k * 0.16,
+sx: 1 + Math.abs(k) * 0.09,
+sy: 1 - Math.abs(k) * 0.07
+};
+}
+function getActiveFoliageLayerStamp(zone) {
+if (_foliageRustles.size === 0) return "";
+for (const r of _foliageRustles.values()) {
+if (r.zone === zone) {
+return "|fr" + Math.floor(((typeof timeNow === "number" ? timeNow : 0) * 60));
+}
+}
+return "";
+}
+function updateFoliageInteractions(dt) {
+const safeDt = Math.max(0, Math.min(0.1, Number(dt) || 0));
+if (safeDt <= 0) return;
+for (const [k, r] of _foliageRustles) {
+r.t += safeDt;
+if (r.t >= r.dur) _foliageRustles.delete(k);
+}
+for (let i = _foliageLeaves.length - 1; i >= 0; i--) {
+const lf = _foliageLeaves[i];
+lf.t += safeDt;
+if (lf.t >= lf.dur) { _foliageLeaves.splice(i, 1); continue; }
+lf.vy += 58 * safeDt;
+lf.vx += Math.sin(lf.t * 14 + i) * 18 * safeDt;
+lf.x += lf.vx * safeDt;
+lf.y += lf.vy * safeDt;
+lf.rot += lf.vRot * safeDt;
+}
+}
+function drawFoliageLeafParticles() {
+if (_foliageLeaves.length === 0) return;
+ctx.save();
+for (let i = 0; i < _foliageLeaves.length; i++) {
+const lf = _foliageLeaves[i];
+const alpha = Math.max(0, 1 - lf.t / lf.dur);
+ctx.save();
+ctx.globalAlpha = alpha;
+ctx.translate(lf.x, lf.y);
+ctx.rotate(lf.rot);
+ctx.fillStyle = lf.col;
+ctx.beginPath();
+ctx.ellipse(0, 0, lf.sz, lf.sz * 0.55, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+ctx.restore();
+}
 function drawPalmTree(u, v, z, scale = 1.0, flip = 1, animate = true) {
 const p = iso(u, v, z);
+if (animate && typeof addHitPoly === "function") {
+const hw = 24 * scale, top = 108 * scale, bot = 8 * scale;
+const season = (typeof seasonIdx === "function") ? seasonIdx() : 0;
+addHitPoly([
+{ x: p.x - hw, y: p.y - top }, { x: p.x + hw, y: p.y - top },
+{ x: p.x + hw, y: p.y + bot }, { x: p.x - hw, y: p.y + bot }
+], () => {
+if (typeof inMenu !== "undefined" && inMenu) return;
+triggerFoliageRustle(u, v, z + 65 * scale, scale, "normal", season, "live", u, v);
+});
+}
+const wobble = animate ? getFoliageRustleTransform(u, v) : null;
 ctx.save();
 ctx.translate(p.x, p.y);
+if (wobble) {
+ctx.rotate(wobble.rot * 0.75);
+ctx.scale(wobble.sx, wobble.sy);
+}
 ctx.scale(scale * flip, scale);
 ctx.fillStyle = "rgba(40, 25, 15, 0.45)";
 ctx.beginPath(); ctx.ellipse(0, 3, 24, 11, 0, 0, Math.PI * 2); ctx.fill();
@@ -24571,8 +24722,24 @@ ctx.restore();
 }
 function drawResortBush(u, v, z, scale = 1.0) {
 const p = iso(u, v, z);
+const season = (typeof seasonIdx === "function") ? seasonIdx() : 0;
+if (typeof addHitPoly === "function") {
+const hw = 26 * scale, top = 34 * scale, bot = 8 * scale;
+addHitPoly([
+{ x: p.x - hw, y: p.y - top }, { x: p.x + hw, y: p.y - top },
+{ x: p.x + hw, y: p.y + bot }, { x: p.x - hw, y: p.y + bot }
+], () => {
+if (typeof inMenu !== "undefined" && inMenu) return;
+triggerFoliageRustle(u, v, z, scale, "normal", season, "garden");
+});
+}
+const wobble = getFoliageRustleTransform(u, v);
 ctx.save();
 ctx.translate(p.x, p.y);
+if (wobble) {
+ctx.rotate(wobble.rot);
+ctx.scale(wobble.sx, wobble.sy);
+}
 ctx.scale(scale, scale);
 ctx.fillStyle = "rgba(25,55,18,0.2)";
 ctx.beginPath(); ctx.ellipse(0, 4, 28, 11, 0, 0, Math.PI * 2); ctx.fill();
@@ -24757,8 +24924,24 @@ ctx.restore();
 }
 function drawLushBush(u, v, z, scale = 1.0, type = "normal", season = 0) {
 const p = iso(u, v, z);
+const zone = (u > 1400) ? "park" : "garden";
+if (typeof addHitPoly === "function") {
+const hw = 25 * scale, top = 38 * scale, bot = 8 * scale;
+addHitPoly([
+{ x: p.x - hw, y: p.y - top }, { x: p.x + hw, y: p.y - top },
+{ x: p.x + hw, y: p.y + bot }, { x: p.x - hw, y: p.y + bot }
+], () => {
+if (typeof inMenu !== "undefined" && inMenu) return;
+triggerFoliageRustle(u, v, z, scale, type, season, zone);
+});
+}
+const wobble = getFoliageRustleTransform(u, v);
 ctx.save();
 ctx.translate(p.x, p.y);
+if (wobble) {
+ctx.rotate(wobble.rot);
+ctx.scale(wobble.sx, wobble.sy);
+}
 ctx.scale(scale, scale);
 ctx.fillStyle = "rgba(18, 38, 12, 0.28)";
 ctx.beginPath(); ctx.ellipse(0, 3, 26, 11, 0, 0, Math.PI * 2); ctx.fill();
@@ -27430,7 +27613,8 @@ drawGrandMarbleFountain(-110, 585, 0, 1.05);
 }
 const decorShKey = isNight ? 0 : Math.round(((typeof shadowIntensity === "function") ? shadowIntensity() : 1) * 4);
 const tcState = (typeof floors !== "undefined" && floors[0] && floors[0].slots && floors[0].slots[38] && floors[0].slots[38].tennisState) || "Ruin";
-drawCachedLayer("garden", `${si}|${WORLD_STATIC_CACHE_VER}|${tcState}|${decorShKey}`, () => {
+const gardenRustle = (typeof getActiveFoliageLayerStamp === "function") ? getActiveFoliageLayerStamp("garden") : "";
+drawCachedLayer("garden", `${si}|${WORLD_STATIC_CACHE_VER}|${tcState}|${decorShKey}${gardenRustle}`, () => {
 const hasVis = typeof isIsoBoxVisible === "function";
 if (typeof drawResortGazebo === "function" && (!hasVis || isIsoBoxVisible(-165, 195, -75, 285, 0, 80, 90, cw, ch))) {
 drawResortGazebo(-120, 240, 0, 1.0);
@@ -27823,7 +28007,8 @@ drawWroughtIronParkFence(oppSwU1 + 2, -750, 1950, oppRecCenterV - 52, oppRecCent
 }
 });
 const parkShKey = isNight ? 0 : Math.round(((typeof shadowIntensity === "function") ? shadowIntensity() : 1) * 4);
-drawCachedLayer("parkProps", `${si}|${isNight}|${parkShKey}|${oppRecCenterV}`, () => {
+const parkRustle = (typeof getActiveFoliageLayerStamp === "function") ? getActiveFoliageLayerStamp("park") : "";
+drawCachedLayer("parkProps", `${si}|${isNight}|${parkShKey}|${oppRecCenterV}${parkRustle}`, () => {
 const hasVis = typeof isIsoBoxVisible === "function";
 if (hasVis && !isIsoBoxVisible(oppSwU1 - 20, oppRecCenterV - 680, oppSwU1 + 220, oppRecCenterV + 880, 0, 180, 140, cw, ch)) return;
 const items = [];
@@ -27909,6 +28094,8 @@ ctx.restore();
 if (sel === "Decor" && (typeof isGardenUnlocked !== "function" || isGardenUnlocked()) && typeof drawDecorModeOverlay === "function") {
 drawDecorModeOverlay(si, isNight, decorGlow);
 }
+if (typeof drawFoliageLeafParticles === "function") drawFoliageLeafParticles();
+if (typeof drawAmbientBirds === "function") drawAmbientBirds(cw, ch);
 ctx.restore();
 if (si === 0) {
 for (let i = 0; i < parts.length; i++) {
@@ -32094,7 +32281,7 @@ const lw = isSel ? 3 : 1.5;
 isoBox(fx0 + 1, fy0 + 1, fx1 - 1, fy1 - 1, z0 + 2, z0 + 6, wDeep, wDeep, wLine, hi, 1.1);
 isoBox(fx0, fy0, fx1, fy1, z0 + 6, z0 + 58, wT, wL, wR, hi, lw);
 isoBox(fx0 - 1.5, fy0 - 1.5, fx1 + 1.5, fy1 + 1.5, z0 + 58, z0 + 62, cornT, wMidR, wR, hi, 1.3);
-if (sp.du >= 2) {
+if ((p.rot || 0) === 1) {
 const uMid = (fx0 + fx1) * 0.5;
 const pTop = iso(uMid, fy1, z0 + 57), pBot = iso(uMid, fy1, z0 + 7);
 ctx.save();
@@ -32102,8 +32289,8 @@ ctx.strokeStyle = wLine;
 ctx.lineWidth = 1.4;
 ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
 ctx.restore();
-isoBox(uMid - 5, fy1 - 0.5, uMid - 3, fy1 + 1.5, z0 + 28, z0 + 36, gT, gL, gR, null, 0);
-isoBox(uMid + 3, fy1 - 0.5, uMid + 5, fy1 + 1.5, z0 + 28, z0 + 36, gT, gL, gR, null, 0);
+isoBox(uMid - 4, fy1 - 0.5, uMid - 2, fy1 + 1.5, z0 + 28, z0 + 36, gT, gL, gR, null, 0);
+isoBox(uMid + 2, fy1 - 0.5, uMid + 4, fy1 + 1.5, z0 + 28, z0 + 36, gT, gL, gR, null, 0);
 } else {
 const vMid = (fy0 + fy1) * 0.5;
 const pTop = iso(fx1, vMid, z0 + 57), pBot = iso(fx1, vMid, z0 + 7);
@@ -32112,8 +32299,8 @@ ctx.strokeStyle = wLine;
 ctx.lineWidth = 1.4;
 ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
 ctx.restore();
-isoBox(fx1 - 0.5, vMid - 5, fx1 + 1.5, vMid - 3, z0 + 28, z0 + 36, gT, gL, gR, null, 0);
-isoBox(fx1 - 0.5, vMid + 3, fx1 + 1.5, vMid + 5, z0 + 28, z0 + 36, gT, gL, gR, null, 0);
+isoBox(fx1 - 0.5, vMid - 4, fx1 + 1.5, vMid - 2, z0 + 28, z0 + 36, gT, gL, gR, null, 0);
+isoBox(fx1 - 0.5, vMid + 2, fx1 + 1.5, vMid + 4, z0 + 28, z0 + 36, gT, gL, gR, null, 0);
 }
 }
 function drawFurnMasa(p, sp, u0, v0, z0, cellU, cellV) {
@@ -34027,16 +34214,118 @@ cars.splice(i, 1);
 }
 birdTimer -= dt;
 if (birdTimer <= 0) {
-spawnBirdFlock();
-birdTimer = rnd(4.5, 9.5);
+spawnBirdFlock(false);
+birdTimer = rnd(6.5, 13.5);
 }
 for (let i = birds.length - 1; i >= 0; i--) {
 const b = birds[i];
-b.x += b.dir * b.speed * dt;
-b.y = b.baseY + Math.sin(timeNow * 2.6 + b.phase) * 14;
-if ((b.dir === 1 && b.x > TotalW + 2000) || (b.dir === -1 && b.x < -2000)) {
+if (typeof b.u !== "number" || typeof b.v !== "number") {
+birds.splice(i, 1);
+continue;
+}
+b.turnTimer -= dt;
+if (b.turnTimer <= 0) {
+b.turnRate = rnd(-0.22, 0.22);
+b.turnTimer = rnd(2.5, 5.5);
+}
+b.glideTimer -= dt;
+if (b.glideTimer <= 0) {
+b.gliding = !b.gliding;
+b.glideTimer = b.gliding ? rnd(0.9, 2.2) : rnd(1.6, 3.2);
+}
+b.heading += b.turnRate * dt;
+b.u += Math.cos(b.heading) * b.speed * dt;
+b.v += Math.sin(b.heading) * b.speed * dt;
+b.boostZ = Math.max(0, (b.boostZ || 0) - 24 * dt);
+b.z = b.baseZ + Math.sin(timeNow * 2.1 + b.phase) * 12 + b.boostZ;
+if (b.u < -850 || b.u > 2350 || b.v < -950 || b.v > 2150) {
 birds.splice(i, 1);
 }
+}
+}
+function drawAmbientBirds(cw, ch) {
+if (typeof birds === "undefined" || birds.length === 0) return;
+const nightNow = (typeof isNight !== "undefined" && isNight);
+const tNow = (typeof timeNow === "number" ? timeNow : 0);
+const sorted = birds.slice().sort((a, b) => (a.u + a.v) - (b.u + b.v));
+for (let i = 0; i < sorted.length; i++) {
+const b = sorted[i];
+if (typeof b.u !== "number" || typeof b.v !== "number") continue;
+const p = iso(b.u, b.v, b.z);
+if (typeof cw === "number" && typeof ch === "number" && typeof camCenter !== "undefined" && typeof zoom === "number") {
+const sx = cw * 0.5 + (p.x - camCenter.x) * zoom;
+const sy = ch * 0.5 + (p.y + camCenter.y) * zoom;
+if (sx < -60 || sx > cw + 60 || sy < -60 || sy > ch + 60) continue;
+}
+if (!nightNow) {
+const gnd = iso(b.u, b.v, 2);
+ctx.save();
+ctx.fillStyle = "rgba(18, 30, 20, 0.14)";
+ctx.beginPath();
+ctx.ellipse(gnd.x, gnd.y, 7 * b.scale, 3.2 * b.scale, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
+const pAhead = iso(b.u + Math.cos(b.heading) * 12, b.v + Math.sin(b.heading) * 12, b.z);
+const ang = Math.atan2(pAhead.y - p.y, pAhead.x - p.x);
+const flap = b.gliding ? 0.16 : Math.sin(tNow * b.flapSpeed + b.phase);
+const s = b.scale || 1;
+if (typeof addHitPoly === "function") {
+const hr = 16 * s;
+addHitPoly([
+{ x: p.x - hr, y: p.y - hr }, { x: p.x + hr, y: p.y - hr },
+{ x: p.x + hr, y: p.y + hr }, { x: p.x - hr, y: p.y + hr }
+], () => {
+if (typeof inMenu !== "undefined" && inMenu) return;
+if (typeof play === "function") play("bird");
+b.boostZ = 22;
+b.gliding = false;
+b.turnRate = (Math.random() < 0.5 ? -1 : 1) * 0.55;
+});
+}
+ctx.save();
+ctx.translate(p.x, p.y);
+ctx.rotate(ang);
+ctx.scale(s, s);
+ctx.fillStyle = b.wing;
+ctx.beginPath();
+ctx.moveTo(-4, 0);
+ctx.lineTo(-10, -3.2);
+ctx.lineTo(-8.5, 0);
+ctx.lineTo(-10, 3.2);
+ctx.closePath();
+ctx.fill();
+const wingLift = -5.5 - flap * 7.5;
+ctx.strokeStyle = b.wing;
+ctx.lineWidth = 2.4;
+ctx.lineCap = "round";
+ctx.beginPath();
+ctx.moveTo(-1, -1.5);
+ctx.quadraticCurveTo(2, wingLift, -5.5, wingLift - 1.5);
+ctx.stroke();
+ctx.fillStyle = b.body;
+ctx.beginPath();
+ctx.ellipse(0, 0, 5.8, 2.9, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = b.belly;
+ctx.beginPath();
+ctx.ellipse(0.6, 0.8, 3.6, 1.5, 0, 0, Math.PI * 2);
+ctx.fill();
+const wingBot = 4.5 - flap * 6.0;
+ctx.strokeStyle = b.wing;
+ctx.lineWidth = 2.2;
+ctx.beginPath();
+ctx.moveTo(0, 1);
+ctx.quadraticCurveTo(2.5, wingBot, -5, wingBot);
+ctx.stroke();
+ctx.fillStyle = "#f59e0b";
+ctx.beginPath();
+ctx.moveTo(5.2, -1);
+ctx.lineTo(8.5, 0);
+ctx.lineTo(5.2, 1.1);
+ctx.closePath();
+ctx.fill();
+ctx.restore();
 }
 }
 const _MENU_AMBIENT_DEFS = [
@@ -34081,7 +34370,7 @@ spawnCar(-380);
 spawnCar(760);
 }
 if (typeof birds !== "undefined" && birds.length === 0 && typeof spawnBirdFlock === "function") {
-spawnBirdFlock(320);
+spawnBirdFlock(true);
 }
 }
 function initMenuAmbient() {
@@ -38307,6 +38596,7 @@ if (!camInit && viewport.clientWidth > 10) { camInit = true; fitView(); }
 if (typeof updateCameraGlide === "function") updateCameraGlide(dt);
 if (typeof updateWorldShake === "function") updateWorldShake(dt);
 updateCarsAndBirds(dt);
+if (typeof updateFoliageInteractions === "function") updateFoliageInteractions(dt);
 if (typeof updateHotelMascot === "function") updateHotelMascot(dt);
 if (typeof updateAmbientAnimals === "function") updateAmbientAnimals(dt);
 if (typeof updateWallPeekDrops === "function") updateWallPeekDrops(dt);
