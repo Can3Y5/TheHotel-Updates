@@ -8841,15 +8841,35 @@ if (parts[i].y < -0.05) { parts[i].x = Math.random(); parts[i].y = 1.05; }
 }
 }
 function onNightStart() {
-for (const g of guests) if (g.state === "InRoom") goToBed(g);
+const maxSpread = clamp(getDayLength() * 0.12, 6, 14);
+const awake = [];
+for (const g of guests) {
+if (g.state === "InRoom" && g.role !== "Vampire") {
+g.wakeDelay = 0;
+awake.push(g);
+}
+}
+for (let i = 0; i < awake.length; i++) {
+awake[i].sleepDelay = (i === 0) ? rnd(0.2, 1.4) : rnd(0.6, maxSpread);
+}
 if (typeof inMenu !== "undefined" && !inMenu && typeof play === "function") play("night");
 }
 function onDawn() {
-for (const g of guests) if (g.state === "Sleeping" || g.state === "ToBed") wakeUp(g);
+const maxWake = clamp(getDayLength() * 0.11, 5, 12);
+const sleepers = [];
+for (const g of guests) {
+if (g.state === "InRoom") g.sleepDelay = 0;
+else if (g.state === "Sleeping" || g.state === "ToBed") sleepers.push(g);
+}
+for (let i = 0; i < sleepers.length; i++) {
+sleepers[i].wakeDelay = (i === 0) ? rnd(0.2, 1.2) : rnd(0.6, maxWake);
+}
 if (typeof inMenu !== "undefined" && !inMenu && typeof play === "function") play("dawn");
 }
 function goToBed(g) {
 if (!g.room || g.role === "Vampire") return;
+g.sleepDelay = 0;
+g.wakeDelay = 0;
 g.state = "ToBed";
 const p = g.pawn;
 p.wander = false;
@@ -8875,6 +8895,8 @@ g.pawn.sleeping = true;
 }
 }
 function wakeUp(g) {
+g.wakeDelay = 0;
+g.sleepDelay = 0;
 const p = g.pawn;
 p.sleeping = false;
 p.onIsoArrive = null;
@@ -11968,7 +11990,7 @@ placeGuestIntoRoom(g, room, autoPrice, true);
 function onGuestInRoom(g) {
 if (g.state !== "ToRoom" || !g.room) return;
 g.state = "InRoom";
-if (isNight && g.role !== "Vampire") { goToBed(g); return; }
+if (isNight && g.role !== "Vampire") { g.sleepDelay = rnd(0.8, 3.2); return; }
 startWander(g);
 }
 function catchSneaky(g) {
@@ -13483,9 +13505,17 @@ if (typeof freeTerraceSlot === "function") freeTerraceSlot(g);
 if (typeof freeGymSlot === "function") freeGymSlot(g);
 if (typeof freeToiletSlot === "function") freeToiletSlot(g);
 const p = g.pawn;
+g.sleepDelay = 0;
+g.wakeDelay = 0;
 g.state = "Fleeing";
+g.panic = true;
+g.panicTimer = 2.0;
+g.panicBubble = true;
+g.hasBubble = true;
+g.bubbleLines = [L("🔥 YANGIN! İMDAT!", "🔥 FIRE! HELP!")];
 if (p) {
 p.visible = true;
+p.panic = true;
 p.exercise = false;
 p.sleeping = false;
 p.tennis = false;
@@ -13495,11 +13525,11 @@ p.iso = null;
 p.isoPath = [];
 p.onIsoArrive = null;
 p.wander = false;
-p.speed = WalkSpeed;
+p.speed = WalkSpeed * 1.85;
 p.path = [];
 p.onArrive = null;
 p.pos = { x: p.pos.x, y: s.floor.WalkY };
-addPath(p, s.floor.idx, 0, ElevW + 60 + rnd(0, 80));
+addPath(p, 0, 0, ElevW + 60 + rnd(0, 80));
 }
 }
 refresh();
@@ -13510,6 +13540,15 @@ if (tools >= 1) tools--;
 else if (!pay(FireCost)) return;
 s.onFire = false;
 firesExtinguished++;
+if (s.guest && (s.guest.panic || s.guest.state === "Fleeing")) {
+s.guest.panic = false;
+s.guest.panicBubble = false;
+s.guest.hasBubble = false;
+if (s.guest.pawn) {
+s.guest.pawn.panic = false;
+s.guest.pawn.speed = WalkSpeed;
+}
+}
 play("extinguish");
 log(L(s.roomNo + ". odadaki yangın söndürüldü.", "Fire in Room " + s.roomNo + " extinguished."));
 floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, L("Söndü!", "Extinguished!"), "#1a80cc");
@@ -13533,6 +13572,13 @@ log(L(s.roomNo + ". oda yandı! Eşyalar ve kapı gitti.", "Room " + s.roomNo + 
 floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.6, L("Oda yandı!", "Room burned!"), "#d91a1a");
 const g = s.guest;
 if (g) {
+g.panic = false;
+g.panicBubble = false;
+g.hasBubble = false;
+if (g.pawn) {
+g.pawn.panic = false;
+g.pawn.speed = WalkSpeed;
+}
 applyRating(1);
 log(g.name + L(" odası yandığı için çok kızgın (1/5).", " is furious their room burned down (1/5)."));
 s.guest = null;
@@ -19815,17 +19861,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 151;
-const APP_VERSION_NAME = "1.11.6";
+const APP_VERSION_CODE = 152;
+const APP_VERSION_NAME = "1.11.7";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.7",
+title: "Koridor Işık & Halı Bağlantısı, Müşteri Yangın Paniği & Kademeli Uyku/Uyanma",
+latest: true,
+items: [
+"🛋️ Koridor Sağ Taraf Işığı & Halı Bağlantısı: Sol duvar dibi gölge yönü hatası ve koridor gece ışık yarıçapı (165 → 215) düzeltilerek koridorların sağ yarısındaki kararma giderildi; kırmızı yolluk halılar artık sağ, sol ve ön duvardan açılan tüm oda kapı eşiklerine de bağlanıyor.",
+"😱 Yangın Paniği: Odada yangın çıkınca içerideki müşteri ellerini kaldırıp çığlık balonuyla (`🔥 YANGIN! İMDAT!`) odadan koşarak kaçıyor ve sönene kadar lobide panik içinde tur atıyor.",
+"🌙 Kademeli Uyku & Sabah Uyanma: Gece çökünce veya sabah olunca tüm müşteriler aynı anda yatıp kalkmak yerine birbirine yakın, doğal bir zaman aralığına yayılarak yatıp kalkıyor."
+]
+},
+{
 ver: "v1.11.6",
 title: "1×1 Tek Kare Dolap, Tıklanabilir Çalı/Ağaçlar & Etrafta Uçuşan Kuşlar",
-latest: true,
+latest: false,
 items: [
 "🗄️ Tek Kare (1×1) Dolap: Oda içi dolap 2×1'den kompakt 1×1 boyuta küçültüldü; döndürdüğünde kapak ve altın kulplar seçili yöne göre dönüyor ve odada daha çok boş yer kalıyor.",
 "🌿 Tıklanabilir Çalılar & Palmiyeler: Otel bahçesi ve karşı parktaki çalılara veya palmiyelere dokununca kökünden esneyerek sallanıyor, yaprak/çiçek/kar tanecikleri savruluyor ve yaprak hışırtısı çalıyor.",
@@ -23554,7 +23610,7 @@ else k = 0.28;
 if (s.items && s.items[IAmpul] && kind === "warm") k = Math.min(1.1, k + 0.22);
 break;
 case "Reception": k = 1.0; rad = 210; break;
-case "Corridor": case "Elevator": k = 0.8; rad = 165; break;
+case "Corridor": case "Elevator": k = 0.96; rad = 215; zOff = 24; break;
 case "Kitchen": k = 0.9; break;
 case "Gym": k = 0.8; break;
 case "Spa": k = (typeof isSpaConnected === "function" && isSpaConnected(s)) ? 0.92 : 0.45; rad = 185; break;
@@ -23654,7 +23710,7 @@ ctx.drawImage(spr, L.x - rr, L.y - h * 0.5, rr * 2, h);
 ctx.restore();
 }
 }
-const vgA = n > 0.04 ? (0.36 * n) : 0;
+const vgA = n > 0.04 ? (0.24 * n) : 0;
 if (vgA > 0.01) {
 if (cw !== _lastVgCw || ch !== _lastVgCh || Math.abs(vgA - _lastVgA) > 0.035) {
 _lastVgCw = cw; _lastVgCh = ch; _lastVgA = vgA;
@@ -24470,21 +24526,26 @@ const spanV = v1 - v0;
 ctx.drawImage(img, 0, 0, spanU, spanV);
 ctx.restore();
 }
-function drawRoomFloorAO(u0, v0, u1, v1, z) {
+function drawRoomFloorAO(u0, v0, u1, v1, z, drawBack = true, drawLeft = true) {
 const p0 = iso(u0, v0, z);
 const p1 = iso(u0, v1, z);
 const p3 = iso(u1, v0, z);
 const p0_b = iso(u0 + 18, v0, z);
 const p1_b = iso(u0 + 18, v1, z);
+const p0_r = iso(u0, v0 + 18, z);
 const p3_r = iso(u1, v0 + 18, z);
+if (drawBack) {
 const gradBack = ctx.createLinearGradient(p0.x, p0.y, p0_b.x, p0_b.y);
 gradBack.addColorStop(0, "rgba(25, 15, 8, 0.28)");
 gradBack.addColorStop(1, "rgba(25, 15, 8, 0)");
 drawPoly2D([p0, p1, p1_b, p0_b], gradBack, null, 0);
-const gradLeft = ctx.createLinearGradient(p0.x, p0.y, p0_b.x, p0_b.y);
+}
+if (drawLeft) {
+const gradLeft = ctx.createLinearGradient(p0.x, p0.y, p0_r.x, p0_r.y);
 gradLeft.addColorStop(0, "rgba(25, 15, 8, 0.24)");
 gradLeft.addColorStop(1, "rgba(25, 15, 8, 0)");
-drawPoly2D([p0, p0_b, p3_r, p3], gradLeft, null, 0);
+drawPoly2D([p0, p0_r, p3_r, p3], gradLeft, null, 0);
+}
 }
 const _foliageRustles = new Map();
 const _foliageLeaves = [];
@@ -28076,7 +28137,8 @@ if (b.isExpired) {
 const poly = isoLabel(L("⏰ Süre doldu!\nTıkla: Gönder", "⏰ Time's up!\nTap: Send away"), b.uvz.u, b.uvz.v, b.uvz.z + b.zOff, 12.5, "#3a281f", "#ffe875", 9, 5, false);
 addHitPoly(poly, () => sendOff(b.g));
 } else {
-isoLabel((b.g.bubbleLines || []).join("\n"), b.uvz.u, b.uvz.v, b.uvz.z + b.zOff, 11.5, "#3a281f", "#ffffff", 7, 4, false);
+const isAlert = !!(b.g.panicBubble || b.g.state === "Fleeing");
+isoLabel((b.g.bubbleLines || []).join("\n"), b.uvz.u, b.uvz.v, b.uvz.z + b.zOff, 11.5, isAlert ? "#ffffff" : "#3a281f", isAlert ? "#dc2626" : "#ffffff", 7, 4, false);
 }
 }
 for (const f of floaties) {
@@ -30555,18 +30617,29 @@ isoQuad(u0 + iu * du, v0 + iv * dv, u0 + (iu + 1) * du, v0 + (iv + 1) * dv, z0, 
 }
 }
 }
-if (typeof drawRoomFloorAO === "function") drawRoomFloorAO(u0, v0, u1, v1, z0);
 const _okNbr = (sl) => !!(sl && !(typeof isSlotBuilding === "function" && isSlotBuilding(sl)));
+const _isDoorRoom = (sl) => !!(sl && (sl.type === "Toilet" || sl.type === "Room" || sl.type === "Gym" || sl.type === "Spa" || sl.type === "Cafe"));
+const leftHasDoorToCorr = !!(_okNbr(leftSlot) && _isDoorRoom(leftSlot) && getRoomDoorWall(leftSlot) === "right");
+const rightHasDoorToCorr = !!(_okNbr(rightSlot) && (
+(_isDoorRoom(rightSlot) && getRoomDoorWall(rightSlot) === "left") ||
+(rightSlot.type === "TennisClub" && isSlotStructurallyConnected(rightSlot))
+));
+const backHasDoorToCorr = !!(_okNbr(backSlot) && _isDoorRoom(backSlot) && getRoomDoorWall(backSlot) === "front");
+const frontHasDoorToCorr = !!(_okNbr(frontSlot) && _isDoorRoom(frontSlot) && getRoomDoorWall(frontSlot) === "back");
+const backOpen = !!(_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Pool" || backSlot.type === "Park"));
+const leftOpen = !!(_okNbr(leftSlot) && (leftSlot.type === "Corridor" || leftSlot.type === "Pool" || leftSlot.type === "Park"));
+if (typeof drawRoomFloorAO === "function") drawRoomFloorAO(u0, v0, u1, v1, z0, !backOpen, !leftOpen);
 const leftCorr = !!(_okNbr(leftSlot) && (leftSlot.type === "Corridor" || leftSlot.type === "Elevator" || leftSlot.type === "Pool" || leftSlot.type === "Park"));
 const rightCorr = !!(_okNbr(rightSlot) && (rightSlot.type === "Corridor" || rightSlot.type === "Elevator" || rightSlot.type === "Pool" || rightSlot.type === "Park"));
-const rightRunnerCorr = rightCorr || !!(_okNbr(rightSlot) && rightSlot.type === "TennisClub" && isSlotStructurallyConnected(rightSlot));
-const backCorr = !!(_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Toilet" || backSlot.type === "Room" || backSlot.type === "Gym" || backSlot.type === "Spa" || backSlot.type === "Cafe" || backSlot.type === "Pool" || backSlot.type === "Park"));
+const leftRunnerCorr = leftCorr || leftHasDoorToCorr;
+const rightRunnerCorr = rightCorr || rightHasDoorToCorr;
+const backRunnerCorr = !!(_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Pool" || backSlot.type === "Park")) || backHasDoorToCorr;
 const frontCorr = !!(_okNbr(frontSlot) && (frontSlot.type === "Corridor" || frontSlot.type === "Elevator" || (fIdx === 0 && frontSlot.type === "Reception") || frontSlot.type === "Pool" || frontSlot.type === "Park"));
-drawCorridorRunnerCarpet(u0, v0, u1, v1, z0, leftCorr, rightRunnerCorr, backCorr, frontCorr);
+const frontRunnerCorr = frontCorr || frontHasDoorToCorr;
+drawCorridorRunnerCarpet(u0, v0, u1, v1, z0, leftRunnerCorr, rightRunnerCorr, backRunnerCorr, frontRunnerCorr);
 const rawBackDrop = (_okNbr(backSlot) && _isPeekRoomType(backSlot.type)) ? getCorridorBackWallDrop(s) : 0;
 const backDrop = rawBackDrop > 0 ? (rawBackDrop * rawBackDrop * (3 - 2 * rawBackDrop)) : 0;
 const backWallTopZ = backDrop > 0 ? (z1 - (z1 - (z0 + WALL_PEEK_Z)) * backDrop) : z1;
-const backHasDoorToCorr = !!(_okNbr(backSlot) && (backSlot.type === "Toilet" || backSlot.type === "Room" || backSlot.type === "Gym" || backSlot.type === "Spa" || backSlot.type === "Cafe") && getRoomDoorWall(backSlot) === "front");
 const backIsOutdoorAmenity = !!(_okNbr(backSlot) && (backSlot.type === "Pool" || backSlot.type === "Park"));
 if (_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator")) {
 } else if (backIsOutdoorAmenity) {
@@ -30635,7 +30708,6 @@ isoBox(u0 + 10, v0 + 145, u0 + 15, v0 + 153, z0 + 50, z0 + 60, gTop, gL, gR, OUT
 }
 }
 const leftIsElev = _okNbr(leftSlot) && leftSlot.type === "Elevator";
-const leftHasDoorToCorr = !!(_okNbr(leftSlot) && (leftSlot.type === "Toilet" || leftSlot.type === "Room" || leftSlot.type === "Gym" || leftSlot.type === "Spa" || leftSlot.type === "Cafe") && getRoomDoorWall(leftSlot) === "right");
 const leftIsOutdoorAmenity = !!(_okNbr(leftSlot) && (leftSlot.type === "Pool" || leftSlot.type === "Park"));
 if (_okNbr(leftSlot) && leftSlot.type === "Corridor") {
 } else if (leftIsOutdoorAmenity) {
@@ -30693,10 +30765,6 @@ drawIsoPropsAndPawnsTopo(corrProps, slotPawns);
 for (const pr of corrProps) pr.fn();
 }
 const rightIsElev = _okNbr(rightSlot) && rightSlot.type === "Elevator";
-const rightHasDoorToCorr = !!(_okNbr(rightSlot) && (
-((rightSlot.type === "Toilet" || rightSlot.type === "Room" || rightSlot.type === "Gym" || rightSlot.type === "Spa" || rightSlot.type === "Cafe") && getRoomDoorWall(rightSlot) === "left") ||
-(rightSlot.type === "TennisClub" && isSlotStructurallyConnected(rightSlot))
-));
 const rightIsOutdoorAmenity = !!(_okNbr(rightSlot) && (rightSlot.type === "Pool" || rightSlot.type === "Park"));
 if (rightCorr) {
 } else if (rightIsOutdoorAmenity) {
@@ -33192,8 +33260,14 @@ const s = Math.sin(p.animT);
 const walk = p.moving && !p.climbing;
 const look = p.look || null;
 const isStaff = !!(p.isCleaner || p.isCook || p.isSecurity || p.isPaperboy || p.isBarmen || p.isReceptionist);
-const bob = walk ? Math.abs(Math.sin(p.animT * 1.25)) * 4.0 : Math.sin((timeNow || 0) * 2.8 + (p.animT || 0)) * 0.7;
+const isPanicking = !!(p.panic || (p.guest && (p.guest.panic || p.guest.state === "Fleeing")));
+const bob = isPanicking
+? Math.abs(Math.sin((timeNow || 0) * 15 + (p.animT || 0))) * 5.2
+: (walk ? Math.abs(Math.sin(p.animT * 1.25)) * 4.0 : Math.sin((timeNow || 0) * 2.8 + (p.animT || 0)) * 0.7);
 ctx.translate(0, -bob);
+if (isPanicking) {
+ctx.rotate(Math.sin((timeNow || 0) * 24 + (p.animT || 0)) * 0.08);
+}
 const stGuest = p.guest ? p.guest.state : "";
 if (!isStaff && !p.tennis && look && look.hasLuggage && (stGuest === "Queued" || stGuest === "ToRoom" || stGuest === "Leaving")) {
 _drawPawnSuitcase(look, walk, s);
@@ -33345,6 +33419,13 @@ ctx.fillStyle = p.skin || "#fcd9b8";
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 2;
 ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+} else if (isPanicking) {
+const wave = Math.sin((timeNow || 0) * 18 + (p.animT || 0)) * 4.5;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 2;
+ctx.fillStyle = p.skin || "#fcd9b8";
+ctx.beginPath(); ctx.arc(-15, -34 + wave, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(15, -34 - wave, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 } else if (!p.isCleaner || !isCleaning) {
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 2;
@@ -33352,9 +33433,21 @@ ctx.fillStyle = p.skin || "#fcd9b8";
 ctx.beginPath(); ctx.arc(-14, -15 + (walk ? s * 4.2 : 0), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.beginPath(); ctx.arc(14, -15 - (walk ? s * 4.2 : 0), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
-const isSad = p.mood === "sad" || (p.guest && (p.guest.patience < 12 || p.guest.isAngry));
-const isHappy = p.mood === "happy" || p.isVip || (p.guest && p.guest.state === "InRoom") || (!isSad && Math.sin((p.animT || 0) * 0.4) > 0.1);
+const isSad = isPanicking || p.mood === "sad" || (p.guest && (p.guest.patience < 12 || p.guest.isAngry));
+const isHappy = !isPanicking && (p.mood === "happy" || p.isVip || (p.guest && p.guest.state === "InRoom") || (!isSad && Math.sin((p.animT || 0) * 0.4) > 0.1));
 _drawPawnFrontHairAndHead(p, look, isStaff, isHappy, isSad);
+if (isPanicking) {
+ctx.save();
+ctx.fillStyle = "#7f1d1d";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.1;
+ctx.beginPath(); ctx.ellipse(0, -32.5, 2.7, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+const dropBob = Math.abs(Math.sin((timeNow || 0) * 10 + (p.animT || 0))) * 3;
+ctx.fillStyle = "#38bdf8";
+ctx.beginPath(); ctx.ellipse(-15, -45 - dropBob, 1.8, 3.0, -0.3, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(15, -43 - dropBob * 0.7, 1.8, 3.0, 0.3, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
 if (p.isCook) {
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 3.6;
@@ -38656,6 +38749,21 @@ if (g.patience <= 0) queueTimeout(g);
 }
 for (const g of guests) {
 if (g.state === "InRoom") {
+if (isNight && g.role !== "Vampire") {
+if (typeof g.sleepDelay !== "number") g.sleepDelay = rnd(0.5, 4.0);
+if (g.sleepDelay > 0) {
+g.sleepDelay -= dt;
+if (g.sleepDelay <= 0) {
+goToBed(g);
+continue;
+}
+} else {
+goToBed(g);
+continue;
+}
+} else if (!isNight && g.sleepDelay > 0) {
+g.sleepDelay = 0;
+}
 g.gymTimer -= dt;
 if (g.gymTimer <= 0) { g.gymTimer = rnd(10, 25); tryGoGym(g); }
 if (g.state === "InRoom") {
@@ -38809,6 +38917,14 @@ if (g.pawn) g.pawn.exercise = false;
 startLeaving(g, g.attackSlot || null);
 }
 } else if (g.state === "Sleeping") {
+if (!isNight) {
+if (typeof g.wakeDelay !== "number") g.wakeDelay = rnd(0.2, 3.0);
+g.wakeDelay -= dt;
+if (g.wakeDelay <= 0) {
+wakeUp(g);
+continue;
+}
+}
 if (typeof barmenHired !== "undefined" && barmenHired && typeof getCafeTimePeriod === "function" && getCafeTimePeriod() === "bar") {
 g.cafeTimer -= dt;
 if (g.cafeTimer <= 0) {
@@ -38827,8 +38943,46 @@ g.zTimer -= dt;
 if (g.zTimer <= 0) {
 g.zTimer = 2.5;
 }
+} else if (g.state === "ToBed") {
+if (!isNight) {
+if (typeof g.wakeDelay !== "number") g.wakeDelay = rnd(0.2, 2.5);
+g.wakeDelay -= dt;
+if (g.wakeDelay <= 0) {
+wakeUp(g);
+continue;
+}
+}
 } else if (g.state === "Fleeing") {
-if (!g.room || !g.room.onFire) returnToRoom(g);
+if (!g.room || !g.room.onFire) {
+g.panic = false;
+g.panicBubble = false;
+g.hasBubble = false;
+if (g.pawn) {
+g.pawn.panic = false;
+g.pawn.speed = WalkSpeed;
+}
+returnToRoom(g);
+} else {
+g.panic = true;
+g.panicBubble = true;
+g.hasBubble = true;
+if (g.pawn) g.pawn.panic = true;
+g.panicTimer = (typeof g.panicTimer === "number" ? g.panicTimer : 0) - dt;
+if (g.panicTimer <= 0) {
+g.panicTimer = 2.0;
+const cries = [
+L("🔥 YANGIN! İMDAT!", "🔥 FIRE! HELP!"),
+L("😱 ÇABUK SÖNDÜRÜN!", "😱 PUT IT OUT!"),
+L("🏃 KAÇIN!", "🏃 RUN!")
+];
+g.bubbleLines = [pick(cries)];
+}
+const fp = g.pawn;
+if (fp && !fp.moving && (!fp.path || fp.path.length === 0)) {
+fp.speed = WalkSpeed * 1.55;
+addPath(fp, 0, 0, ElevW + 45 + rnd(0, 140));
+}
+}
 }
 if (g.role === "Thief" && !g.crimeDone && isNight && (g.state === "InRoom" || g.state === "Sleeping")) {
 g.crimeTimer -= dt;
