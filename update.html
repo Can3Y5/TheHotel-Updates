@@ -9812,14 +9812,27 @@ if (!raw) return;
 const h = computeSaveHash(raw);
 let prevH = "";
 try { prevH = localStorage.getItem(LOCAL_HASH_KEY) || ""; } catch (_) {}
-if (h !== prevH) {
+let savedToLs = false;
+try {
+const prevRaw = localStorage.getItem(SAVE_KEY);
+if (prevRaw && prevRaw !== raw && prevRaw.startsWith('{"v":200')) {
+try {
+const p = JSON.parse(prevRaw);
+if (p && p.v === 200 && typeof p.money === "number" && Number.isFinite(p.money)) {
+localStorage.setItem(LOCAL_BACKUP_KEY, prevRaw);
+}
+} catch (_) {}
+}
+localStorage.setItem(SAVE_KEY, raw);
+savedToLs = true;
+} catch (_) {}
+if (savedToLs && h !== prevH) {
 try {
 localStorage.setItem(LOCAL_HASH_KEY, h);
 localStorage.setItem(LOCAL_UPDATED_KEY, String(Date.now()));
 } catch (_) {}
 if (typeof markCloudSaveDirty === "function") markCloudSaveDirty(h);
 }
-try { localStorage.setItem(SAVE_KEY, raw); } catch (_) {}
 try { window.name = "THEHOTEL_SAVE_V200:" + raw; } catch (_) {}
 try {
 if (window.AndroidUpdater && typeof window.AndroidUpdater.saveGameData === "function") {
@@ -9833,7 +9846,11 @@ function applySaveRaw(raw) {
 try {
 if (!raw) return false;
 const data = JSON.parse(raw);
-if (!data || data.v !== 200 || typeof data.money !== "number") return false;
+if (!data || data.v !== 200 || typeof data.money !== "number" || !Number.isFinite(data.money)) return false;
+const _fin = (v, fb, min = -Infinity, max = Infinity) => {
+const n = Number(v);
+return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb;
+};
 const rawHn = data.hotelName ? String(data.hotelName).slice(0, 18) : "HoteLore";
 hotelName = (rawHn === "TheHotel") ? "HoteLore" : rawHn;
 if (typeof validateAndNormalizePlayerName === "function") {
@@ -9880,34 +9897,37 @@ achTimer = 0;
 achCheckTimer = 0;
 const popupEl = document.getElementById("ach-popup");
 if (popupEl) popupEl.style.display = "none";
-money = data.money;
-reputation = data.reputation || 0;
-tools = typeof data.tools === "number" ? data.tools : 3;
-day = data.dayCount || 1;
+money = _fin(data.money, 0, 0);
+reputation = _fin(data.reputation, 0, 0);
+tools = Math.floor(_fin(data.tools, 3, 0));
+day = Math.floor(_fin(data.dayCount, 1, 1));
 if (typeof lastSeason !== "undefined" && typeof seasonIdx === "function") lastSeason = seasonIdx();
-roomCounter = data.roomCounter || 0; builtRooms = data.builtRooms || 0;
-ratingSum = data.ratingSum || 0; ratingCount = data.ratingCount || 0; cleanCount = data.cleanCount || 0;
-dayTimer = data.dayTimer || 0;
+roomCounter = Math.floor(_fin(data.roomCounter, 0, 0));
+builtRooms = _fin(data.builtRooms, 0, 0);
+ratingSum = _fin(data.ratingSum, 0, 0);
+ratingCount = Math.floor(_fin(data.ratingCount, 0, 0));
+cleanCount = Math.floor(_fin(data.cleanCount, 0, 0));
+dayTimer = _fin(data.dayTimer, 0, 0);
 if (typeof syncDayLength === "function") syncDayLength();
 const _curDayLen = (typeof getDayLength === "function") ? getDayLength() : DayLength;
-dayTimer = Math.max(0, Math.min(Number(dayTimer) || 0, _curDayLen));
+dayTimer = Math.max(0, Math.min(dayTimer, _curDayLen));
 isOpen = !!data.isOpen;
 gasOn = data.gasOn !== undefined ? !!data.gasOn : true;
 gasLeak = !!data.gasLeak;
-gasLeakLeft = data.gasLeakLeft || 0;
+gasLeakLeft = _fin(data.gasLeakLeft, 0, 0);
 parkState = data.parkState || "Locked";
-parkLeft = data.parkLeft || 0;
+parkLeft = _fin(data.parkLeft, 0, 0);
 poolState = data.poolState || "Locked";
-poolLeft = data.poolLeft || 0;
+poolLeft = _fin(data.poolLeft, 0, 0);
 storageState = data.storageState || "Locked";
-storageLeft = data.storageLeft || 0;
-storageLevel = data.storageLevel || 1;
+storageLeft = _fin(data.storageLeft, 0, 0);
+storageLevel = Math.floor(_fin(data.storageLevel, 1, 1, 3));
 dormState = data.dormState || "Locked";
-dormLeft = data.dormLeft || 0;
-dormLevel = data.dormLevel || 1;
+dormLeft = _fin(data.dormLeft, 0, 0);
+dormLevel = Math.floor(_fin(data.dormLevel, 1, 1, 3));
 kitchenState = data.kitchenState || "Locked";
-kitchenLeft = data.kitchenLeft || 0;
-cookLevel = Math.max(0, Math.min(3, Math.floor(Number(data.cookLevel) || 0)));
+kitchenLeft = _fin(data.kitchenLeft, 0, 0);
+cookLevel = Math.floor(_fin(data.cookLevel, 0, 0, 3));
 towerOrder = Array.isArray(data.towerOrder) ? data.towerOrder.filter(t => t === "Dorm" || t === "Kitchen") : [];
 if (dormState !== "Locked" && !towerOrder.includes("Dorm")) towerOrder.unshift("Dorm");
 if (kitchenState !== "Locked" && !towerOrder.includes("Kitchen")) towerOrder.push("Kitchen");
@@ -9915,12 +9935,37 @@ killerActiveThisWeek = (data.killerActiveThisWeek !== undefined) ? !!data.killer
 killerLetter = (data.v181KillerRandomized && data.killerLetter && KillerLetters.includes(data.killerLetter))
 ? data.killerLetter
 : pick(KillerLetters.filter(l => l !== "S"));
-killerCaughtWeek = data.killerCaughtWeek || 0;
-weekMurders = data.weekMurders || 0;
+killerCaughtWeek = Math.floor(_fin(data.killerCaughtWeek, 0, 0));
+weekMurders = Math.floor(_fin(data.weekMurders, 0, 0));
 marketEvent = (data.marketEvent && typeof data.marketEvent === "object") ? data.marketEvent : { active: false, title: "", desc: "", itemKey: -1, itemName: "", mult: 1.0, isHike: false, daysTotal: 0, daysLeft: 0, startDay: 0 };
 unreadNewspaper = !!data.unreadNewspaper;
 if (data.dayStats && typeof data.dayStats === "object") {
-dayStats = Object.assign({ income: 0, meals: 0, mealCost: 0, wage: 0, gas: 0, orders: 0, spent: 0, served: 0, rSum: 0, rCnt: 0, rep0: reputation, bonus: 0, money0: money, tennisSessions: 0, tennisIncome: 0, spaSessions: 0, spaIncome: 0, spaCost: 0, cafeSessions: 0, cafeIncome: 0, cafeCost: 0, leisureCost: 0, petCare: 0 }, data.dayStats);
+const ds = data.dayStats;
+dayStats = {
+income: _fin(ds.income, 0, 0),
+meals: _fin(ds.meals, 0, 0),
+mealCost: _fin(ds.mealCost, 0, 0),
+wage: _fin(ds.wage, 0, 0),
+gas: _fin(ds.gas, 0, 0),
+orders: _fin(ds.orders, 0, 0),
+spent: _fin(ds.spent, 0, 0),
+served: Math.floor(_fin(ds.served, 0, 0)),
+rSum: _fin(ds.rSum, 0, 0),
+rCnt: Math.floor(_fin(ds.rCnt, 0, 0)),
+rep0: _fin(ds.rep0, reputation, 0),
+bonus: _fin(ds.bonus, 0),
+money0: _fin(ds.money0, money, 0),
+tennisSessions: Math.floor(_fin(ds.tennisSessions, 0, 0)),
+tennisIncome: _fin(ds.tennisIncome, 0, 0),
+spaSessions: Math.floor(_fin(ds.spaSessions, 0, 0)),
+spaIncome: _fin(ds.spaIncome, 0, 0),
+spaCost: _fin(ds.spaCost, 0, 0),
+cafeSessions: Math.floor(_fin(ds.cafeSessions, 0, 0)),
+cafeIncome: _fin(ds.cafeIncome, 0, 0),
+cafeCost: _fin(ds.cafeCost, 0, 0),
+leisureCost: _fin(ds.leisureCost, 0, 0),
+petCare: _fin(ds.petCare, 0, 0)
+};
 }
 activeEvent = (data.activeEvent && EventTypes.includes(data.activeEvent)) ? data.activeEvent : "";
 eventDaysLeft = Math.max(0, Math.floor(Number(data.eventDaysLeft) || 0));
@@ -9951,7 +9996,7 @@ nextEventType = (data.nextEventType && EventTypes.includes(data.nextEventType)) 
 vipSpawnedThisEvent = !!data.vipSpawnedThisEvent;
 receptionistLevel = Math.max(0, Math.min(3, Math.floor(Number(data.receptionistLevel) || 0)));
 recNoKids = !!data.recNoKids;
-recMinPrice = data.recMinPrice || 0;
+recMinPrice = _fin(data.recMinPrice, 0, 0);
 recAllowFree = data.recAllowFree !== undefined ? !!data.recAllowFree : true;
 recAutoPlace = data.recAutoPlace !== undefined ? !!data.recAutoPlace : true;
 securityLevel = Math.max(0, Math.min(3, Math.floor(Number(data.securityLevel) || 0)));
@@ -9976,7 +10021,11 @@ recordThemeTried(activeThemeId || "classic");
 if (Array.isArray(data.achIds)) {
 const idSet = new Set(data.achIds);
 for (const a of ACHIEVEMENTS) a.done = idSet.has(a.id);
-resetGemState(data.gems || 0, data.gemsEarnedTotal || 0, data.gemsSpentTotal || 0);
+resetGemState(
+Math.floor(_fin(data.gems, 0, 0)),
+Math.floor(_fin(data.gemsEarnedTotal, 0, 0)),
+Math.floor(_fin(data.gemsSpentTotal, 0, 0))
+);
 } else {
 resetGemState(0, 0, 0);
 if (Array.isArray(data.achUnlocked)) {
@@ -9988,8 +10037,8 @@ gardenTipShown = !!data.gardenTipShown;
 if (typeof resetDecorState === "function") resetDecorState(data.decor);
 if (typeof resetGardenShed === "function") resetGardenShed(data.gardenShed, data.decor);
 if (typeof resetParkingState === "function") resetParkingState(data.parkingLot);
-todayServed = data.todayServed || 0;
-guestsSinceNeedy = typeof data.guestsSinceNeedy === "number" ? data.guestsSinceNeedy : 6;
+todayServed = Math.floor(_fin(data.todayServed, 0, 0));
+guestsSinceNeedy = Math.floor(_fin(data.guestsSinceNeedy, 6, 0));
 if (data.hotelPet && typeof data.hotelPet === "object" && typeof resetHotelPetState === "function") {
 resetHotelPetState(data.hotelPet);
 } else if (typeof resetHotelPetState === "function") {
@@ -9997,12 +10046,32 @@ resetHotelPetState(null);
 } else {
 hotelMascot = "none";
 }
-guestsSincePet = typeof data.guestsSincePet === "number" ? data.guestsSincePet : 3;
-if (Array.isArray(data.stock)) for (let k = 0; k < ItemCount; k++) stock[k] = data.stock[k] || 0;
-if (Array.isArray(data.crateItems)) for (let k = 0; k < ItemCount; k++) crateItems[k] = data.crateItems[k] || 0;
+guestsSincePet = Math.floor(_fin(data.guestsSincePet, 3, 0));
+if (Array.isArray(data.stock)) for (let k = 0; k < ItemCount; k++) stock[k] = Math.floor(_fin(data.stock[k], 0, 0));
+if (Array.isArray(data.crateItems)) for (let k = 0; k < ItemCount; k++) crateItems[k] = Math.floor(_fin(data.crateItems[k], 0, 0));
 if (Array.isArray(data.shipments)) {
 for (const sh of data.shipments) {
-if (Array.isArray(sh.items)) shipments.push({ items: sh.items.slice(0, ItemCount), left: sh.left || 5, total: sh.total || 30 });
+if (sh && Array.isArray(sh.items)) {
+shipments.push({
+items: sh.items.slice(0, ItemCount).map(x => Math.floor(_fin(x, 0, 0))),
+left: _fin(sh.left, 5, 0),
+total: _fin(sh.total, 30, 1)
+});
+}
+}
+}
+for (const fl of floors) {
+if (!fl || !Array.isArray(fl.slots)) continue;
+for (const s of fl.slots) {
+if (!s) continue;
+s.guest = null;
+s.onFire = false;
+s.fireLeft = 0;
+s.hasCorpse = false;
+s.corpseName = "";
+s.corpseSkin = "";
+s.corpseHair = "";
+s.corpseShirt = "";
 }
 }
 if (Array.isArray(data.floors)) {
@@ -10010,8 +10079,8 @@ for (let f = 0; f < FloorCount && f < data.floors.length; f++) {
 const flData = data.floors[f];
 const fl = floors[f];
 fl.state = flData.state || (f === 0 ? "Built" : "Locked");
-fl.buildLeft = flData.buildLeft || 0;
-fl.buildTotal = flData.buildTotal || FloorBuildSec[f];
+fl.buildLeft = _fin(flData.buildLeft, 0, 0);
+fl.buildTotal = _fin(flData.buildTotal, FloorBuildSec[f], 0);
 if (Array.isArray(flData.slots)) {
 const isOld5x5 = (flData.slots.length <= 25);
 for (let i = 0; i < flData.slots.length && i < fl.slots.length; i++) {
@@ -10052,7 +10121,7 @@ s.parcelBuilt = sd.parcelBuilt !== undefined ? !!sd.parcelBuilt : (s.type !== "E
 s.hasEnsuite = !!sd.hasEnsuite;
 s.furnPresetIdx = (typeof sd.furnPresetIdx === "number") ? sd.furnPresetIdx : 0;
 s.furnLayout = (sd.furnLayout && typeof sd.furnLayout === "object") ? JSON.parse(JSON.stringify(sd.furnLayout)) : {};
-s.roomNo = sd.roomNo || 0;
+s.roomNo = Math.floor(_fin(sd.roomNo, 0, 0));
 s.hasDoor = !!sd.hasDoor;
 s.doorWall = sd.doorWall || null;
 s.hasBalcony = !!(sd.hasBalcony && f >= 1);
@@ -10062,24 +10131,24 @@ s.corpseName = sd.corpseName || "";
 if (Array.isArray(sd.items)) {
 for (let k = 0; k < ItemCount; k++) s.items[k] = !!sd.items[k];
 }
-s.maintenance = typeof sd.maintenance === "number" ? sd.maintenance : 100;
+s.maintenance = _fin(sd.maintenance, 100, 0, 100);
 if (sd.wall) s.wall = sd.wall;
 if (sd.picColor) s.picColor = sd.picColor;
-s.gymLevel = sd.gymLevel || 1;
+s.gymLevel = Math.floor(_fin(sd.gymLevel, 1, 1, 3));
 s.gymBusy = [false, false, false];
-s.spaLevel = Math.max(1, Math.min(3, Math.floor(Number(sd.spaLevel) || 1)));
+s.spaLevel = Math.floor(_fin(sd.spaLevel, 1, 1, 3));
 s.spaBusy = [false, false, false];
-s.cafeLevel = Math.max(1, Math.min(3, Math.floor(Number(sd.cafeLevel) || 1)));
+s.cafeLevel = Math.floor(_fin(sd.cafeLevel, 1, 1, 3));
 s.cafeBusy = [false, false, false];
 s.toiletBusy = [false, false];
 s.tennisCourtBusy = [false, false];
 s.poolBusy = new Array(LeisureDailyCap).fill(false);
 s.terraceBusy = new Array(LeisureDailyCap).fill(false);
-const rawServed = Number(sd.servedToday);
-s.servedToday = (Number.isFinite(rawServed) && rawServed >= 0) ? Math.floor(rawServed) : 0;
-s.level = sd.level || 1;
+s.servedToday = Math.floor(_fin(sd.servedToday, 0, 0));
+s.level = Math.floor(_fin(sd.level, 1, 1, 3));
 s.onFire = !!sd.onFire;
-s.fireLeft = sd.fireLeft || 0;
+s.fireLeft = _fin(sd.fireLeft, 0, 0);
+s.guest = null;
 if (sd.guest && s.type === "Room") {
 const gd = sd.guest;
 const g = {
@@ -10097,33 +10166,34 @@ vipRule: gd.vipRule || "",
 bodyguardBooked: !!gd.bodyguardBooked,
 eventTag: gd.eventTag || "",
 expired: !!gd.expired,
-kids: gd.kids || 0,
+kids: Math.floor(_fin(gd.kids, 0, 0, 4)),
 petType: gd.petType || "",
 petName: gd.petName || "",
-overstay: gd.overstay || 0,
+overstay: Math.floor(_fin(gd.overstay, 0, 0)),
 fed: !!gd.fed,
-budget: gd.budget || 0,
-offer: gd.offer || 0,
-days: gd.days || 1,
-daysLeft: typeof gd.daysLeft === "number" ? gd.daysLeft : 1,
-price: gd.price || 0,
+budget: _fin(gd.budget, 0, 0),
+offer: _fin(gd.offer, 0, 0),
+days: Math.floor(_fin(gd.days, 1, 1)),
+daysLeft: Math.floor(_fin(gd.daysLeft, 1, 0)),
+price: _fin(gd.price, 0, 0),
 attempts: 0,
 wants: Array.isArray(gd.wants) ? gd.wants.slice() : new Array(ItemCount).fill(false),
 patience: 25, maxPatience: 25,
 atSpot: false, arrivedOnce: true, state: "InRoom",
+_servedCounted: true, _vipCounted: !!gd.isVip,
 room: s, gym: null, toilet: null, gymIdx: 0, toiletIdx: 0, gymInFlow: false, gymElapsed: 0, toiletInFlow: false, toiletElapsed: 0,
 gymTimer: rnd(10, 25), toiletTimer: rnd(12, 28), parkTimer: rnd(12, 28),
 spaTimer: rnd(12, 30), spaDay: !!gd.spaDay, spa: null, spaIdx: 0, spaRelaxed: !!gd.spaRelaxed, spaInFlow: false, spaElapsed: 0,
 cafeTimer: rnd(1, 3), cafeDay: !!gd.cafeDay, cafeNight: !!gd.cafeNight, cafe: null, cafeIdx: 0, cafePeriod: "", cafeInFlow: false, cafeElapsed: 0,
-tennisTimer: rnd(10, 25), tennisToday: Math.max(0, Math.floor(Number(gd.tennisToday) || 0)),
+tennisTimer: rnd(10, 25), tennisToday: Math.floor(_fin(gd.tennisToday, 0, 0)),
 tennis: null, tennisIdx: 0, tennisPlayed: !!gd.tennisPlayed, tennisInFlow: false, tennisElapsed: 0,
 poolTimer: rnd(8, 22), poolDay: !!gd.poolDay, pool: null, poolIdx: 0, poolInFlow: false, poolElapsed: 0, poolServed: !!gd.poolServed,
 terraceTimer: rnd(6, 18), terraceDay: !!gd.terraceDay, terrace: null, terraceIdx: 0, terraceInFlow: false, terraceElapsed: 0, terraceServed: !!gd.terraceServed,
 parkDay: !!gd.parkDay, parkSlot: null, parkFullSeen: !!gd.parkFullSeen,
-parkedBay: (typeof gd.parkedBay === "number") ? gd.parkedBay : -1,
+parkedBay: Math.floor(_fin(gd.parkedBay, -1, -1)),
 parkingFullSeen: !!gd.parkingFullSeen,
 crimeTimer: rnd(10, 18), crimeDone: !!gd.crimeDone,
-sneaky: !!gd.sneaky, sneakyDays: gd.sneakyDays || 0,
+sneaky: !!gd.sneaky, sneakyDays: Math.floor(_fin(gd.sneakyDays, 0, 0)),
 parkLeft: 0, exLeft: 0, zTimer: 0, kidsAtPark: false, kidPawns: [], petPawn: null, pawn: null,
 hasBubble: false, bubbleLines: ["", ""]
 };
@@ -10265,18 +10335,18 @@ chinese: !!qd.chinese,
 wantsToilet: !!qd.wantsToilet,
 wantsBalcony: !!qd.wantsBalcony,
 expired: !!qd.expired,
-kids: qd.kids || 0,
-overstay: qd.overstay || 0,
+kids: Math.floor(_fin(qd.kids, 0, 0, 4)),
+overstay: Math.floor(_fin(qd.overstay, 0, 0)),
 fed: !!qd.fed,
-budget: qd.budget || 0,
-offer: qd.offer || 0,
-days: typeof qd.days === "number" ? qd.days : 1,
-daysLeft: typeof qd.daysLeft === "number" ? qd.daysLeft : 0,
-price: qd.price || 0,
-attempts: qd.attempts || 0,
+budget: _fin(qd.budget, 0, 0),
+offer: _fin(qd.offer, 0, 0),
+days: Math.floor(_fin(qd.days, 1, 1)),
+daysLeft: Math.floor(_fin(qd.daysLeft, 0, 0)),
+price: _fin(qd.price, 0, 0),
+attempts: Math.floor(_fin(qd.attempts, 0, 0, 3)),
 wants: Array.isArray(qd.wants) ? qd.wants.slice() : new Array(ItemCount).fill(false),
-patience: typeof qd.patience === "number" ? qd.patience : 25,
-maxPatience: typeof qd.maxPatience === "number" ? qd.maxPatience : 25,
+patience: _fin(qd.patience, 25, 0),
+maxPatience: _fin(qd.maxPatience, 25, 1),
 atSpot: true,
 arrivedOnce: true,
 state: "Queued",
@@ -10284,13 +10354,13 @@ room: null, gym: null, toilet: null, gymIdx: 0, toiletIdx: 0,
 gymTimer: rnd(8, 20), toiletTimer: rnd(10, 25), parkTimer: rnd(8, 20),
 spaTimer: rnd(12, 30), spaDay: !!qd.spaDay, spa: null, spaIdx: 0, spaRelaxed: !!qd.spaRelaxed, spaInFlow: false, spaElapsed: 0,
 cafeTimer: rnd(8, 18), cafeDay: !!qd.cafeDay, cafeNight: !!qd.cafeNight, cafe: null, cafeIdx: 0, cafePeriod: "", cafeInFlow: false, cafeElapsed: 0,
-tennisTimer: rnd(10, 25), tennisToday: Math.max(0, Math.floor(Number(qd.tennisToday) || 0)),
+tennisTimer: rnd(10, 25), tennisToday: Math.floor(_fin(qd.tennisToday, 0, 0)),
 tennis: null, tennisIdx: 0, tennisPlayed: !!qd.tennisPlayed, tennisInFlow: false, tennisElapsed: 0,
 poolTimer: rnd(8, 22), poolDay: !!qd.poolDay, pool: null, poolIdx: 0, poolInFlow: false, poolElapsed: 0, poolServed: !!qd.poolServed,
 terraceTimer: rnd(6, 18), terraceDay: !!qd.terraceDay, terrace: null, terraceIdx: 0, terraceInFlow: false, terraceElapsed: 0, terraceServed: !!qd.terraceServed,
 parkDay: !!qd.parkDay, parkSlot: null, parkFullSeen: !!qd.parkFullSeen,
 crimeTimer: rnd(10, 18), crimeDone: !!qd.crimeDone,
-sneaky: !!qd.sneaky, sneakyDays: qd.sneakyDays || 0,
+sneaky: !!qd.sneaky, sneakyDays: Math.floor(_fin(qd.sneakyDays, 0, 0)),
 parkLeft: 0, exLeft: 0, zTimer: 0, kidsAtPark: false, kidPawns: [], petPawn: null, pawn: null,
 petType: qd.petType || "", petName: qd.petName || "",
 hasBubble: false, bubbleLines: ["", ""]
@@ -10407,15 +10477,35 @@ return false;
 }
 function loadGame() {
 try {
-let raw = null;
-try { raw = localStorage.getItem(SAVE_KEY); } catch (_) {}
-if (!raw && window.AndroidUpdater && typeof window.AndroidUpdater.loadGameData === "function") {
-try { raw = window.AndroidUpdater.loadGameData(); } catch (_) {}
+const candidates = [];
+try {
+const lsRaw = localStorage.getItem(SAVE_KEY);
+if (lsRaw) candidates.push({ source: "ls", raw: lsRaw });
+} catch (_) {}
+if (window.AndroidUpdater && typeof window.AndroidUpdater.loadGameData === "function") {
+try {
+const aRaw = window.AndroidUpdater.loadGameData();
+if (aRaw) candidates.push({ source: "android", raw: aRaw });
+} catch (_) {}
 }
-if (!raw && typeof window.name === "string" && window.name.startsWith("THEHOTEL_SAVE_V200:")) {
-raw = window.name.slice("THEHOTEL_SAVE_V200:".length);
+if (typeof window.name === "string" && window.name.startsWith("THEHOTEL_SAVE_V200:")) {
+const wnRaw = window.name.slice("THEHOTEL_SAVE_V200:".length);
+if (wnRaw) candidates.push({ source: "winname", raw: wnRaw });
 }
-return applySaveRaw(raw);
+try {
+const bkRaw = localStorage.getItem(LOCAL_BACKUP_KEY);
+if (bkRaw) candidates.push({ source: "backup", raw: bkRaw });
+} catch (_) {}
+for (let i = 0; i < candidates.length; i++) {
+const c = candidates[i];
+if (applySaveRaw(c.raw)) {
+if (c.source === "backup") {
+try { localStorage.setItem(SAVE_KEY, c.raw); } catch (_) {}
+}
+return true;
+}
+}
+return false;
 } catch (_) {
 return false;
 }
@@ -13244,7 +13334,21 @@ s.guest = null;
 g.room = null;
 startLeaving(g);
 }
+if (typeof hasReadyRoom === "function" && !hasReadyRoom()) {
+if (typeof isOpen !== "undefined" && isOpen) {
+isOpen = false;
+if (typeof queue !== "undefined" && queue.length > 0) {
+for (const qg of [...queue]) if (typeof startLeaving === "function") startLeaving(qg);
+queue.length = 0;
+pending = null;
+if (typeof syncFront === "function") syncFront();
+}
+log(L("⚠️ Hazır oda kalmadığı için otel kapatıldı.", "⚠️ No ready rooms remaining — hotel closed."));
+}
+if (typeof checkStartupSoftlock === "function") checkStartupSoftlock();
+}
 refresh();
+if (typeof saveGame === "function") saveGame();
 }
 function toggleGas() {
 gasOn = !gasOn;
@@ -15395,6 +15499,7 @@ prepareWeeklyNewspaper(true);
 spawnPaperboy();
 play("newspaper");
 }
+if (typeof checkStartupSoftlock === "function") checkStartupSoftlock();
 refresh();
 saveGame();
 if (typeof triggerCloudSyncNow === "function") triggerCloudSyncNow("new_day");
@@ -15760,13 +15865,24 @@ play("tap");
 }
 function checkStartupSoftlock() {
 if (!hasReadyRoom()) {
-const hasAnyRoom = allSlots.some(s => s.type === "Room" && s.floor.state === "Built");
-const needed = hasAnyRoom ? (CostDoor + CostCorridor) : (roomCost() + CostDoor + CostCorridor);
+const hasRoomWithDoorWall = allSlots.some(s => s.type === "Room" && s.floor && s.floor.state === "Built" && typeof getRoomDoorWall === "function" && !!getRoomDoorWall(s));
+const hasAnyRoom = allSlots.some(s => s.type === "Room" && s.floor && s.floor.state === "Built");
+let needed = 0;
+if (hasRoomWithDoorWall) {
+needed = CostDoor;
+} else if (hasAnyRoom) {
+needed = CostCorridor + CostDoor;
+} else {
+const needCorr = (typeof isCorridor === "function")
+? ((!isCorridor(floors[0].slots[26]) ? CostCorridor : 0) + (!isCorridor(floors[0].slots[25]) ? CostCorridor : 0))
+: (CostCorridor * 2);
+needed = needCorr + roomCost() + CostDoor;
+}
 if (money < needed) {
 money = needed;
 log(typeof L === "function"
-? L("💡 Başlangıç Desteği: İlk odanı, koridorunu ve kapını kurabilmen için bütçen " + needed + " TL'ye tamamlandı.", "💡 Starter Grant: Balance topped up to " + needed + " TL so you can finish your first room & door.")
-: ("💡 Başlangıç Desteği: Bütçe " + needed + " TL'ye tamamlandı."));
+? L("💡 Acil / Başlangıç Desteği: En az 1 hazır oda ve kapı kurabilmen için bütçen " + needed + " TL'ye tamamlandı.", "💡 Emergency / Starter Grant: Balance topped up to " + needed + " TL so you can restore a ready room & door.")
+: ("💡 Acil / Başlangıç Desteği: Bütçe " + needed + " TL'ye tamamlandı."));
 }
 }
 }
@@ -19465,17 +19581,23 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 146;
-const APP_VERSION_NAME = "1.11.1";
+const APP_VERSION_CODE = 147;
+const APP_VERSION_NAME = "1.11.2";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.2",
+title: "Kayıt Güvenliği Zırhı, Yangın Softlock Düzeltmesi & Güvenlik Kuralları",
+latest: true,
+notes: "• 🛡️ Kayıt & Yedek Kurtarma Zırhı: Yerel kayıt (SAVE_KEY) bozulduğunda otomatik yedekten (LOCAL_BACKUP_KEY) kurtarma ve onarma eklendi; bulut kaydı yüklenirken eski odalarda hayalet misafir kalması ve NaN değer zincirlemesi engellendi; kayıt hash'i artık yalnızca yerel yazım başarılıysa güncellenir.\n• 🔥 Yangın Sonrası Kilitlenme (Softlock) Koruması: Son hazır oda yangında kapısını kaybettiğinde otel otomatik kapanır ve acil başlangıç bütçe desteği devreye girerek oyuncunun kilitlenmesi önlenir.\n• 🔒 Firestore Güvenlik Sertleştirmesi: Koleksiyon listeleme, kod güncelleme, kendini-takip/spam ve alan tipi/boyut kontrolleri sıkılaştırıldı; arkadaş ve takipçi sorgularına limit eklendi."
+},
+{
 ver: "v1.11.1",
 title: "İngilizce Bildirim Tamamlama & Erişilebilirlik Cilası",
-latest: true,
+latest: false,
 notes: "• 💬 Oyun İçi Bildirimler (EN): Yeni oyun adımları, inşaat/oda/kapı öğreticileri, misafir geliş/pazarlık/yerleştirme/ayrılış mesajları ve tüm personel/bakım/olay bildirimleri İngilizce modda tamamen İngilizce gösterilir (Çince misafirler çevirisiz modda Çince kalır).\n• 🏆 Başarım & Sürüm Akışı Cilası: 'Beş Yıldız Hizmet' ilerleme satırı İngilizceye çevrildi; Sürümler zaman akışı başlıkları ve rozetleri çift dilli yapıldı (geçmiş notlar korundu) ve 'Kabul Et / Teklif Ver' butonunun erişilebilirlik etiketi (aria-label) canlı duruma eşitlendi."
 },
 {
@@ -36450,7 +36572,7 @@ if (typeof ONLINE_STATE === "undefined" || !ONLINE_STATE.initialized || !ONLINE_
 if (typeof navigator !== "undefined" && navigator.onLine === false) return ONLINE_STATE.followerCount || 0;
 try {
 const myUid = ONLINE_STATE.user.uid;
-const snap = await _withTimeout(ONLINE_STATE.db.collection("followers").doc(myUid).collection("list").get(), 6000);
+const snap = await _withTimeout(ONLINE_STATE.db.collection("followers").doc(myUid).collection("list").limit(200).get(), 6000);
 const hidden = new Set(_getHiddenDeletedFollowers());
 let cnt = 0;
 snap.forEach(doc => { if (!hidden.has(doc.id)) cnt++; });
@@ -36471,7 +36593,7 @@ _migratingFollowers = true;
 try {
 const db = ONLINE_STATE.db;
 const myUid = ONLINE_STATE.user.uid;
-const snap = await _withTimeout(db.collection("friends").doc(myUid).collection("list").get(), 6000);
+const snap = await _withTimeout(db.collection("friends").doc(myUid).collection("list").limit(200).get(), 6000);
 const myMeta = _computeShowcaseSummary();
 let allOk = true;
 const items = [];
@@ -36642,8 +36764,8 @@ const db = ONLINE_STATE.db;
 const myUid = ONLINE_STATE.user.uid;
 try {
 const [fSnap, flwSnap] = await Promise.all([
-_withTimeout(db.collection("friends").doc(myUid).collection("list").get(), 6000),
-_withTimeout(db.collection("followers").doc(myUid).collection("list").get(), 6000)
+_withTimeout(db.collection("friends").doc(myUid).collection("list").limit(200).get(), 6000),
+_withTimeout(db.collection("followers").doc(myUid).collection("list").limit(200).get(), 6000)
 ]);
 const hidden = new Set(_getHiddenDeletedFollowers());
 const rawFollowing = [];
@@ -36775,7 +36897,7 @@ if (codeToDelete) {
 try { await _withTimeout(db.collection("codes").doc(codeToDelete).delete(), 4500); } catch (_) {}
 }
 try {
-const fSnap = await _withTimeout(db.collection("friends").doc(uid).collection("list").get(), 4500);
+const fSnap = await _withTimeout(db.collection("friends").doc(uid).collection("list").limit(200).get(), 4500);
 const delPromises = [];
 fSnap.forEach(doc => {
 delPromises.push(db.collection("followers").doc(doc.id).collection("list").doc(uid).delete().catch(() => {}));
@@ -36784,7 +36906,7 @@ delPromises.push(doc.ref.delete().catch(() => {}));
 await Promise.all(delPromises);
 } catch (_) {}
 try {
-const flwSnap = await _withTimeout(db.collection("followers").doc(uid).collection("list").get(), 4500);
+const flwSnap = await _withTimeout(db.collection("followers").doc(uid).collection("list").limit(200).get(), 4500);
 const flwPromises = [];
 flwSnap.forEach(doc => flwPromises.push(doc.ref.delete().catch(() => {})));
 await Promise.all(flwPromises);
