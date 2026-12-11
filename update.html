@@ -19956,17 +19956,25 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 153;
-const APP_VERSION_NAME = "1.11.8";
+const APP_VERSION_CODE = 154;
+const APP_VERSION_NAME = "1.11.9";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.9",
+title: "Yatağın Örtü Çizgisiyle Tam İzometrik Uyku Hizalaması",
+latest: true,
+items: [
+"🛏️ İzometrik Çarşaf & Yüz Hizalaması: Uyuyan karakterlerin katlanmış beyaz çarşaf ucu ve pijama omuzları doğrudan gerçek izometrik yatak koordinatlarına (`isoBox`/`isoQuad`) bağlandı; böylece çarşaf kenarı hem Basit hem Normal/Lüks yatakların iki yönünde de (±30°) örtü sınırıyla tam öpüşüyor."
+]
+},
+{
 ver: "v1.11.8",
 title: "Hayvan Güncellemeleri, Kuş & Çöp Kutusu Etkileşimi, Uyku Yönü & Yatak Kilidi",
-latest: true,
+latest: false,
 items: [
 "🐾 Yeni Hayvan Türleri & Tüyler: 10 evcil hayvan türü (Smokin & Siyam Kedisi, Sibirya Kurdu, Lop Tavşan, Kızıl Tilki, Dev Panda dahil) ve 8 tüy rengi; ayrıca gölette sarı ördek yavrusu ve parkta tıklanabilir zıplayan tavşan/tilki eklendi.",
 "🕊️ İnip Sekip Gagalayan Kuşlar: Uçan kuşlar artık park ve bahçe çimlerine inip seke seke yeri gagalıyor, etrafa bakınıp havalanıyor; kanatlar dolgun tüylü ve çizgili görünüme güncellendi.",
@@ -22430,13 +22438,15 @@ const cellU = PARCEL_SIZE / 4, cellV = PARCEL_SIZE / 4;
 const sp = itemSpan(4, bedPos.rot || 0);
 const bx0 = b.u0 + bedPos.ru * cellU + 5, by0 = b.v0 + bedPos.rv * cellV + 5;
 const bx1 = b.u0 + (bedPos.ru + sp.du) * cellU - 5, by1 = b.v0 + (bedPos.rv + sp.dv) * cellV - 5;
+const hasLuxBed = !!(activeSlot.items && activeSlot.items[typeof IYatak !== "undefined" ? IYatak : 4]);
+const headOff = hasLuxBed ? 11.5 : 10.5;
 let headU, headV;
 if (!bedPos.rot) {
-headU = bx0 + 13.5;
-headV = (by0 + by1) * 0.5 + (isKid ? 12 : 0);
+headU = bx0 + headOff;
+headV = (by0 + by1) * 0.5 + (isKid ? 11 : 0);
 } else {
-headU = (bx0 + bx1) * 0.5 + (isKid ? 12 : 0);
-headV = by0 + 13.5;
+headU = (bx0 + bx1) * 0.5 + (isKid ? 11 : 0);
+headV = by0 + headOff;
 }
 if (isPet) {
 return {
@@ -22449,8 +22459,9 @@ inPool: false
 return {
 u: headU,
 v: headV,
-z: b.z0 + 14.5,
+z: b.z0 + (hasLuxBed ? 19.2 : 16.0),
 bedRot: bedPos.rot ? 1 : 0,
+bedBox: { bx0, bx1, by0, by1, z0: b.z0, rot: bedPos.rot ? 1 : 0, hasLuxBed, isKid },
 inPool: false
 };
 }
@@ -32982,13 +32993,32 @@ if (canPickWall && hb) addHitPoly(isoBoxSilhouette(hb[0], hb[1], hb[2], hb[3], h
 }
 }
 function drawSleepingCharacter(p, pt, uvz) {
+const bedRot = (uvz && uvz.bedRot) ? 1 : 0;
+const bedBox = (uvz && uvz.bedBox) ? uvz.bedBox : null;
+const breath = Math.sin((timeNow || 0) * 2.8) * 1.1;
+const canIsoSheet = !!(bedBox && typeof isoQuad === "function" && typeof isoBox === "function" && typeof iso === "function");
+let midU = 0, midV = 0, sheetZ = 0, lift = breath * 0.45;
+if (canIsoSheet) {
+const { bx0, bx1, by0, by1, z0, rot, hasLuxBed, isKid } = bedBox;
+sheetZ = z0 + (hasLuxBed ? 13.2 : 10.8);
+if (!rot) {
+midV = (by0 + by1) * 0.5 + (isKid ? 11 : 0);
+const sv0 = Math.max(by0 + 2.5, midV - (isKid ? 7.5 : 10.5));
+const sv1 = Math.min(by1 - 2.5, midV + (isKid ? 7.5 : 10.5));
+isoQuad(bx0 + (hasLuxBed ? 15.0 : 14.0), sv0, bx0 + 22.8, sv1, sheetZ + 1.2, p.shirt || "#4d8cd9", OUTLINE_COL, 1.4);
+} else {
+midU = (bx0 + bx1) * 0.5 + (isKid ? 11 : 0);
+const su0 = Math.max(bx0 + 2.5, midU - (isKid ? 7.5 : 10.5));
+const su1 = Math.min(bx1 - 2.5, midU + (isKid ? 7.5 : 10.5));
+isoQuad(su0, by0 + (hasLuxBed ? 15.0 : 14.0), su1, by0 + 22.8, sheetZ + 1.2, p.shirt || "#4d8cd9", OUTLINE_COL, 1.4);
+}
+}
 ctx.save();
 ctx.translate(pt.x, pt.y);
-const bedRot = (uvz && uvz.bedRot) ? 1 : 0;
-ctx.rotate(bedRot ? -Math.PI / 3 : Math.PI / 3);
-const sc = (p.scale || 1) * 0.88;
+ctx.rotate(bedRot ? -Math.PI / 6 : Math.PI / 6);
+const sc = (p.scale || 1) * (canIsoSheet ? 0.80 : 0.88);
 ctx.scale(sc, sc);
-const breath = Math.sin((timeNow || 0) * 2.8) * 1.4;
+if (!canIsoSheet) {
 ctx.fillStyle = p.shirt || "#4d8cd9";
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 1.8;
@@ -32996,6 +33026,7 @@ ctx.beginPath();
 ctx.roundRect(-14, 5 + breath * 0.4, 28, 12, 5);
 ctx.fill();
 ctx.stroke();
+}
 ctx.fillStyle = "rgba(100, 116, 139, 0.22)";
 ctx.beginPath();
 ctx.ellipse(0, 0, 14, 11, 0, 0, Math.PI * 2);
@@ -33104,6 +33135,7 @@ ctx.arc(-22, -16, 3.5, 0, Math.PI * 2);
 ctx.fill();
 ctx.stroke();
 }
+if (!canIsoSheet) {
 ctx.fillStyle = "#ffffff";
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 1.6;
@@ -33116,7 +33148,36 @@ ctx.beginPath();
 ctx.ellipse(8, 7 + breath, 3.5, 2.8, -0.3, 0, Math.PI * 2);
 ctx.fill();
 ctx.stroke();
+}
 ctx.restore();
+if (canIsoSheet) {
+const { bx0, bx1, by0, by1, rot, hasLuxBed, isKid } = bedBox;
+let hp;
+if (!rot) {
+const cv0 = isKid ? Math.max(by0 + 1.8, midV - 9) : (by0 + 1.6);
+const cv1 = isKid ? Math.min(by1 - 1.8, midV + 9) : (by1 - 1.6);
+const uStart = hasLuxBed ? bx0 + 20.4 : bx0 + 21.4;
+const uEnd = hasLuxBed ? bx0 + 25.0 : bx0 + 25.8;
+isoBox(uStart, cv0, uEnd, cv1, sheetZ, sheetZ + 1.9 + lift * 0.7, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1.3);
+hp = iso((uStart + uEnd) * 0.5, Math.min(cv1 - 4.5, midV + 7.5), sheetZ + 2.1 + lift * 0.7);
+} else {
+const cu0 = isKid ? Math.max(bx0 + 1.8, midU - 9) : (bx0 + 1.6);
+const cu1 = isKid ? Math.min(bx1 - 1.8, midU + 9) : (bx1 - 1.6);
+const vStart = hasLuxBed ? by0 + 20.4 : by0 + 21.4;
+const vEnd = hasLuxBed ? by0 + 25.0 : by0 + 25.8;
+isoBox(cu0, vStart, cu1, vEnd, sheetZ, sheetZ + 1.9 + lift * 0.7, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1.3);
+hp = iso(Math.max(cu0 + 4.5, midU - 7.5), (vStart + vEnd) * 0.5, sheetZ + 2.1 + lift * 0.7);
+}
+ctx.save();
+ctx.fillStyle = p.skin || "#fcd9b8";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.4;
+ctx.beginPath();
+ctx.ellipse(hp.x, hp.y, 3.2, 2.3, bedRot ? -Math.PI / 6 : Math.PI / 6, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
 const tAnim = ((timeNow || 0) * 0.8 + (p.animT || 0)) % 3;
 const driftY = tAnim * 16;
 const alpha = 0.5 + 0.5 * Math.sin((tAnim / 3) * Math.PI);
