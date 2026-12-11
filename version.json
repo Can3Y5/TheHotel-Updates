@@ -1,11 +1,11 @@
 {
-  "versionCode": 154,
-  "versionName": "1.11.9",
+  "versionCode": 155,
+  "versionName": "1.11.10",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "Yatağın Örtü Çizgisiyle Tam İzometrik Uyku Hizalaması: Uyuyan müşterilerin katlanmış beyaz çarşaf kenarı, eli ve yüz açısı her iki yatak yönünde de (Basit ve Normal/Lüks yataklarda) doğrudan gerçek izometrik örtü sınırına hizalandı.",
-  "sha256": "9e43eb5bdc5ef275fa61c8760b22281e266f819444a1dbb568f86dbae45f3960"
+  "notes": "Kaydırma Sırasında Üst Taş Çit & Zemin Çimen Hizalama Düzeltmesi: Ekranda sağa sola bakarken üstteki taş çitlerin, ufuk dağlarının ve zemindeki çimen detaylarının eski karede donup bağlamdan kopması giderildi.",
+  "sha256": "b712602c5a16c88da042f509076e4036cbf19c858dc3714ef673c4143de0d16e"
 }

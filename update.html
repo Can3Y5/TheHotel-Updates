@@ -19956,17 +19956,25 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 154;
-const APP_VERSION_NAME = "1.11.9";
+const APP_VERSION_CODE = 155;
+const APP_VERSION_NAME = "1.11.10";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.11.10",
+title: "Kaydırma Sırasında Üst Taş Çit & Zemin Çimen Hizalama Düzeltmesi",
+latest: true,
+items: [
+"🧱 Sabit Arka Plan Senkronu: Kamera sağa sola kaydırılırken üstteki taş duvar/çit, dağ silüeti, çimen lekeleri ve çim tutamlarının eski kamera karesinde asılı kalmasına yol açan önbellek dönüşüm sırası (`base` katmanı) düzeltildi; zemin ve çit artık tüm nesnelerle birebir dünya koordinatında akıyor."
+]
+},
+{
 ver: "v1.11.9",
 title: "Yatağın Örtü Çizgisiyle Tam İzometrik Uyku Hizalaması",
-latest: true,
+latest: false,
 items: [
 "🛏️ İzometrik Çarşaf & Yüz Hizalaması: Uyuyan karakterlerin katlanmış beyaz çarşaf ucu ve pijama omuzları doğrudan gerçek izometrik yatak koordinatlarına (`isoBox`/`isoQuad`) bağlandı; böylece çarşaf kenarı hem Basit hem Normal/Lüks yatakların iki yönünde de (±30°) örtü sınırıyla tam öpüşüyor."
 ]
@@ -23602,7 +23610,7 @@ if (!L) {
 L = layerStore[id] = {
 contentKey: null, camKey: null, pendingCamKey: null,
 seen: 0, ready: false, cv: null, hits: [], exit: null,
-ma: 0, md: 0, me: 0, mf: 0, lastUsed: _layerFrame
+ma: 0, md: 0, me: 0, mf: 0, camX: 0, camY: 0, zoom: 0, lastUsed: _layerFrame
 };
 }
 L.lastUsed = _layerFrame;
@@ -23628,7 +23636,11 @@ const sx = m.a / L.ma;
 const sy = m.d / L.md;
 const dstX = m.e - L.me * sx;
 const dstY = m.f - L.mf * sy;
-if (sx >= 1 && sy >= 1 && sx <= 2.4 &&
+const zoomMatches = (L.zoom > 0) && Math.abs((zoom / L.zoom) - sx) < 0.005;
+const camMoved = (Math.abs(camCenter.x - L.camX) > 0.01 || Math.abs(camCenter.y - L.camY) > 0.01);
+const transformMoved = (Math.abs(dstX) > 0.01 || Math.abs(dstY) > 0.01 || Math.abs(sx - 1) > 0.001);
+if (zoomMatches && (!camMoved || transformMoved) &&
+sx >= 1 && sy >= 1 && sx <= 2.4 &&
 dstX <= 0.5 && dstY <= 0.5 &&
 (dstX + L.cv.width * sx) >= canvas.width - 0.5 &&
 (dstY + L.cv.height * sy) >= canvas.height - 0.5) {
@@ -23664,6 +23676,7 @@ L.hits = hitRegions.slice(n0);
 L.camKey = camKey;
 L.pendingCamKey = camKey;
 L.ma = m.a; L.md = m.d; L.me = m.e; L.mf = m.f;
+L.camX = camCenter.x; L.camY = camCenter.y; L.zoom = zoom;
 L.ready = true;
 if (_lt0) _layerBuildMsSpent += (performance.now() - _lt0);
 } else {
@@ -27827,7 +27840,6 @@ const applyCamTransform = () => {
 ctx.translate(cw * 0.5 - camCenter.x * zoom, ch * 0.5 + camCenter.y * zoom);
 ctx.scale(zoom, zoom);
 };
-drawCachedLayer("base", `${si}|${cw}|${ch}|${WORLD_STATIC_CACHE_VER}`, () => {
 const lawnGrad = ctx.createLinearGradient(0, 0, cw, ch);
 if (si === 0) {
 lawnGrad.addColorStop(0, "#82d952");
@@ -27850,6 +27862,7 @@ ctx.fillStyle = lawnGrad;
 ctx.fillRect(0, 0, cw, ch);
 ctx.save();
 applyCamTransform();
+drawCachedLayer("base", `${si}|${WORLD_STATIC_CACHE_VER}`, () => {
 const patchCol = si === 3 ? "#cfe0f0" : si === 2 ? "#a38c38" : "#62b339";
 for (const pt of [
 [-680, 120, 160, 65], [680, 110, 180, 70], [-760, 520, 140, 55],
@@ -27875,10 +27888,7 @@ drawDistantMountainBackdrop(si);
 if (typeof drawResortPerimeterWall === "function") {
 drawResortPerimeterWall(-240, -160, 1260);
 }
-ctx.restore();
 });
-ctx.save();
-applyCamTransform();
 drawBuildingShadows();
 if (typeof drawItalianCypress === "function") {
 const hasVis = typeof isIsoBoxVisible === "function";
