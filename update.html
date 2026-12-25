@@ -20816,17 +20816,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 165;
-const APP_VERSION_NAME = "1.13.2";
+const APP_VERSION_CODE = 166;
+const APP_VERSION_NAME = "1.13.3";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.13.3",
+title: "Pürüzsüz Kavisli Kaldırımlar, Temiz T-Kavşak & Birleşik Bordürler",
+latest: true,
+items: [
+"🧱 Birleşik Kaldırım Çizimi: Tüm kaldırım ve kavşak halkaları tek parça çizilerek içlerdeki yuvarlak çizgi ve ek yerleri tamamen kaldırıldı.",
+"↪️ Gerçek Kavisli Köşeler: Güneybatı ve güneydoğu L-köşelerdeki sert köşeler yerine 28 dilimli yumuşak dairesel kaldırım, asfalt ve çift beyaz/sarı dönüş yayları eklendi.",
+"🚦 Temiz 3 Kollu Güney T-Kavşağı: Orta ada ve ağaç kaldırılarak köşeleri yumuşatılmış, DUR çizgili ve 3 yaya geçitli klasik T-kavşağa dönüştürüldü."
+]
+},
+{
 ver: "v1.13.2",
 title: "Gerçek Yol Mühendisliği: Ayırıcı Adalar, Dönüş Cepleri & Kesintisiz Trafik",
-latest: true,
+latest: false,
 items: [
 "🛣️ Sıfır Birleşim Çizgisi: Ana otoyol ve kaldırımlardaki siyah uç çizgileri kaldırılarak şehir uzantılarıyla aynı kot ve renkte kesintisiz birleştirildi.",
 "🔺 Ayırıcı Adalar, Yol Ver & Dönüş Yayları: Her kavşak girişine yükseltilmiş üçgen ayırıcı ada, kesikli yol ver çizgileri ve L-köşelere kavisli sarı şerit yayları eklendi.",
@@ -23287,7 +23297,7 @@ _camGlide = null;
 }
 function panCameraSmoothTo(tx, ty) {
 const cx = clamp(tx, -2150, 2450);
-const cy = clamp(ty, -2050, 480);
+const cy = clamp(ty, -2700, 480);
 if (Math.hypot(cx - camCenter.x, cy - camCenter.y) < 1.5) {
 camCenter.x = cx;
 camCenter.y = cy;
@@ -23650,7 +23660,7 @@ floaties.push({ x: p.x, y: -p.y, msg, col, life: 2.2, max: 2.2 });
 function applyCam() {
 zoom = clamp(zoom, 0.36, 1.95);
 camCenter.x = clamp(camCenter.x, -2150, 2450);
-camCenter.y = clamp(camCenter.y, -2050, 480);
+camCenter.y = clamp(camCenter.y, -2700, 480);
 }
 function fitMenuCamera() {
 cancelCameraGlide();
@@ -29316,8 +29326,7 @@ for (let i = 0; i < props.length; i++) props[i].fn();
 }
 const _CITY_MONUMENTS = [
 { cu: 1440, cv: -1520, kind: "obelisk" },
-{ cu: 1440, cv: 2720, kind: "palm" },
-{ cu: 2410, cv: 560, kind: "cypress" }
+{ cu: 1440, cv: 2720, kind: "palm" }
 ];
 function _cnShade(hex, factor) {
 if (typeof hex !== "string" || hex[0] !== "#" || hex.length !== 7) return hex;
@@ -29345,29 +29354,82 @@ ctx.restore();
 }
 isoLabel(labelText, uCenter, vPos, 92, 9.8, "#f8fafc", "#166534", 7, 2.5, false);
 }
-function _cnDrawRoundaboutSidewalk(cu, cv, rOuter, si) {
-const p = iso(cu, cv, 0);
-const rxOut = (rOuter + 24) * 1.225;
-const ryOut = (rOuter + 24) * 0.707;
+function _cnFillEllipseIso(cu, cv, r, z, fillCol) {
+const p = iso(cu, cv, z);
+ctx.fillStyle = fillCol;
+ctx.beginPath();
+ctx.ellipse(p.x, p.y, r * 1.225, r * 0.707, 0, 0, Math.PI * 2);
+ctx.fill();
+}
+function _cnDrawBendRibbon(cu, cv, rInner, rOuter, aStart, aEnd, z, col, steps = 28) {
 ctx.save();
-ctx.fillStyle = (typeof SidewalkCol !== "undefined" && SidewalkCol[si]) || "#cbd5e1";
-ctx.strokeStyle = OUTLINE_COL;
-ctx.lineWidth = 1.6;
-ctx.beginPath(); ctx.ellipse(p.x, p.y, rxOut, ryOut, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = col;
+ctx.beginPath();
+for (let i = 0; i <= steps; i++) {
+const a = aStart + (aEnd - aStart) * (i / steps);
+const p = iso(cu + Math.cos(a) * rOuter, cv + Math.sin(a) * rOuter, z);
+if (i === 0) ctx.moveTo(p.x, p.y);
+else ctx.lineTo(p.x, p.y);
+}
+for (let i = steps; i >= 0; i--) {
+const a = aStart + (aEnd - aStart) * (i / steps);
+const p = iso(cu + Math.cos(a) * rInner, cv + Math.sin(a) * rInner, z);
+ctx.lineTo(p.x, p.y);
+}
+ctx.closePath();
+ctx.fill();
 ctx.restore();
 }
-function _cnDrawRoundaboutAsphalt(cu, cv, rOuter) {
-const p = iso(cu, cv, -3.5);
-const rxRoad = rOuter * 1.225;
-const ryRoad = rOuter * 0.707;
+function _cnDrawCornerFillet(uCorner, vCorner, uArcC, vArcC, r, aStart, aEnd, z, col, steps = 16) {
 ctx.save();
-ctx.fillStyle = "#575c69";
-ctx.beginPath(); ctx.ellipse(p.x, p.y, rxRoad, ryRoad, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = col;
+ctx.beginPath();
+const pc = iso(uCorner, vCorner, z);
+ctx.moveTo(pc.x, pc.y);
+for (let i = 0; i <= steps; i++) {
+const a = aStart + (aEnd - aStart) * (i / steps);
+const p = iso(uArcC + Math.cos(a) * r, vArcC + Math.sin(a) * r, z);
+ctx.lineTo(p.x, p.y);
+}
+ctx.closePath();
+ctx.fill();
 ctx.restore();
+}
+function _cnStrokeArcIso(cu, cv, r, aStart, aEnd, z, col, lw, dash = null, steps = 24) {
+ctx.save();
+ctx.strokeStyle = col;
+ctx.lineWidth = lw;
+if (dash) ctx.setLineDash(dash);
+ctx.beginPath();
+for (let i = 0; i <= steps; i++) {
+const a = aStart + (aEnd - aStart) * (i / steps);
+const p = iso(cu + Math.cos(a) * r, cv + Math.sin(a) * r, z);
+if (i === 0) ctx.moveTo(p.x, p.y);
+else ctx.lineTo(p.x, p.y);
+}
+ctx.stroke();
+if (dash) ctx.setLineDash([]);
+ctx.restore();
+}
+function _cnPaintAllSidewalks(pad, z, col) {
+isoQuad(1260 - pad, -2650, 1620 + pad, -1080, z, col, null, 0);
+isoQuad(1260 - pad, 2180, 1620 + pad, 3850, z, col, null, 0);
+isoQuad(620, -1640 - pad, 2310, -1400 + pad, z, col, null, 0);
+isoQuad(190, 2600 - pad, 2310, 2840 + pad, z, col, null, 0);
+isoQuad(2290 - pad, -1420, 2530 + pad, 2620, z, col, null, 0);
+isoQuad(2485, 445 - pad, 3520, 675 + pad, z, col, null, 0);
+_cnDrawBendRibbon(2310, -1420, 0, 220 + pad, -Math.PI * 0.5, 0, z, col);
+_cnDrawBendRibbon(2310, 2620, 0, 220 + pad, 0, Math.PI * 0.5, z, col);
+_cnDrawCornerFillet(2530 + pad, 445 - pad, 2575, 400, Math.max(8, 45 - pad), Math.PI, Math.PI * 0.5, z, col);
+_cnDrawCornerFillet(2530 + pad, 675 + pad, 2575, 720, Math.max(8, 45 - pad), -Math.PI * 0.5, -Math.PI, z, col);
+_cnFillEllipseIso(1440, -1520, 128 + 24 + pad, z, col);
+_cnFillEllipseIso(1440, 2720, 128 + 24 + pad, z, col);
+_cnFillEllipseIso(620, -1520, 88 + 24 + pad, z, col);
+_cnFillEllipseIso(190, 2720, 95 + 24 + pad, z, col);
 }
 function _cnDrawRoundaboutMarkingsAndIsland(cu, cv, rOuter, rIsland, si) {
 const winter = si === 3;
-const p = iso(cu, cv, -3.0);
+const p = iso(cu, cv, 0.08);
 const rxLane = ((rOuter + rIsland) * 0.5) * 1.225;
 const ryLane = ((rOuter + rIsland) * 0.5) * 0.707;
 const rxEdge = (rOuter - 6) * 1.225;
@@ -29386,8 +29448,7 @@ ctx.beginPath(); ctx.ellipse(p.x, p.y, rxLane, ryLane, 0, 0, Math.PI * 2); ctx.s
 ctx.setLineDash([]);
 const pIsl = iso(cu, cv, 1.2);
 ctx.fillStyle = winter ? "#cbd5e1" : "#d6cbb5";
-ctx.strokeStyle = OUTLINE_COL;
-ctx.lineWidth = 1.6;
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.6;
 ctx.beginPath(); ctx.ellipse(pIsl.x, pIsl.y + 2, rxIsl + 5, ryIsl + 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.fillStyle = winter ? "#f1f5f9" : (si === 2 ? "#b59e45" : "#4ea832");
 ctx.beginPath(); ctx.ellipse(pIsl.x, pIsl.y, rxIsl, ryIsl, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -29414,57 +29475,37 @@ for (let i = -2; i <= 2; i++) {
 const off = i * 24;
 if (axis === "v") {
 const yv = v + sideSign * baseDist;
-isoQuad(u + off - 7, yv - 3, u + off + 7, yv + 3, -2.9, "rgba(255,255,255,0.92)", null, 0);
+isoQuad(u + off - 7, yv - 3, u + off + 7, yv + 3, 0.10, "rgba(255,255,255,0.92)", null, 0);
 } else {
 const yu = u + sideSign * baseDist;
-isoQuad(yu - 3, v + off - 7, yu + 3, v + off + 7, -2.9, "rgba(255,255,255,0.92)", null, 0);
+isoQuad(yu - 3, v + off - 7, yu + 3, v + off + 7, 0.10, "rgba(255,255,255,0.92)", null, 0);
 }
 }
 if (axis === "v") {
 const cv = v + sideSign * cwDist;
 for (let i = -2; i <= 2; i++) {
 const off = i * 22;
-isoQuad(u + off - 6, cv - 15, u + off + 6, cv + 15, -2.9, "rgba(248,250,252,0.88)", null, 0);
+isoQuad(u + off - 6, cv - 15, u + off + 6, cv + 15, 0.10, "rgba(248,250,252,0.88)", null, 0);
 }
+const pTip = iso(u, v + sideSign * islStart, 0.2);
+const pL = iso(u - 11, v + sideSign * islEnd, 0.2);
+const pR = iso(u + 11, v + sideSign * islEnd, 0.2);
+drawPoly2D([pTip, pL, pR], "#e2e8f0", "#64748b", 1.1);
 } else {
 const cu = u + sideSign * cwDist;
 for (let i = -2; i <= 2; i++) {
 const off = i * 22;
-isoQuad(cu - 15, v + off - 6, cu + 15, v + off + 6, -2.9, "rgba(248,250,252,0.88)", null, 0);
+isoQuad(cu - 15, v + off - 6, cu + 15, v + off + 6, 0.10, "rgba(248,250,252,0.88)", null, 0);
 }
-}
-if (axis === "v") {
-const pTip = iso(u, v + sideSign * islStart, -2.2);
-const pL = iso(u - 11, v + sideSign * islEnd, -2.2);
-const pR = iso(u + 11, v + sideSign * islEnd, -2.2);
-drawPoly2D([pTip, pL, pR], "#e2e8f0", "#64748b", 1.1);
-} else {
-const pTip = iso(u + sideSign * islStart, v, -2.2);
-const pL = iso(u + sideSign * islEnd, v - 11, -2.2);
-const pR = iso(u + sideSign * islEnd, v + 11, -2.2);
+const pTip = iso(u + sideSign * islStart, v, 0.2);
+const pL = iso(u + sideSign * islEnd, v - 11, 0.2);
+const pR = iso(u + sideSign * islEnd, v + 11, 0.2);
 drawPoly2D([pTip, pL, pR], "#e2e8f0", "#64748b", 1.1);
 }
-}
-function _cnDrawCornerArc(cu, cv, r, aStart, aEnd) {
-ctx.save();
-ctx.strokeStyle = "#f5df66";
-ctx.lineWidth = 4.2;
-ctx.setLineDash([12, 10]);
-ctx.beginPath();
-const steps = 16;
-for (let i = 0; i <= steps; i++) {
-const a = aStart + (aEnd - aStart) * (i / steps);
-const pt = iso(cu + Math.cos(a) * r, cv + Math.sin(a) * r, -2.9);
-if (i === 0) ctx.moveTo(pt.x, pt.y);
-else ctx.lineTo(pt.x, pt.y);
-}
-ctx.stroke();
-ctx.setLineDash([]);
-ctx.restore();
 }
 function _cnDrawCulDeSac(cu, cv, rOuter, rIsland, si, kind) {
 const winter = si === 3;
-const p = iso(cu, cv, -3.0);
+const p = iso(cu, cv, 0.08);
 const rxLane = ((rOuter + rIsland) * 0.5) * 1.225;
 const ryLane = ((rOuter + rIsland) * 0.5) * 0.707;
 const rxIsl = rIsland * 1.225;
@@ -29515,8 +29556,6 @@ drawPoly2D([tip, b1, b2], "#facc15", OUTLINE_COL, 1.0);
 drawPoly2D([tip, b2, b3], "#eab308", OUTLINE_COL, 1.0);
 } else if (kind === "palm") {
 if (typeof drawPalmTree === "function") drawPalmTree(cu, cv, 1.8, 1.08, 1, false);
-} else {
-if (typeof drawItalianCypress === "function") drawItalianCypress(cu, cv, 1.8, 1.02, si);
 }
 }
 function _cnDrawHouse(u0, v0, u1, v1, h, wallTop, wallL, wallR, roofCol, awningCol, isNight, si) {
@@ -29598,75 +29637,70 @@ drawParkShadeTree(u1 + 2, v1 + 2, 1.2, 0.82, si);
 }
 function drawCityRoadNetwork(si, isNight) {
 const swCol = (typeof SidewalkCol !== "undefined" && SidewalkCol[si]) || "#cbd5e1";
-isoQuad(1260, -2650, 1620, -1080, 0, swCol, OUTLINE_COL, 1.4);
-isoQuad(1260, 2180, 1620, 3850, 0, swCol, OUTLINE_COL, 1.4);
-isoQuad(620, -1645, 2525, -1395, 0, swCol, OUTLINE_COL, 1.4);
-isoQuad(190, 2595, 2525, 2845, 0, swCol, OUTLINE_COL, 1.4);
-isoQuad(2295, -1645, 2525, 2845, 0, swCol, OUTLINE_COL, 1.4);
-isoQuad(2410, 445, 3520, 675, 0, swCol, OUTLINE_COL, 1.4);
-_cnDrawRoundaboutSidewalk(1440, -1520, 128, si);
-_cnDrawRoundaboutSidewalk(1440, 2720, 128, si);
-_cnDrawRoundaboutSidewalk(2410, 560, 95, si);
-_cnDrawRoundaboutSidewalk(620, -1520, 88, si);
-_cnDrawRoundaboutSidewalk(190, 2720, 95, si);
+_cnPaintAllSidewalks(3.2, -0.1, OUTLINE_COL);
+_cnPaintAllSidewalks(0, 0, swCol);
 isoQuad(1350, -2650, 1530, -1080, -3.5, "#575c69", null, 0);
 isoQuad(1350, 2180, 1530, 3850, -3.5, "#575c69", null, 0);
-isoQuad(620, -1600, 2480, -1440, -3.5, "#575c69", null, 0);
-isoQuad(190, 2640, 2480, 2800, -3.5, "#575c69", null, 0);
-isoQuad(2340, -1600, 2480, 2800, -3.5, "#575c69", null, 0);
-isoQuad(2410, 490, 3520, 630, -3.5, "#575c69", null, 0);
-_cnDrawRoundaboutAsphalt(1440, -1520, 128);
-_cnDrawRoundaboutAsphalt(1440, 2720, 128);
-_cnDrawRoundaboutAsphalt(2410, 560, 95);
-_cnDrawRoundaboutAsphalt(620, -1520, 88);
-_cnDrawRoundaboutAsphalt(190, 2720, 95);
-isoQuad(1356, -2650, 1360, -1670, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(1520, -2650, 1524, -1670, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(1356, -1370, 1360, -1080, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(1520, -1370, 1524, -1080, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(1356, 2180, 1360, 2570, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(1520, 2180, 1524, 2570, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(1356, 2870, 1360, 3850, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(1520, 2870, 1524, 3850, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(710, -1594, 1290, -1590, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(710, -1450, 1290, -1446, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(1590, -1594, 2340, -1590, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(1590, -1450, 2340, -1446, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(290, 2646, 1290, 2650, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(290, 2790, 1290, 2794, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(1590, 2646, 2340, 2650, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(1590, 2790, 2340, 2794, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(2346, -1440, 2350, 455, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(2470, -1440, 2474, 455, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(2346, 665, 2350, 2640, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(2470, 665, 2474, 2640, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(2525, 496, 3520, 500, -3.0, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(2525, 620, 3520, 624, -3.0, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(620, -1595, 2310, -1445, 0.02, "#575c69", null, 0);
+isoQuad(190, 2645, 2310, 2795, 0.02, "#575c69", null, 0);
+isoQuad(2335, -1420, 2485, 2620, 0.02, "#575c69", null, 0);
+isoQuad(2485, 490, 3520, 630, 0.02, "#575c69", null, 0);
+_cnDrawBendRibbon(2310, -1420, 25, 175, -Math.PI * 0.5, 0, 0.02, "#575c69");
+_cnDrawBendRibbon(2310, 2620, 25, 175, 0, Math.PI * 0.5, 0.02, "#575c69");
+_cnDrawCornerFillet(2485, 490, 2530, 445, 45, Math.PI, Math.PI * 0.5, 0.02, "#575c69");
+_cnDrawCornerFillet(2485, 630, 2530, 675, 45, -Math.PI * 0.5, -Math.PI, 0.02, "#575c69");
+_cnFillEllipseIso(1440, -1520, 128, 0.02, "#575c69");
+_cnFillEllipseIso(1440, 2720, 128, 0.02, "#575c69");
+_cnFillEllipseIso(620, -1520, 88, 0.02, "#575c69");
+_cnFillEllipseIso(190, 2720, 95, 0.02, "#575c69");
+for (const [vA, vB] of [[-2650, -1670], [-1370, -1080], [2180, 2570], [2870, 3850]]) {
+isoQuad(1356, vA, 1360, vB, -3.0, "rgba(255,255,255,0.6)", null, 0);
+isoQuad(1520, vA, 1524, vB, -3.0, "rgba(255,255,255,0.6)", null, 0);
+}
+for (const [uA, uB] of [[710, 1290], [1590, 2310]]) {
+isoQuad(uA, -1589, uB, -1585, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(uA, -1455, uB, -1451, 0.08, "rgba(255,255,255,0.55)", null, 0);
+}
+for (const [uA, uB] of [[290, 1290], [1590, 2310]]) {
+isoQuad(uA, 2651, uB, 2655, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(uA, 2785, uB, 2789, 0.08, "rgba(255,255,255,0.55)", null, 0);
+}
+isoQuad(2341, -1420, 2345, 2620, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(2475, -1420, 2479, 445, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(2475, 675, 2479, 2620, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(2530, 496, 3520, 500, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(2530, 620, 3520, 624, 0.08, "rgba(255,255,255,0.55)", null, 0);
+_cnStrokeArcIso(2310, -1420, 31, -Math.PI * 0.5, 0, 0.08, "rgba(255,255,255,0.55)", 1.5);
+_cnStrokeArcIso(2310, -1420, 169, -Math.PI * 0.5, 0, 0.08, "rgba(255,255,255,0.55)", 1.5);
+_cnStrokeArcIso(2310, -1420, 100, -Math.PI * 0.5, 0, 0.10, "#f5df66", 4.0, [12, 10]);
+_cnStrokeArcIso(2310, 2620, 31, 0, Math.PI * 0.5, 0.08, "rgba(255,255,255,0.55)", 1.5);
+_cnStrokeArcIso(2310, 2620, 169, 0, Math.PI * 0.5, 0.08, "rgba(255,255,255,0.55)", 1.5);
+_cnStrokeArcIso(2310, 2620, 100, 0, Math.PI * 0.5, 0.10, "#f5df66", 4.0, [12, 10]);
+_cnStrokeArcIso(2530, 445, 45, Math.PI * 0.5, Math.PI, 0.08, "rgba(255,255,255,0.55)", 1.5);
+_cnStrokeArcIso(2530, 675, 45, -Math.PI, -Math.PI * 0.5, 0.08, "rgba(255,255,255,0.55)", 1.5);
 for (let v = -2600; v <= -1180; v += 120) {
 if (Math.abs(v + 1520) < 210) continue;
-isoQuad(1434, v, 1446, v + 62, -2.9, "#f5df66", null, 0);
+isoQuad(1434, v, 1446, v + 62, 0.10, "#f5df66", null, 0);
 }
 for (let v = 2240; v <= 3800; v += 120) {
 if (Math.abs(v - 2720) < 210) continue;
-isoQuad(1434, v, 1446, v + 62, -2.9, "#f5df66", null, 0);
+isoQuad(1434, v, 1446, v + 62, 0.10, "#f5df66", null, 0);
 }
 for (let u = 740; u <= 2230; u += 120) {
 if (Math.abs(u - 1440) < 215) continue;
-isoQuad(u, -1526, u + 62, -1514, -2.9, "#f5df66", null, 0);
+isoQuad(u, -1526, u + 62, -1514, 0.10, "#f5df66", null, 0);
 }
 for (let u = 320; u <= 2230; u += 120) {
 if (Math.abs(u - 1440) < 215) continue;
-isoQuad(u, 2714, u + 62, 2726, -2.9, "#f5df66", null, 0);
+isoQuad(u, 2714, u + 62, 2726, 0.10, "#f5df66", null, 0);
 }
-for (let v = -1360; v <= 2540; v += 130) {
-if (Math.abs(v - 560) < 185) continue;
-isoQuad(2404, v, 2416, v + 68, -2.9, "#f5df66", null, 0);
+for (let v = -1340; v <= 2510; v += 130) {
+if (v > 395 && v < 725) continue;
+isoQuad(2404, v, 2416, v + 68, 0.10, "#f5df66", null, 0);
 }
 for (let u = 2620; u <= 3460; u += 115) {
-isoQuad(u, 554, u + 58, 566, -2.9, "#f5df66", null, 0);
+isoQuad(u, 554, u + 58, 566, 0.10, "#f5df66", null, 0);
 }
-_cnDrawCornerArc(2310, -1420, 100, -Math.PI * 0.5, 0);
-_cnDrawCornerArc(2310, 2620, 100, 0, Math.PI * 0.5);
 _cnDrawApproach(1440, -1520, "v", +1, 128);
 _cnDrawApproach(1440, -1520, "v", -1, 128);
 _cnDrawApproach(1440, -1520, "u", +1, 128);
@@ -29675,12 +29709,17 @@ _cnDrawApproach(1440, 2720, "v", +1, 128);
 _cnDrawApproach(1440, 2720, "v", -1, 128);
 _cnDrawApproach(1440, 2720, "u", +1, 128);
 _cnDrawApproach(1440, 2720, "u", -1, 128);
-_cnDrawApproach(2410, 560, "v", +1, 95);
-_cnDrawApproach(2410, 560, "v", -1, 95);
-_cnDrawApproach(2410, 560, "u", +1, 95);
 _cnDrawRoundaboutMarkingsAndIsland(1440, -1520, 128, 56, si);
 _cnDrawRoundaboutMarkingsAndIsland(1440, 2720, 128, 56, si);
-_cnDrawRoundaboutMarkingsAndIsland(2410, 560, 95, 42, si);
+for (const cv of [428, 692]) {
+for (let i = -2; i <= 2; i++) {
+isoQuad(2410 + i * 24 - 7, cv - 16, 2410 + i * 24 + 7, cv + 16, 0.10, "rgba(248,250,252,0.88)", null, 0);
+}
+}
+for (let i = -2; i <= 2; i++) {
+isoQuad(2545, 560 + i * 22 - 6, 2575, 560 + i * 22 + 6, 0.10, "rgba(248,250,252,0.88)", null, 0);
+}
+isoQuad(2516, 496, 2524, 556, 0.12, "rgba(255,255,255,0.92)", null, 0);
 _cnDrawCulDeSac(620, -1520, 88, 38, si, "residential");
 _cnDrawCulDeSac(190, 2720, 95, 40, si, "coastal");
 _cnDrawCityBlock(840, -1960, 1240, -1700, 1, si, isNight, "vPos");
@@ -29698,28 +29737,25 @@ const _CITY_LOOPS = [
 [
 { u: 710, v: -1480 }, { u: 1300, v: -1480 }, { u: 1350, v: -1430 },
 { u: 1440, v: -1415 }, { u: 1530, v: -1430 }, { u: 1580, v: -1480 },
-{ u: 2375, v: -1480 }, { u: 2375, v: -1560 }, { u: 1580, v: -1560 },
+{ u: 2295, v: -1480 }, { u: 2295, v: -1560 }, { u: 1580, v: -1560 },
 { u: 1530, v: -1610 }, { u: 1440, v: -1625 }, { u: 1350, v: -1610 },
 { u: 1300, v: -1560 }, { u: 710, v: -1560 }, { u: 620, v: -1580 }, { u: 560, v: -1520 }, { u: 620, v: -1460 }
 ],
 [
 { u: 280, v: 2680 }, { u: 1300, v: 2680 }, { u: 1350, v: 2630 },
 { u: 1440, v: 2615 }, { u: 1530, v: 2630 }, { u: 1580, v: 2680 },
-{ u: 2375, v: 2680 }, { u: 2375, v: 2760 }, { u: 1580, v: 2760 },
+{ u: 2295, v: 2680 }, { u: 2295, v: 2760 }, { u: 1580, v: 2760 },
 { u: 1530, v: 2810 }, { u: 1440, v: 2825 }, { u: 1350, v: 2810 },
 { u: 1300, v: 2760 }, { u: 280, v: 2760 }, { u: 190, v: 2785 }, { u: 125, v: 2720 }, { u: 190, v: 2655 }
 ],
 [
-{ u: 2375, v: -1380 }, { u: 2375, v: 460 }, { u: 2335, v: 560 },
-{ u: 2375, v: 660 }, { u: 2375, v: 2600 }, { u: 2445, v: 2600 },
-{ u: 2445, v: 660 }, { u: 2485, v: 560 }, { u: 2445, v: 460 },
-{ u: 2445, v: -1380 }
+{ u: 2375, v: -1380 }, { u: 2375, v: 560 }, { u: 2375, v: 2580 },
+{ u: 2445, v: 2580 }, { u: 2445, v: 560 }, { u: 2445, v: -1380 }
 ],
 [
-{ u: 3350, v: 525 }, { u: 2510, v: 525 }, { u: 2465, v: 495 },
-{ u: 2410, v: 485 }, { u: 2375, v: 460 }, { u: 2375, v: -450 },
-{ u: 2445, v: -450 }, { u: 2445, v: 460 }, { u: 2480, v: 520 },
-{ u: 2510, v: 595 }, { u: 3350, v: 595 }
+{ u: 3350, v: 525 }, { u: 2515, v: 525 }, { u: 2445, v: 495 },
+{ u: 2375, v: 460 }, { u: 2375, v: -450 }, { u: 2445, v: -450 },
+{ u: 2445, v: 480 }, { u: 2490, v: 565 }, { u: 2520, v: 595 }, { u: 3350, v: 595 }
 ]
 ];
 const _CITY_CAR_COLORS = ["#ef4444", "#0284c7", "#facc15", "#f8fafc", "#10b981", "#f97316", "#6366f1", "#ec4899"];
@@ -29730,11 +29766,11 @@ const cityCars = [
 { loop: 1, seg: 0, t: 0.55, speed: 120, col: _CITY_CAR_COLORS[3] },
 { loop: 1, seg: 6, t: 0.15, speed: 128, col: _CITY_CAR_COLORS[4] },
 { loop: 1, seg: 11, t: 0.5, speed: 114, col: _CITY_CAR_COLORS[5] },
-{ loop: 2, seg: 0, t: 0.2, speed: 138, col: _CITY_CAR_COLORS[6] },
-{ loop: 2, seg: 4, t: 0.35, speed: 126, col: _CITY_CAR_COLORS[2] },
-{ loop: 2, seg: 5, t: 0.6, speed: 134, col: _CITY_CAR_COLORS[7] },
+{ loop: 2, seg: 0, t: 0.35, speed: 138, col: _CITY_CAR_COLORS[6] },
+{ loop: 2, seg: 3, t: 0.45, speed: 126, col: _CITY_CAR_COLORS[2] },
+{ loop: 2, seg: 4, t: 0.25, speed: 134, col: _CITY_CAR_COLORS[7] },
 { loop: 3, seg: 0, t: 0.35, speed: 124, col: _CITY_CAR_COLORS[1] },
-{ loop: 3, seg: 9, t: 0.25, speed: 130, col: _CITY_CAR_COLORS[5] }
+{ loop: 3, seg: 8, t: 0.25, speed: 130, col: _CITY_CAR_COLORS[5] }
 ];
 function _cnCarPose(car) {
 const pts = _CITY_LOOPS[car.loop];
@@ -29775,10 +29811,7 @@ const drawList = [];
 for (let i = 0; i < _CITY_MONUMENTS.length; i++) {
 const m = _CITY_MONUMENTS[i];
 if (hasVis && !isIsoBoxVisible(m.cu - 40, m.cv - 40, m.cu + 40, m.cv + 40, 0, 120, 60, cw, ch)) continue;
-drawList.push({
-depth: m.cu + m.cv,
-fn: () => _cnDrawMonument(m, si)
-});
+drawList.push({ depth: m.cu + m.cv, fn: () => _cnDrawMonument(m, si) });
 }
 for (let i = 0; i < cityCars.length; i++) {
 const car = cityCars[i];
@@ -29817,7 +29850,7 @@ isoBox(pose.u - cabU * 0.82, pose.v - cabV * 0.82, pose.u + cabU * 0.82, pose.v 
 drawList.sort((a, b) => a.depth - b.depth);
 for (let i = 0; i < drawList.length; i++) drawList[i].fn();
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v8_civil";
+const WORLD_STATIC_CACHE_VER = "e3_decor_v9_smooth";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
