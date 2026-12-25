@@ -1,11 +1,11 @@
 {
-  "versionCode": 164,
-  "versionName": "1.13.1",
+  "versionCode": 165,
+  "versionName": "1.13.2",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.13.1: Beton tüneller kaldırılıp üst yön tabelaları eklendi; 3 aşamalı kesintisiz kavşak/köşe yol çizimi, Güney T-kavşak bağlantı bulvarı, doğru Z-sıralı anıtlar ve yukarı alınan dağ ufku düzeltmeleri.",
-  "sha256": "ea229d9d09e78921a7052710775a4043cb6b255ddcabbac1f73309cd0b785edd"
+  "notes": "v1.13.2: Yol uç çizgileri temizlendi, ayırıcı adalar ve yol ver çizgileri, L-köşe dönüş yayları, sahil/konut dönüş cepleri (cul-de-sac), kavşaklardan dolanan ana otoyol trafiği ve genişletilmiş otopark giriş ağzı eklendi.",
+  "sha256": "cc67716ad806890b63411a7b03dc83d756a73768a60efed427d8d114ef94971b"
 }
