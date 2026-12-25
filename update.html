@@ -1294,25 +1294,43 @@ justify-content: center; background: rgba(255,255,255,0.74);
 border: 1.5px solid rgba(90,62,38,0.22); font-size: clamp(10.5px, 1.45vw, 11.5px); padding: 5px 8px;
 }
 .menu-bgm-theme-btn:hover { background: rgba(255,255,255,0.92); transform: none; }
-.theme-select-row .theme-btn {
-justify-content: center; background: rgba(255,255,255,0.74);
-border: 1.5px solid rgba(90,62,38,0.26); padding: 5px 4px; font-size: 11px;
+.menu-lang-theme-row {
+display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 100%; margin: 2px 0 3px 0;
 }
-.theme-select-row .theme-btn.is-active {
-background: #fff9e6; border-color: #d97706; box-shadow: 0 0 0 1.5px #d97706;
+.menu-cycler {
+display: flex; align-items: stretch; min-width: 0;
+background: rgba(255,255,255,0.78);
+border: 1.5px solid rgba(90,62,38,0.28);
+border-radius: 8px; overflow: hidden;
 }
-.lang-select-row {
-margin: 4px 0 6px 0; text-align: left;
+.cyc-arrow {
+flex: 0 0 26px; display: flex; align-items: center; justify-content: center;
+border: none; background: rgba(90,62,38,0.08); color: #5a3e26;
+font-size: 11px; font-weight: 900; cursor: pointer; padding: 0;
+transition: background 0.12s;
 }
-.lang-select-row .lang-lbl {
-display: block; font-size: 12px; font-weight: 700; color: #5a4632; margin-bottom: 4px;
+.cyc-arrow:hover { background: rgba(217,119,6,0.18); color: #78350f; }
+.cyc-arrow:active { background: rgba(217,119,6,0.30); }
+.cyc-center {
+flex: 1; min-width: 0; display: flex; flex-direction: column;
+align-items: center; justify-content: center; gap: 1px;
+border: none; background: transparent; padding: 4px 3px;
+cursor: pointer; color: #2b190d;
 }
-.lang-select-row .lang-btn {
-padding: 5px 6px; font-size: 11.5px;
+.cyc-center:hover { background: rgba(255,249,230,0.65); }
+.cyc-kicker {
+font-size: 9.5px; font-weight: 800; color: #7a5c3c; line-height: 1.1; white-space: nowrap;
 }
-.lang-select-row .lang-btn.is-active {
-background: #fff9e6; border-color: #d97706; box-shadow: 0 0 0 1.5px #d97706; color: #78350f;
+.cyc-val {
+font-size: 11.5px; font-weight: 900; color: #2b190d;
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+max-width: 100%; line-height: 1.15;
 }
+.cyc-val-theme {
+display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0;
+}
+.cyc-val-theme .theme-swatches { gap: 2px; flex: 0 0 auto; }
+.cyc-val-theme .theme-swatches i { width: 8px; height: 8px; border-radius: 2px; }
 .hotel-name-row {
 width: 100%; display: flex; align-items: center; gap: 6px;
 background: rgba(255,255,255,0.78); border: 1.5px solid rgba(90,62,38,0.28); border-radius: 8px; padding: 5px 9px;
@@ -1338,6 +1356,10 @@ background: linear-gradient(0deg, rgba(252,245,230,0.98) 0%, rgba(252,245,230,0.
 .menu-title-row { width: 100%; justify-content: space-between; }
 .menu-title { font-size: clamp(28px, 8vw, 35px); }
 .menu-btns { padding-left: 12px; gap: 5px; }
+.menu-lang-theme-row { gap: 5px; }
+.cyc-arrow { flex: 0 0 24px; font-size: 10px; }
+.cyc-val { font-size: 11px; }
+.cyc-val-theme .theme-swatches i { width: 7px; height: 7px; }
 #btn-start-game { font-size: clamp(14.5px, 4vw, 16.5px); padding: 9px 12px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -1366,16 +1388,13 @@ padding-left: 9px; align-items: stretch;
 .hotel-name-row { padding: 2px 6px; gap: 4px; }
 .hotel-name-row label { font-size: 9.5px; }
 #hotel-name-input { font-size: 10.5px; padding: 1px 2px; }
-.lang-select-row { margin: 0; display: flex; align-items: center; }
-.lang-select-row .lang-lbl { display: none; }
-.lang-select-row .menu-row-2 { gap: 3px; }
-.lang-select-row .lang-btn { padding: 3px 3px; font-size: 9.5px; }
-.theme-select-row { grid-column: 1 / -1; margin: 0 !important; }
-.theme-select-row label { display: none !important; }
-.theme-select-row .theme-btn {
-flex-direction: row !important; align-items: center !important; justify-content: center !important;
-padding: 3px 4px !important; font-size: 9.5px !important; gap: 4px !important;
-}
+.menu-lang-theme-row { grid-column: 1 / -1; gap: 5px; margin: 0; }
+.cyc-arrow { flex: 0 0 22px; font-size: 10px; }
+.cyc-kicker { display: none; }
+.cyc-center { padding: 3px 2px; }
+.cyc-val { font-size: 10px; }
+.cyc-val-theme { gap: 3px; }
+.cyc-val-theme .theme-swatches i { width: 7px; height: 7px; }
 #btn-start-game, #btn-new-game, .menu-row-online, #newgame-confirm-box, #how-to-box { grid-column: 1 / -1; }
 .m-btn { padding: 3px 6px; font-size: 10px; gap: 4px; }
 #btn-start-game { padding: 5px 8px; font-size: 12px; }
@@ -3910,28 +3929,25 @@ padding: 0 !important;
           <label for="hotel-name-input" data-i18n="menu.hotel_name_lbl">🏨 Otel İsmi:</label>
           <input id="hotel-name-input" type="text" maxlength="18" value="HoteLore" placeholder="Otelinizin İsmi..." data-i18n-placeholder="menu.hotel_name_ph" />
         </div>
-        <div class="lang-select-row">
-          <span class="lang-lbl" data-i18n="menu.lang_lbl">🌐 Dil / Language:</span>
-          <div class="menu-row-2">
-            <button type="button" id="lang-btn-tr" class="m-btn lang-btn is-active" data-lang="tr">🇹🇷 Türkçe</button>
-            <button type="button" id="lang-btn-en" class="m-btn lang-btn" data-lang="en">🇬🇧 English</button>
+        <div class="menu-lang-theme-row">
+          <div class="menu-cycler" id="menu-lang-cycler">
+            <button type="button" class="cyc-arrow" id="lang-prev-btn" aria-label="Previous Language">◀</button>
+            <button type="button" class="cyc-center" id="lang-val-btn">
+              <span class="cyc-kicker" data-i18n="menu.lang_short">🌐 Dil</span>
+              <span class="cyc-val" id="menu-lang-val">🇹🇷 Türkçe</span>
+            </button>
+            <button type="button" class="cyc-arrow" id="lang-next-btn" aria-label="Next Language">▶</button>
           </div>
-        </div>
-        <div class="theme-select-row" style="margin: 6px 0 8px 0; text-align: left;">
-          <label style="display:block; font-size:12px; font-weight:700; color:#5a4632; margin-bottom:4px;" data-i18n="menu.theme_lbl">🎨 Otel Teması:</label>
-          <div style="display:flex; gap:6px;">
-            <button type="button" id="theme-btn-classic" class="theme-btn m-btn" data-theme="classic" style="flex:1; padding:6px 4px; font-size:11px; flex-direction:column; gap:3px;">
-              <span class="theme-swatches" data-theme-swatches="classic"><i style="background:#ebdcc7"></i><i style="background:#dfb17b"></i><i style="background:#991b1b"></i></span>
-              <span class="theme-lbl" data-i18n="theme.classic">Klasik</span>
+          <div class="menu-cycler" id="menu-theme-cycler">
+            <button type="button" class="cyc-arrow" id="theme-prev-btn" aria-label="Previous Theme">◀</button>
+            <button type="button" class="cyc-center" id="theme-val-btn">
+              <span class="cyc-kicker" data-i18n="menu.theme_short">🎨 Tema</span>
+              <span class="cyc-val-theme">
+                <span class="theme-swatches" id="menu-theme-swatches"><i style="background:#ebdcc7"></i><i style="background:#dfb17b"></i><i style="background:#991b1b"></i></span>
+                <span class="cyc-val" id="menu-theme-val">Klasik</span>
+              </span>
             </button>
-            <button type="button" id="theme-btn-modern" class="theme-btn m-btn" data-theme="modern" style="flex:1; padding:6px 4px; font-size:11px; flex-direction:column; gap:3px;">
-              <span class="theme-swatches" data-theme-swatches="modern"><i style="background:#94a3b8"></i><i style="background:#525866"></i><i style="background:#1e293b"></i></span>
-              <span class="theme-lbl" data-i18n="theme.modern">Modern</span>
-            </button>
-            <button type="button" id="theme-btn-seaside" class="theme-btn m-btn" data-theme="seaside" style="flex:1; padding:6px 4px; font-size:11px; flex-direction:column; gap:3px;">
-              <span class="theme-swatches" data-theme-swatches="seaside"><i style="background:#7ad3e6"></i><i style="background:#f2dfb4"></i><i style="background:#0284c7"></i></span>
-              <span class="theme-lbl" data-i18n="theme.seaside">Deniz Kenarı</span>
-            </button>
+            <button type="button" class="cyc-arrow" id="theme-next-btn" aria-label="Next Theme">▶</button>
           </div>
         </div>
         <button id="btn-start-game" class="m-btn">▶ OYUNA BAŞLA</button>
@@ -4475,7 +4491,9 @@ tr: {
 "menu.hotel_name_lbl": "🏨 Otel İsmi:",
 "menu.hotel_name_ph": "Otelinizin İsmi...",
 "menu.lang_lbl": "🌐 Dil / Language:",
+"menu.lang_short": "🌐 Dil",
 "menu.theme_lbl": "🎨 Otel Teması:",
+"menu.theme_short": "🎨 Tema",
 "menu.new_game": "🆕 YENİ OYUN BAŞLAT",
 "menu.online": "☁️ BULUT KAYIT & HESAP",
 "menu.feedback": "💡 ÖNERİLER",
@@ -4632,7 +4650,9 @@ en: {
 "menu.hotel_name_lbl": "🏨 Hotel Name:",
 "menu.hotel_name_ph": "Your Hotel Name...",
 "menu.lang_lbl": "🌐 Dil / Language:",
+"menu.lang_short": "🌐 Language",
 "menu.theme_lbl": "🎨 Hotel Theme:",
+"menu.theme_short": "🎨 Theme",
 "menu.new_game": "🆕 START NEW GAME",
 "menu.online": "☁️ CLOUD SAVE & ACCOUNT",
 "menu.feedback": "💡 FEEDBACK",
@@ -4741,6 +4761,8 @@ const btnTr = document.getElementById("lang-btn-tr");
 const btnEn = document.getElementById("lang-btn-en");
 if (btnTr) btnTr.classList.toggle("is-active", currentLang === "tr");
 if (btnEn) btnEn.classList.toggle("is-active", currentLang === "en");
+const menuLangVal = document.getElementById("menu-lang-val");
+if (menuLangVal) menuLangVal.textContent = currentLang === "en" ? "🇬🇧 English" : "🇹🇷 Türkçe";
 }
 function setLang(nextLang) {
 const clean = VALID_LANGS.includes(nextLang) ? nextLang : "tr";
@@ -20794,17 +20816,26 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 161;
-const APP_VERSION_NAME = "1.12.5";
+const APP_VERSION_CODE = 162;
+const APP_VERSION_NAME = "1.12.6";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.12.6",
+title: "Ana Menü: Tek Satır Yarı Yarıya Dil & Tema Seçici",
+latest: true,
+items: [
+"🌐🎨 Tek Satır Seçici: Ana menüdeki Dil ve Otel Teması seçimleri artık tek satırda yarı yarıya (50/50) yer alıyor.",
+"◀▶ Oklarla Geçiş: Hem dil hem tema sağ/sol ok tuşlarıyla (veya orta alana tıklayarak) anında değiştirilebiliyor; masaüstü ve mobilde taşma olmadan uyum sağlıyor."
+]
+},
+{
 ver: "v1.12.5",
 title: "Görsel Cila: 3B Banklar, Gölet Çevresi, Kesintisiz Kaldırımlar & Ufuk",
-latest: true,
+latest: false,
 items: [
 "🌄 Ufuk & Otopark Düzeltmesi: Dağ ve orman silüeti otopark alanının tamamen üstüne kaydırılarak havada uçma algısı giderildi.",
 "🧱 Taş Duvar & Sahil Birleşimi: Arka taş duvar 6×6 parsel sonunda temizce bitirildi; kayalık burun ve kumsal duvarla çakışmayacak şekilde hizalandı.",
@@ -21688,12 +21719,52 @@ btnConfirmNewGame.onclick = () => { play("tap"); startNewGameClean(); };
 if (btnCancelNewGame) {
 btnCancelNewGame.onclick = () => { play("tap"); if (newGameConfirmBox) newGameConfirmBox.style.display = "none"; };
 }
+const MENU_LANG_ORDER = ["tr", "en"];
+const MENU_THEME_ORDER = ["classic", "modern", "seaside"];
+const MENU_THEME_FALLBACK_SWATCHES = {
+classic: ["#ebdcc7", "#dfb17b", "#991b1b"],
+modern: ["#94a3b8", "#525866", "#1e293b"],
+seaside: ["#7ad3e6", "#f2dfb4", "#0284c7"]
+};
+function cycleLang(dir) {
+if (typeof play === "function") play("tap");
+const cur = (typeof getLang === "function") ? getLang() : "tr";
+const idx = Math.max(0, MENU_LANG_ORDER.indexOf(cur));
+const next = MENU_LANG_ORDER[(idx + (dir || 1) + MENU_LANG_ORDER.length) % MENU_LANG_ORDER.length];
+if (typeof setLang === "function") setLang(next);
+}
+function cycleTheme(dir) {
+if (typeof play === "function") play("tap");
+const cur = (typeof window !== "undefined" && window.cosmetics && window.cosmetics.roomTheme) ||
+(typeof cosmetics !== "undefined" && cosmetics && cosmetics.roomTheme) || "classic";
+const idx = Math.max(0, MENU_THEME_ORDER.indexOf(cur));
+const next = MENU_THEME_ORDER[(idx + (dir || 1) + MENU_THEME_ORDER.length) % MENU_THEME_ORDER.length];
+if (typeof setCosmetic === "function") setCosmetic("roomTheme", next);
+if (typeof updateThemeButtons === "function") updateThemeButtons();
+}
+const langPrevBtn = document.getElementById("lang-prev-btn");
+const langNextBtn = document.getElementById("lang-next-btn");
+const langValBtn = document.getElementById("lang-val-btn");
+if (langPrevBtn) langPrevBtn.onclick = () => cycleLang(-1);
+if (langNextBtn) langNextBtn.onclick = () => cycleLang(1);
+if (langValBtn) langValBtn.onclick = () => cycleLang(1);
+const themePrevBtn = document.getElementById("theme-prev-btn");
+const themeNextBtn = document.getElementById("theme-next-btn");
+const themeValBtn = document.getElementById("theme-val-btn");
+if (themePrevBtn) themePrevBtn.onclick = () => cycleTheme(-1);
+if (themeNextBtn) themeNextBtn.onclick = () => cycleTheme(1);
+if (themeValBtn) themeValBtn.onclick = () => cycleTheme(1);
 const langBtnTr = document.getElementById("lang-btn-tr");
 const langBtnEn = document.getElementById("lang-btn-en");
 if (langBtnTr) langBtnTr.onclick = () => { play("tap"); if (typeof setLang === "function") setLang("tr"); };
 if (langBtnEn) langBtnEn.onclick = () => { play("tap"); if (typeof setLang === "function") setLang("en"); };
 function syncStartMenuUi() {
 if (hotelNameInput) hotelNameInput.value = hotelName || "HoteLore";
+const menuLangVal = document.getElementById("menu-lang-val");
+if (menuLangVal) {
+const isEnNow = (typeof isEn === "function") ? isEn() : false;
+menuLangVal.textContent = isEnNow ? "🇬🇧 English" : "🇹🇷 Türkçe";
+}
 if (menuVerBadge) menuVerBadge.textContent = L("Sürüm v", "Version v") + APP_VERSION_NAME;
 if (btnUpdate && (!btnUpdate.textContent || btnUpdate.textContent.startsWith("Güncelle") || btnUpdate.textContent.startsWith("Update"))) {
 btnUpdate.textContent = L("Güncelle\nv", "Update\nv") + APP_VERSION_NAME;
@@ -21736,6 +21807,27 @@ dots[i].style.background = cat[t].swatches[i];
 }
 }
 });
+const menuThemeVal = document.getElementById("menu-theme-val");
+if (menuThemeVal) {
+const enNow = (typeof isEn === "function") ? isEn() : false;
+const fallbacks = {
+classic: enNow ? "Classic" : "Klasik",
+modern: "Modern",
+seaside: enNow ? "Seaside" : "Deniz Kenarı"
+};
+const lbl = (typeof t === "function") ? t("theme." + cur) : "";
+menuThemeVal.textContent = (lbl && lbl !== ("theme." + cur)) ? lbl : (fallbacks[cur] || cur);
+}
+const menuSw = document.getElementById("menu-theme-swatches");
+if (menuSw) {
+const sw = (cat && cat[cur] && Array.isArray(cat[cur].swatches))
+? cat[cur].swatches
+: (MENU_THEME_FALLBACK_SWATCHES[cur] || MENU_THEME_FALLBACK_SWATCHES.classic);
+const dots = menuSw.querySelectorAll("i");
+for (let i = 0; i < Math.min(dots.length, sw.length); i++) {
+dots[i].style.background = sw[i];
+}
+}
 }
 window.updateThemeButtons = updateThemeButtons;
 document.querySelectorAll(".theme-btn").forEach(btn => {
