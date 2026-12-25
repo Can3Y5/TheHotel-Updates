@@ -20816,17 +20816,26 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 166;
-const APP_VERSION_NAME = "1.13.3";
+const APP_VERSION_CODE = 167;
+const APP_VERSION_NAME = "1.13.4";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.13.4",
+title: "Gerçek Açılı 3B Araçlar & Yumuşak Dönüş Rotaları",
+latest: true,
+items: [
+"🚗 Gerçek Açıyla Dönen 3B Araçlar: Şehir trafiğindeki araçlar artık sadece 90° dik eksende değil, her açıda (0–360°) izometrik prizma, ön far, arka stop lambası ve gölgeyle gerçekçi biçimde dönüyor.",
+"🔄 Kesintisiz Yay Rotaları: Araçlar dönel kavşaklardan, 90° virajlardan, dönüş ceplerinden ve güney T-kavşağından keskin U-dönüşü yapmadan pürüzsüz kavisle geçiyor."
+]
+},
+{
 ver: "v1.13.3",
 title: "Pürüzsüz Kavisli Kaldırımlar, Temiz T-Kavşak & Birleşik Bordürler",
-latest: true,
+latest: false,
 items: [
 "🧱 Birleşik Kaldırım Çizimi: Tüm kaldırım ve kavşak halkaları tek parça çizilerek içlerdeki yuvarlak çizgi ve ek yerleri tamamen kaldırıldı.",
 "↪️ Gerçek Kavisli Köşeler: Güneybatı ve güneydoğu L-köşelerdeki sert köşeler yerine 28 dilimli yumuşak dairesel kaldırım, asfalt ve çift beyaz/sarı dönüş yayları eklendi.",
@@ -29733,76 +29742,205 @@ _cnDrawCityBlock(2580, -420, 2850, 120, 8, si, isNight, "uNeg");
 _cnDrawCityBlock(2580, 860, 2850, 1460, 9, si, isNight, "uNeg");
 _cnDrawCityBlock(2580, 1660, 2850, 2260, 10, si, isNight, "uNeg");
 }
+function _cnAddArc(pts, cu, cv, r, aStart, aEnd, steps) {
+for (let i = 0; i <= steps; i++) {
+const a = aStart + (aEnd - aStart) * (i / steps);
+pts.push({ u: cu + Math.cos(a) * r, v: cv + Math.sin(a) * r });
+}
+}
+function _cnBuildGrandRingLoop() {
+const pts = [];
+_cnAddArc(pts, 620, -1520, 63, -Math.PI * 0.68, -Math.PI * 1.32, 10);
+pts.push({ u: 1320, v: -1482 });
+_cnAddArc(pts, 1440, -1520, 92, 2.71, 0.43, 12);
+pts.push({ u: 2310, v: -1482 });
+_cnAddArc(pts, 2310, -1420, 62, -Math.PI * 0.5, 0, 10);
+pts.push({ u: 2372, v: 2620 });
+_cnAddArc(pts, 2310, 2620, 62, 0, Math.PI * 0.5, 10);
+pts.push({ u: 1560, v: 2682 });
+_cnAddArc(pts, 1440, 2720, 92, -0.43, -2.71, 12);
+pts.push({ u: 230, v: 2682 });
+_cnAddArc(pts, 190, 2720, 67, -Math.PI * 0.65, -Math.PI * 1.35, 10);
+pts.push({ u: 1320, v: 2758 });
+_cnAddArc(pts, 1440, 2720, 92, 2.71, 0.43, 12);
+pts.push({ u: 2310, v: 2758 });
+_cnAddArc(pts, 2310, 2620, 138, Math.PI * 0.5, 0, 10);
+pts.push({ u: 2448, v: -1420 });
+_cnAddArc(pts, 2310, -1420, 138, 0, -Math.PI * 0.5, 10);
+pts.push({ u: 1560, v: -1558 });
+_cnAddArc(pts, 1440, -1520, 92, -0.43, -2.71, 12);
+return pts;
+}
+function _cnBuildSouthWestCommuterLoop() {
+const pts = [];
+pts.push({ u: 3420, v: 525 }, { u: 2540, v: 525 });
+_cnAddArc(pts, 2540, 433, 92, Math.PI * 0.5, Math.PI, 8);
+pts.push({ u: 2448, v: -1420 });
+_cnAddArc(pts, 2310, -1420, 138, 0, -Math.PI * 0.5, 10);
+pts.push({ u: 1560, v: -1558 });
+_cnAddArc(pts, 1440, -1520, 92, -0.43, -2.71, 12);
+_cnAddArc(pts, 620, -1520, 63, -Math.PI * 0.68, -Math.PI * 1.32, 10);
+pts.push({ u: 1320, v: -1482 });
+_cnAddArc(pts, 1440, -1520, 92, 2.71, 0.43, 12);
+pts.push({ u: 2310, v: -1482 });
+_cnAddArc(pts, 2310, -1420, 62, -Math.PI * 0.5, 0, 10);
+pts.push({ u: 2372, v: 425 });
+_cnAddArc(pts, 2542, 425, 170, Math.PI, Math.PI * 0.5, 8);
+pts.push({ u: 3420, v: 595 });
+return pts;
+}
+function _cnBuildEastCoastConnectorLoop() {
+const pts = [];
+pts.push({ u: 3420, v: 525 }, { u: 2540, v: 525 });
+_cnAddArc(pts, 2540, 695, 170, -Math.PI * 0.5, -Math.PI, 8);
+pts.push({ u: 2372, v: 2620 });
+_cnAddArc(pts, 2310, 2620, 62, 0, Math.PI * 0.5, 10);
+pts.push({ u: 1560, v: 2682 });
+_cnAddArc(pts, 1440, 2720, 92, -0.43, -2.71, 12);
+_cnAddArc(pts, 190, 2720, 67, -Math.PI * 0.65, -Math.PI * 1.35, 10);
+pts.push({ u: 1320, v: 2758 });
+_cnAddArc(pts, 1440, 2720, 92, 2.71, 0.43, 12);
+pts.push({ u: 2310, v: 2758 });
+_cnAddArc(pts, 2310, 2620, 138, Math.PI * 0.5, 0, 10);
+pts.push({ u: 2448, v: 690 });
+_cnAddArc(pts, 2543, 690, 95, Math.PI, Math.PI * 0.5, 8);
+pts.push({ u: 3420, v: 595 });
+return pts;
+}
 const _CITY_LOOPS = [
-[
-{ u: 710, v: -1480 }, { u: 1300, v: -1480 }, { u: 1350, v: -1430 },
-{ u: 1440, v: -1415 }, { u: 1530, v: -1430 }, { u: 1580, v: -1480 },
-{ u: 2295, v: -1480 }, { u: 2295, v: -1560 }, { u: 1580, v: -1560 },
-{ u: 1530, v: -1610 }, { u: 1440, v: -1625 }, { u: 1350, v: -1610 },
-{ u: 1300, v: -1560 }, { u: 710, v: -1560 }, { u: 620, v: -1580 }, { u: 560, v: -1520 }, { u: 620, v: -1460 }
-],
-[
-{ u: 280, v: 2680 }, { u: 1300, v: 2680 }, { u: 1350, v: 2630 },
-{ u: 1440, v: 2615 }, { u: 1530, v: 2630 }, { u: 1580, v: 2680 },
-{ u: 2295, v: 2680 }, { u: 2295, v: 2760 }, { u: 1580, v: 2760 },
-{ u: 1530, v: 2810 }, { u: 1440, v: 2825 }, { u: 1350, v: 2810 },
-{ u: 1300, v: 2760 }, { u: 280, v: 2760 }, { u: 190, v: 2785 }, { u: 125, v: 2720 }, { u: 190, v: 2655 }
-],
-[
-{ u: 2375, v: -1380 }, { u: 2375, v: 560 }, { u: 2375, v: 2580 },
-{ u: 2445, v: 2580 }, { u: 2445, v: 560 }, { u: 2445, v: -1380 }
-],
-[
-{ u: 3350, v: 525 }, { u: 2515, v: 525 }, { u: 2445, v: 495 },
-{ u: 2375, v: 460 }, { u: 2375, v: -450 }, { u: 2445, v: -450 },
-{ u: 2445, v: 480 }, { u: 2490, v: 565 }, { u: 2520, v: 595 }, { u: 3350, v: 595 }
-]
+_cnBuildGrandRingLoop(),
+_cnBuildSouthWestCommuterLoop(),
+_cnBuildEastCoastConnectorLoop()
 ];
 const _CITY_CAR_COLORS = ["#ef4444", "#0284c7", "#facc15", "#f8fafc", "#10b981", "#f97316", "#6366f1", "#ec4899"];
-const cityCars = [
-{ loop: 0, seg: 0, t: 0.25, speed: 125, col: _CITY_CAR_COLORS[0] },
-{ loop: 0, seg: 6, t: 0.4, speed: 118, col: _CITY_CAR_COLORS[1] },
-{ loop: 0, seg: 10, t: 0.1, speed: 132, col: _CITY_CAR_COLORS[2] },
-{ loop: 1, seg: 0, t: 0.55, speed: 120, col: _CITY_CAR_COLORS[3] },
-{ loop: 1, seg: 6, t: 0.15, speed: 128, col: _CITY_CAR_COLORS[4] },
-{ loop: 1, seg: 11, t: 0.5, speed: 114, col: _CITY_CAR_COLORS[5] },
-{ loop: 2, seg: 0, t: 0.35, speed: 138, col: _CITY_CAR_COLORS[6] },
-{ loop: 2, seg: 3, t: 0.45, speed: 126, col: _CITY_CAR_COLORS[2] },
-{ loop: 2, seg: 4, t: 0.25, speed: 134, col: _CITY_CAR_COLORS[7] },
-{ loop: 3, seg: 0, t: 0.35, speed: 124, col: _CITY_CAR_COLORS[1] },
-{ loop: 3, seg: 8, t: 0.25, speed: 130, col: _CITY_CAR_COLORS[5] }
-];
-function _cnCarPose(car) {
-const pts = _CITY_LOOPS[car.loop];
-const a = pts[car.seg % pts.length];
-const b = pts[(car.seg + 1) % pts.length];
-const du = b.u - a.u;
-const dv = b.v - a.v;
-return { u: a.u + du * car.t, v: a.v + dv * car.t, du, dv };
+const _CITY_LOOP_LENS = _CITY_LOOPS.map(pts => {
+const segs = [];
+let total = 0;
+for (let i = 0; i < pts.length; i++) {
+const a = pts[i], b = pts[(i + 1) % pts.length];
+const len = Math.max(1, Math.hypot(b.u - a.u, b.v - a.v));
+segs.push(len);
+total += len;
 }
+return { segs, total };
+});
+function _cnSampleLoop(loopIdx, dist) {
+const pts = _CITY_LOOPS[loopIdx];
+const info = _CITY_LOOP_LENS[loopIdx];
+let d = ((dist % info.total) + info.total) % info.total;
+for (let i = 0; i < pts.length; i++) {
+const len = info.segs[i];
+if (d <= len || i === pts.length - 1) {
+const t = len > 0 ? d / len : 0;
+const a = pts[i], b = pts[(i + 1) % pts.length];
+return {
+u: a.u + (b.u - a.u) * t,
+v: a.v + (b.v - a.v) * t,
+angle: Math.atan2(b.v - a.v, b.u - a.u)
+};
+}
+d -= len;
+}
+return { u: pts[0].u, v: pts[0].v, angle: 0 };
+}
+function _cnLerpAngle(a, b, alpha) {
+let diff = b - a;
+while (diff > Math.PI) diff -= Math.PI * 2;
+while (diff < -Math.PI) diff += Math.PI * 2;
+return a + diff * alpha;
+}
+const cityCars = [];
+(function _initCityCars() {
+const layout = [
+[0, 0.04, 130, 0], [0, 0.16, 124, 1], [0, 0.28, 136, 2], [0, 0.41, 128, 4], [0, 0.56, 122, 5], [0, 0.72, 134, 3], [0, 0.88, 126, 6],
+[1, 0.08, 128, 7], [1, 0.46, 132, 2], [1, 0.82, 125, 1],
+[2, 0.06, 130, 4], [2, 0.52, 126, 0]
+];
+for (let i = 0; i < layout.length; i++) {
+const [loop, frac, speed, ci] = layout[i];
+const dist = frac * _CITY_LOOP_LENS[loop].total;
+const s = _cnSampleLoop(loop, dist);
+cityCars.push({ loop, dist, speed, col: _CITY_CAR_COLORS[ci % _CITY_CAR_COLORS.length], u: s.u, v: s.v, angle: s.angle });
+}
+})();
 function updateCityTraffic(dt) {
 const stepDt = Math.min(dt || 0, 0.08);
 if (stepDt <= 0) return;
+const turnBlend = 1 - Math.exp(-12 * stepDt);
 for (let i = 0; i < cityCars.length; i++) {
 const car = cityCars[i];
-const pts = _CITY_LOOPS[car.loop];
-let distLeft = car.speed * stepDt;
-let guard = 0;
-while (distLeft > 0 && guard++ < 6) {
-const a = pts[car.seg % pts.length];
-const b = pts[(car.seg + 1) % pts.length];
-const segLen = Math.max(1, Math.hypot(b.u - a.u, b.v - a.v));
-const rem = (1 - car.t) * segLen;
-if (distLeft < rem) {
-car.t += distLeft / segLen;
-distLeft = 0;
-} else {
-distLeft -= rem;
-car.t = 0;
-car.seg = (car.seg + 1) % pts.length;
+const fx = Math.cos(car.angle), fy = Math.sin(car.angle);
+let speedMul = 1;
+for (let j = 0; j < cityCars.length; j++) {
+if (i === j) continue;
+const o = cityCars[j];
+const dx = o.u - car.u, dy = o.v - car.v;
+const d = Math.hypot(dx, dy);
+if (d > 1 && d < 86) {
+const ahead = (dx * fx + dy * fy) / d;
+if (ahead > 0.45) { speedMul = d < 58 ? 0 : 0.35; break; }
 }
 }
+car.dist = (car.dist + car.speed * speedMul * stepDt) % _CITY_LOOP_LENS[car.loop].total;
+const s = _cnSampleLoop(car.loop, car.dist);
+car.u = s.u;
+car.v = s.v;
+car.angle = _cnLerpAngle(car.angle, s.angle, turnBlend);
 }
+}
+function _cnOrientedPrism(u, v, ang, f0, f1, r0, r1, z0, z1, topCol, sideCol, endCol) {
+const fu = Math.cos(ang), fv = Math.sin(ang);
+const ru = -fv, rv = fu;
+const pt = (f, r, z) => iso(u + fu * f + ru * r, v + fv * f + rv * r, z);
+const b0 = pt(f0, r0, z0), b1 = pt(f1, r0, z0), b2 = pt(f1, r1, z0), b3 = pt(f0, r1, z0);
+const t0 = pt(f0, r0, z1), t1 = pt(f1, r0, z1), t2 = pt(f1, r1, z1), t3 = pt(f0, r1, z1);
+const faces = [
+{ pts: [b0, b1, t1, t0], col: sideCol, midY: (b0.y + b1.y) * 0.5, id: "sL" },
+{ pts: [b2, b3, t3, t2], col: sideCol, midY: (b2.y + b3.y) * 0.5, id: "sR" },
+{ pts: [b1, b2, t2, t1], col: endCol, midY: (b1.y + b2.y) * 0.5, id: "front" },
+{ pts: [b3, b0, t0, t3], col: endCol, midY: (b3.y + b0.y) * 0.5, id: "rear" }
+];
+faces.sort((a, b) => a.midY - b.midY);
+const vis = [faces[2], faces[3]];
+for (let i = 0; i < 2; i++) {
+drawPoly2D(vis[i].pts, vis[i].col, OUTLINE_COL, 1.0);
+}
+drawPoly2D([t0, t1, t2, t3], topCol, OUTLINE_COL, 1.1);
+return vis;
+}
+function _cnDrawOrientedCar(u, v, ang, col, isNight) {
+const fu = Math.cos(ang), fv = Math.sin(ang);
+const ru = -fv, rv = fu;
+const pt = (f, r, z) => iso(u + fu * f + ru * r, v + fv * f + rv * r, z);
+if (isNight) {
+const fp = pt(42, 0, 1);
+ctx.save();
+const g = ctx.createRadialGradient(fp.x, fp.y, 2, fp.x, fp.y, 34);
+g.addColorStop(0, "rgba(254, 249, 195, 0.48)");
+g.addColorStop(1, "rgba(254, 249, 195, 0)");
+ctx.fillStyle = g;
+ctx.beginPath(); ctx.arc(fp.x, fp.y, 34, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+drawPoly2D(
+[pt(-30, -16, -2.2), pt(30, -16, -2.2), pt(30, 16, -2.2), pt(-30, 16, -2.2)],
+"rgba(15,20,30,0.28)", null, 0
+);
+const sideCol = _cnShade(col, 0.85);
+const endCol = _cnShade(col, 0.70);
+const visBody = _cnOrientedPrism(u, v, ang, -28, 28, -14, 14, 0, 11, col, sideCol, endCol);
+for (let i = 0; i < visBody.length; i++) {
+const fId = visBody[i].id;
+if (fId === "front") {
+drawPoly2D([pt(28.3, -11, 5), pt(28.3, -5, 5), pt(28.3, -5, 8.5), pt(28.3, -11, 8.5)], "#fef9c3", OUTLINE_COL, 0.6);
+drawPoly2D([pt(28.3, 5, 5), pt(28.3, 11, 5), pt(28.3, 11, 8.5), pt(28.3, 5, 8.5)], "#fef9c3", OUTLINE_COL, 0.6);
+} else if (fId === "rear") {
+drawPoly2D([pt(-28.3, -11, 5), pt(-28.3, -5, 5), pt(-28.3, -5, 8.5), pt(-28.3, -11, 8.5)], "#ef4444", OUTLINE_COL, 0.6);
+drawPoly2D([pt(-28.3, 5, 5), pt(-28.3, 11, 5), pt(-28.3, 11, 8.5), pt(-28.3, 5, 8.5)], "#ef4444", OUTLINE_COL, 0.6);
+}
+}
+_cnOrientedPrism(u, v, ang, -14, 13, -11.5, 11.5, 11, 19.5, "#bae6fd", "#7dd3fc", "#93c5fd");
+_cnOrientedPrism(u, v, ang, -12, 10, -10, 10, 19.5, 21.5, col, sideCol, endCol);
 }
 function drawCityTraffic(isNight, cw, ch) {
 const hasVis = typeof isIsoBoxVisible === "function";
@@ -29815,36 +29953,10 @@ drawList.push({ depth: m.cu + m.cv, fn: () => _cnDrawMonument(m, si) });
 }
 for (let i = 0; i < cityCars.length; i++) {
 const car = cityCars[i];
-const pose = _cnCarPose(car);
-const alongU = Math.abs(pose.du) >= Math.abs(pose.dv);
-const halfU = alongU ? 30 : 16;
-const halfV = alongU ? 16 : 30;
-if (hasVis && !isIsoBoxVisible(pose.u - halfU - 10, pose.v - halfV - 10, pose.u + halfU + 10, pose.v + halfV + 10, -4, 34, 40, cw, ch)) continue;
+if (hasVis && !isIsoBoxVisible(car.u - 36, car.v - 36, car.u + 36, car.v + 36, -4, 34, 42, cw, ch)) continue;
 drawList.push({
-depth: pose.u + pose.v,
-fn: () => {
-if (isNight) {
-const sgn = alongU ? (pose.du >= 0 ? 1 : -1) : (pose.dv >= 0 ? 1 : -1);
-const fu = alongU ? pose.u + sgn * 42 : pose.u;
-const fv = alongU ? pose.v : pose.v + sgn * 42;
-const fp = iso(fu, fv, 1);
-ctx.save();
-const g = ctx.createRadialGradient(fp.x, fp.y, 2, fp.x, fp.y, 32);
-g.addColorStop(0, "rgba(254, 249, 195, 0.45)");
-g.addColorStop(1, "rgba(254, 249, 195, 0)");
-ctx.fillStyle = g;
-ctx.beginPath(); ctx.arc(fp.x, fp.y, 32, 0, Math.PI * 2); ctx.fill();
-ctx.restore();
-}
-isoQuad(pose.u - halfU - 2, pose.v - halfV - 2, pose.u + halfU + 4, pose.v + halfV + 4, -2.5, "rgba(15,20,30,0.28)", null, 0);
-const side = _cnShade(car.col, 0.85);
-const dark = _cnShade(car.col, 0.68);
-isoBox(pose.u - halfU, pose.v - halfV, pose.u + halfU, pose.v + halfV, -1, 11, car.col, side, dark, OUTLINE_COL, 1.2);
-const cabU = alongU ? halfU * 0.56 : halfU * 0.82;
-const cabV = alongU ? halfV * 0.82 : halfV * 0.56;
-isoBox(pose.u - cabU, pose.v - cabV, pose.u + cabU, pose.v + cabV, 11, 20, "#bae6fd", _cnShade(car.col, 0.9), "#94a3b8", OUTLINE_COL, 1.0);
-isoBox(pose.u - cabU * 0.82, pose.v - cabV * 0.82, pose.u + cabU * 0.82, pose.v + cabV * 0.82, 20, 22, car.col, side, dark, OUTLINE_COL, 0.9);
-}
+depth: car.u + car.v,
+fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
 });
 }
 drawList.sort((a, b) => a.depth - b.depth);
