@@ -20886,17 +20886,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 168;
-const APP_VERSION_NAME = "1.13.5";
+const APP_VERSION_CODE = 169;
+const APP_VERSION_NAME = "1.13.6";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.13.6",
+title: "Merdiven, Patika Yol & Bungalov Görsel Cilası",
+latest: true,
+items: [
+"🏡 Bungalov İç Duvar Düzeltmesi: Bungalov villa iç duvar tabanlarında ve yatak yanında görünen yeşil çerçeve şeridi tamamen kaldırıldı.",
+"🛤️ Patika Yol Giriş & Kaldırım Bağlantısı: Ön sıradaki taş patikalar yeşil şeridi geçerek doğrudan ön kaldırıma bağlanıyor ve binaların sadece gerçek kapı cephelerine ekleniyor.",
+"🪜 Merdiven Halı & Eşik Hizası: Merdiven yolluk halısı ve eşiği koridor kırmızı-altın yolluğu ile birebir hizalandı; köşe korkuluk direkleri tekilleştirildi."
+]
+},
+{
 ver: "v1.13.5",
 title: "Çarpışmasız Şehir Trafiği, Merdiven & Taş Patika Yol",
-latest: true,
+latest: false,
 items: [
 "🚦 Çarpışmasız Şehir Trafiği: T-kavşak giriş çizgisi ve takip mesafesi kurallarıyla şehir araçları artık iç içe geçmeden sırayla ve takılmadan ilerliyor.",
 "🪜 Klasik Otel Merdiveni: Asansöre daha ekonomik bir alternatif olarak 80 TL'ye Merdiven inşa edilebilir; üst katların kilidini açar ve katlar arası geçiş sağlar.",
@@ -33787,6 +33797,10 @@ const trimAltR = pal.trimAltR;
 const railTop = pal.railTop;
 const railL = pal.railL;
 const railR = pal.railR;
+const rEdge = pal.runnerEdge || "#7a1f1f";
+const rEdgeS = pal.runnerEdgeStroke || "#521414";
+const rBase = pal.runnerBase || "#a62c2c";
+const rBorder = pal.runnerBorder || "#e5b84b";
 const woodTop = "#c08552";
 const woodL = "#9d683b";
 const woodR = "#80512a";
@@ -33832,81 +33846,108 @@ isoBox(u0, v0, u1, v0 + 10, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.
 isoBox(u0, v0 + 9, u1, v0 + 12, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1);
 isoBox(u0, v0 + 9, u1, v0 + 12, z0 + 40, z0 + 43, railTop, railL, railR, null, 0);
 }
+const cv0 = v0 + 70, cv1 = v0 + 125;
+const cu0 = u0 + 70, cu1 = u0 + 125;
+if (sDoorWall === "front") {
+isoQuad(u0 + 162, cv0 - 5, u1, cv1 + 5, z0 + 0.2, rEdge, rEdgeS, 1);
+isoQuad(u0 + 162, cv0, u1, cv1, z0 + 0.45, rBase, null, 0);
+isoQuad(u0 + 162, cv0, u1, cv0 + 2.5, z0 + 0.55, rBorder, null, 0);
+isoQuad(u0 + 162, cv1 - 2.5, u1, cv1, z0 + 0.55, rBorder, null, 0);
+} else if (sDoorWall === "back") {
+isoQuad(u0, cv0 - 5, u0 + 168, cv1 + 5, z0 + 0.2, rEdge, rEdgeS, 1);
+isoQuad(u0, cv0, u0 + 168, cv1, z0 + 0.45, rBase, null, 0);
+isoQuad(u0, cv0, u0 + 168, cv0 + 2.5, z0 + 0.55, rBorder, null, 0);
+isoQuad(u0, cv1 - 2.5, u0 + 168, cv1, z0 + 0.55, rBorder, null, 0);
+} else if (sDoorWall === "left") {
+isoQuad(cu0 - 5, v0, cu1 + 5, v0 + 115, z0 + 0.2, rEdge, rEdgeS, 1);
+isoQuad(cu0, v0, cu1, v0 + 115, z0 + 0.45, rBase, null, 0);
+isoQuad(cu0, v0, cu0 + 2.5, v0 + 115, z0 + 0.55, rBorder, null, 0);
+isoQuad(cu1 - 2.5, v0, cu1, v0 + 115, z0 + 0.55, rBorder, null, 0);
+} else if (sDoorWall === "right") {
+isoQuad(cu0 - 5, v0 + 125, cu1 + 5, v1, z0 + 0.2, rEdge, rEdgeS, 1);
+isoQuad(cu0, v0 + 125, cu1, v1, z0 + 0.45, rBase, null, 0);
+isoQuad(cu0, v0 + 125, cu0 + 2.5, v1, z0 + 0.55, rBorder, null, 0);
+isoQuad(cu1 - 2.5, v0 + 125, cu1, v1, z0 + 0.55, rBorder, null, 0);
+}
+const landU0 = u0 + 16, landU1 = u0 + 76;
+const landV0 = v0 + 58, landV1 = v0 + 137;
 const landZ0 = z0 + 36;
 const landZ1 = z0 + 44;
-isoBox(u0 + 16, v0 + 16, u0 + 82, v0 + 82, z0, landZ0, riserTop, riserL, riserR, OUTLINE_COL, 1.1);
-isoBox(u0 + 14, v0 + 14, u0 + 84, v0 + 84, landZ0, landZ1, woodTop, woodL, woodR, OUTLINE_COL, 1.3);
+isoBox(landU0, landV0, landU1, landV1, z0, landZ0, riserTop, riserL, riserR, OUTLINE_COL, 1.1);
+isoBox(landU0 - 2, landV0 - 2, landU1 + 2, landV1 + 2, landZ0, landZ1, woodTop, woodL, woodR, OUTLINE_COL, 1.3);
+isoQuad(landU0 + 12, cv0, landU1 + 2, cv1, landZ1 + 0.15, rBase, rEdgeS, 0.7);
+isoQuad(landU0 + 12, cv0, landU1 + 2, cv0 + 2.5, landZ1 + 0.25, rBorder, null, 0);
+isoQuad(landU0 + 12, cv1 - 2.5, landU1 + 2, cv1, landZ1 + 0.25, rBorder, null, 0);
+isoQuad(landU0 + 12, cv1 - 4, landU0 + 46, landV1 + 2, landZ1 + 0.15, rBase, rEdgeS, 0.7);
 const n1 = 5;
 const stDepth1 = 18;
-const stStartU = u0 + 82 + n1 * stDepth1;
+const stStartU = landU1 + n1 * stDepth1;
 for (let k = 0; k < n1; k++) {
 const bu0 = stStartU - (k + 1) * stDepth1;
 const bu1 = stStartU - k * stDepth1;
 const stepTop = z0 + (k + 1) * 7.8;
-isoBox(bu0, v0 + 18, bu1, v0 + 76, z0, stepTop - 2.6, riserTop, riserL, riserR, OUTLINE_COL, 0.9);
-isoBox(bu0 - 1, v0 + 16, bu1 + 1.5, v0 + 78, stepTop - 2.6, stepTop, woodTop, woodL, woodR, OUTLINE_COL, 1.0);
-isoQuad(bu0 + 1, v0 + 32, bu1 + 1, v0 + 62, stepTop + 0.15, "#a62c2c", "#741c1c", 0.7);
+isoBox(bu0, landV0 + 2, bu1, landV1 - 2, z0, stepTop - 2.6, riserTop, riserL, riserR, OUTLINE_COL, 0.9);
+isoBox(bu0 - 1, landV0, bu1 + 1.5, landV1, stepTop - 2.6, stepTop, woodTop, woodL, woodR, OUTLINE_COL, 1.0);
+isoQuad(bu0, cv0, bu1 + 1.2, cv1, stepTop + 0.15, rBase, rEdgeS, 0.6);
+isoQuad(bu0, cv0, bu1 + 1.2, cv0 + 2.5, stepTop + 0.25, rBorder, null, 0);
+isoQuad(bu0, cv1 - 2.5, bu1 + 1.2, cv1, stepTop + 0.25, rBorder, null, 0);
 }
-const railPosts1 = [
-{ u: stStartU - 4, z: z0 + 8 },
-{ u: stStartU - 48, z: z0 + 24 },
-{ u: u0 + 84, z: landZ1 }
-];
-for (const rp of railPosts1) {
-isoBox(rp.u - 3, v0 + 76, rp.u + 3, v0 + 82, rp.z - 6, rp.z + 24, postTop, postL, postR, OUTLINE_COL, 0.9);
-isoBox(rp.u - 3.5, v0 + 75.5, rp.u + 3.5, v0 + 82.5, rp.z + 24, rp.z + 28, brassTop, brassL, brassR, OUTLINE_COL, 0.8);
-}
-const rA1 = iso(stStartU - 2, v0 + 79, z0 + 33);
-const rB1 = iso(u0 + 84, v0 + 79, landZ1 + 26);
-ctx.save();
-ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 6.5; ctx.lineCap = "round";
-ctx.beginPath(); ctx.moveTo(rA1.x, rA1.y); ctx.lineTo(rB1.x, rB1.y); ctx.stroke();
-ctx.strokeStyle = woodTop; ctx.lineWidth = 3.6;
-ctx.beginPath(); ctx.moveTo(rA1.x, rA1.y); ctx.lineTo(rB1.x, rB1.y); ctx.stroke();
-ctx.restore();
-const n2 = 5;
-const stDepth2 = 20;
-const stStartV = v0 + 82;
-const maxStepTop = Math.min(z1 - 4, z0 + 92);
+const n2 = 4;
+const stDepth2 = 11.5;
+const stStartV = landV1;
+const maxStepTop = Math.min(z1 - 4, z0 + 90);
 for (let k = 0; k < n2; k++) {
 const bv0 = stStartV + k * stDepth2;
 const bv1 = stStartV + (k + 1) * stDepth2;
 const stepTop = landZ1 + (k + 1) * ((maxStepTop - landZ1) / n2);
-isoBox(u0 + 18, bv0, u0 + 78, bv1, z0, stepTop - 2.6, riserTop, riserL, riserR, OUTLINE_COL, 0.9);
-isoBox(u0 + 16, bv0 - 1, u0 + 80, bv1 + 1.5, stepTop - 2.6, stepTop, woodTop, woodL, woodR, OUTLINE_COL, 1.0);
-isoQuad(u0 + 32, bv0 + 1, u0 + 64, bv1 + 1, stepTop + 0.15, "#a62c2c", "#741c1c", 0.7);
+isoBox(landU0 + 2, bv0, landU1 - 2, bv1, z0, stepTop - 2.6, riserTop, riserL, riserR, OUTLINE_COL, 0.9);
+isoBox(landU0, bv0 - 1, landU1, bv1 + 1.2, stepTop - 2.6, stepTop, woodTop, woodL, woodR, OUTLINE_COL, 1.0);
+isoQuad(landU0 + 12, bv0, landU0 + 46, bv1 + 1.0, stepTop + 0.15, rBase, rEdgeS, 0.6);
+isoQuad(landU0 + 12, bv0, landU0 + 14.2, bv1 + 1.0, stepTop + 0.25, rBorder, null, 0);
+isoQuad(landU0 + 43.8, bv0, landU0 + 46, bv1 + 1.0, stepTop + 0.25, rBorder, null, 0);
 }
-const railPosts2 = [
-{ v: v0 + 84, z: landZ1 },
-{ v: v0 + 132, z: landZ1 + (maxStepTop - landZ1) * 0.5 },
-{ v: v0 + 178, z: maxStepTop }
-];
-for (const rp of railPosts2) {
-isoBox(u0 + 76, rp.v - 3, u0 + 82, rp.v + 3, rp.z - 6, rp.z + 24, postTop, postL, postR, OUTLINE_COL, 0.9);
-isoBox(u0 + 75.5, rp.v - 3.5, u0 + 82.5, rp.v + 3.5, rp.z + 24, rp.z + 28, brassTop, brassL, brassR, OUTLINE_COL, 0.8);
-}
-const rA2 = iso(u0 + 79, v0 + 84, landZ1 + 26);
-const rB2 = iso(u0 + 79, v0 + 178, maxStepTop + 26);
+const drawPost = (pu, pv, pz) => {
+isoBox(pu - 3, pv - 3, pu + 3, pv + 3, pz - 6, pz + 24, postTop, postL, postR, OUTLINE_COL, 0.9);
+isoBox(pu - 3.5, pv - 3.5, pu + 3.5, pv + 3.5, pz + 24, pz + 28, brassTop, brassL, brassR, OUTLINE_COL, 0.8);
+};
+const cornerU = landU1, cornerV = landV1;
+drawPost(stStartU - 3, cornerV, z0 + 8);
+drawPost(stStartU - 46, cornerV, z0 + 24);
+drawPost(cornerU, cornerV, landZ1);
+drawPost(cornerU, v0 + 181, maxStepTop);
+const rA1 = iso(stStartU - 3, cornerV, z0 + 33);
+const rC = iso(cornerU, cornerV, landZ1 + 26);
+const rB2 = iso(cornerU, v0 + 181, maxStepTop + 26);
 ctx.save();
-ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 6.5; ctx.lineCap = "round";
-ctx.beginPath(); ctx.moveTo(rA2.x, rA2.y); ctx.lineTo(rB2.x, rB2.y); ctx.stroke();
-ctx.strokeStyle = woodTop; ctx.lineWidth = 3.6;
-ctx.beginPath(); ctx.moveTo(rA2.x, rA2.y); ctx.lineTo(rB2.x, rB2.y); ctx.stroke();
+ctx.lineCap = "round"; ctx.lineJoin = "round";
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 6.2;
+ctx.beginPath(); ctx.moveTo(rA1.x, rA1.y); ctx.lineTo(rC.x, rC.y); ctx.lineTo(rB2.x, rB2.y); ctx.stroke();
+ctx.strokeStyle = woodTop; ctx.lineWidth = 3.4;
+ctx.beginPath(); ctx.moveTo(rA1.x, rA1.y); ctx.lineTo(rC.x, rC.y); ctx.lineTo(rB2.x, rB2.y); ctx.stroke();
 ctx.restore();
+if (sDoorWall !== "front") {
 isoBox(u1 - 8, v0, u1, v1, z0, z0 + 10, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.0);
+}
+if (sDoorWall !== "right") {
 isoBox(u0, v1 - 8, u1, v1, z0, z0 + 10, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.0);
+}
 if (typeof drawPottedPlant === "function") {
-drawPottedPlant(u0 + 150, v0 + 150, z0, 0.85);
+drawPottedPlant(u0 + 150, v0 + 162, z0, 0.85);
 }
 if (typeof isoLabel === "function") {
 isoLabel(L("🪜 MERDİVEN", "🪜 STAIRS"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 88, 10.5, "#3a281f", "#fffdf5", 6, 2.5);
 }
 }
-function _isPathConnectNeighbor(nb) {
+function _isPathConnectNeighbor(nb, dir) {
 if (!nb) return false;
 if (nb.type === "Empty") return false;
 if (typeof isSlotBuilding === "function" && isSlotBuilding(nb)) return false;
-return true;
+if (nb.type === "Path" || nb.type === "Pool" || nb.type === "Park" || nb.type === "TennisClub") return true;
+if (nb.type === "Room" || nb.type === "Toilet" || nb.type === "Gym" || nb.type === "Spa" || nb.type === "Cafe") {
+const opp = dir === "back" ? "front" : (dir === "front" ? "back" : (dir === "left" ? "right" : "left"));
+return (typeof getRoomDoorWall === "function") && getRoomDoorWall(nb) === opp;
+}
+return false;
 }
 function getPathConnectMask(s) {
 if (!s || !s.floor || typeof parcelCoords !== "function" || typeof slotAtGrid !== "function") return 0;
@@ -33917,10 +33958,10 @@ const front = slotAtGrid(fl, gu + 1, gv);
 const left = slotAtGrid(fl, gu, gv - 1);
 const right = slotAtGrid(fl, gu, gv + 1);
 let mask = 0;
-if (_isPathConnectNeighbor(back)) mask |= 1;
-if (_isPathConnectNeighbor(front) || (fl.idx === 0 && gu === 5)) mask |= 2;
-if (_isPathConnectNeighbor(left)) mask |= 4;
-if (_isPathConnectNeighbor(right)) mask |= 8;
+if (_isPathConnectNeighbor(back, "back")) mask |= 1;
+if (_isPathConnectNeighbor(front, "front") || (fl.idx === 0 && gu === 5)) mask |= 2;
+if (_isPathConnectNeighbor(left, "left")) mask |= 4;
+if (_isPathConnectNeighbor(right, "right")) mask |= 8;
 return mask;
 }
 function _drawFlagstonesInRect(au0, av0, au1, av1, z, seed) {
@@ -33957,20 +33998,23 @@ const curbCol = winter ? "#cbd5e1" : "#b5aa98";
 const bedCol = winter ? "#e2e8f0" : "#d8cfc0";
 const zBed = z0 + 0.45;
 const zTop = z0 + 0.85;
+const { gu } = (typeof parcelCoords === "function") ? parcelCoords(s.idx) : { gu: 0 };
+const toSidewalk = (fIdx === 0 && gu === 5);
+const frontEndU = toSidewalk ? (u1 + (typeof FRONT_GAP !== "undefined" ? FRONT_GAP : 90) + 4) : u1;
 isoQuad(cu0 - 5, cv0 - 5, cu1 + 5, cv1 + 5, zBed, curbCol, "#857a69", 1.1);
 if (cBack) isoQuad(u0, cv0 - 5, cu0 + 2, cv1 + 5, zBed, curbCol, "#857a69", 1.0);
-if (cFront) isoQuad(cu1 - 2, cv0 - 5, u1, cv1 + 5, zBed, curbCol, "#857a69", 1.0);
+if (cFront) isoQuad(cu1 - 2, cv0 - 5, frontEndU, cv1 + 5, zBed, curbCol, "#857a69", 1.0);
 if (cLeft) isoQuad(cu0 - 5, v0, cu1 + 5, cv0 + 2, zBed, curbCol, "#857a69", 1.0);
 if (cRight) isoQuad(cu0 - 5, cv1 - 2, cu1 + 5, v1, zBed, curbCol, "#857a69", 1.0);
 isoQuad(cu0, cv0, cu1, cv1, zBed + 0.12, bedCol, null, 0);
 if (cBack) isoQuad(u0, cv0, cu0 + 3, cv1, zBed + 0.12, bedCol, null, 0);
-if (cFront) isoQuad(cu1 - 3, cv0, u1, cv1, zBed + 0.12, bedCol, null, 0);
+if (cFront) isoQuad(cu1 - 3, cv0, frontEndU, cv1, zBed + 0.12, bedCol, null, 0);
 if (cLeft) isoQuad(cu0, v0, cu1, cv0 + 3, zBed + 0.12, bedCol, null, 0);
 if (cRight) isoQuad(cu0, cv1 - 3, cu1, v1, zBed + 0.12, bedCol, null, 0);
 const seed = s.idx * 7 + fIdx * 13;
 _drawFlagstonesInRect(cu0, cv0, cu1, cv1, zTop, seed);
 if (cBack) _drawFlagstonesInRect(u0 + 2, cv0, cu0, cv1, zTop, seed + 11);
-if (cFront) _drawFlagstonesInRect(cu1, cv0, u1 - 2, cv1, zTop, seed + 23);
+if (cFront) _drawFlagstonesInRect(cu1, cv0, frontEndU - 2, cv1, zTop, seed + 23);
 if (cLeft) _drawFlagstonesInRect(cu0, v0 + 2, cu1, cv0, zTop, seed + 37);
 if (cRight) _drawFlagstonesInRect(cu0, cv1, cu1, v1 - 2, zTop, seed + 49);
 const flowerCols = ["#fbbf24", "#f472b6", "#f8fafc", "#60a5fa"];
@@ -35070,10 +35114,6 @@ isoLabel(labelTxt, midU, (v0 + v1) * 0.5, zPeak + 8, 10, "#1e293b", "rgba(255,25
 function drawParcelBungalowAccent(s, u0, v0, u1, v1, z0, z1) {
 if (!s || s.type !== "Room" || !s.isBungalow) return;
 const winter = (typeof seasonIdx === "function" && seasonIdx() === 3);
-const gCol = winter ? "#e2e8f0" : "#4ea832";
-isoQuad(u0 - 3, v0 - 3, u1 + 3, v0 + 6, z0 + 0.2, gCol, "#2e6b1e", 0.9);
-isoQuad(u0 - 3, v0 - 3, u0 + 6, v1 + 3, z0 + 0.2, gCol, "#2e6b1e", 0.9);
-isoQuad(u0 - 3, v1 - 6, u1 + 3, v1 + 3, z0 + 0.2, gCol, "#2e6b1e", 0.9);
 isoBox(u1 - 2, v0 + 24, u1 + 10, v1 - 24, 0, z0 + 2.2, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.2);
 const midV = (v0 + v1) * 0.5;
 for (let i = 0; i < 2; i++) {
