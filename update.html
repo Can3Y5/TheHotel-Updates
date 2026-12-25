@@ -4834,7 +4834,10 @@ vip_served: { title: "VIP Host", desc: "Host a VIP celebrity guest" },
 clean_100: { title: "Clean Freak", desc: "Clean 100 messes / rooms" },
 themes_3: { title: "Stylist", desc: "Try all 3 hotel themes" },
 map_explorer: { title: "Chief Architect", desc: "Open and inspect the Hotel Site Map" },
-roof_view: { title: "Bird's-Eye View", desc: "Toggle Roof View to inspect your resort from above" }
+roof_view: { title: "Bird's-Eye View", desc: "Toggle Roof View to inspect your resort from above" },
+pool_family: { title: "Family Pool", desc: "Upgrade a pool to Lv.2 Kids & Family Pool" },
+aquapark_king: { title: "Aquapark Emperor", desc: "Upgrade a pool to Lv.3 Aquapark & Slides" },
+aquapark_50: { title: "Summer Champion", desc: "Host 50 guests at the Aquapark total" }
 };
 function getAchGroupName(grp) {
 if (typeof isEn === "function" && isEn()) return ACH_GROUP_EN[grp] || grp;
@@ -5476,6 +5479,14 @@ const PoolSessionSec = 10;
 const TerraceSessionSec = 8;
 const PoolDailyMaintCost = 10;
 const TerraceDailyMaintCost = 10;
+const POOL_UPGRADE_COSTS = [0, 0, 800, 1800];
+const POOL_DAILY_CAPS = [0, 10, 16, 24];
+const POOL_DAILY_MAINT = [0, 10, 18, 30];
+const AquaparkFeeDefault = 25;
+const AquaparkFeeMin = 10;
+const AquaparkFeeMax = 60;
+const AquaparkFeeStep = 5;
+const PoolFamilyTip = 15;
 const LastNames = [
 "Acar", "Akbaba", "Aksoy", "Aktaş", "Arslan", "Aslan", "Ateş", "Avcı", "Aydın",
 "Bozkurt", "Bulut", "Çakır", "Çelik", "Çetin", "Demir", "Doğan", "Duman", "Eren",
@@ -6196,7 +6207,7 @@ initAudio();
 bgmTimer = Math.min(bgmTimer, 0.1);
 }
 }
-const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool", "bush", "bird", "trash"]);
+const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool", "splash", "bush", "bird", "trash"]);
 const _SFX_STINGER_DUR = { open: 0.65, alarm: 0.60, vip: 0.65, achievement: 0.85, upgrade: 0.60, police: 0.60 };
 const _sfxLastPlayedAt = Object.create(null);
 function _sfxJitter(name) {
@@ -6379,6 +6390,11 @@ _playTone(420 * pf, t, 0.06, 0.12, "triangle", out, 280 * pf, 0.004);
 _playTone(680 * pf, t + 0.025, 0.05, 0.09, "sine", out, 520 * pf, 0.003);
 _playNoiseBurst(t + 0.015, 0.11, "bandpass", 1900 * pf, 1.1, 0.09, out);
 return true;
+case "splash":
+_playTone(540 * pf, t, 0.14, 0.08, "sine", out, 180 * pf, 0.01);
+_playNoiseBurst(t + 0.05, 0.22, "bandpass", 1250 * pf, 0.8, 0.14, out);
+_playNoiseBurst(t + 0.12, 0.16, "highpass", 2100 * pf, 0.7, 0.09, out);
+return true;
 default:
 return false;
 }
@@ -6446,7 +6462,7 @@ hasTree: isTreeSlot,
 tennisState: isTennisClub ? "Ruin" : null,
 items: new Array(ItemCount).fill(false), maintenance: 100, guest: null,
 hasCorpse: false, corpseName: "", corpseSkin: "#fcd9b8", corpseHair: "#1a1412", corpseShirt: "#d94d4d",
-gymLevel: 1, gymBusy: [false, false, false], spaLevel: 1, spaBusy: [false, false, false], cafeLevel: 1, cafeBusy: [false, false, false], toiletBusy: [false, false], tennisCourtBusy: [false, false], poolBusy: new Array(LeisureDailyCap).fill(false), terraceBusy: new Array(LeisureDailyCap).fill(false), servedToday: 0, level: 1,
+gymLevel: 1, gymBusy: [false, false, false], spaLevel: 1, spaBusy: [false, false, false], cafeLevel: 1, cafeBusy: [false, false, false], poolLevel: 1, toiletBusy: [false, false], tennisCourtBusy: [false, false], poolBusy: new Array(LeisureDailyCap).fill(false), terraceBusy: new Array(LeisureDailyCap).fill(false), servedToday: 0, level: 1,
 onFire: false, fireLeft: 0,
 buildLeft: 0, buildTotal: 0,
 wall: pick(WallColors), picColor: pick(PictureColors),
@@ -6607,6 +6623,11 @@ let cafeSessionsToday = 0;
 let cafeRevenueToday = 0;
 let cafeSessionsTotal = 0;
 let cafeIncomeTotal = 0;
+let aquaparkFee = AquaparkFeeDefault;
+let aquaparkSessionsToday = 0;
+let aquaparkRevenueToday = 0;
+let aquaparkSessionsTotal = 0;
+let aquaparkIncomeTotal = 0;
 let receptionistLevel = 0, recNoKids = false, recMinPrice = 0, recAllowFree = true, recAutoPlace = true, recAutoTimer = 0;
 let receptionistPawn = null;
 let securityLevel = 0, securityPawn = null;
@@ -6810,6 +6831,15 @@ return _sanitizeSteppedFee(val, SpaFeeDefault, SpaFeeStep, SpaFeeMin, SpaFeeMax)
 }
 function sanitizeCafeFee(val) {
 return _sanitizeSteppedFee(val, CafeFeeDefault, CafeFeeStep, CafeFeeMin, CafeFeeMax);
+}
+function sanitizeAquaparkFee(val) {
+return _sanitizeSteppedFee(val, AquaparkFeeDefault, AquaparkFeeStep, AquaparkFeeMin, AquaparkFeeMax);
+}
+function getPoolLevel(s) {
+return (s && s.type === "Pool") ? Math.max(1, Math.min(3, Math.floor(Number(s.poolLevel) || 1))) : 1;
+}
+function getPoolCap(s) {
+return (typeof POOL_DAILY_CAPS !== "undefined" && POOL_DAILY_CAPS[getPoolLevel(s)]) || LeisureDailyCap;
 }
 function addGems(n, reason = "", opts = {}) {
 const amt = Number(n);
@@ -7224,6 +7254,24 @@ id: "roof_view", group: "Tesisler", title: "Kuş Bakışı", desc: "Çatı gör�
 gems: 10, tl: 0, done: false,
 check: () => typeof roofViewUsedOnce !== "undefined" && !!roofViewUsedOnce,
 progress: null
+},
+{
+id: "pool_family", group: "Tesisler", title: "Aile Havuzu", desc: "Bir havuzu Sv.2 Çocuk & Aile Havuzu'na yükselt",
+gems: 15, tl: 0, done: false,
+check: () => allSlots.some(s => s && s.type === "Pool" && (s.poolLevel || 1) >= 2 && !isSlotBuilding(s)),
+progress: null
+},
+{
+id: "aquapark_king", group: "Tesisler", title: "Aquapark İmparatoru", desc: "Bir havuzu Sv.3 Kaydıraklı Aquapark'a yükselt",
+gems: 30, tl: 0, done: false,
+check: () => allSlots.some(s => s && s.type === "Pool" && (s.poolLevel || 1) >= 3 && !isSlotBuilding(s)),
+progress: null
+},
+{
+id: "aquapark_50", group: "Hizmet", title: "Yaz Şampiyonu", desc: "Aquapark'ta toplam 50 misafir ağırla",
+gems: 25, tl: 0, done: false,
+check: () => (typeof aquaparkSessionsTotal === "number" ? aquaparkSessionsTotal : 0) >= 50,
+progress: () => ({ cur: Math.min(50, typeof aquaparkSessionsTotal === "number" ? aquaparkSessionsTotal : 0), max: 50 })
 }
 ];
 achs = ACHIEVEMENTS;
@@ -10093,6 +10141,9 @@ cafeFee: sanitizeCafeFee(cafeFee),
 cafeSessionsToday: Math.max(0, Math.floor(Number(cafeSessionsToday) || 0)),
 cafeRevenueToday: Math.max(0, Math.floor(Number(cafeRevenueToday) || 0)),
 cafeSessionsTotal: Math.max(0, Math.floor(Number(cafeSessionsTotal) || 0)),
+aquaparkFee: sanitizeAquaparkFee(aquaparkFee),
+aquaparkSessionsTotal: Math.max(0, Math.floor(Number(aquaparkSessionsTotal) || 0)),
+aquaparkIncomeTotal: Math.max(0, Math.floor(Number(aquaparkIncomeTotal) || 0)),
 cafeIncomeTotal: Math.max(0, Math.floor(Number(cafeIncomeTotal) || 0)),
 killerActiveThisWeek, killerLetter, killerCaughtWeek, weekMurders, marketEvent, unreadNewspaper, v181KillerRandomized: true, dayStats,
 activeEvent, eventDaysLeft, nextEventDay, nextEventType, vipSpawnedThisEvent,
@@ -10210,6 +10261,7 @@ picColor: s.picColor,
 gymLevel: s.gymLevel,
 spaLevel: s.type === "Spa" ? Math.max(1, Math.min(3, Math.floor(Number(s.spaLevel) || 1))) : 1,
 cafeLevel: s.type === "Cafe" ? Math.max(1, Math.min(3, Math.floor(Number(s.cafeLevel) || 1))) : 1,
+poolLevel: s.type === "Pool" ? Math.max(1, Math.min(3, Math.floor(Number(s.poolLevel) || 1))) : 1,
 servedToday: (s.type === "Pool" || s.type === "Park" || s.type === "RoofTerrace") ? Math.max(0, Math.floor(Number(s.servedToday) || 0)) : 0,
 level: s.level || 1,
 onFire: s.onFire,
@@ -10455,6 +10507,11 @@ cafeSessionsToday = Math.max(0, Math.floor(Number(data.cafeSessionsToday) || 0))
 cafeRevenueToday = Math.max(0, Math.floor(Number(data.cafeRevenueToday) || 0));
 cafeSessionsTotal = Math.max(0, Math.floor(Number(data.cafeSessionsTotal) || 0));
 cafeIncomeTotal = Math.max(0, Math.floor(Number(data.cafeIncomeTotal) || 0));
+aquaparkFee = sanitizeAquaparkFee(data.aquaparkFee);
+aquaparkSessionsToday = Math.max(0, Math.floor(Number(data.aquaparkSessionsToday) || 0));
+aquaparkRevenueToday = Math.max(0, Math.floor(Number(data.aquaparkRevenueToday) || 0));
+aquaparkSessionsTotal = Math.max(0, Math.floor(Number(data.aquaparkSessionsTotal) || 0));
+aquaparkIncomeTotal = Math.max(0, Math.floor(Number(data.aquaparkIncomeTotal) || 0));
 nextEventType = (data.nextEventType && EventTypes.includes(data.nextEventType)) ? data.nextEventType : pickEventType();
 vipSpawnedThisEvent = !!data.vipSpawnedThisEvent;
 receptionistLevel = Math.max(0, Math.min(3, Math.floor(Number(data.receptionistLevel) || 0)));
@@ -10605,9 +10662,10 @@ s.spaLevel = Math.floor(_fin(sd.spaLevel, 1, 1, 3));
 s.spaBusy = [false, false, false];
 s.cafeLevel = Math.floor(_fin(sd.cafeLevel, 1, 1, 3));
 s.cafeBusy = [false, false, false];
+s.poolLevel = Math.floor(_fin(sd.poolLevel, 1, 1, 3));
 s.toiletBusy = [false, false];
 s.tennisCourtBusy = [false, false];
-s.poolBusy = new Array(LeisureDailyCap).fill(false);
+s.poolBusy = new Array((typeof POOL_DAILY_CAPS !== "undefined" ? POOL_DAILY_CAPS[s.poolLevel] : LeisureDailyCap)).fill(false);
 s.terraceBusy = new Array(LeisureDailyCap).fill(false);
 s.servedToday = Math.floor(_fin(sd.servedToday, 0, 0));
 s.level = Math.floor(_fin(sd.level, 1, 1, 3));
@@ -11081,7 +11139,12 @@ cafeSessionsToday = 0;
 cafeRevenueToday = 0;
 cafeSessionsTotal = 0;
 cafeIncomeTotal = 0;
-dayStats = { income: 0, meals: 0, mealCost: 0, wage: 0, gas: 0, orders: 0, spent: 0, served: 0, rSum: 0, rCnt: 0, rep0: 0, bonus: 0, money0: StartMoney, tennisSessions: 0, tennisIncome: 0, spaSessions: 0, spaIncome: 0, spaCost: 0, cafeSessions: 0, cafeIncome: 0, cafeCost: 0, leisureCost: 0, petCare: 0 };
+aquaparkFee = AquaparkFeeDefault;
+aquaparkSessionsToday = 0;
+aquaparkRevenueToday = 0;
+aquaparkSessionsTotal = 0;
+aquaparkIncomeTotal = 0;
+dayStats = { income: 0, meals: 0, mealCost: 0, wage: 0, gas: 0, orders: 0, spent: 0, served: 0, rSum: 0, rCnt: 0, rep0: 0, bonus: 0, money0: StartMoney, tennisSessions: 0, tennisIncome: 0, spaSessions: 0, spaIncome: 0, spaCost: 0, cafeSessions: 0, cafeIncome: 0, cafeCost: 0, leisureCost: 0, aquaparkIncome: 0, petCare: 0 };
 summaryOpen = false;
 document.getElementById("day-modal").style.display = "none";
 stock.fill(0);
@@ -11153,6 +11216,7 @@ s.gymBusy = [false, false, false];
 s.spaLevel = 1;
 s.spaBusy = [false, false, false];
 s.cafeLevel = 1;
+s.poolLevel = 1;
 s.cafeBusy = [false, false, false];
 s.toiletBusy = [false, false];
 s.tennisCourtBusy = [false, false];
@@ -11262,6 +11326,7 @@ if (s.picColor) c.pc = s.picColor;
 if (s.gymLevel > 1) c.gl = s.gymLevel;
 if (s.type === "Spa" && s.spaLevel > 1) c.sl = Math.max(1, Math.min(3, Math.floor(Number(s.spaLevel) || 1)));
 if (s.type === "Cafe" && s.cafeLevel > 1) c.cl = Math.max(1, Math.min(3, Math.floor(Number(s.cafeLevel) || 1)));
+if (s.type === "Pool" && s.poolLevel > 1) c.pl = Math.max(1, Math.min(3, Math.floor(Number(s.poolLevel) || 1)));
 if (s.level > 1) c.lv = s.level;
 if (s.buildLeft > 0) {
 c.bl = Math.round(s.buildLeft * 10) / 10;
@@ -11388,7 +11453,7 @@ s.doorWall = null;
 s.hasBalcony = false;
 s.balconyWall = null;
 s.items.fill(false);
-s.gymLevel = 1; s.spaLevel = 1; s.cafeLevel = 1; s.level = 1;
+s.gymLevel = 1; s.spaLevel = 1; s.cafeLevel = 1; s.poolLevel = 1; s.level = 1;
 continue;
 }
 s.type = sd.t || "Empty";
@@ -11409,6 +11474,7 @@ if (sd.pc) s.picColor = sd.pc;
 s.gymLevel = sd.gl || 1;
 s.spaLevel = sd.sl || 1;
 s.cafeLevel = sd.cl || 1;
+s.poolLevel = sd.pl || 1;
 s.level = sd.lv || 1;
 s.buildLeft = (typeof sd.bl === "number" && isFinite(sd.bl) && sd.bl > 0) ? sd.bl : 0;
 s.buildTotal = (s.buildLeft > 0 && typeof sd.bt === "number" && isFinite(sd.bt) && sd.bt > 0) ? sd.bt : s.buildLeft;
@@ -13282,7 +13348,16 @@ return { open: false, reason: "Dolu", served, cap };
 return { open: true, reason: "Açık", served, cap };
 }
 function getPoolStatus(s) {
-return _getLeisureStatus(s, "Pool", typeof isPoolConnected === "function" ? isPoolConnected : null, isPoolOpenNow);
+const cap = (typeof getPoolCap === "function") ? getPoolCap(s) : LeisureDailyCap;
+const served = Math.max(0, Math.floor(Number(s && s.servedToday) || 0));
+if (!s || s.type !== "Pool" || !s.floor || s.floor.state !== "Built") {
+return { open: false, reason: "Kapalı: mevsim/saat", served, cap };
+}
+if (isSlotBuilding(s)) return { open: false, reason: "İnşaatta", served, cap };
+if (typeof isPoolConnected === "function" && !isPoolConnected(s)) return { open: false, reason: "Koridora bağlı değil", served, cap };
+if (!isPoolOpenNow()) return { open: false, reason: "Kapalı: mevsim/saat", served, cap };
+if (served >= cap) return { open: false, reason: "Dolu", served, cap };
+return { open: true, reason: "Açık", served, cap };
 }
 function getTerraceStatus(s) {
 return _getLeisureStatus(s, "RoofTerrace", typeof isTerraceConnected === "function" ? isTerraceConnected : null, isTerraceOpenNow);
@@ -13339,7 +13414,8 @@ g[cfg.elapsedKey] = 0;
 function freePoolSlot(g) { _freeLeisureSlot(g, _POOL_CFG); }
 function freeTerraceSlot(g) { _freeLeisureSlot(g, _TERRACE_CFG); }
 function reconcilePoolBusy() {
-_reconcileFacilityBusy("Pool", "poolBusy", "pool", "poolIdx", "ToPool", "InPool", LeisureDailyCap);
+const maxCap = (typeof POOL_DAILY_CAPS !== "undefined" ? POOL_DAILY_CAPS[3] : LeisureDailyCap);
+_reconcileFacilityBusy("Pool", "poolBusy", "pool", "poolIdx", "ToPool", "InPool", maxCap);
 }
 function reconcileTerraceBusy() {
 _reconcileFacilityBusy("RoofTerrace", "terraceBusy", "terrace", "terraceIdx", "ToTerrace", "InTerrace", LeisureDailyCap);
@@ -13351,28 +13427,43 @@ function rescueTerraceGuest(g) {
 _rescueFacilityPawn(g, freeTerraceSlot, "_returnTerraceSlot", "terraceInFlow", "terraceElapsed", "RoofTerrace");
 }
 function _tryLeisureFacility(g, cfg, openFn, connFn, routeFn, stationFn, rescueFn, probOverride) {
-if (!openFn() || !_isGuestLeisureEligible(g, cfg.dayKey)) return false;
-const prob = (typeof probOverride === "number") ? probOverride : cfg.joinProb;
-if (Math.random() > prob) return false;
-_reconcileFacilityBusy(cfg.type, cfg.busyKey, cfg.guestKey, cfg.idxKey, cfg.sTo, cfg.sIn, LeisureDailyCap);
+const isPool = cfg.type === "Pool";
+if (!openFn()) return false;
+if (isPool) {
+if (!(g && g.type === "Normal" && (g.role || "None") === "None" && !g[cfg.dayKey] && g.room && !g.expired && !g.sneaky)) return false;
+} else {
+if (!_isGuestLeisureEligible(g, cfg.dayKey)) return false;
+}
+const hasKids = (g.kids || 0) > 0;
+const maxCap = isPool && typeof POOL_DAILY_CAPS !== "undefined" ? POOL_DAILY_CAPS[3] : LeisureDailyCap;
+_reconcileFacilityBusy(cfg.type, cfg.busyKey, cfg.guestKey, cfg.idxKey, cfg.sTo, cfg.sIn, maxCap);
 for (const s of allSlots) {
 if (!s || s.type !== cfg.type || isSlotBuilding(s) || !s.floor || s.floor.state !== "Built" || s.onFire) continue;
 if (connFn && !connFn(s)) continue;
+const lv = isPool && typeof getPoolLevel === "function" ? getPoolLevel(s) : 1;
+if (isPool && hasKids && lv < 2) continue;
+const baseProb = (typeof probOverride === "number") ? probOverride : (isPool && lv >= 3 && typeof seasonIdx === "function" && seasonIdx() === 1 ? 0.84 : cfg.joinProb);
+if (Math.random() > baseProb) continue;
+const cap = isPool && typeof getPoolCap === "function" ? getPoolCap(s) : LeisureDailyCap;
 const served = Math.max(0, Math.floor(Number(s.servedToday) || 0));
-if (served >= LeisureDailyCap) continue;
+if (served >= cap) continue;
 const inFlight = guests.filter(x => x && x[cfg.guestKey] === s && (x.state === cfg.sTo || x.state === cfg.sIn)).length;
-if (served + inFlight >= LeisureDailyCap) continue;
-if (!Array.isArray(s[cfg.busyKey]) || s[cfg.busyKey].length < LeisureDailyCap) {
-s[cfg.busyKey] = new Array(LeisureDailyCap).fill(false);
+if (served + inFlight >= cap) continue;
+if (!Array.isArray(s[cfg.busyKey]) || s[cfg.busyKey].length < cap) {
+const nextBusy = new Array(cap).fill(false);
+if (Array.isArray(s[cfg.busyKey])) {
+for (let k = 0; k < Math.min(s[cfg.busyKey].length, cap); k++) nextBusy[k] = !!s[cfg.busyKey][k];
+}
+s[cfg.busyKey] = nextBusy;
 }
 let freeK = -1;
-for (let k = 0; k < LeisureDailyCap; k++) {
+for (let k = 0; k < cap; k++) {
 if (!s[cfg.busyKey][k]) { freeK = k; break; }
 }
 if (freeK < 0) continue;
-const route = routeFn ? routeFn(g.room, s, freeK) : null;
+const route = routeFn ? routeFn(g.room, s, freeK % LeisureDailyCap) : null;
 if (!route || route.length === 0) continue;
-const stationIso = stationFn ? stationFn(s, freeK) : route[route.length - 1];
+const stationIso = stationFn ? stationFn(s, freeK % LeisureDailyCap) : route[route.length - 1];
 s[cfg.busyKey][freeK] = true;
 g[cfg.guestKey] = s;
 g[cfg.idxKey] = freeK;
@@ -13383,7 +13474,8 @@ const p = _prepareIsoFacilityWalk(g, route);
 p.onIsoArrive = () => {
 if (g.state !== cfg.sTo) return;
 const curServed = Math.max(0, Math.floor(Number(s.servedToday) || 0));
-if (s.type !== cfg.type || s.onFire || !openFn() || (connFn && !connFn(s)) || curServed >= LeisureDailyCap) {
+const curCap = isPool && typeof getPoolCap === "function" ? getPoolCap(s) : LeisureDailyCap;
+if (s.type !== cfg.type || s.onFire || !openFn() || (connFn && !connFn(s)) || curServed >= curCap) {
 rescueFn(g);
 return;
 }
@@ -13393,7 +13485,7 @@ p.visible = true;
 p.wander = false;
 p.sleeping = false;
 p.iso = { u: stationIso.u, v: stationIso.v, z: stationIso.z };
-if (cfg.type === "Pool" && typeof play === "function") play("pool");
+if (isPool && typeof play === "function") play(lv >= 3 ? "splash" : "pool");
 _refreshPanelIfFacilityOpen(cfg.type);
 };
 _refreshPanelIfFacilityOpen(cfg.type);
@@ -13404,8 +13496,37 @@ return false;
 function _endLeisureFacility(g, cfg) {
 if (!g || g.state !== cfg.sIn) return;
 const s = g[cfg.guestKey];
+const isPool = cfg.type === "Pool";
 if (s && s.type === cfg.type) {
-s.servedToday = Math.min(LeisureDailyCap, Math.max(0, Math.floor(Number(s.servedToday) || 0)) + 1);
+const cap = isPool && typeof getPoolCap === "function" ? getPoolCap(s) : LeisureDailyCap;
+s.servedToday = Math.min(cap, Math.max(0, Math.floor(Number(s.servedToday) || 0)) + 1);
+if (isPool) {
+const lv = typeof getPoolLevel === "function" ? getPoolLevel(s) : (s.poolLevel || 1);
+if (lv >= 2 && (g.kids || 0) > 0 && typeof PoolFamilyTip === "number") {
+money += PoolFamilyTip;
+if (typeof dayStats === "object" && dayStats) {
+dayStats.income = (dayStats.income || 0) + PoolFamilyTip;
+dayStats.aquaparkIncome = (dayStats.aquaparkIncome || 0) + PoolFamilyTip;
+}
+if (s.floor) floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.56, "+" + PoolFamilyTip + L(" TL (aile havuzu)", " TL (family pool)"), "#0284c7");
+}
+if (lv >= 3) {
+const earned = typeof sanitizeAquaparkFee === "function" ? sanitizeAquaparkFee(aquaparkFee) : AquaparkFeeDefault;
+money += earned;
+if (typeof dayStats === "object" && dayStats) {
+dayStats.income = (dayStats.income || 0) + earned;
+dayStats.aquaparkIncome = (dayStats.aquaparkIncome || 0) + earned;
+}
+if (typeof aquaparkSessionsToday === "number") aquaparkSessionsToday++;
+if (typeof aquaparkRevenueToday === "number") aquaparkRevenueToday += earned;
+if (typeof aquaparkSessionsTotal === "number") aquaparkSessionsTotal++;
+if (typeof aquaparkIncomeTotal === "number") aquaparkIncomeTotal += earned;
+reputation += 1;
+if (s.floor) floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.48, "+" + earned + " TL (aquapark)", "#0284c7");
+if (typeof checkAchievements === "function") checkAchievements();
+if (typeof refreshHud === "function") refreshHud();
+}
+}
 }
 g[cfg.dayKey] = true;
 g[cfg.servedKey] = true;
@@ -15835,12 +15956,14 @@ log(L("☕ Kafe: " + (cafeSessionsToday || 0) + " seans, +" + (cafeRevenueToday 
 }
 cafeSessionsToday = 0;
 cafeRevenueToday = 0;
+if (typeof aquaparkSessionsToday === "number") aquaparkSessionsToday = 0;
+if (typeof aquaparkRevenueToday === "number") aquaparkRevenueToday = 0;
 let leisureMaintDue = 0;
 for (const s of allSlots) {
 if (!s) continue;
 s.servedToday = 0;
 if (s.floor && s.floor.state === "Built" && !isSlotBuilding(s)) {
-if (s.type === "Pool") leisureMaintDue += PoolDailyMaintCost;
+if (s.type === "Pool") leisureMaintDue += (typeof POOL_DAILY_MAINT !== "undefined" && typeof getPoolLevel === "function") ? (POOL_DAILY_MAINT[getPoolLevel(s)] || PoolDailyMaintCost) : PoolDailyMaintCost;
 else if (s.type === "RoofTerrace") leisureMaintDue += TerraceDailyMaintCost;
 }
 }
@@ -16339,6 +16462,12 @@ h += en
 ? "<br><b style='color:#7c2d12'>🏛️ ARCHITECTURAL PRAISE:</b> City planners gave your hotel's organized site map and rooftops top marks!"
 : "<br><b style='color:#7c2d12'>🏛️ MİMARİ ÖVGÜ:</b> Şehir planlamacıları otelinizin düzenli yerleşim planına ve çatı mimarisine tam not verdi!";
 }
+const _hasAquapark = (typeof allSlots !== "undefined" && Array.isArray(allSlots)) && allSlots.some(s => s && s.type === "Pool" && (s.poolLevel || 1) >= 3 && !isSlotBuilding(s));
+if (_hasAquapark) {
+h += en
+? "<br><b style='color:#0284c7'>🎢 AQUAPARK OPEN:</b> Your water slide park is a huge hit with families across town!"
+: "<br><b style='color:#0284c7'>🎢 AQUAPARK AÇILDI:</b> Kaydıraklı su parkı şehirdeki ailelerin yeni gözdesi oldu!";
+}
 const npYearLen = SeasonDays * 4;
 const npDayOfYear = ((day - 1) % npYearLen) + 1;
 if (npDayOfYear >= 70 && npDayOfYear <= 75 && needsWinterGasWarning()) {
@@ -16357,6 +16486,7 @@ if (st.wage > 0) h += row(en ? "👷 Staff wages" : "👷 Personel maaşları", 
 if ((st.spaCost || 0) > 0) h += row(en ? "♨️ Spa operating cost" : "♨️ Spa işletme gideri", "-" + st.spaCost + " TL", "#991b1b");
 if ((st.cafeCost || 0) > 0) h += row(en ? "☕ Cafe operating cost" : "☕ Kafe işletme gideri", "-" + st.cafeCost + " TL", "#991b1b");
 if ((st.leisureCost || 0) > 0) h += row(en ? "🏊 Pool/Terrace upkeep" : "🏊 Havuz/Teras bakım", "-" + st.leisureCost + " TL", "#991b1b");
+if ((st.aquaparkIncome || 0) > 0) h += row(en ? "🎢 Aquapark & Pool revenue" : "🎢 Aquapark & Havuz geliri", "+" + st.aquaparkIncome + " TL", "#0284c7");
 if ((st.petCare || 0) > 0) h += row(en ? "🐾 Pet care" : "🐾 Evcil hayvan bakımı", "-" + st.petCare + " TL", "#991b1b");
 if (st.gas > 0) h += row(en ? "🔥 Heating bill" : "🔥 Doğalgaz faturası", "-" + st.gas + " TL", "#991b1b");
 if (st.orders > 0) h += row(en ? "📦 Warehouse orders" : "📦 Depo siparişleri", "-" + st.orders + " TL", "#991b1b");
@@ -16444,7 +16574,7 @@ Gas: 2,
 Corridor: 0,
 Elevator: 0,
 RoofTerrace: 0,
-Pool: 0,
+Pool: 3,
 Park: 0
 };
 function getDemolishActionIdx(type) {
@@ -17184,6 +17314,32 @@ refresh(); saveGame();
 }
 } else if (i === 4 && typeof getRoomAvailableDoorWalls === "function" && getRoomAvailableDoorWalls(s).length > 1) {
 cycleRoomDoorWall(s);
+}
+return;
+}
+if (s.type === "Pool" && i !== 3 && i !== ActCount - 1) {
+const curLv = (typeof getPoolLevel === "function") ? getPoolLevel(s) : (s.poolLevel || 1);
+if (i === 0) {
+if (curLv < 3 && typeof POOL_UPGRADE_COSTS !== "undefined" && pay(POOL_UPGRADE_COSTS[curLv + 1])) {
+s.poolLevel = curLv + 1;
+const newCap = (typeof getPoolCap === "function") ? getPoolCap(s) : LeisureDailyCap;
+play("build");
+log(s.poolLevel === 2
+? L("💦 Havuz Sv.2 Çocuk & Aile Havuzu'na yükseltildi! Kapasite: " + newCap + "/gün (çocuklu aileler dahil!).", "💦 Pool upgraded to Lv.2 Kids & Family Pool! Capacity: " + newCap + "/day (families welcome!).")
+: L("🎢 Havuz Sv.3 Kaydıraklı Aquapark'a yükseltildi! Kapasite: " + newCap + "/gün · Giriş ücreti: " + aquaparkFee + " TL.", "🎢 Pool upgraded to Lv.3 Aquapark & Slides! Capacity: " + newCap + "/day · Entry fee: " + aquaparkFee + " TL."));
+if (typeof checkAchievements === "function") checkAchievements();
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+}
+} else if ((i === 1 || i === 2) && curLv >= 3) {
+const delta = (i === 1) ? -AquaparkFeeStep : AquaparkFeeStep;
+const base = (typeof sanitizeAquaparkFee === "function") ? sanitizeAquaparkFee(aquaparkFee) : AquaparkFeeDefault;
+const nextFee = clamp(base + delta, AquaparkFeeMin, AquaparkFeeMax);
+if (nextFee !== aquaparkFee) {
+aquaparkFee = nextFee;
+play("tap");
+refresh(); saveGame();
+}
 }
 return;
 }
@@ -19800,11 +19956,27 @@ if (cookLevel < 3) setAct(0, (cookLevel === 0 ? L("🍳 Aşçı Al\n", "🍳 Hir
 else setAct(0, L("✅ Aşçı Sv.3", "✅ Cook Lv.3"), true, false, true);
 setAct(1, L("👋 Aşçıyı Çıkar", "👋 Fire Cook"), true, cookLevel > 0);
 } else if (cur.type === "Pool") {
+const pLv = (typeof getPoolLevel === "function") ? getPoolLevel(cur) : Math.max(1, Math.min(3, Math.floor(Number(cur.poolLevel) || 1)));
 const pSt = (typeof getPoolStatus === "function") ? getPoolStatus(cur) : { open: true, reason: "Açık", served: Math.max(0, cur.servedToday || 0), cap: LeisureDailyCap };
+const pMaint = (typeof POOL_DAILY_MAINT !== "undefined" ? POOL_DAILY_MAINT[pLv] : PoolDailyMaintCost);
+const pName = pLv >= 3 ? L("🎢 Kaydıraklı Aquapark Sv.3 ", "🎢 Aquapark & Slides Lv.3 ")
+: (pLv === 2 ? L("💦 Çocuk & Aile Havuzu Sv.2 ", "💦 Kids & Family Pool Lv.2 ") : L("🏊 Açık Yüzme Havuzu Sv.1 ", "🏊 Outdoor Pool Lv.1 "));
 const pRTxt = !isEn() ? pSt.reason : (pSt.reason === "Koridora bağlı değil" ? "Not connected to corridor" : pSt.reason === "Dolu" ? "Full" : pSt.reason === "Kapalı: mevsim/saat" ? "Closed: season/hours" : pSt.reason);
 const pBadge = pSt.open ? L("🟢 Açık", "🟢 Open") : ((pSt.reason === "Koridora bağlı değil" ? "⚠️ " : pSt.reason === "Dolu" ? "🟠 " : "🔒 ") + pRTxt);
-infoText.textContent = L("🏊 Açık Yüzme Havuzu ", "🏊 Outdoor Pool ") + coordStr + L("  •  İlkbahar/Yaz gündüz 06:00–18:00 • +0,5★ • Gider: ", "  •  Spring/Summer 06:00–18:00 • +0.5★ • Upkeep: ") + PoolDailyMaintCost + L(" TL/gün\n", " TL/day\n") +
-pBadge + L(" • Bugün: ", " • Today: ") + pSt.served + "/" + pSt.cap + L(" hizmet", " served");
+const aqFee = (typeof sanitizeAquaparkFee === "function") ? sanitizeAquaparkFee(aquaparkFee) : AquaparkFeeDefault;
+infoText.textContent = pName + coordStr + L("  •  İlkbahar/Yaz 06:00–18:00 • Gider: ", "  •  Spring/Summer 06:00–18:00 • Upkeep: ") + pMaint + L(" TL/gün\n", " TL/day\n") +
+pBadge + L(" • Bugün: ", " • Today: ") + pSt.served + "/" + pSt.cap +
+(pLv >= 2 ? L(" • Çocuklu aileler: +15 TL", " • Families: +15 TL") : "") +
+(pLv >= 3 ? (L(" • Giriş: ", " • Fee: ") + aqFee + " TL") : "");
+if (pLv === 1) {
+setAct(0, L("⬆️ Aile Havuzu Sv.2\n", "⬆️ Family Pool Lv.2\n") + POOL_UPGRADE_COSTS[2] + " TL", true, true);
+} else if (pLv === 2) {
+setAct(0, L("🎢 Aquapark Sv.3\n", "🎢 Aquapark Lv.3\n") + POOL_UPGRADE_COSTS[3] + " TL", true, true);
+} else {
+setAct(0, L("✅ Aquapark Sv.3", "✅ Aquapark Lv.3"), true, false, true);
+setAct(1, L("➖ Ücret -", "➖ Fee -") + AquaparkFeeStep + " TL", true, aqFee > AquaparkFeeMin);
+setAct(2, L("➕ Ücret +", "➕ Fee +") + AquaparkFeeStep + " TL", true, aqFee < AquaparkFeeMax);
+}
 } else if (cur.type === "Park") {
 const pkSt = (typeof getParkStatus === "function") ? getParkStatus(cur) : { open: true, reason: "Açık", served: Math.max(0, cur.servedToday || 0), cap: LeisureDailyCap };
 const pkBadge = pkSt.open ? L("🟢 Açık", "🟢 Open") : ("🟠 " + (isEn() && pkSt.reason === "Dolu" ? "Full" : pkSt.reason));
@@ -20172,17 +20344,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 156;
-const APP_VERSION_NAME = "1.12.0";
+const APP_VERSION_CODE = 157;
+const APP_VERSION_NAME = "1.12.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.12.1",
+title: "Tatil Köyü Faz 2: Aquapark / Kaydıraklı Havuz Yükseltmesi",
+latest: true,
+items: [
+"💦 Sv.2 Çocuk & Aile Havuzu (800 TL): Sığ çocuk bölmesi, kırmızı benekli su mantarı şelalesi, yüzen simitler, 16 misafir/gün kapasite ve çocuklu ailelerden +15 TL ikram.",
+"🎢 Sv.3 Kaydıraklı Aquapark (1.800 TL): Yüksek kaydırak kulesi, ikili sarı/turuncu su kaydırağı, köpüklü iniş halkaları, 'splash' ses efekti, 24 misafir/gün ve ayarlanabilir giriş ücreti (10–60 TL).",
+"🏆 3 Yeni Başarım (+70 💎) & Gazete Haberi: 'Aile Havuzu', 'Aquapark İmparatoru' ve 'Yaz Şampiyonu' başarımları ile haftalık gazetede Aquapark haberi ve gelir satırı eklendi."
+]
+},
+{
 ver: "v1.12.0",
 title: "Tatil Köyü Faz 1: Otel Yerleşim Planı Haritası & Çatı Aç-Kapa Görünümü",
-latest: true,
+latest: false,
 items: [
 "🗺️ Otel Yerleşim Planı (M): Sağ üstteki harita düğmesiyle açılan üstten kroki görünümü eklendi; pusula gülü, numaralı tesis lejantı, kat sekmeleri, canlı oda durum noktaları (dolu/VIP/yangın) ve kareye tıklayınca kamera odaklama desteği içerir.",
 "🏠 Çatı Aç-Kapa (R): Tek tıkla aktif kattaki tüm çatılı yapılara temaya ve mevsime uyumlu (kışın karlı!) 4 eğimli kırma çatı ve baca örtülür; inşa/düzenleme sırasında otomatik iç kesite döner.",
@@ -24390,7 +24572,7 @@ const openNow = (st === "Pool" && typeof isPoolOpenNow === "function") ? (isPool
 (st === "RoofTerrace" && typeof isTerraceOpenNow === "function") ? (isTerraceOpenNow() ? 1 : 0) : 1;
 const conn = (st === "Pool" && typeof isPoolConnected === "function") ? (isPoolConnected(s) ? 1 : 0) :
 (st === "RoofTerrace" && typeof isTerraceConnected === "function") ? (isTerraceConnected(s) ? 1 : 0) : 1;
-extra = "|l" + (s.servedToday || 0) + ":" + openNow + ":" + conn + ":" + si + ":" + hr + ":" +
+extra = "|l" + (s.poolLevel || 1) + ":" + (s.servedToday || 0) + ":" + openNow + ":" + conn + ":" + si + ":" + hr + ":" +
 _pcBusyMask(s.poolBusy) + ":" + _pcBusyMask(s.terraceBusy);
 }
 const tVer = (typeof THEME !== "undefined" && THEME) ? THEME.version : 0;
@@ -29671,6 +29853,7 @@ refreshGuest();
 });
 }
 function drawParcelPool(s, u0, v0, u1, v1, z0, isSel, activeCount) {
+const lv = (typeof getPoolLevel === "function") ? getPoolLevel(s) : Math.max(1, Math.min(3, Math.floor(Number(s && s.poolLevel) || 1)));
 const p = getRoomPalette();
 const deckBase = p.facPoolDeckBase, tileA = p.facPoolTileA, tileB = p.facPoolTileB, grout = p.facPoolGrout;
 const coping = p.facPoolCoping, mosaic = p.facPoolMosaic, mosaicStroke = p.facPoolMosaicStroke;
@@ -29685,9 +29868,26 @@ isoQuad(u0 + iu * pdu, v0 + iv * pdv, u0 + (iu + 1) * pdu, v0 + (iv + 1) * pdv, 
 }
 isoQuad(u0 + 20, v0 + 48, u1 - 15, v1 - 15, z0 + 1, coping, OUTLINE_COL, 2.2);
 isoQuad(u0 + 26, v0 + 54, u1 - 21, v1 - 21, z0 + 1.2, mosaic, mosaicStroke, 1.2);
-isoQuad(u0 + 28, v0 + 56, u1 - 23, v1 - 23, z0 + 1.5, water, mosaic, 1.5);
+isoQuad(u0 + 28, v0 + 56, u1 - 23, v1 - 23, z0 + 1.5, lv >= 3 ? "#06b6d4" : water, mosaic, 1.5);
 isoQuad(u0 + 38, v0 + 66, u1 - 33, v1 - 33, z0 + 1.8, shimA, null, 0);
 isoQuad(u0 + 48, v0 + 76, u1 - 43, v1 - 43, z0 + 2.0, shimB, null, 0);
+if (lv >= 2) {
+isoQuad(u0 + 28, v0 + 56, u0 + 76, v0 + 114, z0 + 1.7, "#67e8f9", "#ffffff", 1.2);
+isoBox(u0 + 75, v0 + 54, u0 + 80, v0 + 116, z0 + 1, z0 + 3.2, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.0);
+isoBox(u0 + 26, v0 + 112, u0 + 80, v0 + 117, z0 + 1, z0 + 3.2, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.0);
+const r1 = iso(u1 - 58, v0 + 110, z0 + 2.4);
+ctx.save();
+ctx.fillStyle = "#f472b6"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.ellipse(r1.x, r1.y, 7.5, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = water;
+ctx.beginPath(); ctx.ellipse(r1.x, r1.y, 3.2, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+const r2 = iso(u0 + 112, v1 - 52, z0 + 2.4);
+ctx.fillStyle = "#facc15";
+ctx.beginPath(); ctx.ellipse(r2.x, r2.y, 6.2, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = water;
+ctx.beginPath(); ctx.ellipse(r2.x, r2.y, 2.5, 1.4, 0, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
 const poolProps = [
 {
 u0: u0 + 28, u1: u0 + 76, v0: v0 + 14, v1: v0 + 42,
@@ -29731,18 +29931,84 @@ isoBox(u1 - 14, v0 + 28, u1 - 6, v0 + 36, z0 + 22, z0 + 32, "#ef4444", "#ffffff"
 }
 }
 ];
+if (lv >= 2) {
+poolProps.push({
+u0: u0 + 44, u1: u0 + 62, v0: v0 + 76, v1: v0 + 94,
+depth: ((u0 + 53) + (v0 + 85)) * 0.5, key: 7,
+fn: () => {
+const mp = iso(u0 + 53, v0 + 85, z0 + 2);
+ctx.save();
+ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.roundRect(mp.x - 3, mp.y - 17, 6, 17, 2); ctx.fill(); ctx.stroke();
+ctx.strokeStyle = "rgba(224, 242, 254, 0.85)"; ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(mp.x - 10, mp.y - 12); ctx.lineTo(mp.x - 12, mp.y + 1);
+ctx.moveTo(mp.x + 10, mp.y - 12); ctx.lineTo(mp.x + 12, mp.y + 1);
+ctx.moveTo(mp.x - 5, mp.y - 11); ctx.lineTo(mp.x - 6, mp.y + 2);
+ctx.moveTo(mp.x + 5, mp.y - 11); ctx.lineTo(mp.x + 6, mp.y + 2);
+ctx.stroke();
+ctx.fillStyle = "#ef4444"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.3;
+ctx.beginPath(); ctx.arc(mp.x, mp.y - 13, 12, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#ffffff";
+ctx.beginPath(); ctx.arc(mp.x - 5, mp.y - 18, 2.2, 0, Math.PI * 2); ctx.arc(mp.x + 4, mp.y - 19, 1.9, 0, Math.PI * 2); ctx.arc(mp.x + 0, mp.y - 15, 1.6, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+});
+}
+if (lv >= 3) {
+const twU0 = u0 + 22, twU1 = u0 + 48, twV0 = v1 - 52, twV1 = v1 - 24;
+poolProps.push({
+u0: twU0, u1: twU1, v0: twV0, v1: twV1,
+depth: ((twU0 + twU1) * 0.5 + (twV0 + twV1) * 0.5) * 0.5, key: 8,
+fn: () => {
+isoBox(twU0, twV0, twU0 + 4, twV0 + 4, z0 + 1, z0 + 46, "#64748b", "#475569", "#334155", OUTLINE_COL, 1);
+isoBox(twU1 - 4, twV0, twU1, twV0 + 4, z0 + 1, z0 + 46, "#64748b", "#475569", "#334155", OUTLINE_COL, 1);
+isoBox(twU0, twV1 - 4, twU0 + 4, twV1, z0 + 1, z0 + 46, "#64748b", "#475569", "#334155", OUTLINE_COL, 1);
+isoBox(twU1 - 4, twV1 - 4, twU1, twV1, z0 + 1, z0 + 46, "#64748b", "#475569", "#334155", OUTLINE_COL, 1);
+isoBox(twU0 - 2, twV0 - 2, twU1 + 2, twV1 + 2, z0 + 44, z0 + 48, "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.3);
+isoBox(twU0 - 1, twV0 - 1, twU1 + 1, twV1 + 1, z0 + 62, z0 + 65, "#0284c7", "#0369a1", "#075985", OUTLINE_COL, 1.2);
+isoBox(twU0, twV0, twU0 + 2.5, twV0 + 2.5, z0 + 48, z0 + 62, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+isoBox(twU1 - 2.5, twV1 - 2.5, twU1, twV1, z0 + 48, z0 + 62, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+const y0 = iso(twU1, twV0 + 8, z0 + 45);
+const y1 = iso(twU1 + 36, twV0 - 26, z0 + 26);
+const y2 = iso(u0 + 104, v1 - 68, z0 + 4);
+ctx.save();
+ctx.lineCap = "round";
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 11.5;
+ctx.beginPath(); ctx.moveTo(y0.x, y0.y); ctx.quadraticCurveTo(y1.x, y1.y, y2.x, y2.y); ctx.stroke();
+ctx.strokeStyle = "#facc15"; ctx.lineWidth = 8.4;
+ctx.beginPath(); ctx.moveTo(y0.x, y0.y); ctx.quadraticCurveTo(y1.x, y1.y, y2.x, y2.y); ctx.stroke();
+ctx.strokeStyle = "rgba(224,242,254,0.85)"; ctx.lineWidth = 3.2;
+ctx.beginPath(); ctx.moveTo(y0.x, y0.y); ctx.quadraticCurveTo(y1.x, y1.y, y2.x, y2.y); ctx.stroke();
+const o0 = iso(twU1, twV1 - 10, z0 + 45);
+const o1 = iso(twU1 + 48, twV1 - 22, z0 + 24);
+const o2 = iso(u0 + 122, v1 - 46, z0 + 4);
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 10.5;
+ctx.beginPath(); ctx.moveTo(o0.x, o0.y); ctx.quadraticCurveTo(o1.x, o1.y, o2.x, o2.y); ctx.stroke();
+ctx.strokeStyle = "#f97316"; ctx.lineWidth = 7.4;
+ctx.beginPath(); ctx.moveTo(o0.x, o0.y); ctx.quadraticCurveTo(o1.x, o1.y, o2.x, o2.y); ctx.stroke();
+ctx.strokeStyle = "rgba(224,242,254,0.85)"; ctx.lineWidth = 2.8;
+ctx.beginPath(); ctx.moveTo(o0.x, o0.y); ctx.quadraticCurveTo(o1.x, o1.y, o2.x, o2.y); ctx.stroke();
+ctx.fillStyle = "rgba(255,255,255,0.85)";
+ctx.beginPath(); ctx.ellipse(y2.x, y2.y + 1, 9, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(o2.x, o2.y + 1, 8, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+});
+}
 const poolPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
 if (typeof drawIsoPropsAndPawnsTopo === "function") drawIsoPropsAndPawnsTopo(poolProps, poolPawns);
 else for (const pp of poolProps) pp.fn();
 const pSt = (typeof getPoolStatus === "function") ? getPoolStatus(s) : { open: true, reason: "Açık", served: Math.max(0, s.servedToday || 0), cap: LeisureDailyCap };
+const tierLbl = lv >= 3 ? L("🎢 AQUAPARK", "🎢 AQUAPARK") : (lv === 2 ? L("💦 AİLE HAVUZU", "💦 FAMILY POOL") : L("🏊 AÇIK HAVUZ", "🏊 OPEN POOL"));
 if (pSt.reason === "Koridora bağlı değil") {
-isoLabel(L("⚠️ HAVUZ (Bağlı değil)", "⚠️ POOL (Disconnected)"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 54, 10.5, "#991b1b", "#fef2f2", 6, 2.5);
+isoLabel(tierLbl + L(" (Bağlı değil)", " (Disconnected)"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + (lv >= 3 ? 74 : 54), 10.5, "#991b1b", "#fef2f2", 6, 2.5);
 } else if (pSt.reason === "Dolu") {
-isoLabel(L("🟠 HAVUZ (", "🟠 POOL (") + pSt.served + "/" + pSt.cap + L(" Dolu)", " Full)"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 54, 10.5, "#9a3412", "#fff7ed", 6, 2.5);
+isoLabel("🟠 " + tierLbl.replace(/^[^ ]+ /, "") + " (" + pSt.served + "/" + pSt.cap + L(" Dolu)", " Full)"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + (lv >= 3 ? 74 : 54), 10.5, "#9a3412", "#fff7ed", 6, 2.5);
 } else if (!pSt.open) {
-isoLabel(L("🔒 HAVUZ (Kapalı · ", "🔒 POOL (Closed · ") + pSt.served + "/" + pSt.cap + ")", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 54, 10.5, "#475569", "#f1f5f9", 6, 2.5);
+isoLabel("🔒 " + tierLbl.replace(/^[^ ]+ /, "") + L(" (Kapalı · ", " (Closed · ") + pSt.served + "/" + pSt.cap + ")", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + (lv >= 3 ? 74 : 54), 10.5, "#475569", "#f1f5f9", 6, 2.5);
 } else {
-isoLabel(L("🏊 AÇIK HAVUZ (", "🏊 OPEN POOL (") + pSt.served + "/" + pSt.cap + ")", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 54, 11, "#0284c7", "#f0f9ff", 6, 2.5);
+isoLabel(tierLbl + " (" + pSt.served + "/" + pSt.cap + ")", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + (lv >= 3 ? 74 : 54), 11, "#0284c7", "#f0f9ff", 6, 2.5);
 }
 addHitPoly(poly, () => {
 selectSlot(s);
@@ -37030,7 +37296,7 @@ if (t === "Reception") return { fill: "#f59e0b", stroke: "#78350f", ico: "★", 
 if (t === "Room") return { fill: s.guest ? "#38bdf8" : "#fef3c7", stroke: "#1e3a8a", ico: "", num: s.roomNo ? String(s.roomNo) : "2" };
 if (t === "Corridor") return { fill: "#e7d5bc", stroke: "#8c6d45", ico: "", num: "" };
 if (t === "Elevator") return { fill: "#94a3b8", stroke: "#334155", ico: "🛗", num: "3" };
-if (t === "Pool") return { fill: "#0ea5e9", stroke: "#075985", ico: "🏊", num: "4" };
+if (t === "Pool") return { fill: (s.poolLevel || 1) >= 3 ? "#06b6d4" : "#0ea5e9", stroke: "#075985", ico: (s.poolLevel || 1) >= 3 ? "🎢" : ((s.poolLevel || 1) === 2 ? "💦" : "🏊"), num: "4" };
 if (t === "Park") return { fill: "#4ade80", stroke: "#166534", ico: "🌳", num: "4" };
 if (t === "RoofTerrace") return { fill: "#fdba74", stroke: "#9a3412", ico: "🏖️", num: "4" };
 if (t === "Spa") return { fill: "#c4b5fd", stroke: "#5b21b6", ico: "♨️", num: "5" };

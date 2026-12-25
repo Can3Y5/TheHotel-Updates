@@ -1,11 +1,11 @@
 {
-  "versionCode": 156,
-  "versionName": "1.12.0",
+  "versionCode": 157,
+  "versionName": "1.12.1",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "Tatil Köyü Faz 1 (v1.12.0): Pusulalı ve numaralı Otel Yerleşim Planı haritası (M), temaya/mevsime uyumlu Çatı Aç-Kapa görünümü (R), 2 yeni başarım (+20 Elmas) ve gazetede mimari övgü köşesi eklendi.",
-  "sha256": "925859ec992e5d2b2a84ad036d68f99175545fd46cde160ff69994c60703b479"
+  "notes": "Tatil Köyü Faz 2 (v1.12.1): Havuzlar artık Sv.2 Çocuk & Aile Havuzu (800 TL, 16/gün) ve Sv.3 Kaydıraklı Aquapark'a (1.800 TL, 24/gün, 10–60 TL ücret) yükseltilebiliyor; 3 yeni başarım (+70 Elmas), su sıçrama sesi ve gazete haberi eklendi.",
+  "sha256": "27801b63763b18502aafaa66bfaef7aef9e57f6adeeef15fe51f3d9d5b0d29d0"
 }
