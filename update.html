@@ -3156,6 +3156,149 @@ animation: none !important;
 scroll-behavior: auto !important;
 }
 }
+#hud-roof-btn.is-active {
+background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%) !important;
+border-color: #78350f !important;
+box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+}
+#hotel-map-modal {
+position: fixed;
+inset: 0;
+z-index: 95;
+background: rgba(15, 23, 42, 0.62);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 12px;
+}
+.hm-box {
+width: min(820px, 96vw) !important;
+max-width: min(820px, 96vw) !important;
+max-height: 92vh;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 8px;
+padding: 12px 14px;
+}
+#btn-close-hotel-map {
+padding: 4px 10px;
+border-radius: 8px;
+border: 2px solid #8c6d45;
+background: #fff9eb;
+color: #3a281f;
+font-size: 12px;
+font-weight: 800;
+cursor: pointer;
+}
+.hm-floors {
+display: flex;
+gap: 6px;
+flex-wrap: wrap;
+}
+.hm-floor-tab {
+padding: 5px 12px;
+border-radius: 999px;
+border: 2px solid #8c6d45;
+background: #f5ebd6;
+color: #3a281f;
+font-size: 12px;
+font-weight: 800;
+cursor: pointer;
+}
+.hm-floor-tab.active {
+background: #f59e0b;
+color: #1e293b;
+border-color: #78350f;
+}
+.hm-floor-tab:disabled {
+opacity: 0.48;
+cursor: not-allowed;
+}
+.hm-body {
+display: grid;
+grid-template-columns: minmax(0, 1.8fr) minmax(190px, 1fr);
+gap: 10px;
+align-items: start;
+}
+.hm-canvas-wrap {
+border: 2.5px solid #6b4e2e;
+border-radius: 12px;
+overflow: hidden;
+background: #efe6d2;
+box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+#hotel-map-canvas {
+display: block;
+width: 100%;
+height: auto;
+cursor: pointer;
+}
+.hm-legend {
+display: flex;
+flex-direction: column;
+gap: 5px;
+background: #fbf4e4;
+border: 2px solid #c9b08a;
+border-radius: 10px;
+padding: 8px;
+}
+.hm-legend-item {
+display: flex;
+align-items: center;
+gap: 7px;
+font-size: 12px;
+font-weight: 700;
+color: #3a281f;
+}
+.hm-legend-item.hm-alert {
+color: #991b1b;
+font-weight: 900;
+}
+.hm-num {
+width: 20px;
+height: 20px;
+border-radius: 6px;
+border: 1.5px solid #3a281f;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: 11px;
+font-weight: 900;
+color: #1e293b;
+flex-shrink: 0;
+}
+.hm-hint {
+font-size: 11px;
+font-weight: 700;
+color: #6b5344;
+text-align: center;
+}
+@media (max-width: 640px) {
+.hm-body {
+grid-template-columns: 1fr;
+}
+.hm-legend {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 5px;
+}
+.hm-legend-item {
+font-size: 10.5px;
+}
+}
+@media (max-width: 430px) {
+.hud-sub-pill {
+gap: 2px !important;
+padding: 2px 4px !important;
+}
+.hud-sub-pill .sub-icon-btn {
+width: 22px !important;
+height: 22px !important;
+font-size: 11px !important;
+padding: 0 !important;
+}
+}
 </style>
 </head>
 <body>
@@ -3559,6 +3702,8 @@ scroll-behavior: auto !important;
         </div>
       </div>
       <div class="hud-sub-pill">
+        <button class="sub-icon-btn" id="hud-map-btn" title="Otel Yerleşim Planı (M)" aria-label="Otel Yerleşim Planı" data-i18n-title="top.map_title" data-i18n-aria="top.map_title">🗺️</button>
+        <button class="sub-icon-btn" id="hud-roof-btn" title="Çatıları Aç / Kapa (R)" aria-label="Çatıları Aç / Kapa" aria-pressed="false" data-i18n-title="top.roof_title" data-i18n-aria="top.roof_title">🏠</button>
         <button class="sub-icon-btn" id="hud-rotate-btn" title="Yatay / Dikey Görünüm" aria-label="Yatay / Dikey Görünüm" data-i18n-title="top.rotate_title" data-i18n-aria="top.rotate_title">🔄</button>
         <button class="sub-icon-btn" id="hud-music-btn" title="Müzik &amp; Ses Ayarları" aria-label="Müzik ve Ses Ayarları" data-i18n-title="top.music_title" data-i18n-aria="top.music_title">🎵</button>
         <button class="sub-icon-btn" id="hud-theme-btn" title="Otel Teması" aria-label="Otel Teması" data-i18n-title="top.theme_title" data-i18n-aria="top.theme_title">🎨</button>
@@ -4008,6 +4153,23 @@ scroll-behavior: auto !important;
       </div>
     </div>
   </div>
+  <!-- OTEL YERLEŞİM PLANI / HARİTA MODALI -->
+  <div id="hotel-map-modal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="onl-box hm-box">
+      <div class="gb-header">
+        <div class="gb-title" data-i18n="modal.map_title">🗺️ Otel Yerleşim Planı</div>
+        <button type="button" id="btn-close-hotel-map" data-i18n="modal.close">✕ Kapat</button>
+      </div>
+      <div id="hotel-map-floors" class="hm-floors"></div>
+      <div class="hm-body">
+        <div class="hm-canvas-wrap">
+          <canvas id="hotel-map-canvas"></canvas>
+        </div>
+        <div id="hotel-map-legend" class="hm-legend"></div>
+      </div>
+      <div class="hm-hint" data-i18n="map.hint">Bir kareye veya bölgeye dokunarak kamerayı odakla. (Kısayol: M harita · R çatı)</div>
+    </div>
+  </div>
   <!-- EVCİL HAYVAN & KULÜBE ÖZELLEŞTİRME MODALI -->
   <div id="pet-modal" role="dialog" aria-modal="true">
     <div class="onl-box pet-box">
@@ -4243,6 +4405,8 @@ tr: {
 "top.music_title": "Müzik & Ses Ayarları",
 "top.theme_title": "Otel Teması",
 "top.friends_title": "Arkadaşlar",
+"top.map_title": "Otel Yerleşim Planı (M)",
+"top.roof_title": "Çatıları Aç / Kapa (R)",
 "top.gear_title": "Menü & Ayarlar",
 "popover.theme_header": "🎨 Otel Teması",
 "popover.audio_header": "🎵 Müzik & Ses",
@@ -4335,6 +4499,8 @@ tr: {
 "modal.rm_current": "⭐ Güncel",
 "modal.rm_future": "🔮 Gelecek →",
 "modal.update_later": "Daha Sonra",
+"modal.map_title": "🗺️ Otel Yerleşim Planı",
+"map.hint": "Bir kareye veya bölgeye dokunarak kamerayı odakla. (Kısayol: M harita · R çatı)",
 "modal.pet_title": "🐾 Evcil Hayvan & Kulübe",
 "news.top_issue": "★★★ HAFTALIK BASKI ★★★",
 "news.price": "FİYATI: 50 KURUŞ",
@@ -4396,6 +4562,8 @@ en: {
 "top.music_title": "Music & Audio Settings",
 "top.theme_title": "Hotel Theme",
 "top.friends_title": "Friends",
+"top.map_title": "Hotel Site Map (M)",
+"top.roof_title": "Toggle Roof View (R)",
 "top.gear_title": "Menu & Settings",
 "popover.theme_header": "🎨 Hotel Theme",
 "popover.audio_header": "🎵 Music & Audio",
@@ -4488,6 +4656,8 @@ en: {
 "modal.rm_current": "⭐ Current",
 "modal.rm_future": "🔮 Future →",
 "modal.update_later": "Later",
+"modal.map_title": "🗺️ Hotel Site Map",
+"map.hint": "Tap any tile or zone to focus the camera. (Shortcuts: M map · R roofs)",
 "modal.pet_title": "🐾 Pet & Kennel",
 "news.top_issue": "★★★ WEEKLY EDITION ★★★",
 "news.price": "PRICE: 50 CENTS",
@@ -4662,7 +4832,9 @@ gas_leak_1: { title: "Gas Specialist", desc: "Shut off your first gas leak" },
 killer_caught: { title: "Detective", desc: "Catch a serial killer" },
 vip_served: { title: "VIP Host", desc: "Host a VIP celebrity guest" },
 clean_100: { title: "Clean Freak", desc: "Clean 100 messes / rooms" },
-themes_3: { title: "Stylist", desc: "Try all 3 hotel themes" }
+themes_3: { title: "Stylist", desc: "Try all 3 hotel themes" },
+map_explorer: { title: "Chief Architect", desc: "Open and inspect the Hotel Site Map" },
+roof_view: { title: "Bird's-Eye View", desc: "Toggle Roof View to inspect your resort from above" }
 };
 function getAchGroupName(grp) {
 if (typeof isEn === "function" && isEn()) return ACH_GROUP_EN[grp] || grp;
@@ -6241,6 +6413,16 @@ a.play().catch(() => {});
 } catch (_) {}
 }
 };
+let roofViewMode = false;
+let mapOpenedOnce = false;
+let roofViewUsedOnce = false;
+function isRoofViewActive() {
+if (!roofViewMode) return false;
+if (typeof inMenu !== "undefined" && inMenu) return false;
+if (typeof furnSelectedKey !== "undefined" && furnSelectedKey !== null) return false;
+if (typeof drawerOpen !== "undefined" && drawerOpen && typeof activeDock !== "undefined" && activeDock === "build") return false;
+return true;
+}
 const floors = [];
 const allSlots = [];
 for (let f = 0; f < FloorCount; f++) {
@@ -7030,6 +7212,18 @@ id: "themes_3", group: "Olaylar", title: "Stilist", desc: "3 otel temasını da 
 gems: 5, tl: 0, done: false,
 check: () => Array.isArray(themesTried) && themesTried.length >= 3,
 progress: () => ({ cur: Math.min(3, Array.isArray(themesTried) ? themesTried.length : 0), max: 3 })
+},
+{
+id: "map_explorer", group: "Tesisler", title: "Baş Mimar", desc: "Otel Yerleşim Planı haritasını açıp incele",
+gems: 10, tl: 0, done: false,
+check: () => typeof mapOpenedOnce !== "undefined" && !!mapOpenedOnce,
+progress: null
+},
+{
+id: "roof_view", group: "Tesisler", title: "Kuş Bakışı", desc: "Çatı görünümünü açıp otelini yukarıdan izle",
+gems: 10, tl: 0, done: false,
+check: () => typeof roofViewUsedOnce !== "undefined" && !!roofViewUsedOnce,
+progress: null
 }
 ];
 achs = ACHIEVEMENTS;
@@ -16136,6 +16330,15 @@ h += en
 ? "<br><b style='color:#15803d'>🎾 TENNIS CLUB OPEN:</b> Renovated courts are linked to your hotel corridor and serving guests."
 : "<br><b style='color:#15803d'>🎾 TENİS KULÜBÜ AÇIK:</b> Yenilenen tenis kulübü otel koridoruna bağlanarak konukların hizmetine açıldı.";
 }
+const _builtFloorsCnt = (typeof floors !== "undefined" && Array.isArray(floors)) ? floors.filter(f => f && f.state === "Built").length : 1;
+const _builtFacCnt = (typeof allSlots !== "undefined" && Array.isArray(allSlots))
+? allSlots.filter(s => s && s.type !== "Empty" && s.type !== "Corridor" && s.floor && s.floor.state === "Built" && !(typeof isSlotBuilding === "function" && isSlotBuilding(s))).length
+: 0;
+if (_builtFloorsCnt >= 2 || _builtFacCnt >= 6) {
+h += en
+? "<br><b style='color:#7c2d12'>🏛️ ARCHITECTURAL PRAISE:</b> City planners gave your hotel's organized site map and rooftops top marks!"
+: "<br><b style='color:#7c2d12'>🏛️ MİMARİ ÖVGÜ:</b> Şehir planlamacıları otelinizin düzenli yerleşim planına ve çatı mimarisine tam not verdi!";
+}
 const npYearLen = SeasonDays * 4;
 const npDayOfYear = ((day - 1) % npYearLen) + 1;
 if (npDayOfYear >= 70 && npDayOfYear <= 75 && needsWinterGasWarning()) {
@@ -18287,6 +18490,19 @@ if (hudBellBtn) {
 hudBellBtn.onclick = () => { if (openBtn) openBtn.click(); };
 }
 document.getElementById("hud-gear-btn").onclick = () => { play("tap"); openStartMenu(); };
+const hudMapBtnEl = document.getElementById("hud-map-btn");
+if (hudMapBtnEl) {
+hudMapBtnEl.onclick = () => {
+play("tap");
+if (typeof openHotelMapModal === "function") openHotelMapModal();
+};
+}
+const hudRoofBtnEl = document.getElementById("hud-roof-btn");
+if (hudRoofBtnEl) {
+hudRoofBtnEl.onclick = () => {
+if (typeof toggleRoofView === "function") toggleRoofView();
+};
+}
 const hudGardenBtn = document.getElementById("hud-garden-btn");
 if (hudGardenBtn) {
 hudGardenBtn.onclick = () => {
@@ -19956,17 +20172,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 155;
-const APP_VERSION_NAME = "1.11.10";
+const APP_VERSION_CODE = 156;
+const APP_VERSION_NAME = "1.12.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.12.0",
+title: "Tatil Köyü Faz 1: Otel Yerleşim Planı Haritası & Çatı Aç-Kapa Görünümü",
+latest: true,
+items: [
+"🗺️ Otel Yerleşim Planı (M): Sağ üstteki harita düğmesiyle açılan üstten kroki görünümü eklendi; pusula gülü, numaralı tesis lejantı, kat sekmeleri, canlı oda durum noktaları (dolu/VIP/yangın) ve kareye tıklayınca kamera odaklama desteği içerir.",
+"🏠 Çatı Aç-Kapa (R): Tek tıkla aktif kattaki tüm çatılı yapılara temaya ve mevsime uyumlu (kışın karlı!) 4 eğimli kırma çatı ve baca örtülür; inşa/düzenleme sırasında otomatik iç kesite döner.",
+"🏆 2 Yeni Başarım (+20 💎) & Gazete Haberi: 'Baş Mimar' ve 'Kuş Bakışı' başarımları ile haftalık gazetede mimari övgü köşesi eklendi."
+]
+},
+{
 ver: "v1.11.10",
 title: "Kaydırma Sırasında Üst Taş Çit & Zemin Çimen Hizalama Düzeltmesi",
-latest: true,
+latest: false,
 items: [
 "🧱 Sabit Arka Plan Senkronu: Kamera sağa sola kaydırılırken üstteki taş duvar/çit, dağ silüeti, çimen lekeleri ve çim tutamlarının eski kamera karesinde asılı kalmasına yol açan önbellek dönüşüm sırası (`base` katmanı) düzeltildi; zemin ve çit artık tüm nesnelerle birebir dünya koordinatında akıyor."
 ]
@@ -24171,13 +24397,16 @@ const tVer = (typeof THEME !== "undefined" && THEME) ? THEME.version : 0;
 const balBlock = (typeof getParcelBalconyBlocker === "function" && getParcelBalconyBlocker(fIdx, sIdx)) ? 1 : 0;
 const openFlag = (st === "Reception") ? (isOpen ? 1 : 0) : 0;
 const pendFlag = (st === "Room" && !s.guest && pending) ? 1 : 0;
+const roofFlag = (typeof isRoofViewActive === "function" && isRoofViewActive())
+? (1 + ((typeof seasonIdx === "function") ? seasonIdx() : 0))
+: 0;
 return st + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
 (s.hasEnsuite ? 1 : 0) + "|" + (s.hasBalcony ? 1 : 0) + "|" + (s.balconyWall || "") + "|" + balBlock + "|" + (s.level || 1) + "|" +
 Math.round(s.maintenance || 0) + "|" + (s.hasCorpse ? 1 : 0) + "|" + (s.onFire ? 1 : 0) + "|" +
 (s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + "|" +
 guestTag + "|" + itemMask + "|" + (isSel ? 1 : 0) + "|" + (canBuildHere ? 1 : 0) + "|" +
 (showBuildGrid ? 1 : 0) + "|" + viewFloor + "|" + tVer + "|" + (isNight ? 1 : 0) + "|" +
-openFlag + "|" + pendFlag + "|" +
+openFlag + "|" + pendFlag + "|rf" + roofFlag + "|" +
 _pcSlotNbrTag(fl, gu, gv - 1) + "|" + _pcSlotNbrTag(fl, gu, gv + 1) + "|" +
 _pcSlotNbrTag(fl, gu - 1, gv) + "|" + _pcSlotNbrTag(fl, gu + 1, gv) + extra;
 }
@@ -28983,6 +29212,9 @@ drawParcelLowerFloorFacade(s, fIdx, sIdx, u0, v0, u1, v1, z0, z1, isSel, leftSlo
 if (typeof drawParcelRoofSlab === "function") {
 drawParcelRoofSlab(s, fIdx, sIdx, u0, v0, u1, v1, z1);
 }
+if (typeof drawParcelResortRoof === "function") {
+drawParcelResortRoof(s, fIdx, sIdx, u0, v0, u1, v1, z1);
+}
 }
 }
 function drawParcelEmpty(s, fIdx, sIdx, canBuildHere, showBuildGrid, gu, gv, u0, v0, u1, v1, z0, isSel) {
@@ -32217,6 +32449,78 @@ if (drawFront) {
 const fv0 = drawLeft ? v0 + pW : v0;
 const fv1 = drawRight ? v1 - pW : v1;
 isoBox(u1 - pW, fv0, u1, fv1, zTop, pTop, roofParapetTop, roofParapetL, roofParapetR, OUTLINE_COL, 1.3);
+}
+}
+function drawParcelResortRoof(s, fIdx, sIdx, u0, v0, u1, v1, z1) {
+if (typeof isRoofViewActive !== "function" || !isRoofViewActive()) return;
+if (typeof viewFloor !== "number" || fIdx !== viewFloor) return;
+if (!s || typeof isRoofedStructure !== "function" || !isRoofedStructure(s.type) || s.type === "Elevator") return;
+if (typeof isSlotBuilding === "function" && isSlotBuilding(s)) return;
+if (s.type === "TennisClub" && (typeof isSlotStructurallyConnected === "function" ? !isSlotStructurallyConnected(s) : (s.tennisState || "Ruin") === "Ruin")) return;
+const aboveFl = (typeof floors !== "undefined" && floors[fIdx + 1]) ? floors[fIdx + 1] : null;
+const aboveSlot = (aboveFl && aboveFl.slots) ? aboveFl.slots[sIdx] : null;
+if (aboveSlot && aboveSlot.type !== "Empty") return;
+const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
+const themeId = (typeof cosmetics === "object" && cosmetics && cosmetics.roomTheme) ? cosmetics.roomTheme : "classic";
+let col;
+if (si === 3) {
+col = { front: "#f1f5f9", side: "#cbd5e1", back: "#e2e8f0", ridge: "#ffffff", eave: "#94a3b8", rib: "rgba(100,116,139,0.28)" };
+} else if (themeId === "modern") {
+col = { front: "#475569", side: "#334155", back: "#64748b", ridge: "#cbd5e1", eave: "#1e293b", rib: "rgba(15,23,42,0.25)" };
+} else if (themeId === "seaside") {
+col = { front: "#0284c7", side: "#0369a1", back: "#38bdf8", ridge: "#e0f2fe", eave: "#075985", rib: "rgba(255,255,255,0.24)" };
+} else {
+col = { front: "#c85a32", side: "#9e3f1f", back: "#d96b43", ridge: "#fbbf24", eave: "#7c2d12", rib: "rgba(67,20,7,0.24)" };
+}
+const ov = 3;
+const zBase = z1 - 10;
+const zPeak = z1 + 24;
+isoBox(u0 - ov, v0 - ov, u1 + ov, v1 + ov, z1 - 14, zBase, col.eave, col.side, col.eave, OUTLINE_COL, 1.4);
+const midU = (u0 + u1) * 0.5;
+const rA = iso(midU, v0 + 44, zPeak);
+const rB = iso(midU, v1 - 44, zPeak);
+const c00 = iso(u0 - ov, v0 - ov, zBase);
+const c10 = iso(u1 + ov, v0 - ov, zBase);
+const c11 = iso(u1 + ov, v1 + ov, zBase);
+const c01 = iso(u0 - ov, v1 + ov, zBase);
+drawPoly2D([c00, c01, rB, rA], col.back, OUTLINE_COL, 1.4);
+drawPoly2D([c00, c10, rA], col.side, OUTLINE_COL, 1.4);
+drawPoly2D([c10, c11, rB, rA], col.front, OUTLINE_COL, 1.5);
+drawPoly2D([c01, c11, rB], col.side, OUTLINE_COL, 1.4);
+ctx.save();
+ctx.strokeStyle = col.rib;
+ctx.lineWidth = 1.05;
+ctx.beginPath();
+for (let i = 1; i <= 5; i++) {
+const t = i / 6;
+const pTop = iso(midU, (v0 + 44) + ((v1 - 44) - (v0 + 44)) * t, zPeak);
+const pBot = iso(u1 + ov, (v0 - ov) + ((v1 + ov) - (v0 - ov)) * t, zBase);
+ctx.moveTo(pTop.x, pTop.y);
+ctx.lineTo(pBot.x, pBot.y);
+}
+ctx.stroke();
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 4.2;
+ctx.lineCap = "round";
+ctx.beginPath();
+ctx.moveTo(rA.x, rA.y);
+ctx.lineTo(rB.x, rB.y);
+ctx.stroke();
+ctx.strokeStyle = col.ridge;
+ctx.lineWidth = 2.0;
+ctx.beginPath();
+ctx.moveTo(rA.x, rA.y);
+ctx.lineTo(rB.x, rB.y);
+ctx.stroke();
+ctx.restore();
+if (s.type === "Kitchen" || s.type === "Spa") {
+isoBox(u0 + 26, v0 + 34, u0 + 46, v0 + 54, z1 - 2, zPeak + 14, "#e2e8f0", "#94a3b8", "#64748b", OUTLINE_COL, 1.2);
+isoBox(u0 + 24, v0 + 32, u0 + 48, v0 + 56, zPeak + 14, zPeak + 18, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.1);
+}
+const labelTxt = (s.type === "Room" && s.roomNo) ? (String(s.roomNo))
+: (s.type === "Reception" ? "★" : s.type === "Kitchen" ? "🍳" : s.type === "Spa" ? "♨️" : s.type === "Cafe" ? "☕" : s.type === "Gym" ? "🏋️" : "");
+if (labelTxt) {
+isoLabel(labelTxt, midU, (v0 + v1) * 0.5, zPeak + 8, 10, "#1e293b", "rgba(255,255,255,0.88)", 4, 2, false);
 }
 }
 function _isFacadeSlotBuiltRoofed(slot) {
@@ -36692,6 +36996,366 @@ window.openPetModal = openPetModal;
 window.closePetModal = closePetModal;
 window.renderPetModal = renderPetModal;
 })();
+let _hmActiveFloor = 0;
+let _hmHitRects = [];
+function syncRoofHudButton() {
+const btn = document.getElementById("hud-roof-btn");
+if (!btn) return;
+const active = (typeof roofViewMode !== "undefined") && !!roofViewMode;
+btn.classList.toggle("is-active", active);
+btn.setAttribute("aria-pressed", active ? "true" : "false");
+}
+function toggleRoofView(forceVal) {
+if (typeof roofViewMode === "undefined") return false;
+const next = (typeof forceVal === "boolean") ? forceVal : !roofViewMode;
+roofViewMode = next;
+if (next && typeof roofViewUsedOnce !== "undefined") roofViewUsedOnce = true;
+if (typeof play === "function") play("tap");
+syncRoofHudButton();
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+if (typeof checkAchievements === "function") checkAchievements();
+if (typeof log === "function") {
+const en = (typeof isEn === "function" && isEn());
+log(next
+? (en ? "🏠 Roof view ON (press R or build/edit to see inside)" : "🏠 Çatı görünümü AÇIK (R ile veya inşa/düzenlemede içine bak)")
+: (en ? "🏠 Roof view OFF — cutaway interior restored" : "🏠 Çatı görünümü KAPALI — iç kesit görünümüne dönüldü"));
+}
+return next;
+}
+function _hmTileStyle(s) {
+if (!s) return { fill: "#d9e6c7", stroke: "#8ca472", ico: "", num: "" };
+const t = s.type;
+if (t === "Empty") return { fill: s.hasTree ? "#a7cf8b" : "#dce8ca", stroke: "#98b182", ico: s.hasTree ? "🌴" : "", num: "" };
+if (t === "Reception") return { fill: "#f59e0b", stroke: "#78350f", ico: "★", num: "1" };
+if (t === "Room") return { fill: s.guest ? "#38bdf8" : "#fef3c7", stroke: "#1e3a8a", ico: "", num: s.roomNo ? String(s.roomNo) : "2" };
+if (t === "Corridor") return { fill: "#e7d5bc", stroke: "#8c6d45", ico: "", num: "" };
+if (t === "Elevator") return { fill: "#94a3b8", stroke: "#334155", ico: "🛗", num: "3" };
+if (t === "Pool") return { fill: "#0ea5e9", stroke: "#075985", ico: "🏊", num: "4" };
+if (t === "Park") return { fill: "#4ade80", stroke: "#166534", ico: "🌳", num: "4" };
+if (t === "RoofTerrace") return { fill: "#fdba74", stroke: "#9a3412", ico: "🏖️", num: "4" };
+if (t === "Spa") return { fill: "#c4b5fd", stroke: "#5b21b6", ico: "♨️", num: "5" };
+if (t === "Cafe") return { fill: "#d6a47c", stroke: "#5c2e0b", ico: "☕", num: "5" };
+if (t === "Gym") return { fill: "#fca5a5", stroke: "#991b1b", ico: "🏋️", num: "5" };
+if (t === "Toilet") return { fill: "#bae6fd", stroke: "#0369a1", ico: "🚻", num: "5" };
+if (t === "Kitchen") return { fill: "#fed7aa", stroke: "#9a3412", ico: "🍳", num: "6" };
+if (t === "Storage") return { fill: "#cbd5e1", stroke: "#475569", ico: "📦", num: "6" };
+if (t === "Dorm") return { fill: "#ddd6fe", stroke: "#4c1d95", ico: "🛏️", num: "6" };
+if (t === "TennisClub") return { fill: "#34d399", stroke: "#065f46", ico: "🎾", num: "7" };
+return { fill: "#e5e7eb", stroke: "#4b5563", ico: "", num: "" };
+}
+function _drawCompassRose(c, cx, cy, r, en) {
+c.save();
+c.translate(cx, cy);
+c.fillStyle = "rgba(255, 250, 240, 0.92)";
+c.strokeStyle = "#5c4028";
+c.lineWidth = 1.6;
+c.beginPath();
+c.arc(0, 0, r + 4, 0, Math.PI * 2);
+c.fill(); c.stroke();
+const drawNeedle = (ang, col) => {
+c.save();
+c.rotate(ang);
+c.fillStyle = col;
+c.beginPath();
+c.moveTo(0, -r + 2);
+c.lineTo(4.2, 0);
+c.lineTo(0, 3);
+c.lineTo(-4.2, 0);
+c.closePath();
+c.fill();
+c.restore();
+};
+drawNeedle(0, "#b91c1c");
+drawNeedle(Math.PI, "#64748b");
+drawNeedle(Math.PI * 0.5, "#64748b");
+drawNeedle(-Math.PI * 0.5, "#64748b");
+c.fillStyle = "#3a281f";
+c.font = "900 9px 'Segoe UI', Roboto, Arial, sans-serif";
+c.textAlign = "center";
+c.textBaseline = "middle";
+c.fillText(en ? "N" : "K", 0, -r - 10);
+c.fillText(en ? "S" : "G", 0, r + 10);
+c.fillText(en ? "E" : "D", r + 11, 0);
+c.fillText(en ? "W" : "B", -r - 11, 0);
+c.restore();
+}
+function _focusCameraOnWorldUV(u, v, z = 0, targetFloor = null, slotToSelect = null) {
+if (typeof targetFloor === "number" && floors && floors[targetFloor] && floors[targetFloor].state === "Built") {
+viewFloor = targetFloor;
+if (typeof syncFloorBtns === "function") syncFloorBtns();
+}
+if (typeof iso === "function" && typeof camCenter !== "undefined") {
+const pt = iso(u, v, z);
+camCenter.x = pt.x;
+camCenter.y = -pt.y;
+if (typeof zoom === "number") zoom = Math.max(zoom, 0.92);
+if (typeof clampCam === "function") clampCam();
+}
+if (slotToSelect && slotToSelect.type !== "Empty" && typeof selectSlot === "function") {
+selectSlot(slotToSelect);
+}
+if (typeof play === "function") play("tap");
+closeHotelMapModal();
+}
+function _renderHotelMapFloorTabs() {
+const wrap = document.getElementById("hotel-map-floors");
+if (!wrap || typeof floors === "undefined") return;
+const en = (typeof isEn === "function" && isEn());
+wrap.innerHTML = "";
+for (let f = 0; f < floors.length; f++) {
+const fl = floors[f];
+const built = fl && fl.state === "Built";
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "hm-floor-tab" + (f === _hmActiveFloor ? " active" : "");
+btn.disabled = !built;
+btn.textContent = (built ? "" : "🔒 ") + (en ? ((f + 1) + "F") : ((f + 1) + ". Kat"));
+btn.onclick = () => {
+if (!built) return;
+_hmActiveFloor = f;
+if (typeof play === "function") play("tap");
+_renderHotelMapFloorTabs();
+renderHotelMapCanvas();
+};
+wrap.appendChild(btn);
+}
+}
+function _renderHotelMapLegend() {
+const wrap = document.getElementById("hotel-map-legend");
+if (!wrap || typeof allSlots === "undefined") return;
+const en = (typeof isEn === "function" && isEn());
+let rooms = 0, occ = 0, leisure = 0, serv = 0, util = 0, fires = 0;
+for (let i = 0; i < allSlots.length; i++) {
+const s = allSlots[i];
+if (!s || !s.floor || s.floor.state !== "Built") continue;
+if (s.type === "Room") { rooms++; if (s.guest) occ++; }
+else if (s.type === "Pool" || s.type === "Park" || s.type === "RoofTerrace") leisure++;
+else if (s.type === "Spa" || s.type === "Cafe" || s.type === "Gym" || s.type === "Toilet") serv++;
+else if (s.type === "Kitchen" || s.type === "Storage" || s.type === "Dorm") util++;
+if (s.onFire) fires++;
+}
+const pkLv = (typeof getParkingLevel === "function") ? getParkingLevel() : 0;
+const tcOpen = (typeof getTennisState === "function" && getTennisState() === "Open");
+const rows = [
+{ num: "1", col: "#f59e0b", lbl: en ? "Reception & Lobby" : "Resepsiyon & Lobi" },
+{ num: "2", col: "#38bdf8", lbl: en ? `Rooms (${occ}/${rooms} occupied)` : `Odalar (${occ}/${rooms} dolu)` },
+{ num: "3", col: "#e7d5bc", lbl: en ? "Corridors & Elevator" : "Koridor & Asansör" },
+{ num: "4", col: "#0ea5e9", lbl: en ? `Pool / Park / Terrace (${leisure})` : `Havuz / Park / Teras (${leisure})` },
+{ num: "5", col: "#c4b5fd", lbl: en ? `Spa / Cafe / Gym (${serv})` : `Spa / Kafe / Spor (${serv})` },
+{ num: "6", col: "#fed7aa", lbl: en ? `Kitchen / Storage / Dorm (${util})` : `Mutfak / Depo / Lojman (${util})` },
+{ num: "7", col: "#34d399", lbl: en ? `Tennis Club (${tcOpen ? "Open" : "Ruin"})` : `Tenis Kulübü (${tcOpen ? "Açık" : "Harabe"})` },
+{ num: "8", col: "#64748b", lbl: en ? `Parking (${pkLv > 0 ? "Lv." + pkLv : "Ruin"})` : `Otopark (${pkLv > 0 ? "Sv." + pkLv : "Yıkık"})` },
+{ num: "9", col: "#0284c7", lbl: en ? "City Park Lake" : "Şehir Parkı Göleti" }
+];
+let html = "";
+for (let i = 0; i < rows.length; i++) {
+const r = rows[i];
+html += `<div class="hm-legend-item"><span class="hm-num" style="background:${r.col}">${r.num}</span><span class="hm-lbl">${r.lbl}</span></div>`;
+}
+if (fires > 0) {
+html += `<div class="hm-legend-item hm-alert"><span class="hm-num" style="background:#dc2626">!</span><span class="hm-lbl">${en ? `Active Fire (${fires})` : `Aktif Yangın (${fires})`}</span></div>`;
+}
+wrap.innerHTML = html;
+}
+function renderHotelMapCanvas() {
+const cv = document.getElementById("hotel-map-canvas");
+if (!cv || typeof floors === "undefined") return;
+const en = (typeof isEn === "function" && isEn());
+const cssW = Math.max(280, cv.clientWidth || 540);
+const cssH = Math.max(210, Math.round(cssW * 0.66));
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+if (cv.width !== Math.round(cssW * dpr) || cv.height !== Math.round(cssH * dpr)) {
+cv.width = Math.round(cssW * dpr);
+cv.height = Math.round(cssH * dpr);
+cv.style.height = cssH + "px";
+}
+const c = cv.getContext("2d");
+c.setTransform(dpr, 0, 0, dpr, 0, 0);
+_hmHitRects = [];
+c.fillStyle = "#efe6d2";
+c.fillRect(0, 0, cssW, cssH);
+const uMin = -320, uMax = 2240;
+const vMin = -660, vMax = 1940;
+const pad = 16;
+const rightMargin = cssW >= 420 ? 58 : 10;
+const scale = Math.min((cssW - pad * 2 - rightMargin) / (vMax - vMin), (cssH - pad * 2) / (uMax - uMin));
+const offX = (cssW - rightMargin - (vMax - vMin) * scale) * 0.5 + pad * 0.2;
+const offY = (cssH - (uMax - uMin) * scale) * 0.5;
+const toX = (v) => offX + (v - vMin) * scale;
+const toY = (u) => offY + (u - uMin) * scale;
+const mapRect = (u0, v0, u1, v1) => ({ x: toX(v0), y: toY(u0), w: (v1 - v0) * scale, h: (u1 - u0) * scale });
+const gR = mapRect(uMin + 20, vMin + 20, uMax - 20, vMax - 20);
+c.fillStyle = "#cce3b0";
+c.strokeStyle = "#8a7352";
+c.lineWidth = 1.5;
+c.fillRect(gR.x, gR.y, gR.w, gR.h);
+c.strokeRect(gR.x, gR.y, gR.w, gR.h);
+c.strokeStyle = "#57534e";
+c.lineWidth = 3;
+c.beginPath();
+c.moveTo(toX(-160), toY(-240));
+c.lineTo(toX(1260), toY(-240));
+c.stroke();
+const rd = mapRect(1350, vMin + 20, 1530, vMax - 20);
+c.fillStyle = "#64748b";
+c.fillRect(rd.x, rd.y, rd.w, rd.h);
+c.strokeStyle = "#fef08a";
+c.lineWidth = 1.4;
+c.setLineDash([7, 7]);
+c.beginPath();
+c.moveTo(rd.x, toY(1440));
+c.lineTo(rd.x + rd.w, toY(1440));
+c.stroke();
+c.setLineDash([]);
+c.fillStyle = "#f8fafc";
+for (let i = 0; i < 4; i++) {
+const zr = mapRect(1365 + i * 40, 445, 1388 + i * 40, 530);
+c.fillRect(zr.x, zr.y, zr.w, zr.h);
+}
+const pk = mapRect(180, -600, 960, -120);
+const pkLv = (typeof getParkingLevel === "function") ? getParkingLevel() : 0;
+c.fillStyle = pkLv > 0 ? "#475569" : "#94a3b8";
+c.strokeStyle = "#1e293b";
+c.lineWidth = 1.4;
+c.fillRect(pk.x, pk.y, pk.w, pk.h);
+c.strokeRect(pk.x, pk.y, pk.w, pk.h);
+c.fillStyle = "#ffffff";
+c.font = "800 10px 'Segoe UI', Roboto, Arial, sans-serif";
+c.textAlign = "center";
+c.textBaseline = "middle";
+c.fillText(pkLv > 0 ? ("8 · P" + pkLv) : "8 · P", pk.x + pk.w * 0.5, pk.y + pk.h * 0.5);
+_hmHitRects.push({ ...pk, fn: () => _focusCameraOnWorldUV(570, -360, 0, 0, null) });
+const tcCourt = mapRect(80, 1260, 760, 1860);
+c.fillStyle = "#0284c7";
+c.strokeStyle = "#064e3b";
+c.fillRect(tcCourt.x, tcCourt.y, tcCourt.w, tcCourt.h);
+c.strokeRect(tcCourt.x, tcCourt.y, tcCourt.w, tcCourt.h);
+const tcIn = mapRect(160, 1340, 680, 1780);
+c.fillStyle = "#15803d";
+c.fillRect(tcIn.x, tcIn.y, tcIn.w, tcIn.h);
+c.fillStyle = "#ffffff";
+c.fillText("🎾", tcCourt.x + tcCourt.w * 0.5, tcCourt.y + tcCourt.h * 0.5);
+_hmHitRects.push({ ...tcCourt, fn: () => _focusCameraOnWorldUV(420, 1560, 0, 0, null) });
+const lk = mapRect(1820, 260, 2160, 860);
+c.fillStyle = (typeof seasonIdx === "function" && seasonIdx() === 3) ? "#bae6fd" : "#0284c7";
+c.strokeStyle = "#1e3a8a";
+c.fillRect(lk.x, lk.y, lk.w, lk.h);
+c.strokeRect(lk.x, lk.y, lk.w, lk.h);
+c.fillStyle = "#ffffff";
+c.fillText(en ? "9 · Lake" : "9 · Gölet", lk.x + lk.w * 0.5, lk.y + lk.h * 0.5);
+_hmHitRects.push({ ...lk, fn: () => _focusCameraOnWorldUV(1990, 560, 0, null, null) });
+const fl = floors[_hmActiveFloor];
+if (fl && fl.slots) {
+const z0 = _hmActiveFloor * (typeof FLOOR_Z === "number" ? FLOOR_Z : 90);
+for (let i = 0; i < fl.slots.length; i++) {
+const s = fl.slots[i];
+if (!s) continue;
+const { gu, gv } = (typeof parcelCoords === "function") ? parcelCoords(i) : { gu: Math.floor(i / 6), gv: i % 6 };
+const u0 = gu * PARCEL_SIZE, v0 = gv * PARCEL_SIZE;
+const r = mapRect(u0 + 4, v0 + 4, u0 + PARCEL_SIZE - 4, v0 + PARCEL_SIZE - 4);
+const st = _hmTileStyle(s);
+c.fillStyle = st.fill;
+c.strokeStyle = st.stroke;
+c.lineWidth = s.type === "Empty" ? 0.8 : 1.3;
+c.fillRect(r.x, r.y, r.w, r.h);
+c.strokeRect(r.x, r.y, r.w, r.h);
+const cx = r.x + r.w * 0.5, cy = r.y + r.h * 0.5 + (s.type === "Room" && s.guest ? 2 : 0);
+const txt = st.ico || st.num;
+if (txt) {
+c.fillStyle = (s.type === "Pool" || (s.type === "Room" && s.guest)) ? "#0f172a" : "#3a281f";
+const fSz = s.type === "Room" ? Math.max(7, Math.min(10, Math.round(r.w * 0.29))) : Math.max(8, Math.round(r.w * 0.36));
+c.font = `800 ${fSz}px 'Segoe UI', Roboto, Arial, sans-serif`;
+c.fillText(txt, cx, cy);
+}
+if (s.onFire) {
+c.fillStyle = "#dc2626";
+c.beginPath(); c.arc(r.x + r.w - 4.5, r.y + 4.5, 3.6, 0, Math.PI * 2); c.fill();
+} else if (s.hasCorpse) {
+c.fillStyle = "#7f1d1d";
+c.beginPath(); c.arc(r.x + r.w - 4.5, r.y + 4.5, 3.2, 0, Math.PI * 2); c.fill();
+} else if (s.type === "Room" && s.guest) {
+c.fillStyle = s.guest.isVip ? "#eab308" : "#16a34a";
+c.beginPath(); c.arc(r.x + r.w - 4.5, r.y + 4.2, 2.7, 0, Math.PI * 2); c.fill();
+} else if (s.type === "Room" && (s.maintenance || 100) < 35) {
+c.fillStyle = "#f97316";
+c.beginPath(); c.arc(r.x + r.w - 4.5, r.y + 4.2, 2.7, 0, Math.PI * 2); c.fill();
+}
+_hmHitRects.push({
+...r,
+fn: () => _focusCameraOnWorldUV(u0 + PARCEL_SIZE * 0.5, v0 + PARCEL_SIZE * 0.5, z0, _hmActiveFloor, s)
+});
+}
+}
+_drawCompassRose(c, cssW - (cssW >= 420 ? 34 : 36), 36, cssW >= 420 ? 17 : 15, en);
+}
+function openHotelMapModal(floorIdx) {
+const modal = document.getElementById("hotel-map-modal");
+if (!modal) return;
+if (typeof mapOpenedOnce !== "undefined") mapOpenedOnce = true;
+if (typeof checkAchievements === "function") checkAchievements();
+const targetF = (typeof floorIdx === "number" && floors && floors[floorIdx] && floors[floorIdx].state === "Built")
+? floorIdx
+: (typeof viewFloor === "number" ? viewFloor : 0);
+_hmActiveFloor = targetF;
+modal.style.display = "flex";
+_renderHotelMapFloorTabs();
+_renderHotelMapLegend();
+renderHotelMapCanvas();
+}
+function closeHotelMapModal() {
+const modal = document.getElementById("hotel-map-modal");
+if (modal) modal.style.display = "none";
+}
+function _bindHotelMapEvents() {
+const closeBtn = document.getElementById("btn-close-hotel-map");
+if (closeBtn) closeBtn.onclick = () => { if (typeof play === "function") play("tap"); closeHotelMapModal(); };
+const modal = document.getElementById("hotel-map-modal");
+if (modal) {
+modal.addEventListener("click", (e) => {
+if (e.target === modal) closeHotelMapModal();
+});
+}
+const cv = document.getElementById("hotel-map-canvas");
+if (cv) {
+cv.addEventListener("click", (e) => {
+const rect = cv.getBoundingClientRect();
+const x = e.clientX - rect.left;
+const y = e.clientY - rect.top;
+for (let i = _hmHitRects.length - 1; i >= 0; i--) {
+const h = _hmHitRects[i];
+if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
+h.fn();
+return;
+}
+}
+});
+}
+window.addEventListener("keydown", (e) => {
+const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
+if (e.key === "Escape") {
+const m = document.getElementById("hotel-map-modal");
+if (m && m.style.display !== "none" && m.style.display !== "") {
+closeHotelMapModal();
+}
+return;
+}
+if (typeof inMenu !== "undefined" && inMenu) return;
+if (e.key === "m" || e.key === "M") {
+const m = document.getElementById("hotel-map-modal");
+if (m && m.style.display === "flex") closeHotelMapModal();
+else openHotelMapModal();
+} else if (e.key === "r" || e.key === "R") {
+toggleRoofView();
+}
+});
+syncRoofHudButton();
+}
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", _bindHotelMapEvents);
+} else {
+_bindHotelMapEvents();
+}
 const FIREBASE_CONFIG = {
 apiKey: "AIzaSyCQukKGihoWkstixa074mGNOKVrsgtZE4Q",
 authDomain: "hotelore-online.firebaseapp.com",

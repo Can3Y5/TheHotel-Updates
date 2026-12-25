@@ -1,11 +1,11 @@
 {
-  "versionCode": 155,
-  "versionName": "1.11.10",
+  "versionCode": 156,
+  "versionName": "1.12.0",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "Kaydırma Sırasında Üst Taş Çit & Zemin Çimen Hizalama Düzeltmesi: Ekranda sağa sola bakarken üstteki taş çitlerin, ufuk dağlarının ve zemindeki çimen detaylarının eski karede donup bağlamdan kopması giderildi.",
-  "sha256": "b712602c5a16c88da042f509076e4036cbf19c858dc3714ef673c4143de0d16e"
+  "notes": "Tatil Köyü Faz 1 (v1.12.0): Pusulalı ve numaralı Otel Yerleşim Planı haritası (M), temaya/mevsime uyumlu Çatı Aç-Kapa görünümü (R), 2 yeni başarım (+20 Elmas) ve gazetede mimari övgü köşesi eklendi.",
+  "sha256": "925859ec992e5d2b2a84ad036d68f99175545fd46cde160ff69994c60703b479"
 }
