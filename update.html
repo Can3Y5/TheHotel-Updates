@@ -4840,7 +4840,10 @@ aquapark_king: { title: "Aquapark Emperor", desc: "Upgrade a pool to Lv.3 Aquapa
 aquapark_50: { title: "Summer Champion", desc: "Host 50 guests at the Aquapark total" },
 beach_open: { title: "Shoreline Opening", desc: "Unlock Beach Club Lv.1" },
 beach_pier: { title: "Pier Lounge", desc: "Upgrade Beach Club to Lv.2 Wooden Pier" },
-beach_vip: { title: "VIP Cabana Club", desc: "Upgrade Beach Club to Lv.3 White Cabanas" }
+beach_vip: { title: "VIP Cabana Club", desc: "Upgrade Beach Club to Lv.3 White Cabanas" },
+first_bungalow: { title: "First Villa Bungalow", desc: "Build your first detached ground-floor Villa Bungalow" },
+resort_campus: { title: "Resort Campus", desc: "Have 4 Villa Bungalows built at once" },
+resort_shuttle: { title: "Resort Shuttle", desc: "Launch the Golf Cart Shuttle service" }
 };
 function getAchGroupName(grp) {
 if (typeof isEn === "function" && isEn()) return ACH_GROUP_EN[grp] || grp;
@@ -5490,6 +5493,9 @@ const AquaparkFeeMin = 10;
 const AquaparkFeeMax = 60;
 const AquaparkFeeStep = 5;
 const PoolFamilyTip = 15;
+const CostBungalow = 650;
+const SHUTTLE_COSTS = [0, 900, 1800];
+const SHUTTLE_DAILY_MAINT = [0, 20, 30];
 const LastNames = [
 "Acar", "Akbaba", "Aksoy", "Aktaş", "Arslan", "Aslan", "Ateş", "Avcı", "Aydın",
 "Bozkurt", "Bulut", "Çakır", "Çelik", "Çetin", "Demir", "Doğan", "Duman", "Eren",
@@ -6210,7 +6216,7 @@ initAudio();
 bgmTimer = Math.min(bgmTimer, 0.1);
 }
 }
-const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool", "splash", "waves", "bush", "bird", "trash"]);
+const _SFX_JITTER_SET = new Set(["tap", "coin", "build", "place", "clean", "crate", "tennis", "cafe", "pool", "splash", "waves", "shuttle", "bush", "bird", "trash"]);
 const _SFX_STINGER_DUR = { open: 0.65, alarm: 0.60, vip: 0.65, achievement: 0.85, upgrade: 0.60, police: 0.60 };
 const _sfxLastPlayedAt = Object.create(null);
 function _sfxJitter(name) {
@@ -6402,6 +6408,10 @@ case "waves":
 _playNoiseBurst(t, 0.42, "lowpass", 680 * pf, 0.6, 0.11, out);
 _playTone(1720 * pf, t + 0.08, 0.14, 0.045, "sine", out, 1380 * pf, 0.02);
 return true;
+case "shuttle":
+_playTone(580 * pf, t, 0.07, 0.11, "triangle", out, 620 * pf, 0.004);
+_playTone(760 * pf, t + 0.11, 0.08, 0.10, "triangle", out, 780 * pf, 0.004);
+return true;
 default:
 return false;
 }
@@ -6469,7 +6479,7 @@ hasTree: isTreeSlot,
 tennisState: isTennisClub ? "Ruin" : null,
 items: new Array(ItemCount).fill(false), maintenance: 100, guest: null,
 hasCorpse: false, corpseName: "", corpseSkin: "#fcd9b8", corpseHair: "#1a1412", corpseShirt: "#d94d4d",
-gymLevel: 1, gymBusy: [false, false, false], spaLevel: 1, spaBusy: [false, false, false], cafeLevel: 1, cafeBusy: [false, false, false], poolLevel: 1, toiletBusy: [false, false], tennisCourtBusy: [false, false], poolBusy: new Array(LeisureDailyCap).fill(false), terraceBusy: new Array(LeisureDailyCap).fill(false), servedToday: 0, level: 1,
+gymLevel: 1, gymBusy: [false, false, false], spaLevel: 1, spaBusy: [false, false, false], cafeLevel: 1, cafeBusy: [false, false, false], poolLevel: 1, isBungalow: false, toiletBusy: [false, false], tennisCourtBusy: [false, false], poolBusy: new Array(LeisureDailyCap).fill(false), terraceBusy: new Array(LeisureDailyCap).fill(false), servedToday: 0, level: 1,
 onFire: false, fireLeft: 0,
 buildLeft: 0, buildTotal: 0,
 wall: pick(WallColors), picColor: pick(PictureColors),
@@ -6635,6 +6645,8 @@ let aquaparkSessionsToday = 0;
 let aquaparkRevenueToday = 0;
 let aquaparkSessionsTotal = 0;
 let aquaparkIncomeTotal = 0;
+let shuttleLevel = 0;
+let shuttleTripsTotal = 0;
 let receptionistLevel = 0, recNoKids = false, recMinPrice = 0, recAllowFree = true, recAutoPlace = true, recAutoTimer = 0;
 let receptionistPawn = null;
 let securityLevel = 0, securityPawn = null;
@@ -7296,6 +7308,24 @@ progress: null
 id: "beach_vip", group: "Tesisler", title: "VIP Kabana Kulübü", desc: "Plaj Kulübü'nü Sv.3 Beyaz Kabanalar'a yükselt",
 gems: 45, tl: 0, done: false,
 check: () => typeof getBeachClubLevel === "function" && getBeachClubLevel() >= 3,
+progress: null
+},
+{
+id: "first_bungalow", group: "Büyüme", title: "İlk Villa Bungalov", desc: "Zemin katta koridorsuz ilk Bungalov Villa'nı kur",
+gems: 25, tl: 0, done: false,
+check: () => allSlots.some(s => s && s.type === "Room" && s.isBungalow),
+progress: null
+},
+{
+id: "resort_campus", group: "Büyüme", title: "Tatil Köyü Kampüsü", desc: "Aynı anda 4 Bungalov Villa'ya ulaş",
+gems: 40, tl: 0, done: false,
+check: () => allSlots.filter(s => s && s.type === "Room" && s.isBungalow).length >= 4,
+progress: () => ({ cur: Math.min(4, allSlots.filter(s => s && s.type === "Room" && s.isBungalow).length), max: 4 })
+},
+{
+id: "resort_shuttle", group: "Personel", title: "Resort Shuttle", desc: "Golf Arabası Shuttle servisini başlat",
+gems: 25, tl: 0, done: false,
+check: () => typeof shuttleLevel === "number" && shuttleLevel >= 1,
 progress: null
 }
 ];
@@ -8793,24 +8823,24 @@ return true;
 }
 function _beachTargetSpots(lv) {
 const spots = [
-{ u: 1796, v: 310, kind: "sand" },
-{ u: 1796, v: 410, kind: "sand" },
-{ u: 1796, v: 640, kind: "sand" },
-{ u: 1796, v: 750, kind: "sand" }
+{ u: 250, v: 2022, kind: "sand" },
+{ u: 350, v: 2022, kind: "sand" },
+{ u: 640, v: 2022, kind: "sand" },
+{ u: 760, v: 2022, kind: "sand" }
 ];
 if (lv >= 2) {
 spots.push(
-{ u: 1945, v: 532, kind: "pier" },
-{ u: 2055, v: 532, kind: "pier" },
-{ u: 2180, v: 532, kind: "pier" }
+{ u: 515, v: 2150, kind: "pier" },
+{ u: 515, v: 2260, kind: "pier" },
+{ u: 515, v: 2395, kind: "pier" }
 );
 }
 if (lv >= 3) {
 spots.push(
-{ u: 1726, v: 295, kind: "cabana" },
-{ u: 1726, v: 405, kind: "cabana" },
-{ u: 1726, v: 695, kind: "cabana" },
-{ u: 1726, v: 785, kind: "cabana" }
+{ u: 235, v: 1938, kind: "cabana" },
+{ u: 355, v: 1938, kind: "cabana" },
+{ u: 675, v: 1938, kind: "cabana" },
+{ u: 795, v: 1938, kind: "cabana" }
 );
 }
 return spots;
@@ -8831,7 +8861,7 @@ const skins = ["#fcd9b8", "#f4c7a1", "#e8b48a", "#d69c72"];
 const hairs = ["#3a2414", "#1f1815", "#7c3f1d", "#b45309"];
 const shirts = ["#f43f5e", "#0ea5e9", "#facc15", "#10b981", "#a855f7", "#fb923c"];
 beachClub.visitors.push({
-u: 1625, v: 488,
+u: 515, v: 1868,
 tu: sp.u, tv: sp.v,
 kind: sp.kind,
 phase: "walk",
@@ -8846,8 +8876,8 @@ beachClub.spawnTimer = si === 1 ? 3.2 : 5.4;
 }
 for (let i = beachClub.visitors.length - 1; i >= 0; i--) {
 const v = beachClub.visitors[i];
-const targetU = v.phase === "leave" ? 1620 : v.tu;
-const targetV = v.phase === "leave" ? 488 : v.tv;
+const targetU = v.phase === "leave" ? 515 : v.tu;
+const targetV = v.phase === "leave" ? 1868 : v.tv;
 if (v.phase === "stay") {
 v.stayLeft -= dt;
 if (v.stayLeft <= 0 || !openNow) v.phase = "leave";
@@ -10185,6 +10215,7 @@ return ["back"];
 }
 function getRoomDoorWall(s) {
 if (!s) return null;
+if (s.isBungalow) return "front";
 if (s.type === "TennisClub") {
 const avail = getRoomAvailableDoorWalls(s);
 return avail[0] || null;
@@ -10320,7 +10351,7 @@ return Math.abs(oc.gu - gu) + Math.abs(oc.gv - gv) === 1;
 });
 } else {
 const below = floors[fIdx - 1].slots[idx];
-return !!(below && isRoofedStructure(below.type) && !isSlotBuilding(below));
+return !!(below && !below.isBungalow && isRoofedStructure(below.type) && !isSlotBuilding(below));
 }
 }
 const SAVE_KEY = "thehotel_save_v200";
@@ -10404,6 +10435,8 @@ cafeSessionsTotal: Math.max(0, Math.floor(Number(cafeSessionsTotal) || 0)),
 aquaparkFee: sanitizeAquaparkFee(aquaparkFee),
 aquaparkSessionsTotal: Math.max(0, Math.floor(Number(aquaparkSessionsTotal) || 0)),
 aquaparkIncomeTotal: Math.max(0, Math.floor(Number(aquaparkIncomeTotal) || 0)),
+shuttleLevel: Math.max(0, Math.min(2, Math.floor(Number(shuttleLevel) || 0))),
+shuttleTripsTotal: Math.max(0, Math.floor(Number(shuttleTripsTotal) || 0)),
 cafeIncomeTotal: Math.max(0, Math.floor(Number(cafeIncomeTotal) || 0)),
 killerActiveThisWeek, killerLetter, killerCaughtWeek, weekMurders, marketEvent, unreadNewspaper, v181KillerRandomized: true, dayStats,
 activeEvent, eventDaysLeft, nextEventDay, nextEventType, vipSpawnedThisEvent,
@@ -10523,6 +10556,7 @@ gymLevel: s.gymLevel,
 spaLevel: s.type === "Spa" ? Math.max(1, Math.min(3, Math.floor(Number(s.spaLevel) || 1))) : 1,
 cafeLevel: s.type === "Cafe" ? Math.max(1, Math.min(3, Math.floor(Number(s.cafeLevel) || 1))) : 1,
 poolLevel: s.type === "Pool" ? Math.max(1, Math.min(3, Math.floor(Number(s.poolLevel) || 1))) : 1,
+isBungalow: !!(s.type === "Room" && s.isBungalow),
 servedToday: (s.type === "Pool" || s.type === "Park" || s.type === "RoofTerrace") ? Math.max(0, Math.floor(Number(s.servedToday) || 0)) : 0,
 level: s.level || 1,
 onFire: s.onFire,
@@ -10773,6 +10807,8 @@ aquaparkSessionsToday = Math.max(0, Math.floor(Number(data.aquaparkSessionsToday
 aquaparkRevenueToday = Math.max(0, Math.floor(Number(data.aquaparkRevenueToday) || 0));
 aquaparkSessionsTotal = Math.max(0, Math.floor(Number(data.aquaparkSessionsTotal) || 0));
 aquaparkIncomeTotal = Math.max(0, Math.floor(Number(data.aquaparkIncomeTotal) || 0));
+shuttleLevel = Math.max(0, Math.min(2, Math.floor(Number(data.shuttleLevel) || 0)));
+shuttleTripsTotal = Math.max(0, Math.floor(Number(data.shuttleTripsTotal) || 0));
 nextEventType = (data.nextEventType && EventTypes.includes(data.nextEventType)) ? data.nextEventType : pickEventType();
 vipSpawnedThisEvent = !!data.vipSpawnedThisEvent;
 receptionistLevel = Math.max(0, Math.min(3, Math.floor(Number(data.receptionistLevel) || 0)));
@@ -10925,6 +10961,7 @@ s.spaBusy = [false, false, false];
 s.cafeLevel = Math.floor(_fin(sd.cafeLevel, 1, 1, 3));
 s.cafeBusy = [false, false, false];
 s.poolLevel = Math.floor(_fin(sd.poolLevel, 1, 1, 3));
+s.isBungalow = !!(s.type === "Room" && sd.isBungalow);
 s.toiletBusy = [false, false];
 s.tennisCourtBusy = [false, false];
 s.poolBusy = new Array((typeof POOL_DAILY_CAPS !== "undefined" ? POOL_DAILY_CAPS[s.poolLevel] : LeisureDailyCap)).fill(false);
@@ -11407,6 +11444,8 @@ aquaparkSessionsToday = 0;
 aquaparkRevenueToday = 0;
 aquaparkSessionsTotal = 0;
 aquaparkIncomeTotal = 0;
+shuttleLevel = 0;
+shuttleTripsTotal = 0;
 dayStats = { income: 0, meals: 0, mealCost: 0, wage: 0, gas: 0, orders: 0, spent: 0, served: 0, rSum: 0, rCnt: 0, rep0: 0, bonus: 0, money0: StartMoney, tennisSessions: 0, tennisIncome: 0, spaSessions: 0, spaIncome: 0, spaCost: 0, cafeSessions: 0, cafeIncome: 0, cafeCost: 0, leisureCost: 0, aquaparkIncome: 0, beachIncome: 0, petCare: 0 };
 summaryOpen = false;
 document.getElementById("day-modal").style.display = "none";
@@ -11480,6 +11519,7 @@ s.spaLevel = 1;
 s.spaBusy = [false, false, false];
 s.cafeLevel = 1;
 s.poolLevel = 1;
+s.isBungalow = false;
 s.cafeBusy = [false, false, false];
 s.toiletBusy = [false, false];
 s.tennisCourtBusy = [false, false];
@@ -11591,6 +11631,7 @@ if (s.gymLevel > 1) c.gl = s.gymLevel;
 if (s.type === "Spa" && s.spaLevel > 1) c.sl = Math.max(1, Math.min(3, Math.floor(Number(s.spaLevel) || 1)));
 if (s.type === "Cafe" && s.cafeLevel > 1) c.cl = Math.max(1, Math.min(3, Math.floor(Number(s.cafeLevel) || 1)));
 if (s.type === "Pool" && s.poolLevel > 1) c.pl = Math.max(1, Math.min(3, Math.floor(Number(s.poolLevel) || 1)));
+if (s.type === "Room" && s.isBungalow) c.bg = 1;
 if (s.level > 1) c.lv = s.level;
 if (s.buildLeft > 0) {
 c.bl = Math.round(s.buildLeft * 10) / 10;
@@ -11742,6 +11783,7 @@ s.gymLevel = sd.gl || 1;
 s.spaLevel = sd.sl || 1;
 s.cafeLevel = sd.cl || 1;
 s.poolLevel = sd.pl || 1;
+s.isBungalow = !!sd.bg;
 s.level = sd.lv || 1;
 s.buildLeft = (typeof sd.bl === "number" && isFinite(sd.bl) && sd.bl > 0) ? sd.bl : 0;
 s.buildTotal = (s.buildLeft > 0 && typeof sd.bt === "number" && isFinite(sd.bt) && sd.bt > 0) ? sd.bt : s.buildLeft;
@@ -12766,6 +12808,18 @@ r = Math.min(5, r + Math.min(1, leisureBonus));
 if (typeof g.parkedBay === "number" && g.parkedBay >= 0) {
 reputation += (typeof getParkingLevel === "function" && getParkingLevel() >= 3) ? 4 : 2;
 reasons.push(L("otopark rahattı", "easy parking"));
+}
+if (s && s.isBungalow) {
+r = Math.min(5, r + 0.4);
+reasons.push(L("özel bungalov villa keyfi", "private villa bungalow stay"));
+}
+if (typeof shuttleLevel === "number" && shuttleLevel >= 1) {
+const tip = shuttleLevel >= 2 ? 18 : 10;
+money += tip;
+if (typeof dayStats === "object" && dayStats) dayStats.income = (dayStats.income || 0) + tip;
+if (typeof shuttleTripsTotal === "number") shuttleTripsTotal++;
+r = Math.min(5, r + 0.2);
+reasons.push(L("golf arabası servisi", "golf cart shuttle"));
 }
 let st = clamp(Math.round(r), 1, 5);
 if (g.spaRelaxed && (st === 3 || st === 4)) {
@@ -16226,6 +16280,15 @@ cafeRevenueToday = 0;
 if (typeof aquaparkSessionsToday === "number") aquaparkSessionsToday = 0;
 if (typeof aquaparkRevenueToday === "number") aquaparkRevenueToday = 0;
 if (typeof resetBeachClubDaily === "function") resetBeachClubDaily();
+if (typeof shuttleLevel === "number" && shuttleLevel >= 1 && typeof SHUTTLE_DAILY_MAINT !== "undefined") {
+const shDue = SHUTTLE_DAILY_MAINT[shuttleLevel] || 20;
+const shPaid = Math.min(shDue, money);
+if (shPaid > 0) {
+money = Math.max(0, money - shPaid);
+dayStats.leisureCost = (dayStats.leisureCost || 0) + shPaid;
+log(L("🛺 Golf Arabası Shuttle günlük bakım gideri: -" + shPaid + " TL", "🛺 Golf Cart Shuttle daily upkeep: -" + shPaid + " TL"));
+}
+}
 let leisureMaintDue = 0;
 for (const s of allSlots) {
 if (!s) continue;
@@ -16742,6 +16805,12 @@ h += en
 ? ("<br><b style='color:#0891b2'>🏖️ BEACH CLUB (LV." + _bcLv + "):</b> " + (_bcLv >= 3 ? "White lawn cabanas & Beach Bar are buzzing!" : (_bcLv === 2 ? "The wooden pier & kayaks are drawing sunny crowds!" : "Golden beach & loungers are open for guests!")))
 : ("<br><b style='color:#0891b2'>🏖️ PLAJ KULÜBÜ (SV." + _bcLv + "):</b> " + (_bcLv >= 3 ? "Beyaz çim kabanaları ve sahil barı dolup taşıyor!" : (_bcLv === 2 ? "Uzun ahşap iskele ve kanolar büyük ilgi görüyor!" : "Altın kumsal ve şezlonglar misafirlerini ağırlıyor!")));
 }
+const _bgCnt = (typeof allSlots !== "undefined" && Array.isArray(allSlots)) ? allSlots.filter(s => s && s.type === "Room" && s.isBungalow).length : 0;
+if (_bgCnt > 0 || (typeof shuttleLevel === "number" && shuttleLevel >= 1)) {
+h += en
+? ("<br><b style='color:#15803d'>🏡 RESORT CAMPUS:</b> " + _bgCnt + " villa bungalow(s)" + (shuttleLevel >= 1 ? (" & Lv." + shuttleLevel + " golf shuttle service") : "") + " are delighting guests!")
+: ("<br><b style='color:#15803d'>🏡 TATİL KÖYÜ KAMPÜSÜ:</b> " + _bgCnt + " bungalov villa" + (shuttleLevel >= 1 ? (" ve Sv." + shuttleLevel + " golf arabası servisi") : "") + " konukları büyülüyor!");
+}
 const npYearLen = SeasonDays * 4;
 const npDayOfYear = ((day - 1) % npYearLen) + 1;
 if (npDayOfYear >= 70 && npDayOfYear <= 75 && needsWinterGasWarning()) {
@@ -17085,7 +17154,7 @@ saveGame();
 }
 return;
 }
-if (s.type === "Empty" && i !== ActCount - 1) {
+if (s.type === "Empty" && (i !== ActCount - 1 || (i === 13 && !pending))) {
 if (s.hasTree) {
 if (i === 0) {
 s.hasTree = false;
@@ -17145,6 +17214,27 @@ refresh(); saveGame();
 selectSlot(s);
 return;
 }
+}
+return;
+}
+if (i === 13 && s.floor && s.floor.idx === 0 && s.idx < 36 && !s.hasTree) {
+if (pay(CostBungalow)) {
+s.type = "Room";
+s.isBungalow = true;
+s.paidCost = CostBungalow;
+s.parcelBuilt = true;
+s.hasDoor = true;
+s.doorWall = "front";
+s.maintenance = 100;
+builtRooms++;
+if (typeof assignRoomNumbers === "function") assignRoomNumbers();
+else if (!s.roomNo) s.roomNo = allSlots.filter(x => x.type === "Room").length;
+if (typeof ensureRoomFurnLayout === "function") ensureRoomFurnLayout(s);
+play("build");
+log(L("🏡 Özel Bungalov Villa kuruldu! Koridor gerekmez (+0,4★ konuk puanı, %60 yüksek fiyat toleransı).", "🏡 Private Villa Bungalow built! No corridor needed (+0.4★ rating, +60% rate bonus)."));
+if (typeof checkAchievements === "function") checkAchievements();
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
 }
 return;
 }
@@ -17749,6 +17839,17 @@ if (securityLevel > 0) fireSecurity();
 else if (receptionistLevel > 0) fireReceptionist();
 } else if (i === 11) {
 if (securityLevel > 0 && receptionistLevel > 0) fireReceptionist();
+} else if (i === 12) {
+const shLv = (typeof shuttleLevel === "number") ? shuttleLevel : 0;
+if (shLv < 2 && typeof SHUTTLE_COSTS !== "undefined" && pay(SHUTTLE_COSTS[shLv + 1])) {
+shuttleLevel = shLv + 1;
+play("shuttle");
+log(shuttleLevel === 1
+? L("🛺 Golf Arabası Shuttle Sv.1 başladı! (Günlük 20 TL bakım, +10 TL valiz bahşişi).", "🛺 Golf Cart Shuttle Lv.1 active! (20 TL/day upkeep, +10 TL luggage tip).")
+: L("🛺 Elektrikli Shuttle Filosu Sv.2 aktif! (2 hızlı araç, +18 TL valiz bahşişi).", "🛺 Electric Shuttle Fleet Lv.2 active! (2 fast carts, +18 TL luggage tip)."));
+if (typeof checkAchievements === "function") checkAchievements();
+refresh(); saveGame();
+}
 }
 refresh(); return;
 }
@@ -19151,12 +19252,13 @@ decorSelectedSlotId = null;
 decorPreviewItemId = null;
 decorReplaceMode = false;
 openDrawer("build");
+if (typeof cancelCameraGlide === "function") cancelCameraGlide();
 if (typeof iso === "function" && typeof camCenter !== "undefined") {
-const p = iso(1900, 540, 15);
+const p = iso(520, 2230, 10);
 camCenter.x = p.x;
 camCenter.y = -p.y;
-if (typeof zoom === "number") zoom = Math.max(zoom, 0.78);
-if (typeof clampCam === "function") clampCam();
+if (typeof zoom === "number") zoom = clamp(zoom, 0.56, 0.85);
+if (typeof applyCam === "function") applyCam();
 }
 refresh();
 }
@@ -19877,6 +19979,13 @@ setAct(8, L("✅ Aşçı Sv.3", "✅ Cook Lv.3"), true, false, true);
 if (cookLevel > 0) setAct(9, L("👋 Aşçıyı Çıkar", "👋 Fire Cook"), true, true);
 if (securityLevel > 0) setAct(10, L("👋 Güvenliği Çıkar", "👋 Fire Security"), true, true);
 if (receptionistLevel > 0) setAct(securityLevel > 0 ? 11 : 10, L("👋 Resepsiyonisti Çıkar", "👋 Fire Receptionist"), true, true);
+const shLv = (typeof shuttleLevel === "number") ? shuttleLevel : 0;
+if (shLv < 2) {
+const shCost = (typeof SHUTTLE_COSTS !== "undefined" ? SHUTTLE_COSTS[shLv + 1] : 900);
+setAct(12, (shLv === 0 ? L("🛺 Golf Arabası Sv.1\n", "🛺 Golf Shuttle Lv.1\n") : L("🛺 Shuttle Filosu Sv.2\n", "🛺 Shuttle Fleet Lv.2\n")) + shCost + " TL", true, readyOnce && money >= shCost);
+} else {
+setAct(12, L("✅ Shuttle Filosu Sv.2", "✅ Shuttle Fleet Lv.2"), true, false, true);
+}
 } else if (sel === "Storage") {
 const bStor = allSlots.find(sl => sl && sl.type === "Storage" && isSlotBuilding(sl));
 if (bStor) {
@@ -20185,6 +20294,10 @@ setAct(6, dormLbl, true, canBuildHere && readyOnce && !dormBuilding);
 const parkCnt = (typeof countTotalType === "function") ? countTotalType("Park") : (parkState === "Built" ? 1 : 0);
 const parkFullCap = parkCnt >= LeisureMaxCount;
 setAct(10, parkFullCap ? (L("✅ Park (", "✅ Park (") + parkCnt + "/" + LeisureMaxCount + ")") : (L("🌳 Dinlenme Parkı (", "🌳 Park (") + parkCnt + "/" + LeisureMaxCount + ")\n" + ParkCost + " TL"), true, canBuildHere && readyOnce && !parkFullCap, parkFullCap);
+if (cur.idx < 36) {
+setAct(13, L("🏡 Bungalov Villa\n", "🏡 Villa Bungalow\n") + CostBungalow + " TL", true, readyOnce && !cur.hasTree);
+if (actBtns[13]) actBtns[13].style.background = "";
+}
 } else {
 const terCnt = (typeof countTotalType === "function") ? countTotalType("RoofTerrace") : 0;
 const terFullCap = terCnt >= LeisureMaxCount;
@@ -20594,6 +20707,7 @@ shown = true;
 if (!shown && pending) {
 const ok = sel === "Slot" && selSlot && selSlot.Ready && !selSlot.guest && !selSlot.onFire;
 setAct(ActCount - 1, L("✅ Yerleştir\n", "✅ Place Guest\n") + pending.name, true, ok);
+actBtns[ActCount - 1].style.background = "linear-gradient(180deg, #a4f578 0%, #58c934 100%)";
 shown = true;
 }
 if (!shown && sel === "Slot" && selSlot && selSlot.guest && !selSlot.guest.expired && selSlot.guest.room === selSlot) {
@@ -20680,17 +20794,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 158;
-const APP_VERSION_NAME = "1.12.2";
+const APP_VERSION_CODE = 159;
+const APP_VERSION_NAME = "1.12.3";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.12.3",
+title: "Tatil Köyü Faz 4: Doğu Sahili Plaj Kulübü, Bungalov Villalar & Golf Arabası Shuttle",
+latest: true,
+items: [
+"🏖️ Doğu Sahili Konum Düzeltmesi: Plaj Kulübü (altın kumsal, uzun ahşap iskele, kanolar ve beyaz çim kabanaları) otelin kendi tarafındaki doğu kıyısına (Tenis Kortu arkasına) taşındı; karşı park göleti olduğu gibi korundu.",
+"🏡 Bungalov / Villa Parseli (650 TL): Zemin katta koridor bağlantısı istemeyen, ön ahşap verandası ve bahçe taş yolu olan tek katlı bağımsız villalar (+0,4★ konuk puanı, 4×4 eşya uyumlu).",
+"🛺 Resort Golf Arabası (Shuttle Sv.1–2): Personel panelinden açılan beyaz tenteli elektrikli golf arabası servisi (tıklayınca ikili korna, +10 / +18 TL valiz bahşişi ve +0,2★ puan).",
+"🏆 3 Yeni Başarım (+90 💎) & Gazete: 'İlk Villa Bungalov', 'Tatil Köyü Kampüsü' ve 'Resort Shuttle' başarımları ile haftalık gazetede tatil köyü kampüs haberi."
+]
+},
+{
 ver: "v1.12.2",
 title: "Tatil Köyü Faz 3: Plaj Kulübü, Ahşap İskele & Beyaz Çim Kabanaları",
-latest: true,
+latest: false,
 items: [
 "🏖️ Sv.1 Altın Kumsal & Şezlong (1.200 TL, 1★+): Park göleti turkuaz bir koya dönüşüyor; altın kumsal, yürüyüş tahtası, çizgili şemsiyeler ve canlı dalga köpükleri ekleniyor.",
 "⚓ Sv.2 Uzun Ahşap İskele (2.400 TL, 2★+): Denizin içine uzanan kazıklı iskele, uçta gölgelikli deniz köşkü, şemsiyeler ve bağlı renkli kanolar (20 ziyaretçi/gün, Yazın 1,5× gelir).",
@@ -23013,8 +23138,8 @@ function cancelCameraGlide() {
 _camGlide = null;
 }
 function panCameraSmoothTo(tx, ty) {
-const cx = clamp(tx, -1380, 1020);
-const cy = clamp(ty, -1420, 20);
+const cx = clamp(tx, -1380, 1780);
+const cy = clamp(ty, -1520, 20);
 if (Math.hypot(cx - camCenter.x, cy - camCenter.y) < 1.5) {
 camCenter.x = cx;
 camCenter.y = cy;
@@ -23376,8 +23501,8 @@ floaties.push({ x: p.x, y: -p.y, msg, col, life: 2.2, max: 2.2 });
 }
 function applyCam() {
 zoom = clamp(zoom, 0.36, 1.95);
-camCenter.x = clamp(camCenter.x, -1380, 1020);
-camCenter.y = clamp(camCenter.y, -1420, 20);
+camCenter.x = clamp(camCenter.x, -1380, 1780);
+camCenter.y = clamp(camCenter.y, -1520, 20);
 }
 function fitMenuCamera() {
 cancelCameraGlide();
@@ -24929,7 +25054,7 @@ const pendFlag = (st === "Room" && !s.guest && pending) ? 1 : 0;
 const roofFlag = (typeof isRoofViewActive === "function" && isRoofViewActive())
 ? (1 + ((typeof seasonIdx === "function") ? seasonIdx() : 0))
 : 0;
-return st + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
+return st + (s.isBungalow ? "BG" : "") + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
 (s.hasEnsuite ? 1 : 0) + "|" + (s.hasBalcony ? 1 : 0) + "|" + (s.balconyWall || "") + "|" + balBlock + "|" + (s.level || 1) + "|" +
 Math.round(s.maintenance || 0) + "|" + (s.hasCorpse ? 1 : 0) + "|" + (s.onFire ? 1 : 0) + "|" +
 (s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + "|" +
@@ -28455,98 +28580,101 @@ ctx.beginPath(); ctx.arc(cp.x, cp.y - 21, 2.8, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
 function drawBeachClubLockedBadge(si) {
-const bx = 1805, by = 560;
+const bx = 520, by = 2000;
+const winter = si === 3;
+isoQuad(260, 1980, 780, 2080, 0.8, winter ? "#f1f5f9" : "#f5d79b", "#b8965a", 1.2);
+isoQuad(260, 2080, 780, 2240, 0.6, winter ? "#bae6fd" : "#22d3ee", "#0284c7", 1.2);
 const p = iso(bx, by, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
-{ x: p.x - 58, y: p.y - 22 }, { x: p.x + 58, y: p.y - 22 },
-{ x: p.x + 58, y: p.y + 18 }, { x: p.x - 58, y: p.y + 18 }
+{ x: p.x - 80, y: p.y - 36 }, { x: p.x + 80, y: p.y - 36 },
+{ x: p.x + 80, y: p.y + 30 }, { x: p.x - 80, y: p.y + 30 }
 ], () => {
 if (typeof inMenu !== "undefined" && inMenu) return;
 if (typeof selectBeachClub === "function") selectBeachClub();
 });
 }
-isoLabel(L("🏖️ SAHİL KULÜBÜ AÇ", "🏖️ OPEN BEACH CLUB"), bx, by, 26, 10, "#0f172a", "#fef3c7", 6, 2.5, false);
+isoLabel(L("🏖️ SAHİL KULÜBÜ AÇ", "🏖️ OPEN BEACH CLUB"), bx, by, 28, 10.5, "#0f172a", "#fef3c7", 6, 2.5, false);
 }
 function drawBeachClubBase(si, isNight) {
 const lv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
 const winter = si === 3;
 const rimTop = winter ? "#e2e8f0" : "#d6b888";
-isoBox(1832, 172, 2368, 948, -4, 1.5, rimTop, "#b09265", "#8a704b", OUTLINE_COL, 1.8);
-isoQuad(1840, 180, 2360, 940, 1.0, winter ? "#bae6fd" : "#0ea5e9", OUTLINE_COL, 1.4);
-isoQuad(1840, 180, 1980, 940, 1.2, winter ? "#e0f2fe" : "#22d3ee", null, 0);
-isoQuad(2130, 180, 2360, 940, 1.2, winter ? "#93c5fd" : "#0369a1", null, 0);
-isoBox(1765, 200, 1845, 920, -2, 2.5, winter ? "#f1f5f9" : "#f5d79b", "#d9b675", "#b8965a", OUTLINE_COL, 1.4);
-isoBox(1624, 468, 1775, 512, 0, 3.0, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
-const sandRows = [
-{ u: 1802, v: 290, col: "#0284c7", tow: "#fef08a" },
-{ u: 1802, v: 390, col: "#ef4444", tow: "#ffffff" },
-{ u: 1802, v: 630, col: "#0d9488", tow: "#fed7aa" },
-{ u: 1802, v: 730, col: "#f97316", tow: "#e0f2fe" },
-{ u: 1802, v: 830, col: "#eab308", tow: "#f472b6" }
+isoBox(112, 2052, 928, 2568, -4, 1.5, rimTop, "#b09265", "#8a704b", OUTLINE_COL, 1.8);
+isoQuad(120, 2060, 920, 2560, 1.0, winter ? "#bae6fd" : "#0ea5e9", OUTLINE_COL, 1.4);
+isoQuad(120, 2060, 920, 2195, 1.2, winter ? "#e0f2fe" : "#22d3ee", null, 0);
+isoQuad(120, 2360, 920, 2560, 1.2, winter ? "#93c5fd" : "#0369a1", null, 0);
+isoBox(140, 1980, 900, 2065, -2, 2.5, winter ? "#f1f5f9" : "#f5d79b", "#d9b675", "#b8965a", OUTLINE_COL, 1.4);
+isoBox(492, 1862, 538, 1992, 0, 3.0, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
+const sandCols = [
+{ u: 230, v: 2022, col: "#0284c7", tow: "#fef08a" },
+{ u: 340, v: 2022, col: "#ef4444", tow: "#ffffff" },
+{ u: 620, v: 2022, col: "#0d9488", tow: "#fed7aa" },
+{ u: 730, v: 2022, col: "#f97316", tow: "#e0f2fe" },
+{ u: 840, v: 2022, col: "#eab308", tow: "#f472b6" }
 ];
-for (let i = 0; i < sandRows.length; i++) {
-const sr = sandRows[i];
+for (let i = 0; i < sandCols.length; i++) {
+const sr = sandCols[i];
 if (typeof drawSunLounger === "function") {
-drawSunLounger(sr.u - 16, sr.v - 14, 2.5, false, sr.tow);
+drawSunLounger(sr.u - 18, sr.v - 14, 2.5, false, sr.tow);
 }
 if (typeof drawIsoUmbrella === "function") {
-drawIsoUmbrella(sr.u + 16, sr.v + 12, 2.5, sr.col, 0.92);
+drawIsoUmbrella(sr.u + 14, sr.v + 12, 2.5, sr.col, 0.92);
 }
 }
 if (lv >= 2) {
-for (let pu = 1860; pu <= 2200; pu += 56) {
-isoBox(pu, 490, pu + 7, 497, -3, 14, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
-isoBox(pu, 567, pu + 7, 574, -3, 14, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
+for (let pv = 2075; pv <= 2415; pv += 56) {
+isoBox(473, pv, 480, pv + 7, -3, 14, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
+isoBox(550, pv, 557, pv + 7, -3, 14, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
 }
-isoBox(1835, 492, 2215, 572, 10, 14, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.5);
+isoBox(475, 2055, 555, 2435, 10, 14, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.5);
 ctx.save();
 ctx.strokeStyle = "rgba(92,58,33,0.45)";
 ctx.lineWidth = 1.0;
 ctx.beginPath();
-for (let tu = 1852; tu <= 2204; tu += 18) {
-const a = iso(tu, 494, 14.2), b = iso(tu, 570, 14.2);
+for (let tv = 2072; tv <= 2420; tv += 18) {
+const a = iso(477, tv, 14.2), b = iso(553, tv, 14.2);
 ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
 }
 ctx.stroke();
 ctx.restore();
-for (const iu of [1905, 1985, 2065]) {
+for (const iv of [2125, 2205, 2285]) {
 if (typeof drawIsoUmbrella === "function") {
-drawIsoUmbrella(iu, 514, 14, "#f8fafc", 0.72);
+drawIsoUmbrella(497, iv, 14, "#f8fafc", 0.72);
 }
 if (typeof drawSunLounger === "function") {
-drawSunLounger(iu + 6, 540, 14, false, "#38bdf8");
+drawSunLounger(522, iv + 6, 14, false, "#38bdf8");
 }
 }
-isoBox(2158, 480, 2222, 584, 10, 15, "#a8764a", "#7c522f", "#5e3c20", OUTLINE_COL, 1.5);
-isoBox(2162, 484, 2167, 489, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(2214, 484, 2219, 489, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(2162, 575, 2167, 580, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(2214, 575, 2219, 580, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(2156, 478, 2224, 586, 46, 51, winter ? "#f1f5f9" : "#e2c799", "#bfa06b", "#9e8150", OUTLINE_COL, 1.4);
+isoBox(463, 2380, 567, 2442, 10, 15, "#a8764a", "#7c522f", "#5e3c20", OUTLINE_COL, 1.5);
+isoBox(467, 2384, 472, 2389, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(558, 2384, 563, 2389, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(467, 2433, 472, 2438, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(558, 2433, 563, 2438, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(461, 2378, 569, 2444, 46, 51, winter ? "#f1f5f9" : "#e2c799", "#bfa06b", "#9e8150", OUTLINE_COL, 1.4);
 const drawKayak = (ku, kv, col) => {
 const kp = iso(ku, kv, 2.2);
 ctx.save();
 ctx.translate(kp.x, kp.y);
-ctx.rotate(-Math.PI / 6);
+ctx.rotate(Math.PI / 6);
 ctx.fillStyle = col; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
 ctx.beginPath(); ctx.ellipse(0, 0, 15, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.fillStyle = "#1e293b";
 ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.4, 0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 };
-drawKayak(2035, 608, "#facc15");
-drawKayak(2095, 616, "#ef4444");
+drawKayak(592, 2230, "#facc15");
+drawKayak(602, 2295, "#ef4444");
 }
 if (lv >= 3) {
-isoBox(1690, 228, 1762, 816, 0, 2.2, winter ? "#e2e8f0" : "#4da635", "#3d8829", "#2e6b1e", OUTLINE_COL, 1.2);
-for (const cv of [285, 395, 695, 780]) {
-_drawWhiteCabana(1726, cv, 2.2);
+isoBox(160, 1898, 880, 1980, 0, 2.2, winter ? "#e2e8f0" : "#4da635", "#3d8829", "#2e6b1e", OUTLINE_COL, 1.2);
+for (const cu of [235, 355, 675, 795]) {
+_drawWhiteCabana(cu, 1938, 2.2);
 }
-isoBox(1700, 550, 1750, 620, 2.2, 18, "#a8764a", "#78512d", "#5c3a21", OUTLINE_COL, 1.4);
-isoBox(1694, 544, 1756, 626, 36, 42, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
-isoBox(1702, 552, 1706, 556, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
-isoBox(1744, 614, 1748, 618, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(472, 1908, 552, 1962, 2.2, 18, "#a8764a", "#78512d", "#5c3a21", OUTLINE_COL, 1.4);
+isoBox(474, 1910, 478, 1914, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(546, 1956, 550, 1960, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(466, 1902, 558, 1968, 36, 42, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
 }
 }
 function drawBeachClubLive(si, isNight, tNow) {
@@ -28558,17 +28686,17 @@ ctx.save();
 ctx.strokeStyle = "rgba(255,255,255,0.62)";
 ctx.lineWidth = 2.0;
 for (let i = 0; i < 6; i++) {
-const waveU = 1852 + ((t * 14 + i * 16) % 48);
-const vA = 230 + i * 112;
-const p1 = iso(waveU, vA, 1.8), p2 = iso(waveU, vA + 65, 1.8);
+const waveV = 2070 + ((t * 14 + i * 16) % 48);
+const uA = 175 + i * 118;
+const p1 = iso(uA, waveV, 1.8), p2 = iso(uA + 70, waveV, 1.8);
 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
 }
 ctx.restore();
 }
 if (isNight && lv >= 3) {
 ctx.save();
-for (const tv of [250, 440, 650, 810]) {
-const tp = iso(1760, tv, 18);
+for (const tu of [200, 410, 620, 825]) {
+const tp = iso(tu, 1975, 18);
 const g = ctx.createRadialGradient(tp.x, tp.y, 2, tp.x, tp.y, 38);
 g.addColorStop(0, "rgba(254, 240, 138, 0.65)");
 g.addColorStop(1, "rgba(251, 191, 36, 0)");
@@ -28584,11 +28712,11 @@ const vz = v.kind === "pier" ? 14 : (v.kind === "cabana" ? 4 : 2.6);
 drawMiniChibi(v.u, v.v, vz, v.skin, v.hair, v.shirt, 0.78, v.phase === "leave" ? -1 : 1);
 }
 }
-const hitP = iso(1900, 530, 14);
+const hitP = iso(520, 2140, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
-{ x: hitP.x - 160, y: hitP.y - 95 }, { x: hitP.x + 160, y: hitP.y - 95 },
-{ x: hitP.x + 160, y: hitP.y + 95 }, { x: hitP.x - 160, y: hitP.y + 95 }
+{ x: hitP.x - 180, y: hitP.y - 105 }, { x: hitP.x + 180, y: hitP.y - 105 },
+{ x: hitP.x + 180, y: hitP.y + 105 }, { x: hitP.x - 180, y: hitP.y + 105 }
 ], () => {
 if (typeof inMenu !== "undefined" && inMenu) return;
 if (typeof selectBeachClub === "function") selectBeachClub();
@@ -28597,7 +28725,7 @@ if (typeof selectBeachClub === "function") selectBeachClub();
 const cap = (typeof getBeachClubCap === "function") ? getBeachClubCap() : 12;
 const served = (typeof beachClub === "object" && beachClub.servedToday) || 0;
 const lbl = lv >= 3 ? L("🌴 VIP KABANA", "🌴 VIP CABANA") : (lv === 2 ? L("⚓ İSKELE KULÜBÜ", "⚓ PIER CLUB") : L("🏖️ PLAJ KULÜBÜ", "🏖️ BEACH CLUB"));
-isoLabel(lbl + " (" + served + "/" + cap + ")", 1930, 440, 42, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
+isoLabel(lbl + " (" + served + "/" + cap + ")", 450, 2120, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
 }
 const WORLD_STATIC_CACHE_VER = "e3_decor_v3_parking";
 const _slotPawnsMap = new Map();
@@ -29148,6 +29276,9 @@ drawLiveTennisBall();
 if (typeof drawLiveSpaSteam === "function") drawLiveSpaSteam();
 if (typeof drawLiveCafeSteam === "function") drawLiveCafeSteam();
 }
+if (typeof drawShuttleCarts === "function") {
+drawShuttleCarts(isNight);
+}
 if (typeof drawVictorianStreetLamp === "function") {
 const uNear = swU1 - 8;
 for (const lv of STREET_LAMP_VS_NEAR) {
@@ -29287,27 +29418,27 @@ items.push({ uv: bu + bv, fn: () => drawLushBush(bu, bv, 0, sc, typ, si) });
 items.sort((a, b) => a.uv - b.uv);
 for (let i = 0; i < items.length; i++) items[i].fn();
 });
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(1660, 140, 2400, 980, 0, 70, 120, cw, ch)) {
-const bcOpen = (typeof beachClub === "object" && beachClub && beachClub.state === "Open");
-if (bcOpen && typeof drawBeachClubBase === "function") {
-const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
-drawCachedLayer("beachClub", `${si}|${bcLv}|${isNight ? 1 : 0}`, () => {
-drawBeachClubBase(si, isNight);
-});
-if (typeof drawBeachClubLive === "function") drawBeachClubLive(si, isNight, timeNow);
-} else {
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(1800, 240, 2180, 880, 0, 50, 120, cw, ch)) {
 if (typeof drawParkLake === "function") {
 drawParkLake(si);
-}
-if (typeof drawBeachClubLockedBadge === "function") {
-drawBeachClubLockedBadge(si);
-}
 }
 if (typeof drawAmbientParkDucks === "function") {
 drawAmbientParkDucks(si);
 }
 if (typeof drawAmbientParkCritters === "function") {
 drawAmbientParkCritters(si);
+}
+}
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(100, 1860, 960, 2600, 0, 80, 140, cw, ch)) {
+const bcOpen = (typeof beachClub === "object" && beachClub && beachClub.state === "Open");
+if (bcOpen && typeof drawBeachClubBase === "function") {
+const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
+drawCachedLayer("beachClub", `east|${si}|${bcLv}|${isNight ? 1 : 0}`, () => {
+drawBeachClubBase(si, isNight);
+});
+if (typeof drawBeachClubLive === "function") drawBeachClubLive(si, isNight, timeNow);
+} else if (typeof drawBeachClubLockedBadge === "function") {
+drawBeachClubLockedBadge(si);
 }
 }
 const guestBubbles = [];
@@ -29915,6 +30046,9 @@ drawParcelCafe(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doo
 } else {
 const roomPoly = drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall, true);
 drawParcelRoomContents(s, u0, v0, u1, v1, z0, z1, isSel, doorWall, roomPoly, true);
+if (s.type === "Room" && s.isBungalow && typeof drawParcelBungalowAccent === "function") {
+drawParcelBungalowAccent(s, u0, v0, u1, v1, z0, z1);
+}
 }
 if (s.type !== "TennisClub") {
 if (typeof drawParcelLowerFloorFacade === "function") {
@@ -32956,9 +33090,11 @@ drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, getRoomPalette(), balWall, s);
 }
 if (s.onFire) drawRoomFireEffect(s, u0, v0, u1, v1, z0, z1);
 const rLvlBadge = getRoomLevel(s);
-let badgeTxt = L("🚪 " + s.roomNo + ". Oda", "🚪 Room " + s.roomNo) + (rLvlBadge > 1 ? (" (" + L("Sv.", "Lv.") + rLvlBadge + ")") : "");
-let badgeBg = "#fffdf5";
-let badgeFg = "#3a281f";
+let badgeTxt = (s.isBungalow
+? L("🏡 Villa " + s.roomNo, "🏡 Villa " + s.roomNo)
+: L("🚪 " + s.roomNo + ". Oda", "🚪 Room " + s.roomNo)) + (rLvlBadge > 1 ? (" (" + L("Sv.", "Lv.") + rLvlBadge + ")") : "");
+let badgeBg = s.isBungalow ? "#f0fdf4" : "#fffdf5";
+let badgeFg = s.isBungalow ? "#14532d" : "#3a281f";
 if (s.onFire) {
 const fSec = Math.max(0, Math.ceil(s.fireLeft || 0));
 badgeTxt = L("🔥 YANGIN!", "🔥 FIRE!") + (fSec > 0 ? (" " + fSec + "s") : "");
@@ -33316,6 +33452,30 @@ const labelTxt = (s.type === "Room" && s.roomNo) ? (String(s.roomNo))
 : (s.type === "Reception" ? "★" : s.type === "Kitchen" ? "🍳" : s.type === "Spa" ? "♨️" : s.type === "Cafe" ? "☕" : s.type === "Gym" ? "🏋️" : "");
 if (labelTxt) {
 isoLabel(labelTxt, midU, (v0 + v1) * 0.5, zPeak + 8, 10, "#1e293b", "rgba(255,255,255,0.88)", 4, 2, false);
+}
+}
+function drawParcelBungalowAccent(s, u0, v0, u1, v1, z0, z1) {
+if (!s || s.type !== "Room" || !s.isBungalow) return;
+const winter = (typeof seasonIdx === "function" && seasonIdx() === 3);
+const gCol = winter ? "#e2e8f0" : "#4ea832";
+isoQuad(u0 - 3, v0 - 3, u1 + 3, v0 + 6, z0 + 0.2, gCol, "#2e6b1e", 0.9);
+isoQuad(u0 - 3, v0 - 3, u0 + 6, v1 + 3, z0 + 0.2, gCol, "#2e6b1e", 0.9);
+isoQuad(u0 - 3, v1 - 6, u1 + 3, v1 + 3, z0 + 0.2, gCol, "#2e6b1e", 0.9);
+isoBox(u1 - 2, v0 + 24, u1 + 10, v1 - 24, 0, z0 + 2.2, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.2);
+const midV = (v0 + v1) * 0.5;
+for (let i = 0; i < 2; i++) {
+const su = u1 + 13 + i * 11;
+isoQuad(su, midV - 14 + (i % 2) * 3, su + 8, midV + 14 - (i % 2) * 3, 0.4, "#cbd5e1", "#64748b", 0.9);
+}
+for (const pv of [v0 + 30, v1 - 30]) {
+isoBox(u1 + 2, pv - 5, u1 + 9, pv + 5, z0 + 2.2, z0 + 10, "#b45309", "#92400e", "#78350f", OUTLINE_COL, 0.9);
+const tp = iso(u1 + 5.5, pv, z0 + 15);
+ctx.save();
+ctx.fillStyle = winter ? "#f1f5f9" : "#22c55e";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.0;
+ctx.beginPath(); ctx.arc(tp.x, tp.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.restore();
 }
 }
 function _isFacadeSlotBuiltRoofed(slot) {
@@ -36143,6 +36303,80 @@ out.push({ p: a.pawn, uvz, pt: iso(a.u, a.v, a.z) });
 }
 return out;
 }
+const _shuttleCarts = [
+{ u: 1312, v: -120, dir: 1, speed: 68, pause: 0, beepTimer: 0 },
+{ u: 1312, v: 980, dir: -1, speed: 88, pause: 0, beepTimer: 0 }
+];
+function updateShuttleCarts(dt) {
+const lv = (typeof shuttleLevel === "number") ? shuttleLevel : 0;
+if (lv < 1) return;
+const count = Math.min(lv, _shuttleCarts.length);
+const spdMul = lv >= 2 ? 1.3 : 1.0;
+for (let i = 0; i < count; i++) {
+const c = _shuttleCarts[i];
+if (c.beepTimer > 0) c.beepTimer = Math.max(0, c.beepTimer - dt);
+if (c.pause > 0) { c.pause = Math.max(0, c.pause - dt); continue; }
+c.v += c.dir * c.speed * spdMul * dt;
+if (c.v >= 1340) { c.v = 1340; c.dir = -1; c.pause = 1.6; }
+else if (c.v <= -260) { c.v = -260; c.dir = 1; c.pause = 1.6; }
+}
+}
+function drawShuttleCarts(isNight) {
+const lv = (typeof shuttleLevel === "number") ? shuttleLevel : 0;
+if (lv < 1 || typeof iso !== "function") return;
+const count = Math.min(lv, _shuttleCarts.length);
+for (let i = 0; i < count; i++) {
+const c = _shuttleCarts[i];
+const p = iso(c.u, c.v, 2);
+if (typeof addHitPoly === "function") {
+addHitPoly([
+{ x: p.x - 24, y: p.y - 28 }, { x: p.x + 24, y: p.y - 28 },
+{ x: p.x + 24, y: p.y + 10 }, { x: p.x - 24, y: p.y + 10 }
+], () => {
+if (typeof inMenu !== "undefined" && inMenu) return;
+c.beepTimer = 1.4;
+if (typeof play === "function") play("shuttle");
+});
+}
+if (isNight) {
+const fPt = iso(c.u, c.v + c.dir * 34, 4);
+ctx.save();
+const g = ctx.createRadialGradient(fPt.x, fPt.y, 2, fPt.x, fPt.y, 34);
+g.addColorStop(0, "rgba(254, 249, 195, 0.55)");
+g.addColorStop(1, "rgba(254, 249, 195, 0)");
+ctx.fillStyle = g;
+ctx.beginPath(); ctx.arc(fPt.x, fPt.y, 34, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+ctx.save();
+ctx.translate(p.x, p.y);
+ctx.fillStyle = "rgba(0,0,0,0.22)";
+ctx.beginPath(); ctx.ellipse(0, 2, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+const accent = i === 0 ? "#0284c7" : "#10b981";
+for (const wu of [-11, 8]) {
+for (const wv of [-17, 13]) {
+isoBox(c.u + wu, c.v + wv, c.u + wu + 3.5, c.v + wv + 6, 0.5, 5.5, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 0.8);
+}
+}
+isoBox(c.u - 11, c.v - 22, c.u + 11, c.v + 22, 3, 10, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.3);
+isoBox(c.u - 9.5, c.v - 18, c.u + 9.5, c.v + 18, 10, 14, accent, "#334155", "#1e293b", OUTLINE_COL, 1.0);
+if (typeof drawMiniChibi === "function") {
+drawMiniChibi(c.u, c.v - c.dir * 2, 10, "#fcd9b8", "#3a2414", accent, 0.56, c.dir);
+}
+const wfV = c.dir >= 0 ? 15 : -17;
+isoBox(c.u - 9, c.v + wfV, c.u + 9, c.v + wfV + 2, 14, 24, "#bae6fd", "#7dd3fc", "#38bdf8", OUTLINE_COL, 0.8);
+for (const pu of [-9.5, 7.5]) {
+for (const pv of [-19, 17]) {
+isoBox(c.u + pu, c.v + pv, c.u + pu + 2, c.v + pv + 2, 12, 26, "#cbd5e1", "#94a3b8", "#64748b", OUTLINE_COL, 0.7);
+}
+}
+isoBox(c.u - 12.5, c.v - 23.5, c.u + 12.5, c.v + 23.5, 26, 29.5, "#ffffff", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1.3);
+if (c.beepTimer > 0) {
+isoLabel("🛺 Bip bip!", c.u, c.v, 38, 9.5, "#0f172a", "#fef08a", 4, 2, false);
+}
+}
+}
 const VALID_MASCOTS = ["cat", "ginger", "tuxedo", "siamese", "dog", "corgi", "husky", "bunny", "fox", "panda", "none"];
 const MASCOT_KENNEL_POS = { u: 1212, v: 642, z: 0 };
 function sanitizeHotelMascot(v) {
@@ -37822,6 +38056,7 @@ if (!s) return { fill: "#d9e6c7", stroke: "#8ca472", ico: "", num: "" };
 const t = s.type;
 if (t === "Empty") return { fill: s.hasTree ? "#a7cf8b" : "#dce8ca", stroke: "#98b182", ico: s.hasTree ? "🌴" : "", num: "" };
 if (t === "Reception") return { fill: "#f59e0b", stroke: "#78350f", ico: "★", num: "1" };
+if (t === "Room" && s.isBungalow) return { fill: s.guest ? "#34d399" : "#d9f99d", stroke: "#14532d", ico: "🏡", num: s.roomNo ? String(s.roomNo) : "" };
 if (t === "Room") return { fill: s.guest ? "#38bdf8" : "#fef3c7", stroke: "#1e3a8a", ico: "", num: s.roomNo ? String(s.roomNo) : "2" };
 if (t === "Corridor") return { fill: "#e7d5bc", stroke: "#8c6d45", ico: "", num: "" };
 if (t === "Elevator") return { fill: "#94a3b8", stroke: "#334155", ico: "🛗", num: "3" };
@@ -37941,7 +38176,8 @@ const rows = [
 { num: "6", col: "#fed7aa", lbl: en ? `Kitchen / Storage / Dorm (${util})` : `Mutfak / Depo / Lojman (${util})` },
 { num: "7", col: "#34d399", lbl: en ? `Tennis Club (${tcOpen ? "Open" : "Ruin"})` : `Tenis Kulübü (${tcOpen ? "Açık" : "Harabe"})` },
 { num: "8", col: "#64748b", lbl: en ? `Parking (${pkLv > 0 ? "Lv." + pkLv : "Ruin"})` : `Otopark (${pkLv > 0 ? "Sv." + pkLv : "Yıkık"})` },
-{ num: "9", col: bcLvMap > 0 ? "#06b6d4" : "#0284c7", lbl: bcLvMap > 0 ? (en ? `Beach Club (Lv.${bcLvMap})` : `Plaj Kulübü (Sv.${bcLvMap})`) : (en ? "City Park Lake" : "Şehir Parkı Göleti") }
+{ num: "9", col: "#0284c7", lbl: en ? "City Park Lake" : "Şehir Parkı Göleti" },
+{ num: "10", col: bcLvMap > 0 ? "#06b6d4" : "#f5d79b", lbl: bcLvMap > 0 ? (en ? `Beach Club (Lv.${bcLvMap})` : `Plaj Kulübü (Sv.${bcLvMap})`) : (en ? "East Coast (Locked)" : "Doğu Sahili (Kapalı)") }
 ];
 let html = "";
 for (let i = 0; i < rows.length; i++) {
@@ -37971,7 +38207,7 @@ _hmHitRects = [];
 c.fillStyle = "#efe6d2";
 c.fillRect(0, 0, cssW, cssH);
 const uMin = -320, uMax = 2240;
-const vMin = -660, vMax = 1940;
+const vMin = -660, vMax = 2600;
 const pad = 16;
 const rightMargin = cssW >= 420 ? 58 : 10;
 const scale = Math.min((cssW - pad * 2 - rightMargin) / (vMax - vMin), (cssH - pad * 2) / (uMax - uMin));
@@ -38032,25 +38268,31 @@ c.fillRect(tcIn.x, tcIn.y, tcIn.w, tcIn.h);
 c.fillStyle = "#ffffff";
 c.fillText("🎾", tcCourt.x + tcCourt.w * 0.5, tcCourt.y + tcCourt.h * 0.5);
 _hmHitRects.push({ ...tcCourt, fn: () => _focusCameraOnWorldUV(420, 1560, 0, 0, null) });
-const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 0;
-const lk = bcLv > 0 ? mapRect(1830, 180, 2220, 940) : mapRect(1820, 260, 2160, 860);
-if (bcLv > 0) {
-const sand = mapRect(1765, 200, 1840, 920);
-c.fillStyle = "#f5d79b";
-c.fillRect(sand.x, sand.y, sand.w, sand.h);
-}
-c.fillStyle = (typeof seasonIdx === "function" && seasonIdx() === 3) ? "#bae6fd" : (bcLv > 0 ? "#06b6d4" : "#0284c7");
+const lk = mapRect(1820, 260, 2160, 860);
+c.fillStyle = (typeof seasonIdx === "function" && seasonIdx() === 3) ? "#bae6fd" : "#0284c7";
 c.strokeStyle = "#1e3a8a";
 c.fillRect(lk.x, lk.y, lk.w, lk.h);
 c.strokeRect(lk.x, lk.y, lk.w, lk.h);
+c.fillStyle = "#ffffff";
+c.fillText(en ? "9 · Lake" : "9 · Gölet", lk.x + lk.w * 0.5, lk.y + lk.h * 0.5);
+_hmHitRects.push({ ...lk, fn: () => _focusCameraOnWorldUV(1990, 560, 0, null, null) });
+const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 0;
+const sandR = mapRect(140, 1980, 900, 2065);
+c.fillStyle = "#f5d79b";
+c.fillRect(sandR.x, sandR.y, sandR.w, sandR.h);
+const seaR = mapRect(120, 2060, 920, 2560);
+c.fillStyle = (typeof seasonIdx === "function" && seasonIdx() === 3) ? "#bae6fd" : (bcLv > 0 ? "#06b6d4" : "#38bdf8");
+c.strokeStyle = "#0369a1";
+c.fillRect(seaR.x, seaR.y, seaR.w, seaR.h);
+c.strokeRect(seaR.x, seaR.y, seaR.w, seaR.h);
 if (bcLv >= 2) {
-const pr = mapRect(1835, 492, 2200, 572);
+const pr = mapRect(475, 2055, 555, 2435);
 c.fillStyle = "#c99768";
 c.fillRect(pr.x, pr.y, pr.w, pr.h);
 }
 c.fillStyle = "#ffffff";
-c.fillText(bcLv > 0 ? (en ? ("9 · Beach Lv." + bcLv) : ("9 · Plaj Sv." + bcLv)) : (en ? "9 · Lake" : "9 · Gölet"), lk.x + lk.w * 0.5, lk.y + lk.h * 0.5);
-_hmHitRects.push({ ...lk, fn: () => _focusCameraOnWorldUV(1950, 530, 0, null, null) });
+c.fillText(bcLv > 0 ? (en ? ("10 · Beach " + bcLv) : ("10 · Plaj " + bcLv)) : (en ? "10 · Coast" : "10 · Sahil"), seaR.x + seaR.w * 0.5, seaR.y + seaR.h * 0.5);
+_hmHitRects.push({ ...seaR, fn: () => _focusCameraOnWorldUV(520, 2230, 0, null, null) });
 const fl = floors[_hmActiveFloor];
 if (fl && fl.slots) {
 const z0 = _hmActiveFloor * (typeof FLOOR_Z === "number" ? FLOOR_Z : 90);
@@ -41143,6 +41385,9 @@ refreshPanel();
 }
 if (typeof beachClub === "object" && beachClub && beachClub.state === "Open" && !(typeof window !== "undefined" && window.visitMode) && typeof updateBeachClub === "function") {
 updateBeachClub(dt);
+}
+if (typeof updateShuttleCarts === "function" && !(typeof window !== "undefined" && window.visitMode)) {
+updateShuttleCarts(dt);
 }
 if (typeof parkingLot === "object" && parkingLot && !(typeof window !== "undefined" && window.visitMode)) {
 if (parkingLot.state === "Built" && typeof updateParkingAnimations === "function") {
