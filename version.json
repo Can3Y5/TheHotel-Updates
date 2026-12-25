@@ -1,11 +1,11 @@
 {
-  "versionCode": 160,
-  "versionName": "1.12.4",
+  "versionCode": 161,
+  "versionName": "1.12.5",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.12.4: Sol üstteki çift Personel düğmesi kaldırıldı; kuzey-doğu sahil şeridi ve Plaj Kulübü Tenis Kortu arkasına taşındı; Akdeniz ufuk hattı yenilendi; Batı Piknik Korusu, Doğu Botanik Çeşme Meydanı ve Mini-Golf/Pergola/Palmiye Korusu eklendi.",
-  "sha256": "68d5b6417ac864a5c30c86eda4d287d12e44c5c2c0b1108610b3cfd82392505a"
+  "notes": "v1.12.5 Görsel Cila: Ufuk hattı otopark üstüne alındı; taş duvar ve kumsal birleşimi temizlendi; kaldırımlar tünellere kadar uzatıldı; 3B izometrik banklar ve gölet çevresi kordon/seyir iskelesi eklendi.",
+  "sha256": "1f041dba8c5abac0554e452b1efab8894aec30495e705b155573fb5b0872e757"
 }
