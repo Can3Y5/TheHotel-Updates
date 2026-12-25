@@ -4337,13 +4337,13 @@ en: { back: "Back", front: "Front", left: "Left", right: "Right", none: "None" }
 },
 buildNames: {
 tr: {
-Corridor: "Koridor & Hol", Elevator: "Asansör", Toilet: "Genel Tuvalet",
+Corridor: "Koridor & Hol", Elevator: "Asansör", Stairs: "Merdiven", Path: "Patika Yol", Toilet: "Genel Tuvalet",
 Gym: "Spor Odası", Gas: "Doğalgaz Dairesi", Kitchen: "Restoran & Mutfak",
 Storage: "Depo Binası", Dorm: "Personel Lojmanı", Park: "Dinlenme Parkı",
 RoofTerrace: "Çatı Terası", Pool: "Açık Yüzme Havuzu", Spa: "Spa & Hamam", Cafe: "Kafe & Bar"
 },
 en: {
-Corridor: "Corridor & Hall", Elevator: "Elevator", Toilet: "Public Restroom",
+Corridor: "Corridor & Hall", Elevator: "Elevator", Stairs: "Stairs", Path: "Stone Path", Toilet: "Public Restroom",
 Gym: "Fitness Room", Gas: "Heating Plant", Kitchen: "Restaurant & Kitchen",
 Storage: "Warehouse", Dorm: "Staff Dorm", Park: "Relaxation Park",
 RoofTerrace: "Roof Terrace", Pool: "Outdoor Pool", Spa: "Spa & Hammam", Cafe: "Cafe & Bar"
@@ -5486,6 +5486,8 @@ const BUILD_DURATIONS = {
 Room: 20,
 Corridor: 10,
 Elevator: 20,
+Stairs: 12,
+Path: 0,
 Toilet: 20,
 Gym: 30,
 Gas: 30,
@@ -5577,7 +5579,7 @@ const StorageX = -680, StorageW = 380, StorageH = 230;
 const DormX = TotalW + 40, DormW = 380, DormH = 240;
 const ParkX = TotalW + 460, ParkW = 600;
 const WalkSpeed = 150, ClimbSpeed = 230;
-const FloorCount = 4, ActCount = 14;
+const FloorCount = 4, ActCount = 17;
 const TreeX = [-780, -1000, -1220, -1440, TotalW + 1140, TotalW + 1360, TotalW + 1580];
 const Pencil = "#1f1f26", Orange = "#ff8c00", Green = "#33cc4d", GhostLine = "rgba(77,89,115,0.9)";
 const WallColors = ["#fad9cc", "#d9edfa", "#e0f7d9", "#faf2c7", "#eddbf7", "#ccf2ed"];
@@ -9553,6 +9555,8 @@ furnEditMode = true;
 const IBanyo = 9;
 const CostEnsuite = 90;
 const CostElevator = 150;
+const CostStairs = 80;
+const CostPath = 25;
 const CostRoofTerrace = 180;
 const CostCorridor = 60;
 const ROOM_FURN_PRESETS = [
@@ -10154,7 +10158,7 @@ function isRoofedStructure(type) {
 return type === "Room" || type === "Reception" || type === "Kitchen" ||
 type === "Storage" || type === "Dorm" || type === "Gym" ||
 type === "Spa" || type === "Cafe" || type === "Toilet" || type === "Gas" ||
-type === "Corridor" || type === "Elevator" || type === "TennisClub";
+type === "Corridor" || type === "Elevator" || type === "Stairs" || type === "TennisClub";
 }
 function isSlotStructurallyConnected(s) {
 if (!s || isSlotBuilding(s) || !isRoofedStructure(s.type)) return false;
@@ -10191,13 +10195,19 @@ if (isCorridor(back)) return "back";
 return "front";
 }
 function hasElevator() {
-return allSlots.some(sl => sl.type === "Elevator" && sl.floor.state === "Built" && !isSlotBuilding(sl));
+return allSlots.some(sl => (sl.type === "Elevator" || sl.type === "Stairs") && sl.floor.state === "Built" && !isSlotBuilding(sl));
 }
 function hasElevatorBelow(slot) {
 if (!slot || !slot.floor || slot.floor.idx <= 0) return true;
 const belowFloor = floors[slot.floor.idx - 1];
 const below = belowFloor && belowFloor.slots ? belowFloor.slots[slot.idx] : null;
 return !!(below && below.type === "Elevator" && !isSlotBuilding(below));
+}
+function hasStairsBelow(slot) {
+if (!slot || !slot.floor || slot.floor.idx <= 0) return true;
+const belowFloor = floors[slot.floor.idx - 1];
+const below = belowFloor && belowFloor.slots ? belowFloor.slots[slot.idx] : null;
+return !!(below && below.type === "Stairs" && !isSlotBuilding(below));
 }
 function isCorridor(slot) {
 if (!slot || isSlotBuilding(slot)) return false;
@@ -11856,7 +11866,7 @@ if (typeof allSlots === "undefined" || !Array.isArray(allSlots)) return 0;
 let total = 0;
 for (const s of allSlots) {
 if (!s || !s.floor || s.floor.state !== "Built") continue;
-if (s.type === "Corridor" || s.type === "Elevator") total += 0.5;
+if (s.type === "Corridor" || s.type === "Elevator" || s.type === "Stairs") total += 0.5;
 else if (s.type === "Room" || s.type === "Gym" || s.type === "Toilet" || s.type === "Gas" || s.type === "Spa" || s.type === "Cafe") total += 1;
 }
 return total;
@@ -14024,8 +14034,8 @@ path.push(getSlotCenterIso(fFrom, sIdx));
 }
 }
 } else {
-const elevFrom = floors[fFrom].slots.find(s => s.type === "Elevator" && !isSlotBuilding(s));
-const elevTo = floors[fTo].slots.find(s => s.type === "Elevator" && !isSlotBuilding(s));
+const elevFrom = floors[fFrom].slots.find(s => (s.type === "Elevator" || s.type === "Stairs") && !isSlotBuilding(s));
+const elevTo = floors[fTo].slots.find(s => (s.type === "Elevator" || s.type === "Stairs") && !isSlotBuilding(s));
 if (elevFrom && elevTo && typeof findCorridorSlotPath === "function") {
 const p1 = findCorridorSlotPath(fFrom, fromCorr.idx, elevFrom.idx);
 for (const sIdx of p1) path.push(getSlotCenterIso(fFrom, sIdx));
@@ -14527,7 +14537,7 @@ if (s.type !== "Room" && s.type !== "Toilet" && s.type !== "Gas") continue;
 if (s.maintenance >= 85) continue;
 if (s.type !== "Gas") {
 if (!s.hasDoor || !getRoomDoorWall(s) || !getRoomCorridorSlot(s)) continue;
-} else if (s.floor.idx > 0 && !s.floor.slots.some(sl => sl.type === "Elevator" && !isSlotBuilding(sl))) {
+} else if (s.floor.idx > 0 && !s.floor.slots.some(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl))) {
 continue;
 }
 if (cleaners.some(c => c.target === s)) continue;
@@ -14929,6 +14939,8 @@ const en = (typeof isEn === "function") && isEn();
 const names = {
 Corridor: en ? "Corridor & Hall" : "Koridor & Hol",
 Elevator: en ? "Elevator" : "Asansör",
+Stairs: en ? "Stairs" : "Merdiven",
+Path: en ? "Stone Path" : "Patika Yol",
 Toilet: en ? "Public WC" : "Genel Tuvalet",
 Gym: en ? "Gym" : "Spor Odası",
 Gas: en ? "Heating Plant" : "Doğalgaz Dairesi",
@@ -15106,7 +15118,7 @@ const n = fl.idx;
 if (fl.state !== "Locked") return;
 if (n > 0 && !hasElevator()) {
 play("reject");
-log(L("⚠️ Üst katları (" + (n + 1) + ". Kat) açabilmek için önce oteline bir '🛗 Asansör' (150 TL) kurmalısın!", "⚠️ To unlock upper floors (" + (n + 1) + "F), build an '🛗 Elevator' (150 TL) first!"));
+log(L("⚠️ Üst katları (" + (n + 1) + ". Kat) açabilmek için önce oteline bir '🛗 Asansör' (150 TL) veya '🪜 Merdiven' (80 TL) kurmalısın!", "⚠️ To unlock upper floors (" + (n + 1) + "F), build an '🛗 Elevator' (150 TL) or '🪜 Stairs' (80 TL) first!"));
 return;
 }
 if (stars() < n) { log(L((n + 1) + ". kat için " + n + " yıldız gerekli (itibar " + StarTargets[n - 1] + ").", "Floor " + (n + 1) + " requires " + n + " stars (" + StarTargets[n - 1] + " Rep).")); return; }
@@ -15762,8 +15774,8 @@ if (!firstCorrWall) firstCorrWall = w;
 if (fIdx === 0) {
 if (_checkCorridorConnection(0, 32, nbr.idx)) return w;
 } else {
-const elev0List = (floors[0] && floors[0].slots) ? floors[0].slots.filter(sl => sl.type === "Elevator" && !isSlotBuilding(sl)) : [];
-const elevFList = fl.slots ? fl.slots.filter(sl => sl.type === "Elevator" && !isSlotBuilding(sl)) : [];
+const elev0List = (floors[0] && floors[0].slots) ? floors[0].slots.filter(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl)) : [];
+const elevFList = fl.slots ? fl.slots.filter(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl)) : [];
 for (let ei = 0; ei < elev0List.length; ei++) {
 if (!_pickConnectedElevatorCorridor(elev0List[ei], 32)) continue;
 for (let ej = 0; ej < elevFList.length; ej++) {
@@ -15834,7 +15846,7 @@ const isWalkable = (idx) => {
 const s = fl.slots[idx];
 if (!s || isSlotBuilding(s)) return false;
 if (idx === fromSlotIdx || idx === toSlotIdx) return true;
-if (s.type === "Corridor" || s.type === "Elevator") return true;
+if (s.type === "Corridor" || s.type === "Elevator" || s.type === "Stairs") return true;
 if (fIdx === 0 && idx === 32) return true;
 return false;
 };
@@ -15909,7 +15921,7 @@ if (corrSlot && isCorridor(corrSlot) && floors[0] && isCorridor(floors[0].slots[
 routed = _appendDoorSlotCorridorRoute(toRoomPath, 0, 26, room.floor.idx, corrSlot.idx);
 }
 if (!routed && room.floor.idx > 0) {
-const elev0 = floors[0] && floors[0].slots ? floors[0].slots.find(s => s.type === "Elevator" && !isSlotBuilding(s)) : null;
+const elev0 = floors[0] && floors[0].slots ? floors[0].slots.find(s => (s.type === "Elevator" || s.type === "Stairs") && !isSlotBuilding(s)) : null;
 if (elev0) {
 const elevB0 = slotIsoBox(0, elev0.idx);
 toRoomPath.push({ u: (elevB0.u0 + elevB0.u1) * 0.5, v: (elevB0.v0 + elevB0.v1) * 0.5, z: 8 });
@@ -15934,7 +15946,7 @@ if (corrSlot && isCorridor(corrSlot) && floors[0] && isCorridor(floors[0].slots[
 routed = _appendDoorSlotCorridorRoute(exitPath, room.floor.idx, corrSlot.idx, 0, 26);
 }
 if (!routed && room.floor.idx > 0) {
-const elev0 = floors[0] && floors[0].slots ? floors[0].slots.find(s => s.type === "Elevator" && !isSlotBuilding(s)) : null;
+const elev0 = floors[0] && floors[0].slots ? floors[0].slots.find(s => (s.type === "Elevator" || s.type === "Stairs") && !isSlotBuilding(s)) : null;
 if (elev0) {
 const elevB0 = slotIsoBox(0, elev0.idx);
 exitPath.push({ u: (elevB0.u0 + elevB0.u1) * 0.5, v: (elevB0.v0 + elevB0.v1) * 0.5, z: getSlotCenterIso(room.floor.idx, 0).z });
@@ -15962,7 +15974,7 @@ if (!fl || fl.state !== "Built") return false;
 for (let i = 0; i < path.length; i++) {
 const sl = fl.slots[path[i]];
 if (!sl || isSlotBuilding(sl)) return false;
-if (sl.type !== "Corridor" && sl.type !== "Elevator" && !(fIdx === 0 && path[i] === 32)) return false;
+if (sl.type !== "Corridor" && sl.type !== "Elevator" && sl.type !== "Stairs" && !(fIdx === 0 && path[i] === 32)) return false;
 if (i > 0) {
 const a = parcelCoords(path[i - 1]);
 const b = parcelCoords(path[i]);
@@ -16138,8 +16150,8 @@ if (!isSlotCorridorPathValid(fromF, slotPath)) return false;
 for (const sIdx of slotPath) path.push(getSlotCenterIso(fromF, sIdx));
 return true;
 }
-const elevFromList = (floors[fromF] && floors[fromF].slots) ? floors[fromF].slots.filter(sl => sl.type === "Elevator" && !isSlotBuilding(sl)) : [];
-const elevToList = (floors[toF] && floors[toF].slots) ? floors[toF].slots.filter(sl => sl.type === "Elevator" && !isSlotBuilding(sl)) : [];
+const elevFromList = (floors[fromF] && floors[fromF].slots) ? floors[fromF].slots.filter(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl)) : [];
+const elevToList = (floors[toF] && floors[toF].slots) ? floors[toF].slots.filter(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl)) : [];
 let elevFrom = null, ecFrom = null, elevTo = null, ecTo = null;
 for (let i = 0; i < elevFromList.length && !elevFrom; i++) {
 const cFrom = _pickConnectedElevatorCorridor(elevFromList[i], fromCorrIdx);
@@ -16936,6 +16948,8 @@ Kitchen: 2,
 Gas: 2,
 Corridor: 0,
 Elevator: 0,
+Stairs: 0,
+Path: 0,
 RoofTerrace: 0,
 Pool: 3,
 Park: 0
@@ -16950,6 +16964,8 @@ const en = (typeof isEn === "function") && isEn();
 const names = {
 Corridor: en ? "Corridor & Hall" : "Koridor & Hol",
 Elevator: en ? "Elevator" : "Asansör",
+Stairs: en ? "Stairs" : "Merdiven",
+Path: en ? "Stone Path" : "Patika Yol",
 Gym: en ? "Gym" : "Spor Odası",
 Toilet: en ? "Public WC" : "Genel Tuvalet",
 Spa: en ? "Spa & Hammam" : "Spa & Hamam",
@@ -17005,6 +17021,8 @@ case "Toilet": total = hasPaid ? s.paidCost : CostToilet; break;
 case "Gas": total = hasPaid ? s.paidCost : CostGas; break;
 case "Corridor": total = hasPaid ? s.paidCost : CostCorridor; break;
 case "Elevator": total = hasPaid ? s.paidCost : CostElevator; break;
+case "Stairs": total = hasPaid ? s.paidCost : CostStairs; break;
+case "Path": total = hasPaid ? s.paidCost : CostPath; break;
 case "Kitchen": total = hasPaid ? s.paidCost : CostKitchen; break;
 case "Pool": total = hasPaid ? s.paidCost : PoolCost; break;
 case "Park": total = hasPaid ? s.paidCost : ParkCost; break;
@@ -17057,7 +17075,7 @@ if (c.pawn) { c.pawn.iso = null; c.pawn.isoPath = []; c.pawn.onIsoArrive = null;
 }
 }
 }
-if (prevType === "Corridor" || prevType === "Elevator") {
+if (prevType === "Corridor" || prevType === "Elevator" || prevType === "Stairs") {
 builtRooms = Math.max(0, builtRooms - 0.5);
 } else if (prevType === "Room" || prevType === "Gym" ||
 prevType === "Toilet" || prevType === "Gas" || prevType === "Spa" || prevType === "Cafe") {
@@ -17173,7 +17191,7 @@ saveGame();
 }
 return;
 }
-if (s.type === "Empty" && (i !== ActCount - 1 || (i === 13 && !pending))) {
+if (s.type === "Empty" && i !== ActCount - 1) {
 if (s.hasTree) {
 if (i === 0) {
 s.hasTree = false;
@@ -17257,6 +17275,18 @@ refresh(); saveGame();
 }
 return;
 }
+if (i === 15 && s.floor && s.floor.idx === 0 && s.idx < 36 && !s.hasTree) {
+if (pay(CostPath)) {
+s.type = "Path";
+s.paidCost = CostPath;
+s.parcelBuilt = true;
+play("build");
+log(L("🛤️ Taş patika yol döşendi! Binaları, bungalovları ve bahçeyi birbirine bağlar.", "🛤️ Stone garden path laid! Connects buildings, bungalows, and the yard."));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+}
+return;
+}
 if (!isParcelBuildable(s.floor.idx, s.idx)) {
 play("reject");
 const balBlocker = (typeof getParcelBalconyBlocker === "function") ? getParcelBalconyBlocker(s.floor.idx, s.idx) : null;
@@ -17307,6 +17337,31 @@ s.type = "Elevator"; s.paidCost = CostElevator; s.parcelBuilt = true; builtRooms
 if (!startSlotBuild(s, { instant: instantBuild })) {
 play("build");
 log(L("🛗 Lüks Otel Asansörü kuruldu! Katlar arası hızlı geçiş ve üst kat açılışı sağlandı.", "🛗 Luxury Hotel Elevator built! Fast floor access & upper floors unlocked."));
+if (typeof checkAchievements === "function") checkAchievements();
+refresh(); saveGame();
+}
+return;
+}
+return;
+}
+if (i === 14) {
+if (typeof hasStairsBelow === "function" && !hasStairsBelow(s)) {
+play("reject");
+log(L("⚠️ Üst katlarda merdiven yalnızca alt kattaki merdivenin tam üzerine kurulabilir!", "⚠️ Upper-floor stairs can only be built directly above the stairs below!"));
+return;
+}
+if (!hasAdjacentCorridor(s)) {
+play("reject");
+log(L("⚠️ Merdiven inşa edebilmek için bu parselin hemen yanına bir '🚪 Koridor & Hol' (60 TL) kurmalısın!", "⚠️ Build a '🚪 Corridor & Hall' (60 TL) right next to this parcel before adding Stairs!"));
+return;
+}
+const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
+if (pay(CostStairs)) {
+s.type = "Stairs"; s.paidCost = CostStairs; s.parcelBuilt = true; builtRooms += 0.5;
+if (!startSlotBuild(s, { instant: instantBuild })) {
+play("build");
+log(L("🪜 Ahşap Otel Merdiveni kuruldu! Asansöre ekonomik alternatif olarak üst katların kilidi açıldı.", "🪜 Classic Hotel Stairs built! Affordable alternative to unlock upper floors."));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
@@ -20256,6 +20311,7 @@ const anyRoomBuilt = allSlots.some(sl => sl.type === "Room" && sl.floor.state ==
 const canBuildHere = isParcelBuildable(cur.floor.idx, cur.idx);
 const balBlocker = (typeof getParcelBalconyBlocker === "function") ? getParcelBalconyBlocker(cur.floor.idx, cur.idx) : null;
 const belowElev = (typeof hasElevatorBelow === "function") ? hasElevatorBelow(cur) : true;
+const belowStairs = (typeof hasStairsBelow === "function") ? hasStairsBelow(cur) : true;
 if (cur.parcelBuilt && cur.floor.idx === 0 && cur.idx === 26) {
 infoText.textContent = L("🚪 1. Koridor Yeri (Resepsiyon Arkası) • 60 TL ", "🚪 Corridor 1 Spot (Behind Reception) • 60 TL ") + coordStr +
 L("\n👉 1. Adım: '🚪 1. Koridoru Kur' butonuna (60 TL) basarak inşa et!", "\n👉 Step 1: Tap '🚪 Build Corridor 1' (60 TL) to build!");
@@ -20279,6 +20335,8 @@ infoText.textContent = L("🌿 Balkon Alanı ", "🌿 Balcony Space ") + coordSt
 infoText.textContent = "🔒 " + coordStr + L("  •  Otel odası kurmak için binaya bitişik olmalıdır. Ancak Depo binası binaya yapışık olmadan bağımsız kurulabilir!", "  •  Rooms must attach to the hotel. However, the Warehouse can be placed standalone along the road!");
 } else if (cur.floor.idx >= 1 && belowElev) {
 infoText.textContent = L("🛗 Alt Kat Asansör Üstü ", "🛗 Above Lower Elevator ") + coordStr + L("  •  Asansörü bu kata uzatabilir (yanına koridor kur) veya başka bir yapı kurabilirsin.", "  •  Extend the elevator to this floor (connect a corridor next to it) or build another room.");
+} else if (cur.floor.idx >= 1 && belowStairs) {
+infoText.textContent = L("🪜 Alt Kat Merdiven Üstü ", "🪜 Above Lower Stairs ") + coordStr + L("  •  Merdiveni bu kata uzatabilir (yanına koridor kur) veya başka bir yapı kurabilirsin.", "  •  Extend the stairs to this floor (connect a corridor next to it) or build another room.");
 } else {
 infoText.textContent = L("🟢 İnşa Edilebilir Parsel ", "🟢 Buildable Plot ") + coordStr + L("  •  Bu parsel üzerine istediğin odayı veya tesisi kurabilirsin:", "  •  Choose a room or facility to build on this plot:");
 }
@@ -20319,6 +20377,8 @@ setAct(10, parkFullCap ? (L("✅ Park (", "✅ Park (") + parkCnt + "/" + Leisur
 if (cur.idx < 36) {
 setAct(13, L("🏡 Bungalov Villa\n", "🏡 Villa Bungalow\n") + CostBungalow + " TL", true, readyOnce && !cur.hasTree);
 if (actBtns[13]) actBtns[13].style.background = "";
+setAct(15, L("🛤️ Patika Yol\n", "🛤️ Stone Path\n") + CostPath + " TL", true, !cur.hasTree);
+if (actBtns[15]) actBtns[15].style.background = "";
 }
 } else {
 const terCnt = (typeof countTotalType === "function") ? countTotalType("RoofTerrace") : 0;
@@ -20328,7 +20388,7 @@ const nextFl = floors.find(f => f.state === "Locked");
 if (nextFl) {
 const elevOk = hasElevator();
 const fOpenLbl = isEn() ? ("🏢 Unlock " + (nextFl.idx + 1) + "F") : ("🏢 " + (nextFl.idx + 1) + ". Katı Aç");
-const flLbl = elevOk ? (fOpenLbl + "\n" + FloorCost[nextFl.idx] + " TL") : (fOpenLbl + L("\n(Asansör Şart)", "\n(Need Elevator)"));
+const flLbl = elevOk ? (fOpenLbl + "\n" + FloorCost[nextFl.idx] + " TL") : (fOpenLbl + L("\n(Asansör/Merdiven)", "\n(Need Lift/Stairs)"));
 setAct(4, flLbl, true, stars() >= nextFl.idx && floors[nextFl.idx - 1].state === "Built" && elevOk);
 }
 }
@@ -20341,6 +20401,10 @@ const elevLbl = !belowElev
 ? L("🛗 Asansör\n(Altı Asansör Olmalı)", "🛗 Elevator\n(Need Below)")
 : (adjCorr ? (L("🛗 Asansör\n", "🛗 Elevator\n") + CostElevator + " TL") : L("🛗 Asansör\n(Koridor Gerekli)", "🛗 Elevator\n(Need Corridor)"));
 setAct(9, elevLbl, true, canBuildHere && readyOnce && belowElev && adjCorr);
+const stairsLbl = !belowStairs
+? L("🪜 Merdiven\n(Altı Merdiven Olmalı)", "🪜 Stairs\n(Need Stairs Below)")
+: (adjCorr ? (L("🪜 Merdiven\n", "🪜 Stairs\n") + CostStairs + " TL") : L("🪜 Merdiven\n(Koridor Gerekli)", "🪜 Stairs\n(Need Corridor)"));
+setAct(14, stairsLbl, true, canBuildHere && readyOnce && belowStairs && adjCorr);
 const spaCnt = (typeof countTotalType === "function") ? countTotalType("Spa") : 0;
 const spaFull = spaCnt >= SpaMaxCount;
 setAct(11, spaFull ? L("✅ Spa Dolu (2/2)", "✅ Spa Full (2/2)") : (L("♨️ Spa & Hamam\n", "♨️ Spa & Hammam\n") + spaCost() + " TL"), true, canBuildHere && readyOnce && !spaFull, spaFull);
@@ -20353,6 +20417,12 @@ L("\nKatlar arasında hızlı ve konforlu ulaşım sağlar. Üst kat odalarını
 } else if (cur.type === "Corridor") {
 infoText.textContent = L("🚪 Koridor & Lüks Kat Holü ", "🚪 Corridor & Hall ") + coordStr +
 L("\nOdaları, asansörü ve tesisleri birbirine bağlar. Konukların ve personelin rahatça dolaşmasını sağlar.", "\nConnects rooms, elevators, and facilities for guests and staff.");
+} else if (cur.type === "Stairs") {
+infoText.textContent = L("🪜 Klasik Otel Merdiveni ", "🪜 Hotel Stairs ") + coordStr +
+L("\nAsansöre ekonomik alternatif olarak katlar arasında ulaşım sağlar ve üst katların kilidini açar.", "\nAffordable alternative to elevators; connects floors and unlocks upper levels.");
+} else if (cur.type === "Path") {
+infoText.textContent = L("🛤️ Taş Patika Yol ", "🛤️ Stone Garden Path ") + coordStr +
+L("\nBinaları, bungalovları, havuzu ve bahçe kaldırımını otomatik olarak birbirine bağlar.", "\nAuto-connects nearby buildings, bungalows, pools, and the front sidewalk.");
 } else if (cur.type === "RoofTerrace") {
 const tSt = (typeof getTerraceStatus === "function") ? getTerraceStatus(cur) : { open: true, reason: "Açık", served: Math.max(0, cur.servedToday || 0), cap: LeisureDailyCap };
 const rTxt = !isEn() ? tSt.reason : (tSt.reason === "Koridora bağlı değil" ? "Not connected to corridor" : tSt.reason === "Dolu" ? "Full" : tSt.reason === "Kapalı: mevsim/saat" ? "Closed: season/hours" : tSt.reason);
@@ -20512,7 +20582,7 @@ const lv = Math.max(1, Math.min(3, cur.gymLevel || 1));
 const conn = (typeof isGymConnected === "function") ? isGymConnected(cur) : true;
 const busyArr = Array.isArray(cur.gymBusy) ? cur.gymBusy : [false, false, false];
 const busyCnt = busyArr.slice(0, lv).filter(Boolean).length;
-const missingUpperElev = cur.floor.idx > 0 && !cur.floor.slots.some(sl => sl.type === "Elevator");
+const missingUpperElev = cur.floor.idx > 0 && !cur.floor.slots.some(sl => sl.type === "Elevator" || sl.type === "Stairs");
 const gymClosedMsg = missingUpperElev ? L("⚠️ Spor kapalı: bu kata asansör + koridor bağla", "⚠️ Closed: connect elevator + corridor") : L("⚠️ Spor kapalı: koridorla bağla", "⚠️ Closed: connect corridor");
 infoText.textContent = L("🏋️ Spor Odası (Seviye ", "🏋️ Fitness Room (Lv.") + lv + "/3) " + coordStr + L("  •  Aynı anda " + lv + " kişi spor yapabilir (+" + GymPoints + " İtibar).\n", "  •  Capacity: " + lv + " guests (+" + GymPoints + " Rep).\n") +
 (conn ? L("🟢 Açık", "🟢 Open") : gymClosedMsg) + L(" • Dolu: ", " • Busy: ") + busyCnt + "/" + lv;
@@ -20816,17 +20886,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 167;
-const APP_VERSION_NAME = "1.13.4";
+const APP_VERSION_CODE = 168;
+const APP_VERSION_NAME = "1.13.5";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.13.5",
+title: "Çarpışmasız Şehir Trafiği, Merdiven & Taş Patika Yol",
+latest: true,
+items: [
+"🚦 Çarpışmasız Şehir Trafiği: T-kavşak giriş çizgisi ve takip mesafesi kurallarıyla şehir araçları artık iç içe geçmeden sırayla ve takılmadan ilerliyor.",
+"🪜 Klasik Otel Merdiveni: Asansöre daha ekonomik bir alternatif olarak 80 TL'ye Merdiven inşa edilebilir; üst katların kilidini açar ve katlar arası geçiş sağlar.",
+"🛤️ İnşa Edilebilir Taş Patika Yol: Zemin kattaki boş parsellere 25 TL'ye taş yürüyüş yolu döşenebilir; binaları, bungalovları, havuzu ve ön kaldırımı otomatik olarak birbirine bağlar."
+]
+},
+{
 ver: "v1.13.4",
 title: "Gerçek Açılı 3B Araçlar & Yumuşak Dönüş Rotaları",
-latest: true,
+latest: false,
 items: [
 "🚗 Gerçek Açıyla Dönen 3B Araçlar: Şehir trafiğindeki araçlar artık sadece 90° dik eksende değil, her açıda (0–360°) izometrik prizma, ön far, arka stop lambası ve gölgeyle gerçekçi biçimde dönüyor.",
 "🔄 Kesintisiz Yay Rotaları: Araçlar dönel kavşaklardan, 90° virajlardan, dönüş ceplerinden ve güney T-kavşağından keskin U-dönüşü yapmadan pürüzsüz kavisle geçiyor."
@@ -24788,7 +24868,7 @@ else k = 0.28;
 if (s.items && s.items[IAmpul] && kind === "warm") k = Math.min(1.1, k + 0.22);
 break;
 case "Reception": k = 1.0; rad = 210; break;
-case "Corridor": case "Elevator": k = 0.96; rad = 215; zOff = 24; break;
+case "Corridor": case "Elevator": case "Stairs": k = 0.96; rad = 215; zOff = 24; break;
 case "Kitchen": k = 0.9; break;
 case "Gym": k = 0.8; break;
 case "Spa": k = (typeof isSpaConnected === "function" && isSpaConnected(s)) ? 0.92 : 0.45; rad = 185; break;
@@ -25204,6 +25284,10 @@ _pcBusyMask(s.toiletBusy) + ":" + _pcBusyMask(s.tennisCourtBusy) +
 } else if (st === "Corridor") {
 if (typeof getCorridorBackWallDrop === "function" && getCorridorBackWallDrop(s) >= 1) extra = "|w1";
 extra += "|cp" + _pcFrameCafePeriod;
+} else if (st === "Path") {
+const pm = (typeof getPathConnectMask === "function") ? getPathConnectMask(s) : 0;
+const psi = (typeof seasonIdx === "function") ? seasonIdx() : 0;
+extra = "|pm" + pm + ":s" + psi;
 } else if (st === "Pool" || st === "Park" || st === "RoofTerrace") {
 const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
 const hr = (typeof getGameHour === "function") ? Math.floor(getGameHour()) : 12;
@@ -29863,29 +29947,61 @@ const s = _cnSampleLoop(loop, dist);
 cityCars.push({ loop, dist, speed, col: _CITY_CAR_COLORS[ci % _CITY_CAR_COLORS.length], u: s.u, v: s.v, angle: s.angle });
 }
 })();
+const _cnInTJunc = (u, v) => u >= 2320 && u <= 2575 && v >= 415 && v <= 705;
 function updateCityTraffic(dt) {
 const stepDt = Math.min(dt || 0, 0.08);
 if (stepDt <= 0) return;
 const turnBlend = 1 - Math.exp(-12 * stepDt);
+const meta = cityCars.map(car => {
+const fx = Math.cos(car.angle), fy = Math.sin(car.angle);
+const inBox = _cnInTJunc(car.u, car.v);
+const lu = car.u + fx * 48, lv = car.v + fy * 48;
+const enteringBox = !inBox && _cnInTJunc(lu, lv);
+return { fx, fy, inBox, lu, lv, enteringBox };
+});
 for (let i = 0; i < cityCars.length; i++) {
 const car = cityCars[i];
-const fx = Math.cos(car.angle), fy = Math.sin(car.angle);
+const m = meta[i];
 let speedMul = 1;
 for (let j = 0; j < cityCars.length; j++) {
 if (i === j) continue;
 const o = cityCars[j];
+const om = meta[j];
 const dx = o.u - car.u, dy = o.v - car.v;
 const d = Math.hypot(dx, dy);
-if (d > 1 && d < 86) {
-const ahead = (dx * fx + dy * fy) / d;
-if (ahead > 0.45) { speedMul = d < 58 ? 0 : 0.35; break; }
+if (d < 0.01) continue;
+const ahead = (dx * m.fx + dy * m.fy) / d;
+const dotDir = m.fx * om.fx + m.fy * om.fy;
+const sameDir = dotDir > 0.35;
+if (m.enteringBox) {
+if (om.inBox && dotDir < 0.55) {
+speedMul = 0;
+break;
+}
+if (om.enteringBox && !sameDir && j < i) {
+speedMul = 0;
+break;
 }
 }
-car.dist = (car.dist + car.speed * speedMul * stepDt) % _CITY_LOOP_LENS[car.loop].total;
+if (sameDir && d < 108 && ahead > 0.45) {
+const followMul = d <= 72 ? 0 : (d - 72) / 36;
+if (followMul < speedMul) speedMul = followMul;
+continue;
+}
+if (!m.inBox && !sameDir && d < 72 && ahead > 0.25) {
+if (o.loop === 0 || (o.loop === car.loop && j < i)) {
+speedMul = 0;
+}
+}
+}
+if (speedMul > 0) {
+const total = _CITY_LOOP_LENS[car.loop].total;
+car.dist = (car.dist + car.speed * speedMul * stepDt) % total;
 const s = _cnSampleLoop(car.loop, car.dist);
 car.u = s.u;
 car.v = s.v;
 car.angle = _cnLerpAngle(car.angle, s.angle, turnBlend);
+}
 }
 }
 function _cnOrientedPrism(u, v, ang, f0, f1, r0, r1, z0, z1, topCol, sideCol, endCol) {
@@ -31313,6 +31429,10 @@ drawParcelRoofTerrace(s, u0, v0, u1, v1, z0, isSel, activeCount);
 drawParcelCorridor(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, leftSlot, leftConnected, rightSlot, rightConnected, backSlot, frontSlot);
 } else if (s.type === "Elevator") {
 drawParcelElevator(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, leftConnected, rightConnected, backConnected);
+} else if (s.type === "Stairs") {
+drawParcelStairs(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, leftConnected, rightConnected, backConnected);
+} else if (s.type === "Path") {
+drawParcelPath(s, fIdx, u0, v0, u1, v1, z0, isSel);
 } else if (s.type === "TennisClub") {
 drawParcelTennisClub(s, fIdx, sIdx, u0, v0, u1, v1, z0, z1, isSel);
 } else if (s.type === "Spa") {
@@ -31326,7 +31446,7 @@ if (s.type === "Room" && s.isBungalow && typeof drawParcelBungalowAccent === "fu
 drawParcelBungalowAccent(s, u0, v0, u1, v1, z0, z1);
 }
 }
-if (s.type !== "TennisClub") {
+if (s.type !== "TennisClub" && s.type !== "Path") {
 if (typeof drawParcelLowerFloorFacade === "function") {
 drawParcelLowerFloorFacade(s, fIdx, sIdx, u0, v0, u1, v1, z0, z1, isSel, leftSlot, rightSlot, backSlot, frontSlot);
 }
@@ -33314,22 +33434,22 @@ const rightHasDoorToCorr = !!(_okNbr(rightSlot) && (
 ));
 const backHasDoorToCorr = !!(_okNbr(backSlot) && _isDoorRoom(backSlot) && getRoomDoorWall(backSlot) === "front");
 const frontHasDoorToCorr = !!(_okNbr(frontSlot) && _isDoorRoom(frontSlot) && getRoomDoorWall(frontSlot) === "back");
-const backOpen = !!(_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Pool" || backSlot.type === "Park"));
+const backOpen = !!(_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Stairs" || backSlot.type === "Pool" || backSlot.type === "Park"));
 const leftOpen = !!(_okNbr(leftSlot) && (leftSlot.type === "Corridor" || leftSlot.type === "Pool" || leftSlot.type === "Park"));
 if (typeof drawRoomFloorAO === "function") drawRoomFloorAO(u0, v0, u1, v1, z0, !backOpen, !leftOpen);
-const leftCorr = !!(_okNbr(leftSlot) && (leftSlot.type === "Corridor" || leftSlot.type === "Elevator" || leftSlot.type === "Pool" || leftSlot.type === "Park"));
-const rightCorr = !!(_okNbr(rightSlot) && (rightSlot.type === "Corridor" || rightSlot.type === "Elevator" || rightSlot.type === "Pool" || rightSlot.type === "Park"));
+const leftCorr = !!(_okNbr(leftSlot) && (leftSlot.type === "Corridor" || leftSlot.type === "Elevator" || leftSlot.type === "Stairs" || leftSlot.type === "Pool" || leftSlot.type === "Park"));
+const rightCorr = !!(_okNbr(rightSlot) && (rightSlot.type === "Corridor" || rightSlot.type === "Elevator" || rightSlot.type === "Stairs" || rightSlot.type === "Pool" || rightSlot.type === "Park"));
 const leftRunnerCorr = leftCorr || leftHasDoorToCorr;
 const rightRunnerCorr = rightCorr || rightHasDoorToCorr;
-const backRunnerCorr = !!(_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Pool" || backSlot.type === "Park")) || backHasDoorToCorr;
-const frontCorr = !!(_okNbr(frontSlot) && (frontSlot.type === "Corridor" || frontSlot.type === "Elevator" || (fIdx === 0 && frontSlot.type === "Reception") || frontSlot.type === "Pool" || frontSlot.type === "Park"));
+const backRunnerCorr = !!(_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Stairs" || backSlot.type === "Pool" || backSlot.type === "Park")) || backHasDoorToCorr;
+const frontCorr = !!(_okNbr(frontSlot) && (frontSlot.type === "Corridor" || frontSlot.type === "Elevator" || frontSlot.type === "Stairs" || (fIdx === 0 && frontSlot.type === "Reception") || frontSlot.type === "Pool" || frontSlot.type === "Park"));
 const frontRunnerCorr = frontCorr || frontHasDoorToCorr;
 drawCorridorRunnerCarpet(u0, v0, u1, v1, z0, leftRunnerCorr, rightRunnerCorr, backRunnerCorr, frontRunnerCorr);
 const rawBackDrop = (_okNbr(backSlot) && _isPeekRoomType(backSlot.type)) ? getCorridorBackWallDrop(s) : 0;
 const backDrop = rawBackDrop > 0 ? (rawBackDrop * rawBackDrop * (3 - 2 * rawBackDrop)) : 0;
 const backWallTopZ = backDrop > 0 ? (z1 - (z1 - (z0 + WALL_PEEK_Z)) * backDrop) : z1;
 const backIsOutdoorAmenity = !!(_okNbr(backSlot) && (backSlot.type === "Pool" || backSlot.type === "Park"));
-if (_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator")) {
+if (_okNbr(backSlot) && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Stairs")) {
 } else if (backIsOutdoorAmenity) {
 isoBox(u0, v0, u0 + 12, v0 + 24, z0, z1, tpTop, tpL, tpR, OUTLINE_COL, 1.8);
 isoBox(u0, v1 - 24, u0 + 12, v1, z0, z1, tpTop, tpL, tpR, OUTLINE_COL, 1.8);
@@ -33395,7 +33515,7 @@ isoBox(u0 + 10, v0 + 42, u0 + 15, v0 + 50, z0 + 50, z0 + 60, gTop, gL, gR, OUTLI
 isoBox(u0 + 10, v0 + 145, u0 + 15, v0 + 153, z0 + 50, z0 + 60, gTop, gL, gR, OUTLINE_COL, 1);
 }
 }
-const leftIsElev = _okNbr(leftSlot) && leftSlot.type === "Elevator";
+const leftIsElev = _okNbr(leftSlot) && (leftSlot.type === "Elevator" || leftSlot.type === "Stairs");
 const leftIsOutdoorAmenity = !!(_okNbr(leftSlot) && (leftSlot.type === "Pool" || leftSlot.type === "Park"));
 if (_okNbr(leftSlot) && leftSlot.type === "Corridor") {
 } else if (leftIsOutdoorAmenity) {
@@ -33409,8 +33529,10 @@ isoBox(u1 - 18, v0 + 10, u1 - 10, v0 + 15, z0 + 44, z0 + 56, lpGlow, lpL, lpR, O
 } else if (leftIsElev) {
 isoWallWithOpeningU(u0, u1, u0 + 45, u1 - 45, v0, v0 + 10, z0, z0 + 68, z1, wTop, wL, wR, OUTLINE_COL, 1.8);
 isoBox(u0 + 43, v0 + 9.8, u1 - 43, v0 + 11.0, z0 + 68, z0 + 70.5, tTop, tL, tR, OUTLINE_COL, 1.0);
+if (leftSlot.type === "Elevator") {
 isoBox((u0 + u1) * 0.5 - 18, v0 + 9, (u0 + u1) * 0.5 + 18, v0 + 12, z0 + 75, z0 + 83, P.elevSteelDark3 || "#1e293b", P.elevSteelDark4 || "#0f172a", "#000000", OUTLINE_COL, 1);
 isoLabel("▲ " + (fIdx + 1) + " ▼", (u0 + u1) * 0.5, v0 + 12.5, z0 + 79, 8, "#22c55e", null, 0, 0);
+}
 } else if (leftHasDoorToCorr) {
 const ud0 = u0 + 95, ud1 = u0 + 135;
 isoBox(u0, v0, ud0, v0 + 10, z0, z0 + 14, wTop, wL, wR, OUTLINE_COL, 1.2);
@@ -33425,7 +33547,7 @@ isoBox(u0, v0 + 9, u1, v0 + 12, z0 + 40, z0 + 43, raTop, raL, raR, null, 0);
 isoBox(u0, v0, u1, v0 + 10, z0, z0 + 14, wTop, wL, wR, OUTLINE_COL, 1.2);
 isoBox(u0, v0 + 9, u1, v0 + 12, z0 + 12, z0 + 15, tTop, tL, tR, null, 0);
 }
-const backCorrOrElev = !!(backSlot && (backSlot.type === "Corridor" || backSlot.type === "Elevator"));
+const backCorrOrElev = !!(backSlot && (backSlot.type === "Corridor" || backSlot.type === "Elevator" || backSlot.type === "Stairs"));
 const corrProps = [];
 if (!backHasDoorToCorr && !backIsOutdoorAmenity && !backCorrOrElev) {
 corrProps.push({
@@ -33452,7 +33574,7 @@ drawIsoPropsAndPawnsTopo(corrProps, slotPawns);
 } else {
 for (const pr of corrProps) pr.fn();
 }
-const rightIsElev = _okNbr(rightSlot) && rightSlot.type === "Elevator";
+const rightIsElev = _okNbr(rightSlot) && (rightSlot.type === "Elevator" || rightSlot.type === "Stairs");
 const rightIsOutdoorAmenity = !!(_okNbr(rightSlot) && (rightSlot.type === "Pool" || rightSlot.type === "Park"));
 if (rightCorr) {
 } else if (rightIsOutdoorAmenity) {
@@ -33653,6 +33775,221 @@ syncFront();
 refreshGuest();
 }
 });
+}
+function drawParcelStairs(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, leftConnected, rightConnected, backConnected) {
+const pal = THEME.room;
+const wallTop = pal.wallTop;
+const wallAltL = pal.wallAltL;
+const wallAltR = pal.wallAltR;
+const trimAltTop = pal.trimAltTop;
+const trimAltL = pal.trimAltL;
+const trimAltR = pal.trimAltR;
+const railTop = pal.railTop;
+const railL = pal.railL;
+const railR = pal.railR;
+const woodTop = "#c08552";
+const woodL = "#9d683b";
+const woodR = "#80512a";
+const riserTop = "#f5ede0";
+const riserL = "#e6dac6";
+const riserR = "#d4c4ac";
+const postTop = "#6f4523";
+const postL = "#553419";
+const postR = "#3f2612";
+const brassTop = "#e7c162";
+const brassL = "#c49b3c";
+const brassR = "#9d7929";
+isoBox(u0, v0, u1, v1, Math.max(0, z0 - (fIdx >= 1 ? 14 : 4)), z0, "#dfd2be", "#b8a890", "#9e8e76", isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.2);
+const steps = 4, du = (u1 - u0) / steps, dv = (v1 - v0) / steps;
+for (let iu = 0; iu < steps; iu++) {
+for (let iv = 0; iv < steps; iv++) {
+const col = (iu + iv) % 2 === 0 ? "#f1e8da" : "#e3d6c1";
+isoQuad(u0 + iu * du, v0 + iv * dv, u0 + (iu + 1) * du, v0 + (iv + 1) * dv, z0, col, "#c8baa2", 0.9);
+}
+}
+const sDoorWall = (typeof getElevatorDoorWall === "function") ? getElevatorDoorWall(s) : "front";
+if (sDoorWall === "back") {
+isoBox(u0, v0, u0 + 10, v0 + 50, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.7);
+isoBox(u0, v1 - 50, u0 + 10, v1, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.7);
+isoBox(u0, v0 + 50, u0 + 10, v1 - 50, z0 + 70, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.5);
+isoBox(u0 + 9, v0 + 48, u0 + 12, v0 + 52, z0, z0 + 71, woodTop, woodL, woodR, OUTLINE_COL, 1);
+isoBox(u0 + 9, v1 - 52, u0 + 12, v1 - 48, z0, z0 + 71, woodTop, woodL, woodR, OUTLINE_COL, 1);
+isoBox(u0 + 9, v0 + 48, u0 + 12, v1 - 48, z0 + 69, z0 + 73, woodTop, woodL, woodR, OUTLINE_COL, 1);
+} else {
+isoBox(u0, v0, u0 + 10, v1, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.8);
+isoBox(u0 + 9, v0, u0 + 12, v1, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1);
+isoBox(u0 + 9, v0, u0 + 12, v1, z0 + 40, z0 + 43, railTop, railL, railR, null, 0);
+}
+if (sDoorWall === "left") {
+isoBox(u0, v0, u0 + 50, v0 + 10, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.7);
+isoBox(u1 - 50, v0, u1, v0 + 10, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.7);
+isoBox(u0 + 50, v0, u1 - 50, v0 + 10, z0 + 70, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.5);
+isoBox(u0 + 48, v0 + 9, u0 + 52, v0 + 12, z0, z0 + 71, woodTop, woodL, woodR, OUTLINE_COL, 1);
+isoBox(u1 - 52, v0 + 9, u1 - 48, v0 + 12, z0, z0 + 71, woodTop, woodL, woodR, OUTLINE_COL, 1);
+isoBox(u0 + 48, v0 + 9, u1 - 48, v0 + 12, z0 + 69, z0 + 73, woodTop, woodL, woodR, OUTLINE_COL, 1);
+} else {
+isoBox(u0, v0, u1, v0 + 10, z0, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.8);
+isoBox(u0, v0 + 9, u1, v0 + 12, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1);
+isoBox(u0, v0 + 9, u1, v0 + 12, z0 + 40, z0 + 43, railTop, railL, railR, null, 0);
+}
+const landZ0 = z0 + 36;
+const landZ1 = z0 + 44;
+isoBox(u0 + 16, v0 + 16, u0 + 82, v0 + 82, z0, landZ0, riserTop, riserL, riserR, OUTLINE_COL, 1.1);
+isoBox(u0 + 14, v0 + 14, u0 + 84, v0 + 84, landZ0, landZ1, woodTop, woodL, woodR, OUTLINE_COL, 1.3);
+const n1 = 5;
+const stDepth1 = 18;
+const stStartU = u0 + 82 + n1 * stDepth1;
+for (let k = 0; k < n1; k++) {
+const bu0 = stStartU - (k + 1) * stDepth1;
+const bu1 = stStartU - k * stDepth1;
+const stepTop = z0 + (k + 1) * 7.8;
+isoBox(bu0, v0 + 18, bu1, v0 + 76, z0, stepTop - 2.6, riserTop, riserL, riserR, OUTLINE_COL, 0.9);
+isoBox(bu0 - 1, v0 + 16, bu1 + 1.5, v0 + 78, stepTop - 2.6, stepTop, woodTop, woodL, woodR, OUTLINE_COL, 1.0);
+isoQuad(bu0 + 1, v0 + 32, bu1 + 1, v0 + 62, stepTop + 0.15, "#a62c2c", "#741c1c", 0.7);
+}
+const railPosts1 = [
+{ u: stStartU - 4, z: z0 + 8 },
+{ u: stStartU - 48, z: z0 + 24 },
+{ u: u0 + 84, z: landZ1 }
+];
+for (const rp of railPosts1) {
+isoBox(rp.u - 3, v0 + 76, rp.u + 3, v0 + 82, rp.z - 6, rp.z + 24, postTop, postL, postR, OUTLINE_COL, 0.9);
+isoBox(rp.u - 3.5, v0 + 75.5, rp.u + 3.5, v0 + 82.5, rp.z + 24, rp.z + 28, brassTop, brassL, brassR, OUTLINE_COL, 0.8);
+}
+const rA1 = iso(stStartU - 2, v0 + 79, z0 + 33);
+const rB1 = iso(u0 + 84, v0 + 79, landZ1 + 26);
+ctx.save();
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 6.5; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(rA1.x, rA1.y); ctx.lineTo(rB1.x, rB1.y); ctx.stroke();
+ctx.strokeStyle = woodTop; ctx.lineWidth = 3.6;
+ctx.beginPath(); ctx.moveTo(rA1.x, rA1.y); ctx.lineTo(rB1.x, rB1.y); ctx.stroke();
+ctx.restore();
+const n2 = 5;
+const stDepth2 = 20;
+const stStartV = v0 + 82;
+const maxStepTop = Math.min(z1 - 4, z0 + 92);
+for (let k = 0; k < n2; k++) {
+const bv0 = stStartV + k * stDepth2;
+const bv1 = stStartV + (k + 1) * stDepth2;
+const stepTop = landZ1 + (k + 1) * ((maxStepTop - landZ1) / n2);
+isoBox(u0 + 18, bv0, u0 + 78, bv1, z0, stepTop - 2.6, riserTop, riserL, riserR, OUTLINE_COL, 0.9);
+isoBox(u0 + 16, bv0 - 1, u0 + 80, bv1 + 1.5, stepTop - 2.6, stepTop, woodTop, woodL, woodR, OUTLINE_COL, 1.0);
+isoQuad(u0 + 32, bv0 + 1, u0 + 64, bv1 + 1, stepTop + 0.15, "#a62c2c", "#741c1c", 0.7);
+}
+const railPosts2 = [
+{ v: v0 + 84, z: landZ1 },
+{ v: v0 + 132, z: landZ1 + (maxStepTop - landZ1) * 0.5 },
+{ v: v0 + 178, z: maxStepTop }
+];
+for (const rp of railPosts2) {
+isoBox(u0 + 76, rp.v - 3, u0 + 82, rp.v + 3, rp.z - 6, rp.z + 24, postTop, postL, postR, OUTLINE_COL, 0.9);
+isoBox(u0 + 75.5, rp.v - 3.5, u0 + 82.5, rp.v + 3.5, rp.z + 24, rp.z + 28, brassTop, brassL, brassR, OUTLINE_COL, 0.8);
+}
+const rA2 = iso(u0 + 79, v0 + 84, landZ1 + 26);
+const rB2 = iso(u0 + 79, v0 + 178, maxStepTop + 26);
+ctx.save();
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 6.5; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(rA2.x, rA2.y); ctx.lineTo(rB2.x, rB2.y); ctx.stroke();
+ctx.strokeStyle = woodTop; ctx.lineWidth = 3.6;
+ctx.beginPath(); ctx.moveTo(rA2.x, rA2.y); ctx.lineTo(rB2.x, rB2.y); ctx.stroke();
+ctx.restore();
+isoBox(u1 - 8, v0, u1, v1, z0, z0 + 10, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.0);
+isoBox(u0, v1 - 8, u1, v1, z0, z0 + 10, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.0);
+if (typeof drawPottedPlant === "function") {
+drawPottedPlant(u0 + 150, v0 + 150, z0, 0.85);
+}
+if (typeof isoLabel === "function") {
+isoLabel(L("🪜 MERDİVEN", "🪜 STAIRS"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 88, 10.5, "#3a281f", "#fffdf5", 6, 2.5);
+}
+}
+function _isPathConnectNeighbor(nb) {
+if (!nb) return false;
+if (nb.type === "Empty") return false;
+if (typeof isSlotBuilding === "function" && isSlotBuilding(nb)) return false;
+return true;
+}
+function getPathConnectMask(s) {
+if (!s || !s.floor || typeof parcelCoords !== "function" || typeof slotAtGrid !== "function") return 0;
+const fl = s.floor;
+const { gu, gv } = parcelCoords(s.idx);
+const back = slotAtGrid(fl, gu - 1, gv);
+const front = slotAtGrid(fl, gu + 1, gv);
+const left = slotAtGrid(fl, gu, gv - 1);
+const right = slotAtGrid(fl, gu, gv + 1);
+let mask = 0;
+if (_isPathConnectNeighbor(back)) mask |= 1;
+if (_isPathConnectNeighbor(front) || (fl.idx === 0 && gu === 5)) mask |= 2;
+if (_isPathConnectNeighbor(left)) mask |= 4;
+if (_isPathConnectNeighbor(right)) mask |= 8;
+return mask;
+}
+function _drawFlagstonesInRect(au0, av0, au1, av1, z, seed) {
+const cols = Math.max(1, Math.round((au1 - au0) / 38));
+const rows = Math.max(1, Math.round((av1 - av0) / 38));
+const du = (au1 - au0) / cols;
+const dv = (av1 - av0) / rows;
+const tones = ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"];
+for (let i = 0; i < cols; i++) {
+for (let j = 0; j < rows; j++) {
+const pu0 = au0 + i * du + 3;
+const pv0 = av0 + j * dv + 3;
+const pu1 = au0 + (i + 1) * du - 3;
+const pv1 = av0 + (j + 1) * dv - 3;
+const col = tones[(seed + i * 3 + j * 5) % tones.length];
+isoQuad(pu0, pv0, pu1, pv1, z, col, "#a79b89", 0.9);
+}
+}
+}
+function drawParcelPath(s, fIdx, u0, v0, u1, v1, z0, isSel) {
+const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
+const winter = si === 3;
+const grassCol = (typeof GrassCol !== "undefined" && GrassCol[si]) || (winter ? "#ebf2fa" : "#8ccc66");
+isoQuad(u0, v0, u1, v1, z0, grassCol, isSel ? "#ff8c00" : "rgba(60,90,40,0.22)", isSel ? 3.5 : 1);
+const mask = getPathConnectMask(s);
+const cBack = !!(mask & 1);
+const cFront = !!(mask & 2);
+const cLeft = !!(mask & 4);
+const cRight = !!(mask & 8);
+const pad = 42;
+const cu0 = u0 + pad, cu1 = u1 - pad;
+const cv0 = v0 + pad, cv1 = v1 - pad;
+const curbCol = winter ? "#cbd5e1" : "#b5aa98";
+const bedCol = winter ? "#e2e8f0" : "#d8cfc0";
+const zBed = z0 + 0.45;
+const zTop = z0 + 0.85;
+isoQuad(cu0 - 5, cv0 - 5, cu1 + 5, cv1 + 5, zBed, curbCol, "#857a69", 1.1);
+if (cBack) isoQuad(u0, cv0 - 5, cu0 + 2, cv1 + 5, zBed, curbCol, "#857a69", 1.0);
+if (cFront) isoQuad(cu1 - 2, cv0 - 5, u1, cv1 + 5, zBed, curbCol, "#857a69", 1.0);
+if (cLeft) isoQuad(cu0 - 5, v0, cu1 + 5, cv0 + 2, zBed, curbCol, "#857a69", 1.0);
+if (cRight) isoQuad(cu0 - 5, cv1 - 2, cu1 + 5, v1, zBed, curbCol, "#857a69", 1.0);
+isoQuad(cu0, cv0, cu1, cv1, zBed + 0.12, bedCol, null, 0);
+if (cBack) isoQuad(u0, cv0, cu0 + 3, cv1, zBed + 0.12, bedCol, null, 0);
+if (cFront) isoQuad(cu1 - 3, cv0, u1, cv1, zBed + 0.12, bedCol, null, 0);
+if (cLeft) isoQuad(cu0, v0, cu1, cv0 + 3, zBed + 0.12, bedCol, null, 0);
+if (cRight) isoQuad(cu0, cv1 - 3, cu1, v1, zBed + 0.12, bedCol, null, 0);
+const seed = s.idx * 7 + fIdx * 13;
+_drawFlagstonesInRect(cu0, cv0, cu1, cv1, zTop, seed);
+if (cBack) _drawFlagstonesInRect(u0 + 2, cv0, cu0, cv1, zTop, seed + 11);
+if (cFront) _drawFlagstonesInRect(cu1, cv0, u1 - 2, cv1, zTop, seed + 23);
+if (cLeft) _drawFlagstonesInRect(cu0, v0 + 2, cu1, cv0, zTop, seed + 37);
+if (cRight) _drawFlagstonesInRect(cu0, cv1, cu1, v1 - 2, zTop, seed + 49);
+const flowerCols = ["#fbbf24", "#f472b6", "#f8fafc", "#60a5fa"];
+const drawCornerAccent = (au, av, col) => {
+const p = iso(au, av, z0 + 1.2);
+ctx.save();
+ctx.fillStyle = winter ? "#cbd5e1" : "#4d8a35";
+ctx.beginPath(); ctx.ellipse(p.x, p.y, 7, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+if (!winter) {
+ctx.fillStyle = col;
+ctx.beginPath(); ctx.arc(p.x - 2, p.y - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(p.x + 2.5, p.y - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+}
+ctx.restore();
+};
+if (!cBack && !cLeft) drawCornerAccent(u0 + 22, v0 + 22, flowerCols[seed % 4]);
+if (!cBack && !cRight) drawCornerAccent(u0 + 22, v1 - 22, flowerCols[(seed + 1) % 4]);
+if (!cFront && !cLeft) drawCornerAccent(u1 - 22, v0 + 22, flowerCols[(seed + 2) % 4]);
+if (!cFront && !cRight) drawCornerAccent(u1 - 22, v1 - 22, flowerCols[(seed + 3) % 4]);
 }
 function getRoomLevel(s) {
 if (!s || s.type !== "Room") return 1;
@@ -34768,7 +35105,7 @@ const hired = (typeof barmenHired !== "undefined") && !!barmenHired;
 const per = (typeof getCafeTimePeriod === "function") ? getCafeTimePeriod() : "cafe";
 return conn && hired && per !== "closed";
 }
-return s.type === "Reception" || s.type === "Kitchen" || s.type === "Corridor" || s.type === "Elevator" || s.type === "Gym" || s.type === "Spa" || (s.type === "TennisClub" && s.tennisState === "Open");
+return s.type === "Reception" || s.type === "Kitchen" || s.type === "Corridor" || s.type === "Elevator" || s.type === "Stairs" || s.type === "Gym" || s.type === "Spa" || (s.type === "TennisClub" && s.tennisState === "Open");
 }
 function _facadeFacePts(axis, u1, v1, t0, t1, d, zb, zt) {
 if (axis === "front") {
@@ -39342,6 +39679,8 @@ if (t === "Room" && s.isBungalow) return { fill: s.guest ? "#34d399" : "#d9f99d"
 if (t === "Room") return { fill: s.guest ? "#38bdf8" : "#fef3c7", stroke: "#1e3a8a", ico: "", num: s.roomNo ? String(s.roomNo) : "2" };
 if (t === "Corridor") return { fill: "#e7d5bc", stroke: "#8c6d45", ico: "", num: "" };
 if (t === "Elevator") return { fill: "#94a3b8", stroke: "#334155", ico: "🛗", num: "3" };
+if (t === "Stairs") return { fill: "#d6a47c", stroke: "#5c3a1e", ico: "🪜", num: "3" };
+if (t === "Path") return { fill: "#d8cfc0", stroke: "#8e8473", ico: "·", num: "" };
 if (t === "Pool") return { fill: (s.poolLevel || 1) >= 3 ? "#06b6d4" : "#0ea5e9", stroke: "#075985", ico: (s.poolLevel || 1) >= 3 ? "🎢" : ((s.poolLevel || 1) === 2 ? "💦" : "🏊"), num: "4" };
 if (t === "Park") return { fill: "#4ade80", stroke: "#166534", ico: "🌳", num: "4" };
 if (t === "RoofTerrace") return { fill: "#fdba74", stroke: "#9a3412", ico: "🏖️", num: "4" };
