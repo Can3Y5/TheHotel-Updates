@@ -1474,7 +1474,6 @@ height: 26px; min-width: auto; padding: 2px 7px 2px 23px; font-size: 10.5px; bor
 .rhb-circle { width: 36px; height: 36px; font-size: 17px; border-width: 2px; }
 .rhb-label { font-size: 8px; padding: 1px 4px; margin-top: -4px; }
 .notif-dot { width: 14px; height: 14px; font-size: 9px; border-width: 1.5px; }
-#btn-staff { display: none !important; }
 #left-hud-bottom {
 left: calc(6px + var(--sal)); gap: 5px;
 }
@@ -3767,10 +3766,6 @@ padding: 0 !important;
         <div class="rhb-circle">🏆</div>
         <div class="rhb-label" data-i18n="hud.ach">Başarımlar</div>
       </div>
-    </div>
-    <div class="round-hud-btn" id="btn-staff" role="button" tabindex="0" title="Personel & Lojman Yönetimi" data-i18n-title="hud.staff_title">
-      <div class="rhb-circle">👩‍💼</div>
-      <div class="rhb-label" data-i18n="hud.staff">Personel</div>
     </div>
   </div>
 
@@ -8823,24 +8818,26 @@ return true;
 }
 function _beachTargetSpots(lv) {
 const spots = [
-{ u: 250, v: 2022, kind: "sand" },
-{ u: 350, v: 2022, kind: "sand" },
-{ u: 640, v: 2022, kind: "sand" },
-{ u: 760, v: 2022, kind: "sand" }
+{ u: -275, v: 1280, kind: "sand" },
+{ u: -275, v: 1385, kind: "sand" },
+{ u: -275, v: 1480, kind: "sand" },
+{ u: -275, v: 1665, kind: "sand" },
+{ u: -275, v: 1780, kind: "sand" },
+{ u: -275, v: 1895, kind: "sand" }
 ];
 if (lv >= 2) {
 spots.push(
-{ u: 515, v: 2150, kind: "pier" },
-{ u: 515, v: 2260, kind: "pier" },
-{ u: 515, v: 2395, kind: "pier" }
+{ u: -460, v: 1560, kind: "pier" },
+{ u: -550, v: 1560, kind: "pier" },
+{ u: -640, v: 1560, kind: "pier" }
 );
 }
 if (lv >= 3) {
 spots.push(
-{ u: 235, v: 1938, kind: "cabana" },
-{ u: 355, v: 1938, kind: "cabana" },
-{ u: 675, v: 1938, kind: "cabana" },
-{ u: 795, v: 1938, kind: "cabana" }
+{ u: -172, v: 1265, kind: "cabana" },
+{ u: -172, v: 1395, kind: "cabana" },
+{ u: -172, v: 1725, kind: "cabana" },
+{ u: -172, v: 1855, kind: "cabana" }
 );
 }
 return spots;
@@ -8861,7 +8858,7 @@ const skins = ["#fcd9b8", "#f4c7a1", "#e8b48a", "#d69c72"];
 const hairs = ["#3a2414", "#1f1815", "#7c3f1d", "#b45309"];
 const shirts = ["#f43f5e", "#0ea5e9", "#facc15", "#10b981", "#a855f7", "#fb923c"];
 beachClub.visitors.push({
-u: 515, v: 1868,
+u: 60, v: 1560,
 tu: sp.u, tv: sp.v,
 kind: sp.kind,
 phase: "walk",
@@ -8876,8 +8873,8 @@ beachClub.spawnTimer = si === 1 ? 3.2 : 5.4;
 }
 for (let i = beachClub.visitors.length - 1; i >= 0; i--) {
 const v = beachClub.visitors[i];
-const targetU = v.phase === "leave" ? 515 : v.tu;
-const targetV = v.phase === "leave" ? 1868 : v.tv;
+const targetU = v.phase === "leave" ? 60 : v.tu;
+const targetV = v.phase === "leave" ? 1560 : v.tv;
 if (v.phase === "stay") {
 v.stayLeft -= dt;
 if (v.stayLeft <= 0 || !openNow) v.phase = "leave";
@@ -18117,11 +18114,14 @@ isOpen ? "#2ecc40" : "#e74c3c"
 document.getElementById("btn-zoom-in").onclick = () => { play("tap"); zoomBy(1.25); };
 document.getElementById("btn-zoom-out").onclick = () => { play("tap"); zoomBy(0.8); };
 document.getElementById("btn-fit").onclick = () => { play("tap"); fitView(); };
-document.getElementById("btn-staff").onclick = () => {
+const _btnStaffHud = document.getElementById("btn-staff");
+if (_btnStaffHud) {
+_btnStaffHud.onclick = () => {
 play("tap");
 if (drawerOpen && sel === "Staff") { closeDrawer(); return; }
 selectMode("Staff");
 };
+}
 document.getElementById("btn-ach").onclick = () => {
 play("tap");
 if (drawerOpen && sel === "Ach") { closeDrawer(); return; }
@@ -19254,7 +19254,7 @@ decorReplaceMode = false;
 openDrawer("build");
 if (typeof cancelCameraGlide === "function") cancelCameraGlide();
 if (typeof iso === "function" && typeof camCenter !== "undefined") {
-const p = iso(520, 2230, 10);
+const p = iso(-300, 1560, 10);
 camCenter.x = p.x;
 camCenter.y = -p.y;
 if (typeof zoom === "number") zoom = clamp(zoom, 0.56, 0.85);
@@ -20794,17 +20794,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 159;
-const APP_VERSION_NAME = "1.12.3";
+const APP_VERSION_CODE = 160;
+const APP_VERSION_NAME = "1.12.4";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.12.4",
+title: "Kuzey-Doğu Sahil Şeridi, Yeni Ufuk Çizgisi & 3 Peyzaj Alanı",
+latest: true,
+items: [
+"🧹 Tek Personel Düğmesi: Sol üstteki çift 'Personel' kısayolu kaldırıldı; tüm personel ve shuttle yönetimine alttaki 'Personel' menüsünden tek noktadan erişiliyor.",
+"🌊 Kuzey-Doğu Sahil & Plaj Kulübü: Sürekli turkuaz deniz ve altın kumsal Tenis Kortu arkasına taşındı; Plaj Kulübü (şemsiyeler, uzun iskele, deniz köşkü, kanolar ve VIP kabanalar) yeni kıyıda yerini aldı.",
+"🌄 Yenilenen Akdeniz Ufku: Düz sisli tepeler yerine katmanlı kireçtaşı sırtları, uzak deniz feneri, kıyı villaları ve çam/selvi orman hattı eklendi.",
+"🌳 3 Yeni Peyzaj Alanı: Batı Park Piknik Korusu & Çardak, Doğu Botanik Çeşme Meydanı ve Tenis Kortu yanında Mini-Golf, Ahşap Pergola ve Palmiye Korusu tasarlandı."
+]
+},
+{
 ver: "v1.12.3",
 title: "Tatil Köyü Faz 4: Doğu Sahili Plaj Kulübü, Bungalov Villalar & Golf Arabası Shuttle",
-latest: true,
+latest: false,
 items: [
 "🏖️ Doğu Sahili Konum Düzeltmesi: Plaj Kulübü (altın kumsal, uzun ahşap iskele, kanolar ve beyaz çim kabanaları) otelin kendi tarafındaki doğu kıyısına (Tenis Kortu arkasına) taşındı; karşı park göleti olduğu gibi korundu.",
 "🏡 Bungalov / Villa Parseli (650 TL): Zemin katta koridor bağlantısı istemeyen, ön ahşap verandası ve bahçe taş yolu olan tek katlı bağımsız villalar (+0,4★ konuk puanı, 4×4 eşya uyumlu).",
@@ -23138,8 +23149,8 @@ function cancelCameraGlide() {
 _camGlide = null;
 }
 function panCameraSmoothTo(tx, ty) {
-const cx = clamp(tx, -1380, 1780);
-const cy = clamp(ty, -1520, 20);
+const cx = clamp(tx, -1550, 2050);
+const cy = clamp(ty, -1520, 180);
 if (Math.hypot(cx - camCenter.x, cy - camCenter.y) < 1.5) {
 camCenter.x = cx;
 camCenter.y = cy;
@@ -23501,8 +23512,8 @@ floaties.push({ x: p.x, y: -p.y, msg, col, life: 2.2, max: 2.2 });
 }
 function applyCam() {
 zoom = clamp(zoom, 0.36, 1.95);
-camCenter.x = clamp(camCenter.x, -1380, 1780);
-camCenter.y = clamp(camCenter.y, -1520, 20);
+camCenter.x = clamp(camCenter.x, -1550, 2050);
+camCenter.y = clamp(camCenter.y, -1520, 180);
 }
 function fitMenuCamera() {
 cancelCameraGlide();
@@ -26761,52 +26772,153 @@ ctx.restore();
 }
 function drawDistantMountainBackdrop(si) {
 ctx.save();
-const hCol1 = si === 3 ? "#475569" : si === 2 ? "#78350f" : "#166534";
-const hCol2Rgb = si === 3 ? "100, 116, 139" : si === 2 ? "154, 52, 18" : "34, 197, 94";
-const hillTop = -450, hillBot = 300, hillSpan = hillBot - hillTop;
-const fadeStart = 40;
-const hillGrad = ctx.createLinearGradient(0, hillTop, 0, hillBot);
-hillGrad.addColorStop(0, hCol1);
-hillGrad.addColorStop((-100 - hillTop) / hillSpan, `rgb(${hCol2Rgb})`);
-const hillSteps = 16;
-for (let i = 0; i <= hillSteps; i++) {
-const u = i / hillSteps;
-const wy = fadeStart + u * (hillBot - fadeStart);
-const alpha = 1 - (3 * u * u - 2 * u * u * u);
-hillGrad.addColorStop((wy - hillTop) / hillSpan, `rgba(${hCol2Rgb}, ${alpha.toFixed(4)})`);
+const isWinter = si === 3;
+const isAutumn = si === 2;
+const skyGrad = ctx.createLinearGradient(0, -580, 0, 110);
+if (isWinter) {
+skyGrad.addColorStop(0, "rgba(186, 230, 253, 0.55)");
+skyGrad.addColorStop(0.55, "rgba(224, 242, 254, 0.25)");
+skyGrad.addColorStop(1, "rgba(224, 242, 254, 0)");
+} else if (isAutumn) {
+skyGrad.addColorStop(0, "rgba(253, 230, 138, 0.38)");
+skyGrad.addColorStop(0.55, "rgba(254, 243, 199, 0.16)");
+skyGrad.addColorStop(1, "rgba(254, 243, 199, 0)");
+} else {
+skyGrad.addColorStop(0, "rgba(125, 211, 252, 0.38)");
+skyGrad.addColorStop(0.55, "rgba(224, 242, 254, 0.16)");
+skyGrad.addColorStop(1, "rgba(224, 242, 254, 0)");
 }
-ctx.fillStyle = hillGrad;
+ctx.fillStyle = skyGrad;
+ctx.fillRect(-8000, -580, 16000, 690);
+const farFill = isWinter ? "#cbd5e1" : isAutumn ? "#b4977a" : "#7fa9b8";
+const farFacet = isWinter ? "#f1f5f9" : isAutumn ? "#d6b89c" : "#b8d4de";
+const farOutline = isWinter ? "#64748b" : isAutumn ? "#7c5c3e" : "#4b6f7c";
+const peaks = [
+[-7600, -180, -7050, -340, -6450, -170],
+[-6450, -170, -5850, -390, -5200, -165],
+[-5200, -165, -4550, -355, -3900, -170],
+[-3900, -170, -3200, -405, -2500, -160],
+[-2500, -160, -1820, -380, -1180, -155],
+[-1180, -155, -480, -425, 220, -165],
+[220, -165, 920, -390, 1620, -155],
+[1620, -155, 2320, -410, 3040, -165],
+[3040, -165, 3760, -370, 4480, -160],
+[4480, -160, 5220, -400, 5960, -165],
+[5960, -165, 6700, -355, 7480, -170]
+];
 ctx.beginPath();
-ctx.moveTo(-8000, -150);
-ctx.quadraticCurveTo(-7500, -380, -7000, -210);
-ctx.quadraticCurveTo(-6500, -420, -6000, -230);
-ctx.quadraticCurveTo(-5500, -390, -5000, -180);
-ctx.quadraticCurveTo(-4500, -430, -3900, -220);
-ctx.quadraticCurveTo(-3350, -370, -2800, -200);
-ctx.quadraticCurveTo(-2200, -410, -1600, -150);
-ctx.quadraticCurveTo(-1100, -380, -600, -220);
-ctx.quadraticCurveTo(-100, -440, 400, -240);
-ctx.quadraticCurveTo(900, -420, 1500, -180);
-ctx.quadraticCurveTo(2000, -360, 2600, -150);
-ctx.quadraticCurveTo(3200, -400, 3800, -220);
-ctx.quadraticCurveTo(4350, -430, 4900, -190);
-ctx.quadraticCurveTo(5450, -370, 6000, -210);
-ctx.quadraticCurveTo(6550, -420, 7100, -180);
-ctx.quadraticCurveTo(7550, -360, 8000, -150);
-ctx.lineTo(8000, hillBot);
-ctx.lineTo(-8000, hillBot);
+ctx.moveTo(-8000, -110);
+ctx.lineTo(-8000, -180);
+for (let i = 0; i < peaks.length; i++) {
+const [x0, y0, px, py, x1, y1] = peaks[i];
+ctx.lineTo(x0, y0);
+ctx.lineTo(px, py);
+ctx.lineTo(x1, y1);
+}
+ctx.lineTo(8000, -170);
+ctx.lineTo(8000, -110);
+ctx.closePath();
+ctx.fillStyle = farFill;
+ctx.fill();
+ctx.strokeStyle = farOutline;
+ctx.lineWidth = 1.6;
+ctx.stroke();
+for (let i = 0; i < peaks.length; i++) {
+const [x0, y0, px, py, x1, y1] = peaks[i];
+ctx.fillStyle = farFacet;
+ctx.beginPath();
+ctx.moveTo(px, py);
+ctx.lineTo(x0 + (px - x0) * 0.42, y0 + (py - y0) * 0.42);
+ctx.lineTo(px - 22, -160);
 ctx.closePath();
 ctx.fill();
-const mistTop = -320, mistBot = 60, mistSpan = mistBot - mistTop;
-const mistGrad = ctx.createLinearGradient(0, mistTop, 0, mistBot);
-const mistProfile = [
-[0.0, 0.0], [0.22, 0.16], [0.45, 0.36], [0.65, 0.32], [0.85, 0.12], [1.0, 0.0]
-];
-for (let i = 0; i < mistProfile.length; i++) {
-mistGrad.addColorStop(mistProfile[i][0], `rgba(255, 255, 255, ${mistProfile[i][1]})`);
+if (isWinter) {
+ctx.fillStyle = "#ffffff";
+ctx.beginPath();
+ctx.moveTo(px, py);
+ctx.lineTo(x0 + (px - x0) * 0.62, y0 + (py - y0) * 0.62);
+ctx.lineTo(px + (x1 - px) * 0.38, py + (y1 - py) * 0.38);
+ctx.closePath();
+ctx.fill();
 }
-ctx.fillStyle = mistGrad;
-ctx.fillRect(-8000, mistTop, 16000, mistSpan);
+}
+const midTop = isWinter ? "#94a3b8" : isAutumn ? "#c27c3d" : "#4d9e59";
+const midBot = isWinter ? "148,163,184" : isAutumn ? "181,158,69" : "111,202,65";
+const midGrad = ctx.createLinearGradient(0, -310, 0, -40);
+midGrad.addColorStop(0, midTop);
+midGrad.addColorStop(0.55, isWinter ? "#94a3b8" : isAutumn ? "#b59e45" : "#58ac4f");
+midGrad.addColorStop(1, `rgba(${midBot}, 0)`);
+ctx.fillStyle = midGrad;
+ctx.beginPath();
+ctx.moveTo(-8000, -30);
+ctx.lineTo(-8000, -140);
+for (let x = -8000; x < 8000; x += 640) {
+const h = -235 - Math.abs(Math.sin(x * 0.0017)) * 68;
+ctx.quadraticCurveTo(x + 320, h, x + 640, -145 - (Math.cos(x * 0.0011) * 18));
+}
+ctx.lineTo(8000, -30);
+ctx.closePath();
+ctx.fill();
+const drawVillaSilhouette = (vx, vy, sc) => {
+ctx.save();
+ctx.translate(vx, vy);
+ctx.scale(sc, sc);
+ctx.fillStyle = isWinter ? "#f1f5f9" : "#fef3c7";
+ctx.strokeStyle = "#475569";
+ctx.lineWidth = 1.2;
+ctx.fillRect(-10, -10, 20, 12);
+ctx.strokeRect(-10, -10, 20, 12);
+ctx.fillStyle = isWinter ? "#cbd5e1" : "#c2410c";
+ctx.beginPath(); ctx.moveTo(-13, -10); ctx.lineTo(0, -20); ctx.lineTo(13, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.restore();
+};
+drawVillaSilhouette(-920, -238, 1.0);
+drawVillaSilhouette(-885, -232, 0.8);
+drawVillaSilhouette(180, -250, 0.9);
+drawVillaSilhouette(1140, -225, 0.95);
+ctx.save();
+const lx = 1520, ly = -212;
+ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4;
+ctx.beginPath(); ctx.moveTo(lx - 7, ly); ctx.lineTo(lx - 4, ly - 38); ctx.lineTo(lx + 4, ly - 38); ctx.lineTo(lx + 7, ly); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#dc2626";
+ctx.fillRect(lx - 5.5, ly - 22, 11, 8);
+ctx.fillStyle = "#fef08a";
+ctx.beginPath(); ctx.arc(lx, ly - 40, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.restore();
+const pineMain = isWinter ? "#64748b" : isAutumn ? "#9a5827" : "#2f7d40";
+const pineLight = isWinter ? "#cbd5e1" : isAutumn ? "#c87b35" : "#44a052";
+ctx.fillStyle = pineMain;
+for (let x = -2800; x <= 3200; x += 118) {
+const ph = 32 + ((Math.abs(x * 13) % 24));
+const py = -126 + Math.sin(x * 0.003) * 14;
+if ((Math.abs(x) % 3) === 0) {
+ctx.beginPath();
+ctx.ellipse(x, py - ph * 0.55, 8.5, ph * 0.6, 0, 0, Math.PI * 2);
+ctx.fill();
+} else {
+ctx.beginPath();
+ctx.moveTo(x, py - ph);
+ctx.lineTo(x - 18, py);
+ctx.lineTo(x + 18, py);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = pineLight;
+ctx.beginPath();
+ctx.moveTo(x, py - ph);
+ctx.lineTo(x - 11, py - ph * 0.36);
+ctx.lineTo(x + 3, py - ph * 0.36);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = pineMain;
+}
+}
+const meadowBlend = ctx.createLinearGradient(0, -165, 0, -45);
+const mbCol = isWinter ? "237,245,252" : isAutumn ? "181,158,69" : "111,202,65";
+meadowBlend.addColorStop(0, `rgba(${mbCol}, 0)`);
+meadowBlend.addColorStop(0.65, `rgba(${mbCol}, 0.55)`);
+meadowBlend.addColorStop(1, `rgba(${mbCol}, 0)`);
+ctx.fillStyle = meadowBlend;
+ctx.fillRect(-8000, -165, 16000, 120);
 ctx.restore();
 }
 function _dPal() {
@@ -28579,102 +28691,140 @@ ctx.fillStyle = "#f59e0b";
 ctx.beginPath(); ctx.arc(cp.x, cp.y - 21, 2.8, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
-function drawBeachClubLockedBadge(si) {
-const bx = 520, by = 2000;
+function drawCoastlineBackdrop(si, isNight) {
 const winter = si === 3;
-isoQuad(260, 1980, 780, 2080, 0.8, winter ? "#f1f5f9" : "#f5d79b", "#b8965a", 1.2);
-isoQuad(260, 2080, 780, 2240, 0.6, winter ? "#bae6fd" : "#22d3ee", "#0284c7", 1.2);
+const sandCol = winter ? "#edf2f7" : "#f3d79b";
+const sandEdge = winter ? "#cbd5e1" : "#caa264";
+const seaShallow = winter ? "#bae6fd" : (isNight ? "#0e7490" : "#22d3ee");
+const seaMid = winter ? "#7dd3fc" : (isNight ? "#075985" : "#0ea5e9");
+const seaDeep = winter ? "#60a5fa" : (isNight ? "#0c4a6e" : "#0369a1");
+isoQuad(-1350, 850, -340, 3200, -1.2, seaDeep, null, 0);
+isoQuad(-780, 850, -340, 3200, -1.0, seaMid, null, 0);
+isoQuad(-490, 850, -340, 3200, -0.8, seaShallow, null, 0);
+ctx.save();
+ctx.strokeStyle = winter ? "rgba(255,255,255,0.75)" : "rgba(240,253,255,0.68)";
+ctx.lineWidth = 3.2;
+const wA = iso(-348, 880, -0.5);
+const wB = iso(-348, 3150, -0.5);
+ctx.beginPath(); ctx.moveTo(wA.x, wA.y); ctx.lineTo(wB.x, wB.y); ctx.stroke();
+ctx.restore();
+isoBox(-342, 900, -218, 3100, -2.5, 1.4, sandCol, sandEdge, "#9c7b49", OUTLINE_COL, 1.4);
+isoQuad(-420, 825, -215, 925, 0.2, winter ? "#dbeafe" : "#56a83a", "#2e6b1e", 1.1);
+const rocks = [
+[-355, 895, 22, 12], [-315, 882, 16, 9], [-390, 868, 19, 11],
+[-280, 862, 14, 8], [-350, 922, 12, 7]
+];
+for (let i = 0; i < rocks.length; i++) {
+const [ru, rv, rx, ry] = rocks[i];
+const rp = iso(ru, rv, 2.5);
+ctx.save();
+ctx.fillStyle = winter ? "#cbd5e1" : "#94a3b8";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rx, ry, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = winter ? "#f8fafc" : "#cbd5e1";
+ctx.beginPath(); ctx.ellipse(rp.x - rx * 0.22, rp.y - ry * 0.28, rx * 0.55, ry * 0.42, -0.25, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+for (let cv = 2050; cv <= 2950; cv += 220) {
+const rp = iso(-228, cv, 1.8);
+ctx.save();
+ctx.fillStyle = winter ? "#cbd5e1" : "#a8a29e";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.0;
+ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 13, 6.5, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.restore();
+}
+}
+function drawBeachClubLockedBadge(si) {
+const bx = -280, by = 1560;
+isoBox(-228, 1542, 82, 1578, 0, 2.0, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.1);
 const p = iso(bx, by, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
-{ x: p.x - 80, y: p.y - 36 }, { x: p.x + 80, y: p.y - 36 },
-{ x: p.x + 80, y: p.y + 30 }, { x: p.x - 80, y: p.y + 30 }
+{ x: p.x - 86, y: p.y - 36 }, { x: p.x + 86, y: p.y - 36 },
+{ x: p.x + 86, y: p.y + 30 }, { x: p.x - 86, y: p.y + 30 }
 ], () => {
 if (typeof inMenu !== "undefined" && inMenu) return;
 if (typeof selectBeachClub === "function") selectBeachClub();
 });
 }
-isoLabel(L("🏖️ SAHİL KULÜBÜ AÇ", "🏖️ OPEN BEACH CLUB"), bx, by, 28, 10.5, "#0f172a", "#fef3c7", 6, 2.5, false);
+isoLabel(L("🏖️ SAHİL KULÜBÜ AÇ", "🏖️ OPEN BEACH CLUB"), bx, by, 26, 10.5, "#0f172a", "#fef3c7", 6, 2.5, false);
 }
 function drawBeachClubBase(si, isNight) {
 const lv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
 const winter = si === 3;
-const rimTop = winter ? "#e2e8f0" : "#d6b888";
-isoBox(112, 2052, 928, 2568, -4, 1.5, rimTop, "#b09265", "#8a704b", OUTLINE_COL, 1.8);
-isoQuad(120, 2060, 920, 2560, 1.0, winter ? "#bae6fd" : "#0ea5e9", OUTLINE_COL, 1.4);
-isoQuad(120, 2060, 920, 2195, 1.2, winter ? "#e0f2fe" : "#22d3ee", null, 0);
-isoQuad(120, 2360, 920, 2560, 1.2, winter ? "#93c5fd" : "#0369a1", null, 0);
-isoBox(140, 1980, 900, 2065, -2, 2.5, winter ? "#f1f5f9" : "#f5d79b", "#d9b675", "#b8965a", OUTLINE_COL, 1.4);
-isoBox(492, 1862, 538, 1992, 0, 3.0, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
+isoBox(-230, 1532, 82, 1588, 0, 2.8, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
 const sandCols = [
-{ u: 230, v: 2022, col: "#0284c7", tow: "#fef08a" },
-{ u: 340, v: 2022, col: "#ef4444", tow: "#ffffff" },
-{ u: 620, v: 2022, col: "#0d9488", tow: "#fed7aa" },
-{ u: 730, v: 2022, col: "#f97316", tow: "#e0f2fe" },
-{ u: 840, v: 2022, col: "#eab308", tow: "#f472b6" }
+{ u: -280, v: 1280, col: "#0284c7", tow: "#fef08a" },
+{ u: -280, v: 1385, col: "#ef4444", tow: "#ffffff" },
+{ u: -280, v: 1480, col: "#0d9488", tow: "#fed7aa" },
+{ u: -280, v: 1665, col: "#f97316", tow: "#e0f2fe" },
+{ u: -280, v: 1780, col: "#eab308", tow: "#f472b6" },
+{ u: -280, v: 1895, col: "#8b5cf6", tow: "#fef9c3" }
 ];
 for (let i = 0; i < sandCols.length; i++) {
 const sr = sandCols[i];
 if (typeof drawSunLounger === "function") {
-drawSunLounger(sr.u - 18, sr.v - 14, 2.5, false, sr.tow);
+drawSunLounger(sr.u + 12, sr.v - 14, 1.8, false, sr.tow);
 }
 if (typeof drawIsoUmbrella === "function") {
-drawIsoUmbrella(sr.u + 14, sr.v + 12, 2.5, sr.col, 0.92);
+drawIsoUmbrella(sr.u - 12, sr.v + 12, 1.8, sr.col, 0.92);
 }
 }
 if (lv >= 2) {
-for (let pv = 2075; pv <= 2415; pv += 56) {
-isoBox(473, pv, 480, pv + 7, -3, 14, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
-isoBox(550, pv, 557, pv + 7, -3, 14, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
+for (let pu = -695; pu <= -355; pu += 56) {
+isoBox(pu, 1518, pu + 7, 1525, -3, 13.5, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
+isoBox(pu, 1595, pu + 7, 1602, -3, 13.5, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
 }
-isoBox(475, 2055, 555, 2435, 10, 14, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.5);
+isoBox(-710, 1520, -330, 1600, 9.5, 13.8, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.5);
 ctx.save();
 ctx.strokeStyle = "rgba(92,58,33,0.45)";
 ctx.lineWidth = 1.0;
 ctx.beginPath();
-for (let tv = 2072; tv <= 2420; tv += 18) {
-const a = iso(477, tv, 14.2), b = iso(553, tv, 14.2);
+for (let tu = -692; tu <= -346; tu += 20) {
+const a = iso(tu, 1522, 14.0), b = iso(tu, 1598, 14.0);
 ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
 }
 ctx.stroke();
 ctx.restore();
-for (const iv of [2125, 2205, 2285]) {
+for (const iu of [-435, -525, -615]) {
 if (typeof drawIsoUmbrella === "function") {
-drawIsoUmbrella(497, iv, 14, "#f8fafc", 0.72);
+drawIsoUmbrella(iu, 1542, 13.8, "#f8fafc", 0.72);
 }
 if (typeof drawSunLounger === "function") {
-drawSunLounger(522, iv + 6, 14, false, "#38bdf8");
+drawSunLounger(iu + 6, 1572, 13.8, false, "#38bdf8");
 }
 }
-isoBox(463, 2380, 567, 2442, 10, 15, "#a8764a", "#7c522f", "#5e3c20", OUTLINE_COL, 1.5);
-isoBox(467, 2384, 472, 2389, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(558, 2384, 563, 2389, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(467, 2433, 472, 2438, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(558, 2433, 563, 2438, 15, 46, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(461, 2378, 569, 2444, 46, 51, winter ? "#f1f5f9" : "#e2c799", "#bfa06b", "#9e8150", OUTLINE_COL, 1.4);
+isoBox(-765, 1505, -700, 1615, 9.5, 14.8, "#a8764a", "#7c522f", "#5e3c20", OUTLINE_COL, 1.5);
+isoBox(-761, 1509, -756, 1514, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(-709, 1509, -704, 1514, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(-761, 1606, -756, 1611, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(-709, 1606, -704, 1611, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(-768, 1502, -697, 1618, 45, 50, winter ? "#f1f5f9" : "#e2c799", "#bfa06b", "#9e8150", OUTLINE_COL, 1.4);
 const drawKayak = (ku, kv, col) => {
-const kp = iso(ku, kv, 2.2);
+const kp = iso(ku, kv, 1.2);
 ctx.save();
 ctx.translate(kp.x, kp.y);
-ctx.rotate(Math.PI / 6);
+ctx.rotate(-Math.PI / 6);
 ctx.fillStyle = col; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
-ctx.beginPath(); ctx.ellipse(0, 0, 15, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.ellipse(0, 0, 16, 5.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.fillStyle = "#1e293b";
-ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(0, 0, 6.2, 2.5, 0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 };
-drawKayak(592, 2230, "#facc15");
-drawKayak(602, 2295, "#ef4444");
+drawKayak(-540, 1645, "#facc15");
+drawKayak(-470, 1660, "#ef4444");
 }
 if (lv >= 3) {
-isoBox(160, 1898, 880, 1980, 0, 2.2, winter ? "#e2e8f0" : "#4da635", "#3d8829", "#2e6b1e", OUTLINE_COL, 1.2);
-for (const cu of [235, 355, 675, 795]) {
-_drawWhiteCabana(cu, 1938, 2.2);
+isoBox(-220, 1190, -125, 1930, 0, 2.2, winter ? "#e2e8f0" : "#4da635", "#3d8829", "#2e6b1e", OUTLINE_COL, 1.2);
+for (const cv of [1265, 1395, 1725, 1855]) {
+_drawWhiteCabana(-172, cv, 2.2);
 }
-isoBox(472, 1908, 552, 1962, 2.2, 18, "#a8764a", "#78512d", "#5c3a21", OUTLINE_COL, 1.4);
-isoBox(474, 1910, 478, 1914, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
-isoBox(546, 1956, 550, 1960, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
-isoBox(466, 1902, 558, 1968, 36, 42, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
+isoBox(-202, 1520, -144, 1600, 2.2, 18, "#a8764a", "#78512d", "#5c3a21", OUTLINE_COL, 1.4);
+isoBox(-200, 1522, -196, 1526, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(-150, 1594, -146, 1598, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(-208, 1512, -138, 1608, 36, 42, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
 }
 }
 function drawBeachClubLive(si, isNight, tNow) {
@@ -28685,38 +28835,38 @@ if (!winter) {
 ctx.save();
 ctx.strokeStyle = "rgba(255,255,255,0.62)";
 ctx.lineWidth = 2.0;
-for (let i = 0; i < 6; i++) {
-const waveV = 2070 + ((t * 14 + i * 16) % 48);
-const uA = 175 + i * 118;
-const p1 = iso(uA, waveV, 1.8), p2 = iso(uA + 70, waveV, 1.8);
+for (let i = 0; i < 10; i++) {
+const waveU = -362 - ((t * 14 + i * 19) % 48);
+const vA = 960 + i * 195;
+const p1 = iso(waveU, vA, 0.4), p2 = iso(waveU, vA + 105, 0.4);
 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
 }
 ctx.restore();
 }
 if (isNight && lv >= 3) {
 ctx.save();
-for (const tu of [200, 410, 620, 825]) {
-const tp = iso(tu, 1975, 18);
-const g = ctx.createRadialGradient(tp.x, tp.y, 2, tp.x, tp.y, 38);
-g.addColorStop(0, "rgba(254, 240, 138, 0.65)");
+for (const tv of [1265, 1460, 1660, 1855]) {
+const tp = iso(-222, tv, 18);
+const g = ctx.createRadialGradient(tp.x, tp.y, 2, tp.x, tp.y, 40);
+g.addColorStop(0, "rgba(254, 240, 138, 0.68)");
 g.addColorStop(1, "rgba(251, 191, 36, 0)");
 ctx.fillStyle = g;
-ctx.beginPath(); ctx.arc(tp.x, tp.y, 38, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(tp.x, tp.y, 40, 0, Math.PI * 2); ctx.fill();
 }
 ctx.restore();
 }
 if (typeof beachClub === "object" && Array.isArray(beachClub.visitors) && typeof drawMiniChibi === "function") {
 for (let i = 0; i < beachClub.visitors.length; i++) {
 const v = beachClub.visitors[i];
-const vz = v.kind === "pier" ? 14 : (v.kind === "cabana" ? 4 : 2.6);
-drawMiniChibi(v.u, v.v, vz, v.skin, v.hair, v.shirt, 0.78, v.phase === "leave" ? -1 : 1);
+const vz = v.kind === "pier" ? 13.8 : (v.kind === "cabana" ? 4 : 2.0);
+drawMiniChibi(v.u, v.v, vz, v.skin, v.hair, v.shirt, 0.78, v.phase === "leave" ? 1 : -1);
 }
 }
-const hitP = iso(520, 2140, 14);
+const hitP = iso(-300, 1560, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
-{ x: hitP.x - 180, y: hitP.y - 105 }, { x: hitP.x + 180, y: hitP.y - 105 },
-{ x: hitP.x + 180, y: hitP.y + 105 }, { x: hitP.x - 180, y: hitP.y + 105 }
+{ x: hitP.x - 190, y: hitP.y - 110 }, { x: hitP.x + 190, y: hitP.y - 110 },
+{ x: hitP.x + 190, y: hitP.y + 110 }, { x: hitP.x - 190, y: hitP.y + 110 }
 ], () => {
 if (typeof inMenu !== "undefined" && inMenu) return;
 if (typeof selectBeachClub === "function") selectBeachClub();
@@ -28725,9 +28875,238 @@ if (typeof selectBeachClub === "function") selectBeachClub();
 const cap = (typeof getBeachClubCap === "function") ? getBeachClubCap() : 12;
 const served = (typeof beachClub === "object" && beachClub.servedToday) || 0;
 const lbl = lv >= 3 ? L("🌴 VIP KABANA", "🌴 VIP CABANA") : (lv === 2 ? L("⚓ İSKELE KULÜBÜ", "⚓ PIER CLUB") : L("🏖️ PLAJ KULÜBÜ", "🏖️ BEACH CLUB"));
-isoLabel(lbl + " (" + served + "/" + cap + ")", 450, 2120, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
+isoLabel(lbl + " (" + served + "/" + cap + ")", -280, 1560, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v3_parking";
+function _lzDrawPicnicTable(u, v, clothCol) {
+isoBox(u - 22, v - 28, u - 14, v + 28, 0, 9, "#a8764a", "#7c522f", "#5c3a21", OUTLINE_COL, 1.0);
+isoBox(u + 14, v - 28, u + 22, v + 28, 0, 9, "#a8764a", "#7c522f", "#5c3a21", OUTLINE_COL, 1.0);
+isoBox(u - 12, v - 26, u + 12, v + 26, 0, 15, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.2);
+isoQuad(u - 10, v - 14, u + 10, v + 14, 15.3, clothCol, OUTLINE_COL, 0.9);
+isoQuad(u - 10, v - 4, u + 10, v + 4, 15.45, "rgba(255,255,255,0.65)", null, 0);
+}
+function _lzDrawFlowerBed(u0, v0, u1, v1, si) {
+const winter = si === 3;
+isoBox(u0, v0, u1, v1, 0, 4, winter ? "#e2e8f0" : "#5b4028", "#78716c", "#57534e", OUTLINE_COL, 1.0);
+if (winter) return;
+const cols = si === 2 ? ["#f59e0b", "#ea580c", "#fde047"] : ["#f43f5e", "#facc15", "#ec4899", "#38bdf8"];
+let idx = 0;
+for (let u = u0 + 10; u <= u1 - 10; u += 16) {
+for (let v = v0 + 10; v <= v1 - 10; v += 16) {
+const fp = iso(u, v, 5.5);
+ctx.save();
+ctx.fillStyle = cols[idx % cols.length];
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 0.7;
+ctx.beginPath(); ctx.arc(fp.x, fp.y, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.restore();
+idx++;
+}
+}
+}
+function _lzDrawParkLamp(u, v, isNight) {
+isoBox(u - 2.5, v - 2.5, u + 2.5, v + 2.5, 0, 34, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 0.9);
+const lp = iso(u, v, 37);
+ctx.save();
+ctx.fillStyle = isNight ? "#fef08a" : "#e2e8f0";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.0;
+ctx.beginPath(); ctx.arc(lp.x, lp.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+if (isNight) {
+const g = ctx.createRadialGradient(lp.x, lp.y, 1, lp.x, lp.y, 32);
+g.addColorStop(0, "rgba(254,240,138,0.55)");
+g.addColorStop(1, "rgba(254,240,138,0)");
+ctx.fillStyle = g;
+ctx.beginPath(); ctx.arc(lp.x, lp.y, 32, 0, Math.PI * 2); ctx.fill();
+}
+ctx.restore();
+}
+function _lzDrawStonePathTiles(pts, width, si) {
+const fill = si === 3 ? "#e2e8f0" : "#d6cbb8";
+const edge = si === 3 ? "#94a3b8" : "#9b8e78";
+for (let i = 0; i < pts.length; i++) {
+const [u, v] = pts[i];
+isoQuad(u - width, v - width, u + width, v + width, 0.35, fill, edge, 0.95);
+}
+}
+function _lzDrawOrnamentalBoulder(u, v, rx, ry, si) {
+const p = iso(u, v, 3);
+ctx.save();
+ctx.fillStyle = si === 3 ? "#cbd5e1" : "#94a3b8";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, ry, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = si === 3 ? "#f8fafc" : "#cbd5e1";
+ctx.beginPath(); ctx.ellipse(p.x - rx * 0.25, p.y - ry * 0.3, rx * 0.5, ry * 0.4, 0.15, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+function drawWestParkPicnicGrove(si, isNight) {
+const winter = si === 3;
+isoQuad(1655, -880, 2245, 175, 0.15, winter ? "rgba(226,232,240,0.45)" : "rgba(74,158,48,0.28)", null, 0);
+const pathPts = [
+[1645, -185], [1695, -200], [1745, -220], [1795, -230], [1845, -235],
+[1895, -205], [1925, -145], [1935, -85], [1935, -25], [1935, 35],
+[1935, 95], [1935, 155], [1935, 215],
+[1800, -340], [1765, -405], [1945, -355], [1995, -410]
+];
+_lzDrawStonePathTiles(pathPts, 24, si);
+isoQuad(1815, -295, 1925, -185, 0.5, winter ? "#e2e8f0" : "#e7dcc7", "#8a7352", 1.2);
+if (typeof drawResortGazebo === "function") {
+drawResortGazebo(1870, -240, 0.5, 1.08);
+}
+_lzDrawPicnicTable(1760, -450, "#ef4444");
+_lzDrawPicnicTable(2010, -460, "#38bdf8");
+_lzDrawPicnicTable(2040, -60, "#f59e0b");
+_lzDrawFlowerBed(1690, -355, 1745, -265, si);
+_lzDrawFlowerBed(1995, -245, 2065, -165, si);
+_lzDrawFlowerBed(1745, -60, 1825, 25, si);
+_lzDrawParkLamp(1715, -155, isNight);
+_lzDrawParkLamp(1865, -35, isNight);
+_lzDrawParkLamp(1965, 130, isNight);
+const props = [];
+for (const [u, v, sc] of [
+[1725, -740, 1.15], [1880, -790, 1.25], [2080, -710, 1.2], [2190, -540, 1.15],
+[2185, -240, 1.2], [2170, 55, 1.15], [1750, 95, 1.05], [1835, -600, 1.1]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawParkShadeTree === "function" && drawParkShadeTree(u, v, 0, sc, si) });
+}
+for (const [u, v, sc] of [
+[1955, -760, 1.0], [2130, -640, 0.95], [2200, -380, 1.05], [2195, -90, 0.95]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawItalianCypress === "function" && drawItalianCypress(u, v, 0, sc, si) });
+}
+for (const [u, v, sc, tp] of [
+[1695, -560, 1.0, "flower"], [1845, -505, 0.95, "normal"], [2095, -340, 1.05, "flower"],
+[2110, -140, 0.95, "normal"], [2085, 85, 1.0, "flower"], [1795, -20, 0.9, "flower"]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLushBush(u, v, 0, sc, tp, si) });
+}
+props.sort((a, b) => a.uv - b.uv);
+for (let i = 0; i < props.length; i++) props[i].fn();
+}
+function drawEastParkBotanicalPlaza(si, isNight) {
+const winter = si === 3;
+isoQuad(1655, 955, 2245, 1955, 0.15, winter ? "rgba(226,232,240,0.45)" : "rgba(74,158,48,0.28)", null, 0);
+const promPts = [];
+for (let v = 920; v <= 1820; v += 58) promPts.push([1920, v]);
+for (let u = 1660; u <= 2140; u += 58) promPts.push([u, 1360]);
+_lzDrawStonePathTiles(promPts, 24, si);
+isoBox(1810, 1250, 2030, 1470, 0, 1.4, winter ? "#e2e8f0" : "#e5dcc8", "#bdb29c", "#9c917c", OUTLINE_COL, 1.3);
+isoQuad(1838, 1278, 2002, 1442, 1.7, winter ? "#f1f5f9" : "#d6cbb5", "#9b8e78", 1.0);
+if (typeof drawGrandMarbleFountain === "function") {
+drawGrandMarbleFountain(1920, 1360, 1.7, 1.02);
+}
+if (typeof drawParkBench === "function") {
+drawParkBench(1832, 1320, 1.4, 0.95);
+drawParkBench(1832, 1405, 1.4, 0.95);
+drawParkBench(2008, 1320, 1.4, 0.95);
+drawParkBench(2008, 1405, 1.4, 0.95);
+}
+_lzDrawFlowerBed(1745, 1145, 1845, 1215, si);
+_lzDrawFlowerBed(1995, 1145, 2095, 1215, si);
+_lzDrawFlowerBed(1745, 1505, 1845, 1575, si);
+_lzDrawFlowerBed(1995, 1505, 2095, 1575, si);
+_lzDrawParkLamp(1805, 1245, isNight);
+_lzDrawParkLamp(2035, 1245, isNight);
+_lzDrawParkLamp(1805, 1475, isNight);
+_lzDrawParkLamp(2035, 1475, isNight);
+_lzDrawParkLamp(1920, 1745, isNight);
+const props = [];
+for (const [u, v, sc] of [
+[1725, 1020, 1.15], [2130, 1040, 1.2], [2170, 1260, 1.15], [2175, 1490, 1.2],
+[1720, 1650, 1.1], [2135, 1740, 1.25], [1765, 1835, 1.1], [2025, 1875, 1.15]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawParkShadeTree === "function" && drawParkShadeTree(u, v, 0, sc, si) });
+}
+for (const [u, v, sc] of [
+[2195, 1150, 1.0], [2195, 1380, 1.0], [2195, 1610, 1.05], [1900, 1895, 1.0]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawItalianCypress === "function" && drawItalianCypress(u, v, 0, sc, si) });
+}
+for (const [u, v, sc, tp] of [
+[1765, 1265, 0.95, "flower"], [2075, 1265, 0.95, "flower"], [1765, 1455, 0.95, "flower"],
+[2075, 1455, 0.95, "flower"], [1845, 1685, 1.0, "normal"], [2005, 1695, 1.0, "flower"]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLushBush(u, v, 0, sc, tp, si) });
+}
+props.sort((a, b) => a.uv - b.uv);
+for (let i = 0; i < props.length; i++) props[i].fn();
+}
+function drawEastResortGardenAndGolf(si, isNight) {
+const winter = si === 3;
+const linkPts = [];
+for (let v = 1875; v <= 1985; v += 42) linkPts.push([510, v]);
+for (let u = 740; u <= 860; u += 46) linkPts.push([u, 2060]);
+_lzDrawStonePathTiles(linkPts, 20, si);
+isoBox(332, 1972, 728, 2368, 0, 2.2, winter ? "#cbd5e1" : "#b8a684", "#8a785c", "#6c5d46", OUTLINE_COL, 1.4);
+isoQuad(344, 1984, 716, 2356, 2.4, winter ? "#e2e8f0" : "#15803d", "#0f5132", 1.2);
+isoQuad(382, 2018, 678, 2322, 2.6, winter ? "#f1f5f9" : "#22c55e", "#166534", 1.0);
+const bp = iso(438, 2248, 2.8);
+ctx.save();
+ctx.fillStyle = winter ? "#cbd5e1" : "#f5d79b";
+ctx.strokeStyle = "#b8965a";
+ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.ellipse(bp.x, bp.y, 34, 17, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.restore();
+isoBox(495, 2110, 520, 2230, 2.6, 12, "#f97316", "#c2410c", "#9a3412", OUTLINE_COL, 1.1);
+isoBox(525, 2145, 560, 2195, 2.6, 8, "#facc15", "#ca8a04", "#a16207", OUTLINE_COL, 1.0);
+const hp = iso(618, 2265, 2.8);
+ctx.save();
+ctx.fillStyle = "#0f172a";
+ctx.beginPath(); ctx.ellipse(hp.x, hp.y, 5.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.0;
+ctx.beginPath(); ctx.moveTo(hp.x, hp.y); ctx.lineTo(hp.x, hp.y - 38); ctx.stroke();
+ctx.fillStyle = "#ef4444"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.0;
+ctx.beginPath(); ctx.moveTo(hp.x, hp.y - 38); ctx.lineTo(hp.x + 19, hp.y - 32); ctx.lineTo(hp.x, hp.y - 25); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.restore();
+const gb = iso(410, 2065, 3.8);
+ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 0.8;
+ctx.beginPath(); ctx.arc(gb.x, gb.y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+isoLabel(L("⛳ MİNİ-GOLF", "⛳ MINI-GOLF"), 540, 2055, 24, 9.5, "#14532d", "rgba(240,253,244,0.92)", 5, 2, false);
+isoBox(838, 1958, 1082, 2252, 0, 1.8, winter ? "#e2e8f0" : "#e5dcc8", "#bdb29c", "#9c917c", OUTLINE_COL, 1.3);
+for (const pu of [858, 1052]) {
+for (const pv of [1978, 2222]) {
+isoBox(pu, pv, pu + 10, pv + 10, 1.8, 50, "#9e6e42", "#78512d", "#5c3a21", OUTLINE_COL, 1.0);
+}
+}
+for (let pv = 1978; pv <= 2228; pv += 34) {
+isoBox(854, pv, 1066, pv + 10, 50, 54, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 0.9);
+}
+if (typeof drawParkBench === "function") {
+drawParkBench(902, 2095, 1.8, 1.0);
+drawParkBench(1018, 2095, 1.8, 1.0);
+}
+isoBox(942, 2070, 978, 2120, 1.8, 14, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.1);
+_lzDrawFlowerBed(856, 2205, 920, 2245, si);
+_lzDrawFlowerBed(1000, 2205, 1064, 2245, si);
+_lzDrawParkLamp(842, 1962, isNight);
+_lzDrawParkLamp(1078, 2248, isNight);
+_lzDrawFlowerBed(220, 2040, 290, 2140, si);
+_lzDrawFlowerBed(220, 2220, 290, 2320, si);
+_lzDrawOrnamentalBoulder(255, 2415, 18, 10, si);
+_lzDrawOrnamentalBoulder(635, 2465, 21, 11, si);
+_lzDrawOrnamentalBoulder(985, 2395, 16, 9, si);
+const props = [];
+for (const [u, v, sc, flip] of [
+[225, 2465, 1.08, 1], [415, 2505, 1.12, -1], [690, 2520, 1.05, 1],
+[935, 2495, 1.15, -1], [1125, 2430, 1.05, 1], [1135, 2090, 1.0, -1], [215, 1965, 1.0, 1]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawPalmTree === "function" && drawPalmTree(u, v, 0, sc, flip, false) });
+}
+for (const [u, v, sc] of [
+[320, 2450, 1.0], [545, 2480, 1.05], [810, 2460, 0.98], [1055, 2475, 1.02]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawItalianCypress === "function" && drawItalianCypress(u, v, 0, sc, si) });
+}
+for (const [u, v, sc, tp] of [
+[275, 2365, 1.0, "flower"], [500, 2425, 0.95, "normal"], [765, 2395, 1.0, "flower"],
+[915, 2345, 0.95, "normal"], [1105, 2295, 1.0, "flower"], [760, 2155, 0.95, "flower"]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLushBush(u, v, 0, sc, tp, si) });
+}
+props.sort((a, b) => a.uv - b.uv);
+for (let i = 0; i < props.length; i++) props[i].fn();
+}
+const WORLD_STATIC_CACHE_VER = "e3_decor_v4_coast";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
@@ -28941,10 +29320,25 @@ ctx.beginPath(); ctx.ellipse(sp[0], sp[1], sp[2], sp[3], 0.2, 0, Math.PI * 2); c
 if (typeof drawDistantMountainBackdrop === "function") {
 drawDistantMountainBackdrop(si);
 }
+if (typeof drawCoastlineBackdrop === "function") {
+drawCoastlineBackdrop(si, isNight);
+}
 if (typeof drawResortPerimeterWall === "function") {
 drawResortPerimeterWall(-240, -160, 1260);
 }
 });
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-1200, 850, 90, 3100, -10, 80, 140, cw, ch)) {
+const bcOpen = (typeof beachClub === "object" && beachClub && beachClub.state === "Open");
+if (bcOpen && typeof drawBeachClubBase === "function") {
+const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
+drawCachedLayer("beachClub", `neast|${si}|${bcLv}|${isNight ? 1 : 0}`, () => {
+drawBeachClubBase(si, isNight);
+});
+if (typeof drawBeachClubLive === "function") drawBeachClubLive(si, isNight, timeNow);
+} else if (typeof drawBeachClubLockedBadge === "function") {
+drawBeachClubLockedBadge(si);
+}
+}
 drawBuildingShadows();
 if (typeof drawItalianCypress === "function") {
 const hasVis = typeof isIsoBoxVisible === "function";
@@ -28969,6 +29363,9 @@ drawResortGazebo(-120, 240, 0, 1.0);
 }
 if (typeof drawResortTennisCourt === "function" && (!hasVis || isIsoBoxVisible(60, 1140, 780, 1880, 0, 80, 120, cw, ch))) {
 drawResortTennisCourt(si, -100, tcState);
+}
+if (typeof drawEastResortGardenAndGolf === "function" && (!hasVis || isIsoBoxVisible(140, 1880, 1220, 2600, 0, 120, 140, cw, ch))) {
+drawEastResortGardenAndGolf(si, isNight);
 }
 drawLushLawnDetails(si);
 if (!hasVis || isIsoBoxVisible(-20, -200, 100, -80, 0, 80, 90, cw, ch)) drawResortBush(40, -140, 0, 1.15);
@@ -29429,18 +29826,15 @@ if (typeof drawAmbientParkCritters === "function") {
 drawAmbientParkCritters(si);
 }
 }
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(100, 1860, 960, 2600, 0, 80, 140, cw, ch)) {
-const bcOpen = (typeof beachClub === "object" && beachClub && beachClub.state === "Open");
-if (bcOpen && typeof drawBeachClubBase === "function") {
-const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
-drawCachedLayer("beachClub", `east|${si}|${bcLv}|${isNight ? 1 : 0}`, () => {
-drawBeachClubBase(si, isNight);
+drawCachedLayer("parkZones", `${si}|${isNight ? 1 : 0}|${WORLD_STATIC_CACHE_VER}`, () => {
+const hasVisPZ = typeof isIsoBoxVisible === "function";
+if (typeof drawWestParkPicnicGrove === "function" && (!hasVisPZ || isIsoBoxVisible(1640, -900, 2260, 230, 0, 120, 140, cw, ch))) {
+drawWestParkPicnicGrove(si, isNight);
+}
+if (typeof drawEastParkBotanicalPlaza === "function" && (!hasVisPZ || isIsoBoxVisible(1640, 910, 2260, 1980, 0, 120, 140, cw, ch))) {
+drawEastParkBotanicalPlaza(si, isNight);
+}
 });
-if (typeof drawBeachClubLive === "function") drawBeachClubLive(si, isNight, timeNow);
-} else if (typeof drawBeachClubLockedBadge === "function") {
-drawBeachClubLockedBadge(si);
-}
-}
 const guestBubbles = [];
 for (const g of guests) {
 if (!g.pawn || g.pawn.dead) continue;
@@ -38206,7 +38600,7 @@ c.setTransform(dpr, 0, 0, dpr, 0, 0);
 _hmHitRects = [];
 c.fillStyle = "#efe6d2";
 c.fillRect(0, 0, cssW, cssH);
-const uMin = -320, uMax = 2240;
+const uMin = -780, uMax = 2240;
 const vMin = -660, vMax = 2600;
 const pad = 16;
 const rightMargin = cssW >= 420 ? 58 : 10;
@@ -38277,22 +38671,22 @@ c.fillStyle = "#ffffff";
 c.fillText(en ? "9 · Lake" : "9 · Gölet", lk.x + lk.w * 0.5, lk.y + lk.h * 0.5);
 _hmHitRects.push({ ...lk, fn: () => _focusCameraOnWorldUV(1990, 560, 0, null, null) });
 const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 0;
-const sandR = mapRect(140, 1980, 900, 2065);
+const sandR = mapRect(-340, 900, -220, 2550);
 c.fillStyle = "#f5d79b";
 c.fillRect(sandR.x, sandR.y, sandR.w, sandR.h);
-const seaR = mapRect(120, 2060, 920, 2560);
+const seaR = mapRect(-740, 900, -340, 2550);
 c.fillStyle = (typeof seasonIdx === "function" && seasonIdx() === 3) ? "#bae6fd" : (bcLv > 0 ? "#06b6d4" : "#38bdf8");
 c.strokeStyle = "#0369a1";
 c.fillRect(seaR.x, seaR.y, seaR.w, seaR.h);
 c.strokeRect(seaR.x, seaR.y, seaR.w, seaR.h);
 if (bcLv >= 2) {
-const pr = mapRect(475, 2055, 555, 2435);
+const pr = mapRect(-710, 1520, -330, 1600);
 c.fillStyle = "#c99768";
 c.fillRect(pr.x, pr.y, pr.w, pr.h);
 }
 c.fillStyle = "#ffffff";
 c.fillText(bcLv > 0 ? (en ? ("10 · Beach " + bcLv) : ("10 · Plaj " + bcLv)) : (en ? "10 · Coast" : "10 · Sahil"), seaR.x + seaR.w * 0.5, seaR.y + seaR.h * 0.5);
-_hmHitRects.push({ ...seaR, fn: () => _focusCameraOnWorldUV(520, 2230, 0, null, null) });
+_hmHitRects.push({ ...seaR, fn: () => _focusCameraOnWorldUV(-300, 1560, 0, null, null) });
 const fl = floors[_hmActiveFloor];
 if (fl && fl.slots) {
 const z0 = _hmActiveFloor * (typeof FLOOR_Z === "number" ? FLOOR_Z : 90);
