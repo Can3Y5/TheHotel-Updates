@@ -20625,6 +20625,12 @@ window.addEventListener("resize", () => syncBottomPanelOffset(true));
 }
 function openDrawer(dockName = "") {
 if (typeof closeTopPopovers === "function") closeTopPopovers();
+if (dockName === "build" && typeof roofViewMode !== "undefined" && roofViewMode) {
+roofViewMode = false;
+if (typeof syncRoofHudButton === "function") syncRoofHudButton();
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+if (typeof invalidateLayerCache === "function") invalidateLayerCache();
+}
 drawerOpen = true;
 activeDock = dockName;
 if (selPanelEl) selPanelEl.classList.add("open");
@@ -20983,6 +20989,12 @@ play("tap");
 const fIdx = Number(btn.getAttribute("data-floor")) || 0;
 const fl = floors[fIdx];
 if (fl.state === "Built") {
+if (typeof roofViewMode !== "undefined" && roofViewMode) {
+viewFloor = fIdx;
+if (selSlot && selSlot.floor && selSlot.floor.idx !== fIdx) selSlot = null;
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+if (typeof invalidateLayerCache === "function") invalidateLayerCache();
+} else {
 viewFloor = fIdx;
 const alertInfo = (typeof getFloorAlertInfo === "function") ? getFloorAlertInfo(fIdx) : null;
 const targetS = (alertInfo && alertInfo.slot) ||
@@ -20991,7 +21003,13 @@ fl.slots.find(s => isParcelBuildable(fIdx, s.idx)) ||
 fl.slots[26];
 selectSlot(targetS);
 openDrawer("build");
+}
 } else {
+if (typeof roofViewMode !== "undefined" && roofViewMode) {
+roofViewMode = false;
+if (typeof syncRoofHudButton === "function") syncRoofHudButton();
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+}
 selectFloor(fl);
 openDrawer("upgrade");
 }
@@ -22919,17 +22937,26 @@ if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
 </script>
 <script>
-const APP_VERSION_CODE = 199;
-const APP_VERSION_NAME = "1.26.4";
+const APP_VERSION_CODE = 200;
+const APP_VERSION_NAME = "1.26.5";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.26.5",
+title: "Çatı Modu & Kat Geçişi Düzeltmesi",
+latest: true,
+items: [
+"🏠 Kesintisiz Çatı Modu: Çatı görünümü açıkken kat değiştirdiğinde çatıların kaybolması veya İnşa çekmecesiyle çakışması giderildi; İnşa et'e basınca çatı modu otomatik kapanıyor.",
+"🏢 Tam Kapalı Cepheler & Katmanlar: 1. Kat ve 2. Kat görünümünde açıkta kalan alt kat kanatları kırma çatısını koruyor; pencereli dış cephe duvarları tüm görünen katlarda çatının altına tam oturuyor ve çatı altında oda etiketleri taşmıyor."
+]
+},
+{
 ver: "v1.26.4",
 title: "Acil Düzeltme: Android OTA Açılış Çökmesi Giderildi",
-latest: true,
+latest: false,
 items: [
 "🛠️ Açılış Hatası Düzeltildi: Paketlenmiş update.html açılışında Pil Tasarrufu değişkenine erken erişim yüzünden menünün donması, 'Devam Et / Yeni Oyun' butonlarının kaybolması ve arka planın koyu mavi kalması sorunu giderildi.",
 "📦 Kalıcı Paketleyici Koruması: bundle.py artık her JS dosyasını index.html ile aynı sırada ayrı inline <script> blokları halinde gömüyor; dosyalar arası erken erişim hataları kalıcı olarak engellendi."
@@ -27962,13 +27989,14 @@ const pendFlag = (st === "Room" && !s.guest && pending) ? 1 : 0;
 const roofFlag = (typeof isRoofViewActive === "function" && isRoofViewActive())
 ? (1 + ((typeof seasonIdx === "function") ? seasonIdx() : 0))
 : 0;
+const aboveHas = (typeof floors !== "undefined" && fIdx + 1 < floors.length && floors[fIdx + 1] && floors[fIdx + 1].state === "Built" && floors[fIdx + 1].slots[sIdx] && floors[fIdx + 1].slots[sIdx].type !== "Empty") ? 1 : 0;
 return st + (s.isBungalow ? "BG" : "") + (s.cribCount ? ("C" + s.cribCount) : "") + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
 (s.hasEnsuite ? 1 : 0) + "|" + (s.hasBalcony ? 1 : 0) + "|" + (s.balconyWall || "") + "|" + balBlock + "|" + (s.level || 1) + "|" +
 Math.round(s.maintenance || 0) + "|" + (s.hasCorpse ? 1 : 0) + "|" + (s.onFire ? 1 : 0) + "|" +
 (s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + ":" + (s.roomRot || 0) + ":" + (s.mergeRole || "") + ":" + (s.mergePartner != null ? s.mergePartner : -1) + ":" + (s.wallStyle || "") + ":" + (s.floorStyle || "") + "|" +
 guestTag + "|" + itemMask + "|" + (isSel ? 1 : 0) + "|" + (canBuildHere ? 1 : 0) + "|" +
 (showBuildGrid ? 1 : 0) + "|" + viewFloor + "|" + tVer + "|" + (isNight ? 1 : 0) + "|" +
-openFlag + "|" + pendFlag + "|rf" + roofFlag + "|" +
+openFlag + "|" + pendFlag + "|rf" + roofFlag + "|ab" + aboveHas + "|" +
 _pcSlotNbrTag(fl, gu, gv - 1) + "|" + _pcSlotNbrTag(fl, gu, gv + 1) + "|" +
 _pcSlotNbrTag(fl, gu - 1, gv) + "|" + _pcSlotNbrTag(fl, gu + 1, gv) + extra;
 }
@@ -35313,7 +35341,8 @@ const poly = isoQuad(u0, v0, u1, v1, z0, null, isSel ? "#ff8c00" : OUTLINE_COL, 
 if (gu === 5 && fIdx === 0) {
 isoBox(u1, v0 + 45, u1 + 24, v1 - 45, 0, z0, recepStepTop, floorMarbleEdgeL, floorMarbleEdgeR, OUTLINE_COL, 1.8);
 isoQuad(u1 - 28, v0 + 55, u1 - 2, v1 - 55, z0 + 0.5, doormat, OUTLINE_COL, 1.5);
-if (typeof viewFloor !== "number" || viewFloor <= fIdx) {
+const roofOnRec = (typeof isRoofViewActive === "function") && isRoofViewActive();
+if ((typeof viewFloor !== "number" || viewFloor <= fIdx) && !roofOnRec) {
 isoBox(u1 - 4, v0 + 40, u1 + 4, v1 - 40, z0 + 68, z0 + 78, recepMarqueeTop, recepMarqueeL, recepMarqueeR, OUTLINE_COL, 1.5);
 isoLabel(typeof L === "function" ? L("★ RESEPSİYON ★", "★ RECEPTION ★") : "★ RESEPSİYON ★", u1, (v0 + v1) * 0.5, z0 + 73, 9, goldTop, null, 0, 0);
 }
@@ -39863,7 +39892,10 @@ drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 }
 if (badgeSlot.hasBalcony) {
 const balWall = (typeof getRoomBalconyWall === "function") ? getRoomBalconyWall(badgeSlot) : "right";
-const lowerHasFacadeBal = (typeof viewFloor === "number" && badgeSlot && badgeSlot.floor && viewFloor > badgeSlot.floor.idx);
+const lowerHasFacadeBal = (typeof viewFloor === "number" && badgeSlot && badgeSlot.floor && (
+viewFloor > badgeSlot.floor.idx ||
+(typeof isRoofViewActive === "function" && isRoofViewActive() && viewFloor === badgeSlot.floor.idx)
+));
 if ((balWall === "front" || balWall === "right") && !lowerHasFacadeBal) {
 drawRoomBalconyDeckAndRail(mBox.u0, mBox.v0, mBox.u1, mBox.v1, z0, getRoomPalette(), balWall, badgeSlot);
 }
@@ -39899,8 +39931,11 @@ badgeTxt = fullName
 : (badgeSlot.guest.sleeping ? "💤 " : "👤 ") + badgeSlot.guest.daysLeft + daySuffix;
 badgeBg = "#e8f5e9"; badgeFg = "#1b5e20";
 }
+const skipInteriorBadge = (typeof isRoofViewActive === "function" && isRoofViewActive() && !badgeSlot.onFire && !badgeSlot.hasCorpse);
+if (!skipInteriorBadge) {
 const lblPoly = isoLabel(badgeTxt, su0 + 44, sv0 + 44, z0 + 90, 10.5, badgeFg, badgeBg, 6, 2.5, !(badgeSlot.guest || badgeSlot.onFire || badgeSlot.hasCorpse || !badgeDoorWall));
 if (!effSel) addHitPoly(lblPoly, () => selectSlot(badgeSlot));
+}
 void mAxis;
 } else if (s.type === "Gym") {
 const gymProps = [];
@@ -40099,6 +40134,7 @@ ctx.beginPath(); ctx.arc(vp.x, vp.y, 2.4, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
 function drawParcelRoofSlab(s, fIdx, sIdx, u0, v0, u1, v1, z1) {
+if (typeof isRoofViewActive === "function" && isRoofViewActive()) return;
 if (typeof viewFloor !== "number" || viewFloor <= fIdx) return;
 if (!s || !isRoofedStructure(s.type) || s.type === "Elevator") return;
 if (s.type === "TennisClub" && (typeof isSlotStructurallyConnected === "function" ? !isSlotStructurallyConnected(s) : (s.tennisState || "Ruin") === "Ruin")) return;
@@ -40171,13 +40207,14 @@ isoBox(u1 - pW, fv0, u1, fv1, zTop, pTop, roofParapetTop, roofParapetL, roofPara
 }
 function drawParcelResortRoof(s, fIdx, sIdx, u0, v0, u1, v1, z1) {
 if (typeof isRoofViewActive !== "function" || !isRoofViewActive()) return;
-if (typeof viewFloor !== "number" || fIdx !== viewFloor) return;
+if (typeof viewFloor !== "number" || fIdx > viewFloor) return;
 if (!s || typeof isRoofedStructure !== "function" || !isRoofedStructure(s.type) || s.type === "Elevator") return;
 if (typeof isSlotBuilding === "function" && isSlotBuilding(s)) return;
 if (s.type === "TennisClub" && (typeof isSlotStructurallyConnected === "function" ? !isSlotStructurallyConnected(s) : (s.tennisState || "Ruin") === "Ruin")) return;
 const aboveFl = (typeof floors !== "undefined" && floors[fIdx + 1]) ? floors[fIdx + 1] : null;
 const aboveSlot = (aboveFl && aboveFl.slots) ? aboveFl.slots[sIdx] : null;
-if (aboveSlot && aboveSlot.type !== "Empty") return;
+const hasVisibleAbove = (fIdx < viewFloor) && aboveFl && aboveFl.state === "Built" && aboveSlot && aboveSlot.type !== "Empty";
+if (hasVisibleAbove) return;
 const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
 const themeId = (typeof cosmetics === "object" && cosmetics && cosmetics.roomTheme) ? cosmetics.roomTheme : "classic";
 let col;
@@ -40392,7 +40429,8 @@ isoBox(u1 - 1, v0 + 40, u1 + 11, v1 - 40, z0 + 53, z0 + 62, pal.recepMarqueeTop,
 isoLabel(L("★ RESEPSİYON ★", "★ RECEPTION ★"), u1 + 10.5, (v0 + v1) * 0.5, z0 + 57.5, 8.2, pal.goldTop, null, 0, 0);
 }
 function drawParcelLowerFloorFacade(s, fIdx, sIdx, u0, v0, u1, v1, z0, z1, isSel, leftSlot, rightSlot, backSlot, frontSlot) {
-if (typeof viewFloor !== "number" || viewFloor <= fIdx) return;
+const roofOn = (typeof isRoofViewActive === "function") && isRoofViewActive();
+if (typeof viewFloor !== "number" || (viewFloor <= fIdx && !(roofOn && fIdx === viewFloor))) return;
 if (!s || (typeof isSlotBuilding === "function" && isSlotBuilding(s)) || (!s.parcelBuilt && s.type === "Empty") || typeof isRoofedStructure !== "function" || !isRoofedStructure(s.type)) return;
 if (s.type === "TennisClub" && (typeof isSlotStructurallyConnected === "function" ? !isSlotStructurallyConnected(s) : (s.tennisState || "Ruin") === "Ruin")) return;
 let effRight = rightSlot;
@@ -45031,10 +45069,18 @@ function toggleRoofView(forceVal) {
 if (typeof roofViewMode === "undefined") return false;
 const next = (typeof forceVal === "boolean") ? forceVal : !roofViewMode;
 roofViewMode = next;
-if (next && typeof roofViewUsedOnce !== "undefined") roofViewUsedOnce = true;
+if (next) {
+if (typeof roofViewUsedOnce !== "undefined") roofViewUsedOnce = true;
+if (typeof setFurnEditMode === "function") setFurnEditMode(false);
+else if (typeof furnSelectedKey !== "undefined") furnSelectedKey = null;
+if (typeof drawerOpen !== "undefined" && drawerOpen && typeof activeDock !== "undefined" && activeDock === "build" && typeof closeDrawer === "function") {
+closeDrawer();
+}
+}
 if (typeof play === "function") play("tap");
 syncRoofHudButton();
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+if (typeof invalidateLayerCache === "function") invalidateLayerCache();
 if (typeof checkAchievements === "function") checkAchievements();
 if (typeof log === "function") {
 const en = (typeof isEn === "function" && isEn());
