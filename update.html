@@ -22151,17 +22151,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 180;
-const APP_VERSION_NAME = "1.18.2";
+const APP_VERSION_CODE = 181;
+const APP_VERSION_NAME = "1.18.3";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.18.3",
+title: "3B Aquapark & Park Kaydırakları + Park Bağlantı Yolları",
+latest: true,
+items: [
+"🎢 3B Aquapark Su Kaydırakları: Sv.3 Aquapark kulesine merdiven ve korkuluklar eklendi; sarı ve turuncu kaydıraklar artık yan duvarlı, yükseltilmiş bordürlü, destek ayaklı ve köpüklü gerçek 3B oluk olarak çiziliyor.",
+"🛝 3B Park Kaydırağı: Tekil ve birleşik parklardaki kutu kaydırak, basamaklı merdiveni, korkuluklu platformu ve eğimli 3B kırmızı kayma oluğuyla yenilendi.",
+"🛤️ Otomatik Park Bağlantı Yolları: Parklar komşu koridor, resepsiyon, taş patika, havuz ve kapılı odalara otomatik taş yol uzatıyor; dış çim kenarlığı yol girişinde açık bırakılıyor."
+]
+},
+{
 ver: "v1.18.2",
 title: "Görsel Olarak Birleşen Havuzlar & Büyük Park",
-latest: true,
+latest: false,
 items: [
 "🏊 Birleşik Resort Havuz: Yan yana kurulan havuzların aradaki kenarları ve mermer bordürleri kalkıyor; suyu kesintisiz birleşerek tek büyük havuz oluyor, suya taşan şezlong/direkler otomatik gizleniyor.",
 "🌳 Birleşik Büyük Park: Yan yana kurulan parkların sınır çizgileri kalkıyor, taş yürüyüş yolları birbirine bağlanıyor; her kareye farklı bir bölge (Oyun Alanı, Süs Havuzu & Banklar, Çardak & Piknik) ekleniyor ve toplam kapasite tek etikette gösteriliyor."
@@ -33544,7 +33554,9 @@ isoBox(u1 - 4, v0 + 40, u1 + 4, v1 - 40, z0 + 68, z0 + 78, recepMarqueeTop, rece
 isoLabel(typeof L === "function" ? L("★ RESEPSİYON ★", "★ RECEPTION ★") : "★ RESEPSİYON ★", u1, (v0 + v1) * 0.5, z0 + 73, 9, goldTop, null, 0, 0);
 }
 }
-const _isRecConn = (nb) => (typeof isCorridorOrPath === "function") ? isCorridorOrPath(nb) : !!(nb && (nb.type === "Corridor" || nb.type === "Path"));
+const _isRecConn = (nb) => (typeof isCorridorOrPath === "function")
+? (isCorridorOrPath(nb) || !!(nb && (nb.type === "Park" || nb.type === "Pool") && !(typeof isSlotBuilding === "function" && isSlotBuilding(nb))))
+: !!(nb && (nb.type === "Corridor" || nb.type === "Path" || nb.type === "Park" || nb.type === "Pool") && !(typeof isSlotBuilding === "function" && isSlotBuilding(nb)));
 const hasBackCorr = _isRecConn(backSlot);
 if (!hasBackCorr) {
 isoBox(u0, v0, u0 + 12, v1, z0, z1, wallTop, wallBackL, wallBackR, OUTLINE_COL, 2);
@@ -33977,6 +33989,193 @@ if (!nb.right) { ctx.moveTo(p01.x, p01.y); ctx.lineTo(p11.x, p11.y); }
 ctx.stroke();
 ctx.restore();
 }
+function _isParkWalkNeighbor(sl, fl, gu, gv, dir) {
+if (fl && fl.idx === 0 && gu === 5 && dir === "front") return true;
+if (!sl || sl.type === "Empty") return false;
+if (typeof isSlotBuilding === "function" && isSlotBuilding(sl)) return false;
+const t = sl.type;
+if (t === "Park" || t === "Path" || t === "Corridor" || t === "Reception" || t === "Pool" ||
+t === "TennisClub" || t === "SecurityBooth" || t === "Kitchen" || t === "Dorm" || t === "Storage") {
+return true;
+}
+if (t === "Room" || t === "Spa" || t === "Cafe" || t === "Gym" || t === "Toilet") {
+const opp = dir === "back" ? "front" : (dir === "front" ? "back" : (dir === "left" ? "right" : "left"));
+return (typeof getRoomDoorWall === "function") && getRoomDoorWall(sl) === opp;
+}
+return false;
+}
+function _strokeParkOuterEdgesWithGaps(u0, v0, u1, v1, z, nb, conn, col, lw) {
+if (!col || lw <= 0) return;
+const seg = (au, av, bu, bv) => {
+const pa = iso(au, av, z), pb = iso(bu, bv, z);
+ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y);
+};
+ctx.save();
+ctx.strokeStyle = col;
+ctx.lineWidth = lw;
+ctx.lineCap = "round";
+ctx.lineJoin = "round";
+ctx.beginPath();
+if (!nb.back) {
+if (conn.back) { seg(u0, v0, u0, v0 + 80); seg(u0, v0 + 115, u0, v1); }
+else seg(u0, v0, u0, v1);
+}
+if (!nb.front) {
+if (conn.front) { seg(u1, v0, u1, v0 + 80); seg(u1, v0 + 115, u1, v1); }
+else seg(u1, v0, u1, v1);
+}
+if (!nb.left) {
+if (conn.left) { seg(u0, v0, u0 + 80, v0); seg(u0 + 115, v0, u1, v0); }
+else seg(u0, v0, u1, v0);
+}
+if (!nb.right) {
+if (conn.right) { seg(u0, v1, u0 + 80, v1); seg(u0 + 115, v1, u1, v1); }
+else seg(u0, v1, u1, v1);
+}
+ctx.stroke();
+ctx.restore();
+}
+function _drawIsoPoly(pts, fill, stroke, lw) {
+if (!pts || pts.length < 3) return;
+ctx.beginPath();
+ctx.moveTo(pts[0].x, pts[0].y);
+for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+ctx.closePath();
+if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+if (stroke && lw > 0) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.stroke(); }
+}
+function _drawSlideChute3D(pts, halfW, wallH, rimH, colTop, colSide, colRim, isWaterSlide, zBase) {
+if (!pts || pts.length < 2) return;
+const n = pts.length;
+const normals = [];
+for (let i = 0; i < n; i++) {
+const pPrev = pts[Math.max(0, i - 1)];
+const pNext = pts[Math.min(n - 1, i + 1)];
+let tu = pNext.u - pPrev.u, tv = pNext.v - pPrev.v;
+const len = Math.hypot(tu, tv) || 1;
+tu /= len; tv /= len;
+normals.push({ u: -tv, v: tu });
+}
+if (typeof zBase === "number" && n >= 6) {
+const supIdxs = [Math.floor(n * 0.38), Math.floor(n * 0.72)];
+for (const si of supIdxs) {
+const sp = pts[si];
+if (sp.z - zBase > 6) {
+const sn = normals[si];
+for (const side of [-1, 1]) {
+const pu = sp.u + sn.u * (halfW * 0.75 * side);
+const pv = sp.v + sn.v * (halfW * 0.75 * side);
+isoBox(pu - 1.4, pv - 1.4, pu + 1.4, pv + 1.4, zBase, sp.z - wallH * 0.5, "#64748b", "#475569", "#334155", OUTLINE_COL, 0.8);
+}
+}
+}
+}
+const segs = [];
+for (let i = 0; i < n - 1; i++) {
+const a = pts[i], b = pts[i + 1];
+segs.push({ i, depth: ((a.u + b.u) * 0.5 + (a.v + b.v) * 0.5) * 0.5 });
+}
+segs.sort((s1, s2) => s1.depth - s2.depth);
+const rimW = Math.max(1.5, halfW * 0.24);
+const sw = halfW * 0.4;
+ctx.save();
+for (const seg of segs) {
+const i = seg.i;
+const p0 = pts[i], p1 = pts[i + 1];
+const n0 = normals[i], n1 = normals[i + 1];
+const L0 = iso(p0.u - n0.u * halfW, p0.v - n0.v * halfW, p0.z);
+const R0 = iso(p0.u + n0.u * halfW, p0.v + n0.v * halfW, p0.z);
+const L1 = iso(p1.u - n1.u * halfW, p1.v - n1.v * halfW, p1.z);
+const R1 = iso(p1.u + n1.u * halfW, p1.v + n1.v * halfW, p1.z);
+const Ld0 = iso(p0.u - n0.u * halfW, p0.v - n0.v * halfW, Math.max(zBase != null ? zBase : -999, p0.z - wallH));
+const Rd0 = iso(p0.u + n0.u * halfW, p0.v + n0.v * halfW, Math.max(zBase != null ? zBase : -999, p0.z - wallH));
+const Ld1 = iso(p1.u - n1.u * halfW, p1.v - n1.v * halfW, Math.max(zBase != null ? zBase : -999, p1.z - wallH));
+const Rd1 = iso(p1.u + n1.u * halfW, p1.v + n1.v * halfW, Math.max(zBase != null ? zBase : -999, p1.z - wallH));
+_drawIsoPoly([L0, L1, Ld1, Ld0], colSide, colSide, 0.5);
+_drawIsoPoly([R0, R1, Rd1, Rd0], colSide, colSide, 0.5);
+_drawIsoPoly([L0, R0, R1, L1], colTop, colTop, 0.6);
+const WL0 = iso(p0.u - n0.u * sw, p0.v - n0.v * sw, p0.z + 0.3);
+const WR0 = iso(p0.u + n0.u * sw, p0.v + n0.v * sw, p0.z + 0.3);
+const WL1 = iso(p1.u - n1.u * sw, p1.v - n1.v * sw, p1.z + 0.3);
+const WR1 = iso(p1.u + n1.u * sw, p1.v + n1.v * sw, p1.z + 0.3);
+_drawIsoPoly([WL0, WR0, WR1, WL1], isWaterSlide ? "rgba(224,242,254,0.8)" : "rgba(255,255,255,0.3)", null, 0);
+const Lo0 = iso(p0.u - n0.u * (halfW + rimW), p0.v - n0.v * (halfW + rimW), p0.z + rimH);
+const Li0 = iso(p0.u - n0.u * (halfW - 0.6), p0.v - n0.v * (halfW - 0.6), p0.z + rimH);
+const Lo1 = iso(p1.u - n1.u * (halfW + rimW), p1.v - n1.v * (halfW + rimW), p1.z + rimH);
+const Li1 = iso(p1.u - n1.u * (halfW - 0.6), p1.v - n1.v * (halfW - 0.6), p1.z + rimH);
+const Ro0 = iso(p0.u + n0.u * (halfW + rimW), p0.v + n0.v * (halfW + rimW), p0.z + rimH);
+const Ri0 = iso(p0.u + n0.u * (halfW - 0.6), p0.v + n0.v * (halfW - 0.6), p0.z + rimH);
+const Ro1 = iso(p1.u + n1.u * (halfW + rimW), p1.v + n1.v * (halfW + rimW), p1.z + rimH);
+const Ri1 = iso(p1.u + n1.u * (halfW - 0.6), p1.v + n1.v * (halfW - 0.6), p1.z + rimH);
+_drawIsoPoly([Lo0, Li0, Li1, Lo1], colRim, colRim, 0.5);
+_drawIsoPoly([Ro0, Ri0, Ri1, Ro1], colRim, colRim, 0.5);
+}
+const strokeEdgeLine = (ptFn, lw) => {
+ctx.beginPath();
+for (let i = 0; i < n; i++) {
+const q = ptFn(pts[i], normals[i]);
+if (i === 0) ctx.moveTo(q.x, q.y);
+else ctx.lineTo(q.x, q.y);
+}
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = lw;
+ctx.lineCap = "round";
+ctx.lineJoin = "round";
+ctx.stroke();
+};
+strokeEdgeLine((p, nr) => iso(p.u - nr.u * (halfW + rimW), p.v - nr.v * (halfW + rimW), p.z + rimH), 1.15);
+strokeEdgeLine((p, nr) => iso(p.u + nr.u * (halfW + rimW), p.v + nr.v * (halfW + rimW), p.z + rimH), 1.15);
+strokeEdgeLine((p, nr) => iso(p.u - nr.u * halfW, p.v - nr.v * halfW, Math.max(zBase != null ? zBase : -999, p.z - wallH)), 0.95);
+strokeEdgeLine((p, nr) => iso(p.u + nr.u * halfW, p.v + nr.v * halfW, Math.max(zBase != null ? zBase : -999, p.z - wallH)), 0.95);
+const pE = pts[n - 1], nE = normals[n - 1];
+const eL = iso(pE.u - nE.u * (halfW + rimW), pE.v - nE.v * (halfW + rimW), pE.z + 1);
+const eR = iso(pE.u + nE.u * (halfW + rimW), pE.v + nE.v * (halfW + rimW), pE.z + 1);
+ctx.beginPath(); ctx.moveTo(eL.x, eL.y); ctx.lineTo(eR.x, eR.y);
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.0; ctx.stroke();
+ctx.restore();
+}
+function drawParkSlide(slU, slV, z0) {
+const lpL0 = iso(slU, slV + 3, z0 + 1);
+const lpL1 = iso(slU + 11, slV + 3, z0 + 27);
+const lpR0 = iso(slU, slV + 13, z0 + 1);
+const lpR1 = iso(slU + 11, slV + 13, z0 + 27);
+ctx.save();
+for (let k = 1; k <= 4; k++) {
+const t = k / 5;
+const bu = slU + 11 * t, bz = z0 + 1 + 24 * t;
+isoBox(bu - 1.2, slV + 3, bu + 1.2, slV + 13, bz, bz + 2, "#fde047", "#eab308", "#ca8a04", OUTLINE_COL, 0.75);
+}
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(lpL0.x, lpL0.y); ctx.lineTo(lpL1.x, lpL1.y); ctx.moveTo(lpR0.x, lpR0.y); ctx.lineTo(lpR1.x, lpR1.y); ctx.stroke();
+ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.4;
+ctx.beginPath(); ctx.moveTo(lpL0.x, lpL0.y); ctx.lineTo(lpL1.x, lpL1.y); ctx.moveTo(lpR0.x, lpR0.y); ctx.lineTo(lpR1.x, lpR1.y); ctx.stroke();
+ctx.restore();
+isoBox(slU + 11, slV + 1, slU + 13.5, slV + 3.5, z0, z0 + 24, "#1e40af", "#1d4ed8", "#1e3a8a", OUTLINE_COL, 0.8);
+isoBox(slU + 20.5, slV + 1, slU + 23, slV + 3.5, z0, z0 + 24, "#1e40af", "#1d4ed8", "#1e3a8a", OUTLINE_COL, 0.8);
+isoBox(slU + 11, slV + 12.5, slU + 13.5, slV + 15, z0, z0 + 24, "#1e40af", "#1d4ed8", "#1e3a8a", OUTLINE_COL, 0.8);
+isoBox(slU + 20.5, slV + 12.5, slU + 23, slV + 15, z0, z0 + 24, "#1e40af", "#1d4ed8", "#1e3a8a", OUTLINE_COL, 0.8);
+isoBox(slU + 10.5, slV + 0.5, slU + 23.5, slV + 15.5, z0 + 23, z0 + 26.5, "#3b82f6", "#2563eb", "#1d4ed8", OUTLINE_COL, 1.1);
+const gr = (au, av, bu, bv) => {
+const p1 = iso(au, av, z0 + 26.5), p2 = iso(au, av, z0 + 34), p3 = iso(bu, bv, z0 + 34), p4 = iso(bu, bv, z0 + 26.5);
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 3.2; ctx.lineJoin = "round";
+ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.6;
+ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+};
+ctx.save();
+gr(slU + 11.5, slV + 1.5, slU + 22.5, slV + 1.5);
+gr(slU + 11.5, slV + 14.5, slU + 22.5, slV + 14.5);
+ctx.restore();
+const slidePts = [];
+const steps = 11;
+for (let i = 0; i <= steps; i++) {
+const t = i / steps;
+const su = slU + 22 + 30 * t;
+const sz = z0 + 2 + 22.5 * Math.pow(1 - t, 1.35) * (t < 0.85 ? 1 : (1 - t) / 0.15 * 0.65);
+slidePts.push({ u: su, v: slV + 8, z: sz });
+}
+_drawSlideChute3D(slidePts, 6.2, 3.0, 2.8, "#ef4444", "#b91c1c", "#fca5a5", false, z0);
+}
 function drawParcelPool(s, u0, v0, u1, v1, z0, isSel, activeCount) {
 const lv = (typeof getPoolLevel === "function") ? getPoolLevel(s) : Math.max(1, Math.min(3, Math.floor(Number(s && s.poolLevel) || 1)));
 const nb = _getFacilityGroupInfo(s, "Pool");
@@ -34193,32 +34392,51 @@ isoBox(twU1 - 4, twV0, twU1, twV0 + 4, z0 + 1, z0 + 46, "#64748b", "#475569", "#
 isoBox(twU0, twV1 - 4, twU0 + 4, twV1, z0 + 1, z0 + 46, "#64748b", "#475569", "#334155", OUTLINE_COL, 1);
 isoBox(twU1 - 4, twV1 - 4, twU1, twV1, z0 + 1, z0 + 46, "#64748b", "#475569", "#334155", OUTLINE_COL, 1);
 isoBox(twU0 - 2, twV0 - 2, twU1 + 2, twV1 + 2, z0 + 44, z0 + 48, "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.3);
+for (let k = 1; k <= 5; k++) {
+const bz = z0 + 2 + k * 7.2;
+isoBox(twU0 + 6, twV1 - 1, twU1 - 6, twV1 + 2.2, bz, bz + 1.8, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.7);
+}
+isoBox(twU0 + 4.5, twV1 - 1, twU0 + 6.5, twV1 + 2.5, z0 + 1, z0 + 46, "#475569", "#334155", "#1e293b", OUTLINE_COL, 0.75);
+isoBox(twU1 - 6.5, twV1 - 1, twU1 - 4.5, twV1 + 2.5, z0 + 1, z0 + 46, "#475569", "#334155", "#1e293b", OUTLINE_COL, 0.75);
 isoBox(twU0 - 1, twV0 - 1, twU1 + 1, twV1 + 1, z0 + 62, z0 + 65, "#0284c7", "#0369a1", "#075985", OUTLINE_COL, 1.2);
 isoBox(twU0, twV0, twU0 + 2.5, twV0 + 2.5, z0 + 48, z0 + 62, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
 isoBox(twU1 - 2.5, twV1 - 2.5, twU1, twV1, z0 + 48, z0 + 62, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
-const y0 = iso(twU1, twV0 + 8, z0 + 45);
-const y1 = iso(twU1 + 36, twV0 - 26, z0 + 26);
-const y2 = iso(u0 + 104, v1 - 68, z0 + 4);
+isoBox(twU0, twV1 - 2.5, twU0 + 2.5, twV1, z0 + 48, z0 + 62, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+isoBox(twU1 - 2.5, twV0, twU1, twV0 + 2.5, z0 + 48, z0 + 62, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
 ctx.save();
-ctx.lineCap = "round";
-ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 11.5;
-ctx.beginPath(); ctx.moveTo(y0.x, y0.y); ctx.quadraticCurveTo(y1.x, y1.y, y2.x, y2.y); ctx.stroke();
-ctx.strokeStyle = "#facc15"; ctx.lineWidth = 8.4;
-ctx.beginPath(); ctx.moveTo(y0.x, y0.y); ctx.quadraticCurveTo(y1.x, y1.y, y2.x, y2.y); ctx.stroke();
-ctx.strokeStyle = "rgba(224,242,254,0.85)"; ctx.lineWidth = 3.2;
-ctx.beginPath(); ctx.moveTo(y0.x, y0.y); ctx.quadraticCurveTo(y1.x, y1.y, y2.x, y2.y); ctx.stroke();
-const o0 = iso(twU1, twV1 - 10, z0 + 45);
-const o1 = iso(twU1 + 48, twV1 - 22, z0 + 24);
-const o2 = iso(u0 + 122, v1 - 46, z0 + 4);
-ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 10.5;
-ctx.beginPath(); ctx.moveTo(o0.x, o0.y); ctx.quadraticCurveTo(o1.x, o1.y, o2.x, o2.y); ctx.stroke();
-ctx.strokeStyle = "#f97316"; ctx.lineWidth = 7.4;
-ctx.beginPath(); ctx.moveTo(o0.x, o0.y); ctx.quadraticCurveTo(o1.x, o1.y, o2.x, o2.y); ctx.stroke();
-ctx.strokeStyle = "rgba(224,242,254,0.85)"; ctx.lineWidth = 2.8;
-ctx.beginPath(); ctx.moveTo(o0.x, o0.y); ctx.quadraticCurveTo(o1.x, o1.y, o2.x, o2.y); ctx.stroke();
-ctx.fillStyle = "rgba(255,255,255,0.85)";
-ctx.beginPath(); ctx.ellipse(y2.x, y2.y + 1, 9, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-ctx.beginPath(); ctx.ellipse(o2.x, o2.y + 1, 8, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 3.0;
+const rA = iso(twU0, twV0, z0 + 54), rB = iso(twU0, twV1, z0 + 54), rC = iso(twU1, twV0, z0 + 54);
+ctx.beginPath(); ctx.moveTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.moveTo(rA.x, rA.y); ctx.lineTo(rC.x, rC.y); ctx.stroke();
+ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.5;
+ctx.beginPath(); ctx.moveTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.moveTo(rA.x, rA.y); ctx.lineTo(rC.x, rC.y); ctx.stroke();
+ctx.restore();
+const yPts = [];
+for (let i = 0; i <= 14; i++) {
+const t = i / 14;
+const u = (1 - t) * (1 - t) * (twU1 - 2) + 2 * (1 - t) * t * (twU1 + 32) + t * t * (u0 + 114);
+const v = (1 - t) * (1 - t) * (twV0 + 8) + 2 * (1 - t) * t * (twV0 - 24) + t * t * (v1 - 74);
+const z = z0 + 3.5 + 41 * Math.pow(1 - t, 1.32);
+yPts.push({ u, v, z });
+}
+const oPts = [];
+for (let i = 0; i <= 14; i++) {
+const t = i / 14;
+const u = (1 - t) * (1 - t) * (twU1 - 2) + 2 * (1 - t) * t * (twU1 + 42) + t * t * (u0 + 132);
+const v = (1 - t) * (1 - t) * (twV1 - 10) + 2 * (1 - t) * t * (twV1 - 18) + t * t * (v1 - 48);
+const z = z0 + 3.5 + 41 * Math.pow(1 - t, 1.25);
+oPts.push({ u, v, z });
+}
+_drawSlideChute3D(yPts, 5.2, 3.2, 3.0, "#facc15", "#ca8a04", "#fef08a", true, z0 + 1);
+_drawSlideChute3D(oPts, 4.9, 3.2, 3.0, "#f97316", "#c2410c", "#fdba74", true, z0 + 1);
+const yEnd = iso(yPts[yPts.length - 1].u, yPts[yPts.length - 1].v, z0 + 2.3);
+const oEnd = iso(oPts[oPts.length - 1].u, oPts[oPts.length - 1].v, z0 + 2.3);
+ctx.save();
+ctx.fillStyle = "rgba(255,255,255,0.55)";
+ctx.beginPath(); ctx.ellipse(yEnd.x, yEnd.y + 1, 13, 6.2, 0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(oEnd.x, oEnd.y + 1, 12, 5.6, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "rgba(255,255,255,0.9)";
+ctx.beginPath(); ctx.ellipse(yEnd.x, yEnd.y + 1, 7.5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(oEnd.x, oEnd.y + 1, 7.0, 3.2, 0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
 });
@@ -34247,26 +34465,93 @@ refreshGuest();
 }
 function drawParcelPark(s, u0, v0, u1, v1, z0, isSel) {
 const nb = _getFacilityGroupInfo(s, "Park");
+const fl = s && s.floor;
+const gPos = (fl && typeof parcelCoords === "function") ? parcelCoords(s.idx) : { gu: 0, gv: 0 };
+const conn = {
+back: (fl && typeof slotAtGrid === "function") ? _isParkWalkNeighbor(slotAtGrid(fl, gPos.gu - 1, gPos.gv), fl, gPos.gu, gPos.gv, "back") : false,
+front: (fl && typeof slotAtGrid === "function") ? _isParkWalkNeighbor(slotAtGrid(fl, gPos.gu + 1, gPos.gv), fl, gPos.gu, gPos.gv, "front") : false,
+left: (fl && typeof slotAtGrid === "function") ? _isParkWalkNeighbor(slotAtGrid(fl, gPos.gu, gPos.gv - 1), fl, gPos.gu, gPos.gv, "left") : false,
+right: (fl && typeof slotAtGrid === "function") ? _isParkWalkNeighbor(slotAtGrid(fl, gPos.gu, gPos.gv + 1), fl, gPos.gu, gPos.gv, "right") : false
+};
+const hasAnyConn = conn.back || conn.front || conn.left || conn.right;
 const p = getRoomPalette();
 const stoneFill = p.facParkStoneFill, stoneStroke = p.facParkStoneStroke;
 const wDark = p.facTimberDark, wMid = p.facTimberMid, wLight = p.facTimberLight, wBright = p.facTimberBright;
-let poly;
-if (nb.any) {
-poly = isoQuad(u0 - (nb.back ? 0.5 : 0), v0 - (nb.left ? 0.5 : 0), u1 + (nb.front ? 0.5 : 0), v1 + (nb.right ? 0.5 : 0), z0, "#5ea218", null, 0);
+const poly = isoQuad(u0 - (nb.back ? 0.5 : 0), v0 - (nb.left ? 0.5 : 0), u1 + (nb.front ? 0.5 : 0), v1 + (nb.right ? 0.5 : 0), z0, "#5ea218", null, 0);
 isoQuad(nb.back ? u0 - 0.5 : u0 + 10, nb.left ? v0 - 0.5 : v0 + 10, nb.front ? u1 + 0.5 : u1 - 10, nb.right ? v1 + 0.5 : v1 - 10, z0 + 0.3, "#65a91d", null, 0);
-_strokeOpenEdges(u0, v0, u1, v1, z0, nb, OUTLINE_COL, 2.4);
+_strokeParkOuterEdgesWithGaps(u0, v0, u1, v1, z0, nb, conn, OUTLINE_COL, 2.4);
 if (isSel) isoQuad(u0, v0, u1, v1, z0 + 0.25, null, "#ff8c00", 3.5);
-} else {
-poly = isoQuad(u0, v0, u1, v1, z0, "#5ea218", isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.4);
-isoQuad(u0 + 10, v0 + 10, u1 - 10, v1 - 10, z0 + 0.3, "#65a91d", null, 0);
+const drawParkPathArms = (pl0, pl1) => {
+isoQuad(u0 + pl0, v0 + pl0, u0 + pl1, v0 + pl1, z0 + 0.5, stoneFill, stoneStroke, 1.0);
+if (nb.back || conn.back) {
+isoQuad(u0 - 0.5, v0 + 80, u0 + pl0 + 2, v0 + 115, z0 + 0.5, stoneFill, null, 0);
+_strokeOpenEdges(u0, v0 + 80, u0 + pl0, v0 + 115, z0 + 0.5, { back: true, front: true, left: false, right: false }, stoneStroke, 1.0);
+isoQuad(u0 + 18, v0 + 88, u0 + 36, v0 + 107, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
+isoQuad(u0 + 44, v0 + 88, u0 + 62, v0 + 107, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
 }
+if (nb.front || conn.front) {
+isoQuad(u0 + pl1 - 2, v0 + 80, u1 + 0.5, v0 + 115, z0 + 0.5, stoneFill, null, 0);
+_strokeOpenEdges(u0 + pl1, v0 + 80, u1, v0 + 115, z0 + 0.5, { back: true, front: true, left: false, right: false }, stoneStroke, 1.0);
+isoQuad(u0 + 138, v0 + 88, u0 + 156, v0 + 107, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
+isoQuad(u0 + 164, v0 + 88, u0 + 182, v0 + 107, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
+}
+if (nb.left || conn.left) {
+isoQuad(u0 + 80, v0 - 0.5, u0 + 115, v0 + pl0 + 2, z0 + 0.5, stoneFill, null, 0);
+_strokeOpenEdges(u0 + 80, v0, u0 + 115, v0 + pl0, z0 + 0.5, { back: false, front: false, left: true, right: true }, stoneStroke, 1.0);
+isoQuad(u0 + 88, v0 + 18, u0 + 107, v0 + 36, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
+isoQuad(u0 + 88, v0 + 44, u0 + 107, v0 + 62, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
+}
+if (nb.right || conn.right) {
+isoQuad(u0 + 80, v0 + pl1 - 2, u0 + 115, v1 + 0.5, z0 + 0.5, stoneFill, null, 0);
+_strokeOpenEdges(u0 + 80, v0 + pl1, u0 + 115, v1, z0 + 0.5, { back: false, front: false, left: true, right: true }, stoneStroke, 1.0);
+isoQuad(u0 + 88, v0 + 138, u0 + 107, v0 + 156, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
+isoQuad(u0 + 88, v0 + 164, u0 + 107, v0 + 182, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
+}
+};
 const parkProps = [];
 if (!nb.any) {
+if (hasAnyConn) {
+drawParkPathArms(76, 119);
+const swU = u0 + 24, swV = v0 + 14;
+const slU = u0 + 22, slV = v0 + 130;
+parkProps.push(
+{
+u0: swU - 2, u1: swU + 8, v0: swV - 4, v1: swV + 64,
+depth: ((swU + 3) + (swV + 30)) * 0.5, key: 1,
+fn: () => {
+isoBox(swU, swV, swU + 6, swV + 8, z0, z0 + 42, wDark, wMid, wLight, OUTLINE_COL, 1.2);
+isoBox(swU, swV + 52, swU + 6, swV + 60, z0, z0 + 42, wDark, wMid, wLight, OUTLINE_COL, 1.2);
+isoBox(swU - 2, swV - 4, swU + 8, swV + 64, z0 + 40, z0 + 46, wMid, wLight, wBright, OUTLINE_COL, 1.3);
+isoBox(swU + 2, swV + 14, swU + 4, swV + 16, z0 + 14, z0 + 40, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+isoBox(swU + 2, swV + 26, swU + 4, swV + 28, z0 + 14, z0 + 40, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+isoBox(swU - 2, swV + 12, swU + 8, swV + 28, z0 + 11, z0 + 14, "#ef4444", "#dc2626", "#b91c1c", OUTLINE_COL, 1);
+isoBox(swU + 2, swV + 36, swU + 4, swV + 38, z0 + 14, z0 + 40, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+isoBox(swU + 2, swV + 48, swU + 4, swV + 50, z0 + 14, z0 + 40, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+isoBox(swU - 2, swV + 34, swU + 8, swV + 50, z0 + 11, z0 + 14, "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1);
+}
+},
+{
+u0: slU, u1: slU + 52, v0: slV, v1: slV + 16,
+depth: ((slU + 26) + (slV + 8)) * 0.5, key: 2,
+fn: () => drawParkSlide(slU, slV, z0)
+},
+{
+u0: u0 + 136, u1: u0 + 160, v0: v0 + 136, v1: v0 + 160,
+depth: ((u0 + 148) + (v0 + 148)) * 0.5, key: 6,
+fn: () => drawParkBench(u0 + 148, v0 + 148, z0, 0.88)
+}
+);
+if (typeof drawLushBush === "function") {
+parkProps.push(
+{ u0: u0 + 140, u1: u0 + 162, v0: v0 + 24, v1: v0 + 46, depth: (u0 + 151 + v0 + 35) * 0.5, key: 3, fn: () => drawLushBush(u0 + 151, v0 + 35, z0, 0.88, "flower", 0) }
+);
+}
+} else {
 isoQuad(u0 + 15, v0 + 90, u0 + 65, v0 + 130, z0 + 0.5, stoneFill, stoneStroke, 1.2);
 isoQuad(u0 + 60, v0 + 115, u0 + 125, v0 + 155, z0 + 0.5, stoneFill, stoneStroke, 1.2);
 isoQuad(u0 + 120, v0 + 140, u1 - 15, v1 - 35, z0 + 0.5, stoneFill, stoneStroke, 1.2);
 const swU = u0 + 45, swV = v0 + 35;
-const slU = u0 + 120, slV = v0 + 45;
+const slU = u0 + 116, slV = v0 + 45;
 parkProps.push(
 {
 u0: swU - 2, u1: swU + 8, v0: swV - 4, v1: swV + 77,
@@ -34284,12 +34569,9 @@ isoBox(swU - 2, swV + 42, swU + 8, swV + 60, z0 + 11, z0 + 14, "#eab308", "#ca8a
 }
 },
 {
-u0: slU, u1: slU + 48, v0: slV, v1: slV + 16,
-depth: ((slU + 24) + (slV + 8)) * 0.5, key: 2,
-fn: () => {
-isoBox(slU, slV, slU + 16, slV + 16, z0, z0 + 26, "#3b82f6", "#2563eb", "#1d4ed8", OUTLINE_COL, 1.2);
-isoBox(slU + 16, slV + 2, slU + 48, slV + 14, z0 + 1, z0 + 24, "#ef4444", "#f87171", "#dc2626", OUTLINE_COL, 1.2);
-}
+u0: slU, u1: slU + 52, v0: slV, v1: slV + 16,
+depth: ((slU + 26) + (slV + 8)) * 0.5, key: 2,
+fn: () => drawParkSlide(slU, slV, z0)
 },
 {
 u0: u0 + 123, u1: u0 + 147, v0: v0 + 133, v1: v0 + 157,
@@ -34311,38 +34593,13 @@ fn: () => drawLushBush(bu, bv, z0, sc, typ, 0)
 });
 }
 }
+}
 } else {
 const zone = nb.idxInGroup % 3;
-const pl0 = (zone === 1) ? 58 : 76;
-const pl1 = (zone === 1) ? 137 : 119;
-isoQuad(u0 + pl0, v0 + pl0, u0 + pl1, v0 + pl1, z0 + 0.5, stoneFill, stoneStroke, 1.0);
-if (nb.back) {
-isoQuad(u0 - 0.5, v0 + 80, u0 + pl0 + 2, v0 + 115, z0 + 0.5, stoneFill, null, 0);
-_strokeOpenEdges(u0, v0 + 80, u0 + pl0, v0 + 115, z0 + 0.5, { back: true, front: true, left: false, right: false }, stoneStroke, 1.0);
-isoQuad(u0 + 18, v0 + 88, u0 + 36, v0 + 107, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
-isoQuad(u0 + 44, v0 + 88, u0 + 62, v0 + 107, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
-}
-if (nb.front) {
-isoQuad(u0 + pl1 - 2, v0 + 80, u1 + 0.5, v0 + 115, z0 + 0.5, stoneFill, null, 0);
-_strokeOpenEdges(u0 + pl1, v0 + 80, u1, v0 + 115, z0 + 0.5, { back: true, front: true, left: false, right: false }, stoneStroke, 1.0);
-isoQuad(u0 + 138, v0 + 88, u0 + 156, v0 + 107, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
-isoQuad(u0 + 164, v0 + 88, u0 + 182, v0 + 107, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
-}
-if (nb.left) {
-isoQuad(u0 + 80, v0 - 0.5, u0 + 115, v0 + pl0 + 2, z0 + 0.5, stoneFill, null, 0);
-_strokeOpenEdges(u0 + 80, v0, u0 + 115, v0 + pl0, z0 + 0.5, { back: false, front: false, left: true, right: true }, stoneStroke, 1.0);
-isoQuad(u0 + 88, v0 + 18, u0 + 107, v0 + 36, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
-isoQuad(u0 + 88, v0 + 44, u0 + 107, v0 + 62, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
-}
-if (nb.right) {
-isoQuad(u0 + 80, v0 + pl1 - 2, u0 + 115, v1 + 0.5, z0 + 0.5, stoneFill, null, 0);
-_strokeOpenEdges(u0 + 80, v0 + pl1, u0 + 115, v1, z0 + 0.5, { back: false, front: false, left: true, right: true }, stoneStroke, 1.0);
-isoQuad(u0 + 88, v0 + 138, u0 + 107, v0 + 156, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
-isoQuad(u0 + 88, v0 + 164, u0 + 107, v0 + 182, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
-}
+drawParkPathArms((zone === 1) ? 58 : 76, (zone === 1) ? 137 : 119);
 if (zone === 0) {
 const swU = u0 + 24, swV = v0 + 14;
-const slU = u0 + 24, slV = v0 + 130;
+const slU = u0 + 22, slV = v0 + 130;
 parkProps.push(
 {
 u0: swU - 2, u1: swU + 8, v0: swV - 4, v1: swV + 64,
@@ -34360,12 +34617,9 @@ isoBox(swU - 2, swV + 34, swU + 8, swV + 50, z0 + 11, z0 + 14, "#eab308", "#ca8a
 }
 },
 {
-u0: slU, u1: slU + 46, v0: slV, v1: slV + 16,
-depth: ((slU + 23) + (slV + 8)) * 0.5, key: 2,
-fn: () => {
-isoBox(slU, slV, slU + 15, slV + 16, z0, z0 + 26, "#3b82f6", "#2563eb", "#1d4ed8", OUTLINE_COL, 1.2);
-isoBox(slU + 15, slV + 2, slU + 46, slV + 14, z0 + 1, z0 + 24, "#ef4444", "#f87171", "#dc2626", OUTLINE_COL, 1.2);
-}
+u0: slU, u1: slU + 52, v0: slV, v1: slV + 16,
+depth: ((slU + 26) + (slV + 8)) * 0.5, key: 2,
+fn: () => drawParkSlide(slU, slV, z0)
 }
 );
 if (typeof drawLushBush === "function") {
