@@ -1,11 +1,11 @@
 {
-  "versionCode": 182,
-  "versionName": "1.19.0",
+  "versionCode": 183,
+  "versionName": "1.20.0",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.19.0: Oda başına 10 duvar rengi/deseni ve 7 zemin türü seçimi; yürüme yolları için 6 zemin türü ve 4 yönlü bağlantı ayrıştırma/bağlama; havuzda krom su kemeri fıskiyesi ve park çardağı görsel temizliği.",
-  "sha256": "3a341bbedecfccb7aa61e041129826e6a00004fa486c059f2dbd41984288713a"
+  "notes": "v1.20.0: Sade oda paneli (parsel/kapı/eşya yazısı yok), 10 karelik görsel bakım barı, oda başına ücretli Duvarlar ve Zeminler sekmeleri, genişletilmiş yürünebilir havuz kenarı ve değiştirilebilir park içi yol stilleri.",
+  "sha256": "58ccccfa5efdce8daa86de66a80322a7cc74b5de92dc424baf2f05cd94108d9c"
 }

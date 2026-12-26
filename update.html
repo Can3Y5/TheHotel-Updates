@@ -3366,6 +3366,42 @@ font-size: 11px !important;
 padding: 0 !important;
 }
 }
+.maint-bar-wrap {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+}
+.maint-bar-lbl {
+font-size: 11.5px;
+font-weight: 800;
+color: #3a281f;
+}
+.maint-bar-squares {
+display: inline-flex;
+align-items: center;
+gap: 3px;
+}
+.maint-sq {
+width: 11px;
+height: 11px;
+border-radius: 2.5px;
+border: 1.5px solid #6b5344;
+background: rgba(255, 255, 255, 0.55);
+box-sizing: border-box;
+transition: background 0.2s ease, border-color 0.2s ease;
+}
+.maint-sq.filled.ok {
+background: #22c55e;
+border-color: #15803d;
+}
+.maint-sq.filled.warn {
+background: #f59e0b;
+border-color: #b45309;
+}
+.maint-sq.filled.low {
+background: #ef4444;
+border-color: #b91c1c;
+}
 </style>
 </head>
 <body>
@@ -5802,25 +5838,25 @@ osc.stop(now + 0.5);
 }
 }
 const ROOM_WALL_STYLES = [
-{ id: "default",      tr: "Klasik Krem",       en: "Classic Cream",    top: null,      l: null,      r: null,      pattern: null,      stripeCol: null,                        swatch: "#f3ead8" },
-{ id: "sky_blue",     tr: "Okyanus Mavisi",    en: "Ocean Blue",       top: "#e0f2fe", l: "#bae6fd", r: "#7dd3fc", pattern: null,      stripeCol: null,                        swatch: "#7dd3fc" },
-{ id: "sage_green",   tr: "Adaçayı Yeşili",    en: "Sage Green",       top: "#dcfce7", l: "#bbf7d0", r: "#86efac", pattern: null,      stripeCol: null,                        swatch: "#86efac" },
-{ id: "blush_pink",   tr: "Pudra Pembe",       en: "Blush Pink",       top: "#fce7f3", l: "#fbcfe8", r: "#f9a8d4", pattern: null,      stripeCol: null,                        swatch: "#f9a8d4" },
-{ id: "lavender",     tr: "Lavanta",           en: "Lavender",         top: "#ede9fe", l: "#ddd6fe", r: "#c4b5fd", pattern: null,      stripeCol: null,                        swatch: "#c4b5fd" },
-{ id: "warm_gold",    tr: "Altın Sarısı",      en: "Warm Gold",        top: "#fef3c7", l: "#fde68a", r: "#fcd34d", pattern: null,      stripeCol: null,                        swatch: "#fcd34d" },
-{ id: "stripe_blue",  tr: "Mavi Dik Çizgili",  en: "Blue Stripes",     top: "#eff6ff", l: "#dbeafe", r: "#bfdbfe", pattern: "vstripe", stripeCol: "rgba(37, 99, 235, 0.30)",   swatch: "#60a5fa" },
-{ id: "stripe_bordo", tr: "Bordo Dik Çizgili", en: "Burgundy Stripes", top: "#fff1f2", l: "#ffe4e6", r: "#fecdd3", pattern: "vstripe", stripeCol: "rgba(159, 18, 57, 0.28)",   swatch: "#e11d48" },
-{ id: "stripe_mint",  tr: "Mint Dik Çizgili",  en: "Mint Stripes",     top: "#ecfdf5", l: "#d1fae5", r: "#a7f3d0", pattern: "vstripe", stripeCol: "rgba(16, 185, 129, 0.28)",  swatch: "#34d399" },
-{ id: "brick_loft",   tr: "Tuğla Loft",        en: "Loft Brick",       top: "#e7c8b8", l: "#d6a692", r: "#c08973", pattern: "brick",   stripeCol: "rgba(92, 46, 28, 0.28)",    swatch: "#c08973" }
+{ id: "default",      tr: "Klasik Krem",       en: "Classic Cream",    cost: 0,  top: null,      l: null,      r: null,      pattern: null,      stripeCol: null,                        swatch: "#f3ead8" },
+{ id: "sky_blue",     tr: "Okyanus Mavisi",    en: "Ocean Blue",       cost: 35, top: "#e0f2fe", l: "#bae6fd", r: "#7dd3fc", pattern: null,      stripeCol: null,                        swatch: "#7dd3fc" },
+{ id: "sage_green",   tr: "Adaçayı Yeşili",    en: "Sage Green",       cost: 35, top: "#dcfce7", l: "#bbf7d0", r: "#86efac", pattern: null,      stripeCol: null,                        swatch: "#86efac" },
+{ id: "blush_pink",   tr: "Pudra Pembe",       en: "Blush Pink",       cost: 35, top: "#fce7f3", l: "#fbcfe8", r: "#f9a8d4", pattern: null,      stripeCol: null,                        swatch: "#f9a8d4" },
+{ id: "lavender",     tr: "Lavanta",           en: "Lavender",         cost: 35, top: "#ede9fe", l: "#ddd6fe", r: "#c4b5fd", pattern: null,      stripeCol: null,                        swatch: "#c4b5fd" },
+{ id: "warm_gold",    tr: "Altın Sarısı",      en: "Warm Gold",        cost: 40, top: "#fef3c7", l: "#fde68a", r: "#fcd34d", pattern: null,      stripeCol: null,                        swatch: "#fcd34d" },
+{ id: "stripe_blue",  tr: "Mavi Dik Çizgili",  en: "Blue Stripes",     cost: 55, top: "#eff6ff", l: "#dbeafe", r: "#bfdbfe", pattern: "vstripe", stripeCol: "rgba(37, 99, 235, 0.30)",   swatch: "#60a5fa" },
+{ id: "stripe_bordo", tr: "Bordo Dik Çizgili", en: "Burgundy Stripes", cost: 55, top: "#fff1f2", l: "#ffe4e6", r: "#fecdd3", pattern: "vstripe", stripeCol: "rgba(159, 18, 57, 0.28)",   swatch: "#e11d48" },
+{ id: "stripe_mint",  tr: "Mint Dik Çizgili",  en: "Mint Stripes",     cost: 55, top: "#ecfdf5", l: "#d1fae5", r: "#a7f3d0", pattern: "vstripe", stripeCol: "rgba(16, 185, 129, 0.28)",  swatch: "#34d399" },
+{ id: "brick_loft",   tr: "Tuğla Loft",        en: "Loft Brick",       cost: 65, top: "#e7c8b8", l: "#d6a692", r: "#c08973", pattern: "brick",   stripeCol: "rgba(92, 46, 28, 0.28)",    swatch: "#c08973" }
 ];
 const ROOM_FLOOR_STYLES = [
-{ id: "default",        tr: "Meşe Parke",        en: "Oak Parquet",      a: null,      b: null,      swatch: "#d9b382" },
-{ id: "dark_walnut",    tr: "Koyu Ceviz",        en: "Dark Walnut",      a: "#8b5a3c", b: "#70452b", swatch: "#70452b" },
-{ id: "white_marble",   tr: "Beyaz Mermer",      en: "White Marble",     a: "#f8fafc", b: "#e2e8f0", swatch: "#f1f5f9" },
-{ id: "checker_tile",   tr: "Siyah-Beyaz Karo",  en: "Checkerboard",     a: "#f8fafc", b: "#334155", swatch: "#64748b" },
-{ id: "terracotta",     tr: "Terracotta",        en: "Terracotta Tile",  a: "#d97745", b: "#c26334", swatch: "#c26334" },
-{ id: "carpet_navy",    tr: "Lacivert Halı",     en: "Navy Carpet",      a: "#1e3a8a", b: "#1e40af", swatch: "#1e3a8a" },
-{ id: "carpet_emerald", tr: "Zümrüt Halı",       en: "Emerald Carpet",   a: "#065f46", b: "#047857", swatch: "#047857" }
+{ id: "default",        tr: "Meşe Parke",        en: "Oak Parquet",      cost: 0,  a: null,      b: null,      swatch: "#d9b382" },
+{ id: "dark_walnut",    tr: "Koyu Ceviz",        en: "Dark Walnut",      cost: 45, a: "#8b5a3c", b: "#70452b", swatch: "#70452b" },
+{ id: "white_marble",   tr: "Beyaz Mermer",      en: "White Marble",     cost: 75, a: "#f8fafc", b: "#e2e8f0", swatch: "#f1f5f9" },
+{ id: "checker_tile",   tr: "Siyah-Beyaz Karo",  en: "Checkerboard",     cost: 60, a: "#f8fafc", b: "#334155", swatch: "#64748b" },
+{ id: "terracotta",     tr: "Terracotta",        en: "Terracotta Tile",  cost: 50, a: "#d97745", b: "#c26334", swatch: "#c26334" },
+{ id: "carpet_navy",    tr: "Lacivert Halı",     en: "Navy Carpet",      cost: 65, a: "#1e3a8a", b: "#1e40af", swatch: "#1e3a8a" },
+{ id: "carpet_emerald", tr: "Zümrüt Halı",       en: "Emerald Carpet",   cost: 65, a: "#065f46", b: "#047857", swatch: "#047857" }
 ];
 const PATH_FLOOR_STYLES = [
 { id: "stone",  tr: "Kayrak Taşı",       en: "Flagstone",    curb: "#b5aa98", bed: "#d8cfc0", stroke: "#857a69", tones: ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"], swatch: "#d8cfc0" },
@@ -11107,6 +11143,8 @@ recRot: s.recRot || 0,
 roomRot: s.roomRot || 0,
 wallStyle: s.wallStyle || null,
 floorStyle: s.floorStyle || null,
+ownedWallStyles: Array.isArray(s.ownedWallStyles) ? s.ownedWallStyles.slice() : null,
+ownedFloorStyles: Array.isArray(s.ownedFloorStyles) ? s.ownedFloorStyles.slice() : null,
 pathStyle: s.pathStyle || null,
 pathBlocked: Number(s.pathBlocked) || 0,
 mergePartner: s.mergePartner != null ? s.mergePartner : null,
@@ -11515,6 +11553,20 @@ s.recRot = Math.max(0, Math.min(3, Math.floor(Number(sd.recRot) || 0)));
 s.roomRot = Math.max(0, Math.min(3, Math.floor(Number(sd.roomRot) || 0)));
 s.wallStyle = (typeof sd.wallStyle === "string" && typeof getRoomWallStyleObj === "function") ? getRoomWallStyleObj(sd.wallStyle).id : null;
 s.floorStyle = (typeof sd.floorStyle === "string" && typeof getRoomFloorStyleObj === "function") ? getRoomFloorStyleObj(sd.floorStyle).id : null;
+s.ownedWallStyles = ["default"];
+if (Array.isArray(sd.ownedWallStyles) && typeof ROOM_WALL_STYLES !== "undefined") {
+for (const oid of sd.ownedWallStyles) {
+if (typeof oid === "string" && ROOM_WALL_STYLES.some(x => x.id === oid) && !s.ownedWallStyles.includes(oid)) s.ownedWallStyles.push(oid);
+}
+}
+if (s.wallStyle && !s.ownedWallStyles.includes(s.wallStyle)) s.ownedWallStyles.push(s.wallStyle);
+s.ownedFloorStyles = ["default"];
+if (Array.isArray(sd.ownedFloorStyles) && typeof ROOM_FLOOR_STYLES !== "undefined") {
+for (const oid of sd.ownedFloorStyles) {
+if (typeof oid === "string" && ROOM_FLOOR_STYLES.some(x => x.id === oid) && !s.ownedFloorStyles.includes(oid)) s.ownedFloorStyles.push(oid);
+}
+}
+if (s.floorStyle && !s.ownedFloorStyles.includes(s.floorStyle)) s.ownedFloorStyles.push(s.floorStyle);
 s.pathStyle = (typeof sd.pathStyle === "string" && typeof getPathFloorStyleObj === "function") ? getPathFloorStyleObj(sd.pathStyle).id : null;
 s.pathBlocked = Math.max(0, Math.min(15, Math.floor(Number(sd.pathBlocked) || 0)));
 s.mergePartner = (typeof sd.mergePartner === "number" && Number.isFinite(sd.mergePartner)) ? sd.mergePartner : null;
@@ -12120,6 +12172,8 @@ s.recRot = 0;
 s.roomRot = 0;
 s.wallStyle = null;
 s.floorStyle = null;
+s.ownedWallStyles = ["default"];
+s.ownedFloorStyles = ["default"];
 s.pathStyle = null;
 s.pathBlocked = 0;
 s.mergePartner = null;
@@ -18794,6 +18848,21 @@ refresh(); saveGame();
 }
 return;
 }
+if (s.type === "Park" && i === 1 && typeof PATH_FLOOR_STYLES !== "undefined") {
+const curIdx = Math.max(0, PATH_FLOOR_STYLES.findIndex(x => x.id === (s.pathStyle || "stone")));
+const nextSt = PATH_FLOOR_STYLES[(curIdx + 1) % PATH_FLOOR_STYLES.length];
+if (typeof _getFacilityGroupInfo === "function") {
+const grp = _getFacilityGroupInfo(s, "Park");
+for (const m of grp.members) if (m) m.pathStyle = nextSt.id;
+} else {
+s.pathStyle = nextSt.id;
+}
+play("tap");
+log(L("🛤️ Park içi yol zemini: " + nextSt.tr, "🛤️ Park path surface: " + nextSt.en));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+return;
+}
 if (s.type === "Path" && i !== 0 && i !== ActCount - 1) {
 if (i === 1 && typeof PATH_FLOOR_STYLES !== "undefined") {
 const curIdx = Math.max(0, PATH_FLOOR_STYLES.findIndex(x => x.id === (s.pathStyle || "stone")));
@@ -18830,30 +18899,83 @@ return;
 const isSpecialRoomAct = (i === ActCount - 1) && (s.onFire || s.hasCorpse || (s.guest && s.guest.room === s) || pending);
 if (s.type === "Room" && !isSpecialRoomAct) {
 ensureRoomFurnLayout(s);
-if (i === ItemCount + 5 && typeof ROOM_WALL_STYLES !== "undefined") {
-const curIdx = Math.max(0, ROOM_WALL_STYLES.findIndex(x => x.id === (s.wallStyle || "default")));
-const nextSt = ROOM_WALL_STYLES[(curIdx + 1) % ROOM_WALL_STYLES.length];
-s.wallStyle = nextSt.id;
+const applyRoomStyleToPartner = (field, ownedField, id) => {
+if (!Array.isArray(s[ownedField])) s[ownedField] = ["default"];
+if (!s[ownedField].includes(id)) s[ownedField].push(id);
+s[field] = id;
 if (s.mergePartner != null && s.floor && s.floor.slots[s.mergePartner] && s.floor.slots[s.mergePartner].type === "Room") {
-s.floor.slots[s.mergePartner].wallStyle = nextSt.id;
+const p = s.floor.slots[s.mergePartner];
+if (!Array.isArray(p[ownedField])) p[ownedField] = ["default"];
+if (!p[ownedField].includes(id)) p[ownedField].push(id);
+p[field] = id;
 }
+};
+if (typeof roomPanelTab !== "undefined" && roomPanelTab === "walls" && typeof ROOM_WALL_STYLES !== "undefined") {
+if (i === 0) {
+roomPanelTab = "items";
 play("tap");
-log(L("🎨 " + s.roomNo + ". Oda duvarı: " + nextSt.tr, "🎨 Room " + s.roomNo + " wall: " + nextSt.en));
-if (typeof pcInvalidateAll === "function") pcInvalidateAll();
-refresh(); saveGame();
+refresh();
 return;
 }
-if (i === ItemCount + 6 && typeof ROOM_FLOOR_STYLES !== "undefined") {
-const curIdx = Math.max(0, ROOM_FLOOR_STYLES.findIndex(x => x.id === (s.floorStyle || "default")));
-const nextSt = ROOM_FLOOR_STYLES[(curIdx + 1) % ROOM_FLOOR_STYLES.length];
-s.floorStyle = nextSt.id;
-if (s.mergePartner != null && s.floor && s.floor.slots[s.mergePartner] && s.floor.slots[s.mergePartner].type === "Room") {
-s.floor.slots[s.mergePartner].floorStyle = nextSt.id;
-}
+const st = ROOM_WALL_STYLES[i - 1];
+if (st) {
+const owned = (typeof _getOwnedRoomStyles === "function") ? _getOwnedRoomStyles(s, "ownedWallStyles", s.wallStyle) : ["default"];
+if (owned.includes(st.id) || (st.cost || 0) <= 0) {
+applyRoomStyleToPartner("wallStyle", "ownedWallStyles", st.id);
 play("tap");
-log(L("🪵 " + s.roomNo + ". Oda zemini: " + nextSt.tr, "🪵 Room " + s.roomNo + " floor: " + nextSt.en));
+log(L("🎨 " + s.roomNo + ". Oda duvarı: " + st.tr, "🎨 Room " + s.roomNo + " wall: " + st.en));
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 refresh(); saveGame();
+} else if (pay(st.cost)) {
+applyRoomStyleToPartner("wallStyle", "ownedWallStyles", st.id);
+play("place");
+log(L("🎨 " + s.roomNo + ". Oda için " + st.tr + " duvar satın alındı (-" + st.cost + " TL)!", "🎨 Bought " + st.en + " wall for Room " + s.roomNo + " (-" + st.cost + " TL)!"));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+} else {
+refresh();
+}
+}
+return;
+}
+if (typeof roomPanelTab !== "undefined" && roomPanelTab === "floors" && typeof ROOM_FLOOR_STYLES !== "undefined") {
+if (i === 0) {
+roomPanelTab = "items";
+play("tap");
+refresh();
+return;
+}
+const st = ROOM_FLOOR_STYLES[i - 1];
+if (st) {
+const owned = (typeof _getOwnedRoomStyles === "function") ? _getOwnedRoomStyles(s, "ownedFloorStyles", s.floorStyle) : ["default"];
+if (owned.includes(st.id) || (st.cost || 0) <= 0) {
+applyRoomStyleToPartner("floorStyle", "ownedFloorStyles", st.id);
+play("tap");
+log(L("🪵 " + s.roomNo + ". Oda zemini: " + st.tr, "🪵 Room " + s.roomNo + " floor: " + st.en));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+} else if (pay(st.cost)) {
+applyRoomStyleToPartner("floorStyle", "ownedFloorStyles", st.id);
+play("place");
+log(L("🪵 " + s.roomNo + ". Oda için " + st.tr + " zemin satın alındı (-" + st.cost + " TL)!", "🪵 Bought " + st.en + " floor for Room " + s.roomNo + " (-" + st.cost + " TL)!"));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+} else {
+refresh();
+}
+}
+return;
+}
+if (i === ItemCount + 5) {
+if (typeof roomPanelTab !== "undefined") roomPanelTab = "walls";
+play("tap");
+refresh();
+return;
+}
+if (i === ItemCount + 6) {
+if (typeof roomPanelTab !== "undefined") roomPanelTab = "floors";
+play("tap");
+refresh();
 return;
 }
 if (i === ItemCount + 1 && typeof getRoomAvailableDoorWalls === "function" && getRoomAvailableDoorWalls(s).length > 1 && (!s.hasDoor || s.maintenance >= 99.5)) {
@@ -20481,6 +20603,7 @@ function selectSlot(s) {
 const prevSlot = selSlot;
 if (typeof _demolishConfirmSlot !== "undefined") _demolishConfirmSlot = null;
 if (!s || s !== prevSlot || s.type !== "Room") {
+if (typeof roomPanelTab !== "undefined") roomPanelTab = "items";
 if (typeof setFurnEditMode === "function") setFurnEditMode(false);
 else furnSelectedKey = null;
 }
@@ -20772,6 +20895,36 @@ window.handleAndroidBackPress = () => {
 handleGameBackAction();
 return true;
 };
+}
+let roomPanelTab = "items";
+function _getOwnedRoomStyles(s, key, curVal) {
+const arr = ["default"];
+if (s && Array.isArray(s[key])) {
+for (const id of s[key]) if (id && !arr.includes(id)) arr.push(id);
+}
+if (curVal && !arr.includes(curVal)) arr.push(curVal);
+return arr;
+}
+function renderMaintSquares(targetEl, maintVal) {
+if (!targetEl) return;
+const filled = Math.max(0, Math.min(10, Math.round((Number(maintVal) || 0) / 10)));
+const cls = filled >= 7 ? "ok" : (filled >= 4 ? "warn" : "low");
+targetEl.textContent = "";
+const wrap = document.createElement("span");
+wrap.className = "maint-bar-wrap";
+const lbl = document.createElement("span");
+lbl.className = "maint-bar-lbl";
+lbl.textContent = L("🧹 Bakım", "🧹 Condition");
+const sqWrap = document.createElement("span");
+sqWrap.className = "maint-bar-squares";
+for (let q = 0; q < 10; q++) {
+const sq = document.createElement("span");
+sq.className = "maint-sq" + (q < filled ? (" filled " + cls) : "");
+sqWrap.appendChild(sq);
+}
+wrap.appendChild(lbl);
+wrap.appendChild(sqWrap);
+targetEl.appendChild(wrap);
 }
 function renderAchPanel() {
 const listEl = document.getElementById("ach-list");
@@ -21286,7 +21439,7 @@ const autoBtn = document.getElementById("btn-furn-auto");
 if (autoBtn) autoBtn.textContent = L("✨ Otomatik Diz", "✨ Auto-Arrange");
 if (isRoomSel && furnStatusLbl) {
 if (!isEditing) {
-furnStatusLbl.textContent = L("🛋️ Eşya taşımak için Düzenle'ye bas", "🛋️ Tap Edit Items to move furniture");
+renderMaintSquares(furnStatusLbl, selSlot.maintenance);
 } else if (furnSelectedKey !== null && ITEM_FOOTPRINTS[furnSelectedKey]) {
 const fp = ITEM_FOOTPRINTS[furnSelectedKey];
 const sp = itemSpan(furnSelectedKey, furnRot);
@@ -21590,10 +21743,9 @@ else infoText.textContent = "🏢 " + fName + L(" açık. Alt katta çatısı ol
 const cur = selSlot;
 const mCost = maintCost(cur);
 const maintLabel = L("🧹 Bakım Yap\n", "🧹 Maintain\n") + mCost + L(" TL + 1 Alet", " TL + 1 Tool");
-const { gu, gv } = parcelCoords(cur.idx);
 const coordStr = isEn()
-? ("(" + (cur.floor.idx + 1) + "F • Plot " + (gu + 1) + "," + (gv + 1) + ")")
-: ("(" + (cur.floor.idx + 1) + ". Kat • Parsel " + (gu + 1) + "," + (gv + 1) + ")");
+? ("(" + (cur.floor.idx + 1) + "F)")
+: ("(" + (cur.floor.idx + 1) + ". Kat)");
 if (cur.type !== "Empty" && cur.type !== "TennisClub" && isSlotBuilding(cur)) {
 const bName = cur.type === "Room"
 ? (isEn() ? ("Room " + (cur.roomNo || "?")) : ((cur.roomNo || "?") + ". Oda"))
@@ -21885,8 +22037,12 @@ setAct(2, L("➕ Ücret +", "➕ Fee +") + AquaparkFeeStep + " TL", true, aqFee 
 } else if (cur.type === "Park") {
 const pkSt = (typeof getParkStatus === "function") ? getParkStatus(cur) : { open: true, reason: "Açık", served: Math.max(0, cur.servedToday || 0), cap: LeisureDailyCap };
 const pkBadge = pkSt.open ? L("🟢 Açık", "🟢 Open") : ("🟠 " + (isEn() && pkSt.reason === "Dolu" ? "Full" : pkSt.reason));
+const pkStObj = (typeof getPathFloorStyleObj === "function") ? getPathFloorStyleObj(cur.pathStyle || "stone") : { tr: "Kayrak Taşı", en: "Flagstone", swatch: "#d8cfc0" };
+const pkStNm = isEn() ? pkStObj.en : pkStObj.tr;
 infoText.textContent = L("🌳 Dinlenme Parkı & Çocuk Bahçesi ", "🌳 Relaxation Park ") + coordStr + "  •  " + LeisureDailyCap + L(" çocuklu aile/gün • 0 TL bakım\n", " families/day • 0 TL upkeep\n") +
 pkBadge + L(" • Bugün: ", " • Today: ") + pkSt.served + "/" + pkSt.cap + L(" hizmet", " served");
+setAct(1, L("🛤️ Park Yolu\n", "🛤️ Park Path\n") + pkStNm, true, true);
+if (actBtns[1] && pkStObj.swatch) actBtns[1].style.background = "linear-gradient(180deg, #ffffff 0%, " + pkStObj.swatch + " 100%)";
 } else if (cur.type === "Storage") {
 infoText.textContent = L("📦 Depo Binası Sv.", "📦 Warehouse Lv.") + storageLevel + " " + coordStr + L("  •  Stok: ", "  •  Stock: ") + storageUsed() + "/" + storageCap();
 setAct(0, L("🛒 Sipariş Ekranını Aç", "🛒 Open Supply Orders"), true, true);
@@ -22079,7 +22235,39 @@ const balInfo = cur.floor.idx >= 1
 const dwNm = doorWall ? (typeof getWallLocName === "function" ? getWallLocName(doorWall) : doorWall) : "";
 const wallTag = doorWall ? L(" (Kapı: " + dwNm + " Koridora)", " (Door: " + dwNm + " Hall)") : L(" (Koridor Yok ❌)", " (No Corridor ❌)");
 const roomTitle = isEn() ? ("🚪 Room " + cur.roomNo + " ") : ("🚪 " + cur.roomNo + ". Oda ");
-infoText.textContent = pre + roomTitle + coordStr + L("  |  Kapı: ", "  |  Door: ") + (cur.hasDoor ? L("Var", "Yes") : L("Yok", "No")) + wallTag + balInfo + L("  |  Bakım: %", "  |  Cond: ") + Math.round(cur.maintenance) + (isEn() ? "%" : "") + match + L("\n📦 Eşyalar: ", "\n📦 Items: ") + items;
+infoText.textContent = pre + roomTitle + coordStr + balInfo + match;
+if (roomPanelTab === "walls" && typeof ROOM_WALL_STYLES !== "undefined") {
+const ownedW = _getOwnedRoomStyles(cur, "ownedWallStyles", cur.wallStyle);
+const curWId = cur.wallStyle || "default";
+setAct(0, L("⬅️ Eşyalara Dön", "⬅️ Back to Items"), true, true);
+for (let wi = 0; wi < ROOM_WALL_STYLES.length && (wi + 1) < ActCount - 1; wi++) {
+const st = ROOM_WALL_STYLES[wi];
+const nm = isEn() ? st.en : st.tr;
+const isCur = curWId === st.id;
+const isOwned = ownedW.includes(st.id) || (st.cost || 0) <= 0;
+const lbl = isCur
+? ("✅ " + nm + L("\n(Seçili)", "\n(Active)"))
+: (isOwned ? (nm + L("\n(Uygula)", "\n(Apply)")) : (nm + "\n" + st.cost + " TL"));
+setAct(wi + 1, lbl, true, isCur || isOwned || money >= st.cost, isCur);
+if (actBtns[wi + 1] && st.swatch) actBtns[wi + 1].style.background = "linear-gradient(180deg, #ffffff 0%, " + st.swatch + " 100%)";
+}
+} else if (roomPanelTab === "floors" && typeof ROOM_FLOOR_STYLES !== "undefined") {
+const ownedF = _getOwnedRoomStyles(cur, "ownedFloorStyles", cur.floorStyle);
+const curFId = cur.floorStyle || "default";
+setAct(0, L("⬅️ Eşyalara Dön", "⬅️ Back to Items"), true, true);
+for (let fi = 0; fi < ROOM_FLOOR_STYLES.length && (fi + 1) < ActCount - 1; fi++) {
+const st = ROOM_FLOOR_STYLES[fi];
+const nm = isEn() ? st.en : st.tr;
+const isCur = curFId === st.id;
+const isOwned = ownedF.includes(st.id) || (st.cost || 0) <= 0;
+const lbl = isCur
+? ("✅ " + nm + L("\n(Seçili)", "\n(Active)"))
+: (isOwned ? (nm + L("\n(Uygula)", "\n(Apply)")) : (nm + "\n" + st.cost + " TL"));
+setAct(fi + 1, lbl, true, isCur || isOwned || money >= st.cost, isCur);
+if (actBtns[fi + 1] && st.swatch) actBtns[fi + 1].style.background = "linear-gradient(180deg, #ffffff 0%, " + st.swatch + " 100%)";
+}
+} else {
+roomPanelTab = "items";
 if (!cur.hasDoor) {
 if (!doorWall) {
 setAct(0, L("⚠️ Koridor Gerekli\n(Kapı Takılamaz)", "⚠️ Need Corridor\n(No Door Wall)"), true, false, true);
@@ -22143,12 +22331,14 @@ setAct(ItemCount + 4, L("🏰 Yan Odayla Birleştir\n", "🏰 Merge Room\n") + C
 }
 const wStObj = (typeof getRoomWallStyleObj === "function") ? getRoomWallStyleObj(cur.wallStyle || "default") : { tr: "Klasik Krem", en: "Classic Cream", swatch: "#f3ead8" };
 const fStObj = (typeof getRoomFloorStyleObj === "function") ? getRoomFloorStyleObj(cur.floorStyle || "default") : { tr: "Meşe Parke", en: "Oak Parquet", swatch: "#d9b382" };
-setAct(ItemCount + 5, L("🎨 Duvar\n", "🎨 Wall\n") + (isEn() ? wStObj.en : wStObj.tr), true, true);
+setAct(ItemCount + 5, L("🎨 Duvarlar\n", "🎨 Walls\n") + L("(Seç / Satın Al)", "(Shop / Pick)"), true, true);
 if (actBtns[ItemCount + 5] && wStObj.swatch) actBtns[ItemCount + 5].style.background = "linear-gradient(180deg, #ffffff 0%, " + wStObj.swatch + " 100%)";
-setAct(ItemCount + 6, L("🪵 Zemin\n", "🪵 Floor\n") + (isEn() ? fStObj.en : fStObj.tr), true, true);
+setAct(ItemCount + 6, L("🪵 Zeminler\n", "🪵 Floors\n") + L("(Seç / Satın Al)", "(Shop / Pick)"), true, true);
 if (actBtns[ItemCount + 6] && fStObj.swatch) actBtns[ItemCount + 6].style.background = "linear-gradient(180deg, #ffffff 0%, " + fStObj.swatch + " 100%)";
 }
-const demIdx = (typeof getDemolishActionIdx === "function") ? getDemolishActionIdx(cur.type) : -1;
+}
+const hideDemForRoomTab = (cur.type === "Room" && roomPanelTab !== "items");
+const demIdx = (!hideDemForRoomTab && typeof getDemolishActionIdx === "function") ? getDemolishActionIdx(cur.type) : -1;
 if (demIdx >= 0 && demIdx < ActCount) {
 const chk = canDemolishSlot(cur);
 const refund = getDemolishRefund(cur);
@@ -22282,17 +22472,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 182;
-const APP_VERSION_NAME = "1.19.0";
+const APP_VERSION_CODE = 183;
+const APP_VERSION_NAME = "1.20.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.20.0",
+title: "Sade Oda Paneli, 10 Kare Bakım Barı, Ücretli Duvar/Zemin Mağazası & Park/Havuz Yolları",
+latest: true,
+items: [
+"🧹 10 Karelik Bakım Barı: Oda panelindeki yüzde yazısı ve 'Eşya taşımak için...' ipucu kaldırıldı; yerine doluluk durumuna göre yeşil/sarı/kırmızı 10 karelik görsel bakım barı eklendi.",
+"🎨 Ücretli Oda Duvar & Zemin Sekmeleri: Duvarlar (10 stil, 0–65 TL) ve Zeminler (7 stil, 0–75 TL) ayrı sekmelere taşındı; her oda için ayrı ayrı satın alınıp uygulanabiliyor.",
+"📋 Sadeleştirilmiş Başlıklar: Panel başlıklarından 'Parsel X,Y' koordinatı, oda başlığından ise 'Kapı' ve 'Eşyalar' listesi kaldırıldı.",
+"🏊 Yürünebilir Havuz Kenarı & Park Yolu Stili: Havuzun ön/sağ traverten yürüme bandı genişletildi; park içi yol görünümü de 6 zemin türüyle değiştirilebiliyor."
+]
+},
+{
 ver: "v1.19.0",
 title: "Oda Duvar/Zemin Özelleştirme, Yürüme Yolu Zeminleri & Bağlantı Ayrıştırma",
-latest: true,
+latest: false,
 items: [
 "🎨 Oda Duvar Renkleri & Desenleri: Her oda için ayrı ayrı 10 duvar stili (Klasik Krem, Okyanus Mavisi, Adaçayı Yeşili, Pudra Pembe, Lavanta, Altın Sarısı, Mavi/Bordo/Mint Dik Çizgili ve Tuğla Loft) seçilebiliyor.",
 "🪵 Oda Zemin Türleri: Her oda için 7 farklı zemin (Meşe Parke, Koyu Ceviz, Beyaz Mermer, Siyah-Beyaz Karo, Terracotta, Lacivert & Zümrüt Halı) seçilebiliyor.",
@@ -26904,6 +27105,7 @@ const conn = (st === "Pool" && typeof isPoolConnected === "function") ? (isPoolC
 const grp = ((st === "Pool" || st === "Park") && typeof _getFacilityGroupInfo === "function") ? _getFacilityGroupInfo(s, st) : null;
 extra = "|l" + (s.poolLevel || 1) + ":" + (s.servedToday || 0) + ":" + openNow + ":" + conn + ":" + si + ":" + hr + ":" +
 _pcBusyMask(s.poolBusy) + ":" + _pcBusyMask(s.terraceBusy) +
+(st === "Park" ? (":ps" + (s.pathStyle || "stone")) : "") +
 (grp ? (":g" + grp.groupSize + ":" + grp.idxInGroup + ":" + (grp.isLastPainter ? 1 : 0) + ":" + grp.totalServed + ":" + (grp.maxPoolLevel || 1)) : "");
 }
 const tVer = (typeof THEME !== "undefined" && THEME) ? THEME.version : 0;
@@ -34340,25 +34542,34 @@ if (nb.any) {
 _strokeOpenEdges(u0, v0, u1, v1, z0, nb, OUTLINE_COL, 2.4);
 }
 const cu0 = nb.back ? u0 - 0.5 : u0 + 20;
-const cu1 = nb.front ? u1 + 0.5 : u1 - 15;
+const cu1 = nb.front ? u1 + 0.5 : u1 - 38;
 const cv0 = nb.left ? v0 - 0.5 : v0 + 48;
-const cv1 = nb.right ? v1 + 0.5 : v1 - 15;
+const cv1 = nb.right ? v1 + 0.5 : v1 - 26;
 const mu0 = nb.back ? u0 - 0.5 : u0 + 26;
-const mu1 = nb.front ? u1 + 0.5 : u1 - 21;
+const mu1 = nb.front ? u1 + 0.5 : u1 - 44;
 const mv0 = nb.left ? v0 - 0.5 : v0 + 54;
-const mv1 = nb.right ? v1 + 0.5 : v1 - 21;
+const mv1 = nb.right ? v1 + 0.5 : v1 - 32;
 const wu0 = nb.back ? u0 - 0.5 : u0 + 28;
-const wu1 = nb.front ? u1 + 0.5 : u1 - 23;
+const wu1 = nb.front ? u1 + 0.5 : u1 - 46;
 const wv0 = nb.left ? v0 - 0.5 : v0 + 56;
-const wv1 = nb.right ? v1 + 0.5 : v1 - 23;
+const wv1 = nb.right ? v1 + 0.5 : v1 - 34;
 const s1u0 = nb.back ? u0 - 0.5 : u0 + 38;
-const s1u1 = nb.front ? u1 + 0.5 : u1 - 33;
+const s1u1 = nb.front ? u1 + 0.5 : u1 - 56;
 const s1v0 = nb.left ? v0 - 0.5 : v0 + 66;
-const s1v1 = nb.right ? v1 + 0.5 : v1 - 33;
+const s1v1 = nb.right ? v1 + 0.5 : v1 - 44;
 const s2u0 = nb.back ? u0 - 0.5 : u0 + 48;
-const s2u1 = nb.front ? u1 + 0.5 : u1 - 43;
+const s2u1 = nb.front ? u1 + 0.5 : u1 - 66;
 const s2v0 = nb.left ? v0 - 0.5 : v0 + 76;
-const s2v1 = nb.right ? v1 + 0.5 : v1 - 43;
+const s2v1 = nb.right ? v1 + 0.5 : v1 - 54;
+if (!nb.front) {
+const pvStart = nb.left ? v0 + 2 : v0 + 18;
+const pvEnd = nb.right ? v1 - 2 : v1 - 12;
+const pCnt = Math.max(2, Math.round((pvEnd - pvStart) / 34));
+const pStep = (pvEnd - pvStart) / pCnt;
+for (let k = 0; k < pCnt; k++) {
+isoQuad(u1 - 35, pvStart + k * pStep + 2, u1 - 4, pvStart + (k + 1) * pStep - 2, z0 + 0.25, (k % 2 === 0 ? "#f1ebe0" : "#e7dfd1"), "#b5aa98", 0.9);
+}
+}
 if (nb.any) {
 const fl = s.floor;
 const { gu, gv } = parcelCoords(s.idx);
@@ -34382,10 +34593,10 @@ _strokeOpenEdges(duA, dvA, duB, dvB, z0 + 2.12, edgeFlags, OUTLINE_COL, 2.2);
 };
 if (nb.back && nb.right && !_isSameFacilityBuilt(slotAtGrid(fl, gu - 1, gv + 1), "Pool")) {
 drawInnerCorner(
-u0 - 0.5, v1 - 21, u0 + 26, v1 + 0.5,
-u0 - 0.5, v1 - 23, u0 + 28, v1 + 0.5,
-u0 - 0.5, v1 - 43, u0 + 48, v1 + 0.5,
-u0 - 0.5, v1 - 15, u0 + 20, v1 + 0.5,
+u0 - 0.5, v1 - 32, u0 + 26, v1 + 0.5,
+u0 - 0.5, v1 - 34, u0 + 28, v1 + 0.5,
+u0 - 0.5, v1 - 54, u0 + 48, v1 + 0.5,
+u0 - 0.5, v1 - 26, u0 + 20, v1 + 0.5,
 { back: true, front: false, left: false, right: true },
 { back: true, front: false, left: false, right: true }
 );
@@ -34402,20 +34613,20 @@ u0 - 0.5, v0 - 0.5, u0 + 20, v0 + 48,
 }
 if (nb.front && nb.right && !_isSameFacilityBuilt(slotAtGrid(fl, gu + 1, gv + 1), "Pool")) {
 drawInnerCorner(
-u1 - 21, v1 - 21, u1 + 0.5, v1 + 0.5,
-u1 - 23, v1 - 23, u1 + 0.5, v1 + 0.5,
-u1 - 43, v1 - 43, u1 + 0.5, v1 + 0.5,
-u1 - 15, v1 - 15, u1 + 0.5, v1 + 0.5,
+u1 - 44, v1 - 32, u1 + 0.5, v1 + 0.5,
+u1 - 46, v1 - 34, u1 + 0.5, v1 + 0.5,
+u1 - 66, v1 - 54, u1 + 0.5, v1 + 0.5,
+u1 - 38, v1 - 26, u1 + 0.5, v1 + 0.5,
 { back: false, front: true, left: false, right: true },
 { back: false, front: true, left: false, right: true }
 );
 }
 if (nb.front && nb.left && !_isSameFacilityBuilt(slotAtGrid(fl, gu + 1, gv - 1), "Pool")) {
 drawInnerCorner(
-u1 - 21, v0 - 0.5, u1 + 0.5, v0 + 54,
-u1 - 23, v0 - 0.5, u1 + 0.5, v0 + 56,
-u1 - 43, v0 - 0.5, u1 + 0.5, v0 + 76,
-u1 - 15, v0 - 0.5, u1 + 0.5, v0 + 48,
+u1 - 44, v0 - 0.5, u1 + 0.5, v0 + 54,
+u1 - 46, v0 - 0.5, u1 + 0.5, v0 + 56,
+u1 - 66, v0 - 0.5, u1 + 0.5, v0 + 76,
+u1 - 38, v0 - 0.5, u1 + 0.5, v0 + 48,
 { back: false, front: true, left: true, right: false },
 { back: false, front: true, left: true, right: false }
 );
@@ -34435,13 +34646,13 @@ isoBox(u0 + 75, v0 + 54, u0 + 80, v0 + 116, z0 + 1, z0 + 3.2, "#f8fafc", "#cbd5e
 isoBox(u0 + 26, v0 + 112, u0 + 80, v0 + 117, z0 + 1, z0 + 3.2, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.0);
 }
 const ringWater = waterLv >= 3 ? "#06b6d4" : water;
-const r1 = iso(u1 - 58, v0 + 110, z0 + 2.4);
+const r1 = iso(u1 - 76, v0 + 106, z0 + 2.4);
 ctx.save();
 ctx.fillStyle = "#f472b6"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
 ctx.beginPath(); ctx.ellipse(r1.x, r1.y, 7.5, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.fillStyle = ringWater;
 ctx.beginPath(); ctx.ellipse(r1.x, r1.y, 3.2, 1.8, 0, 0, Math.PI * 2); ctx.fill();
-const r2 = iso(u0 + 112, v1 - 52, z0 + 2.4);
+const r2 = iso(u0 + 104, v1 - 62, z0 + 2.4);
 ctx.fillStyle = "#facc15";
 ctx.beginPath(); ctx.ellipse(r2.x, r2.y, 6.2, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.fillStyle = ringWater;
@@ -34528,7 +34739,7 @@ ctx.restore();
 }
 if (lv >= 3) {
 const twUOff = nb.back ? 8 : 0;
-const twU0 = u0 + 22 + twUOff, twU1 = u0 + 48 + twUOff, twV0 = v1 - 52, twV1 = v1 - 24;
+const twU0 = u0 + 22 + twUOff, twU1 = u0 + 48 + twUOff, twV0 = v1 - 60, twV1 = v1 - 34;
 poolProps.push({
 u0: twU0, u1: twU1, v0: twV0, v1: twV1,
 depth: ((twU0 + twU1) * 0.5 + (twV0 + twV1) * 0.5) * 0.5, key: 8,
@@ -34559,16 +34770,16 @@ ctx.restore();
 const yPts = [];
 for (let i = 0; i <= 14; i++) {
 const t = i / 14;
-const u = (1 - t) * (1 - t) * (twU1 - 2) + 2 * (1 - t) * t * (twU1 + 32) + t * t * (u0 + 114);
-const v = (1 - t) * (1 - t) * (twV0 + 8) + 2 * (1 - t) * t * (twV0 - 24) + t * t * (v1 - 74);
+const u = (1 - t) * (1 - t) * (twU1 - 2) + 2 * (1 - t) * t * (twU1 + 28) + t * t * (u0 + 102);
+const v = (1 - t) * (1 - t) * (twV0 + 8) + 2 * (1 - t) * t * (twV0 - 20) + t * t * (v1 - 78);
 const z = z0 + 3.5 + 41 * Math.pow(1 - t, 1.32);
 yPts.push({ u, v, z });
 }
 const oPts = [];
 for (let i = 0; i <= 14; i++) {
 const t = i / 14;
-const u = (1 - t) * (1 - t) * (twU1 - 2) + 2 * (1 - t) * t * (twU1 + 42) + t * t * (u0 + 132);
-const v = (1 - t) * (1 - t) * (twV1 - 10) + 2 * (1 - t) * t * (twV1 - 18) + t * t * (v1 - 48);
+const u = (1 - t) * (1 - t) * (twU1 - 2) + 2 * (1 - t) * t * (twU1 + 36) + t * t * (u0 + 116);
+const v = (1 - t) * (1 - t) * (twV1 - 10) + 2 * (1 - t) * t * (twV1 - 18) + t * t * (v1 - 54);
 const z = z0 + 3.5 + 41 * Math.pow(1 - t, 1.25);
 oPts.push({ u, v, z });
 }
@@ -34621,37 +34832,55 @@ right: (fl && typeof slotAtGrid === "function") ? _isParkWalkNeighbor(slotAtGrid
 };
 const hasAnyConn = conn.back || conn.front || conn.left || conn.right;
 const p = getRoomPalette();
-const stoneFill = p.facParkStoneFill, stoneStroke = p.facParkStoneStroke;
+const pStObj = (typeof getPathFloorStyleObj === "function") ? getPathFloorStyleObj(s.pathStyle || "stone") : { id: "stone", curb: p.facParkStoneFill, bed: p.facParkStoneFill, stroke: p.facParkStoneStroke, tones: ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"] };
+const isDefaultStone = pStObj.id === "stone";
+const stoneFill = isDefaultStone ? p.facParkStoneFill : pStObj.bed;
+const stoneStroke = isDefaultStone ? p.facParkStoneStroke : pStObj.stroke;
 const wDark = p.facTimberDark, wMid = p.facTimberMid, wLight = p.facTimberLight, wBright = p.facTimberBright;
 const poly = isoQuad(u0 - (nb.back ? 0.5 : 0), v0 - (nb.left ? 0.5 : 0), u1 + (nb.front ? 0.5 : 0), v1 + (nb.right ? 0.5 : 0), z0, "#5ea218", null, 0);
 isoQuad(nb.back ? u0 - 0.5 : u0 + 10, nb.left ? v0 - 0.5 : v0 + 10, nb.front ? u1 + 0.5 : u1 - 10, nb.right ? v1 + 0.5 : v1 - 10, z0 + 0.3, "#65a91d", null, 0);
 _strokeParkOuterEdgesWithGaps(u0, v0, u1, v1, z0, nb, conn, OUTLINE_COL, 2.4);
 if (isSel) isoQuad(u0, v0, u1, v1, z0 + 0.25, null, "#ff8c00", 3.5);
+const drawParkPathRect = (au0, av0, au1, av1, seedOff, isHoriz) => {
+isoQuad(au0, av0, au1, av1, z0 + 0.5, stoneFill, null, 0);
+if (!isDefaultStone && typeof _drawFlagstonesInRect === "function") {
+_drawFlagstonesInRect(au0, av0, au1, av1, z0 + 0.58, (s.idx * 7) + seedOff, pStObj, isHoriz);
+}
+};
 const drawParkPathArms = (pl0, pl1) => {
-isoQuad(u0 + pl0, v0 + pl0, u0 + pl1, v0 + pl1, z0 + 0.5, stoneFill, stoneStroke, 1.0);
+drawParkPathRect(u0 + pl0, v0 + pl0, u0 + pl1, v0 + pl1, 1, true);
+_strokeOpenEdges(u0 + pl0, v0 + pl0, u0 + pl1, v0 + pl1, z0 + 0.5, { back: false, front: false, left: false, right: false }, stoneStroke, 0.9);
 if (nb.back || conn.back) {
-isoQuad(u0 - 0.5, v0 + 80, u0 + pl0 + 2, v0 + 115, z0 + 0.5, stoneFill, null, 0);
+drawParkPathRect(u0 - 0.5, v0 + 80, u0 + pl0 + 2, v0 + 115, 11, true);
 _strokeOpenEdges(u0, v0 + 80, u0 + pl0, v0 + 115, z0 + 0.5, { back: true, front: true, left: false, right: false }, stoneStroke, 1.0);
+if (isDefaultStone) {
 isoQuad(u0 + 18, v0 + 88, u0 + 36, v0 + 107, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
 isoQuad(u0 + 44, v0 + 88, u0 + 62, v0 + 107, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
 }
+}
 if (nb.front || conn.front) {
-isoQuad(u0 + pl1 - 2, v0 + 80, u1 + 0.5, v0 + 115, z0 + 0.5, stoneFill, null, 0);
+drawParkPathRect(u0 + pl1 - 2, v0 + 80, u1 + 0.5, v0 + 115, 23, true);
 _strokeOpenEdges(u0 + pl1, v0 + 80, u1, v0 + 115, z0 + 0.5, { back: true, front: true, left: false, right: false }, stoneStroke, 1.0);
+if (isDefaultStone) {
 isoQuad(u0 + 138, v0 + 88, u0 + 156, v0 + 107, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
 isoQuad(u0 + 164, v0 + 88, u0 + 182, v0 + 107, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
 }
+}
 if (nb.left || conn.left) {
-isoQuad(u0 + 80, v0 - 0.5, u0 + 115, v0 + pl0 + 2, z0 + 0.5, stoneFill, null, 0);
+drawParkPathRect(u0 + 80, v0 - 0.5, u0 + 115, v0 + pl0 + 2, 37, false);
 _strokeOpenEdges(u0 + 80, v0, u0 + 115, v0 + pl0, z0 + 0.5, { back: false, front: false, left: true, right: true }, stoneStroke, 1.0);
+if (isDefaultStone) {
 isoQuad(u0 + 88, v0 + 18, u0 + 107, v0 + 36, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
 isoQuad(u0 + 88, v0 + 44, u0 + 107, v0 + 62, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
 }
+}
 if (nb.right || conn.right) {
-isoQuad(u0 + 80, v0 + pl1 - 2, u0 + 115, v1 + 0.5, z0 + 0.5, stoneFill, null, 0);
+drawParkPathRect(u0 + 80, v0 + pl1 - 2, u0 + 115, v1 + 0.5, 49, false);
 _strokeOpenEdges(u0 + 80, v0 + pl1, u0 + 115, v1, z0 + 0.5, { back: false, front: false, left: true, right: true }, stoneStroke, 1.0);
+if (isDefaultStone) {
 isoQuad(u0 + 88, v0 + 138, u0 + 107, v0 + 156, z0 + 0.56, "#e8dfd0", stoneStroke, 0.6);
 isoQuad(u0 + 88, v0 + 164, u0 + 107, v0 + 182, z0 + 0.56, "#ddd2bf", stoneStroke, 0.6);
+}
 }
 };
 const parkProps = [];
@@ -34696,6 +34925,11 @@ parkProps.push(
 isoQuad(u0 + 15, v0 + 90, u0 + 65, v0 + 130, z0 + 0.5, stoneFill, stoneStroke, 1.2);
 isoQuad(u0 + 60, v0 + 115, u0 + 125, v0 + 155, z0 + 0.5, stoneFill, stoneStroke, 1.2);
 isoQuad(u0 + 120, v0 + 140, u1 - 15, v1 - 35, z0 + 0.5, stoneFill, stoneStroke, 1.2);
+if (!isDefaultStone && typeof _drawFlagstonesInRect === "function") {
+_drawFlagstonesInRect(u0 + 15, v0 + 90, u0 + 65, v0 + 130, z0 + 0.58, s.idx * 7 + 3, pStObj, true);
+_drawFlagstonesInRect(u0 + 60, v0 + 115, u0 + 125, v0 + 155, z0 + 0.58, s.idx * 7 + 17, pStObj, true);
+_drawFlagstonesInRect(u0 + 120, v0 + 140, u1 - 15, v1 - 35, z0 + 0.58, s.idx * 7 + 29, pStObj, true);
+}
 const swU = u0 + 45, swV = v0 + 35;
 const slU = u0 + 116, slV = v0 + 45;
 parkProps.push(
