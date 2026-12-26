@@ -5801,6 +5801,44 @@ osc.stop(now + 0.5);
 }
 }
 }
+const ROOM_WALL_STYLES = [
+{ id: "default",      tr: "Klasik Krem",       en: "Classic Cream",    top: null,      l: null,      r: null,      pattern: null,      stripeCol: null,                        swatch: "#f3ead8" },
+{ id: "sky_blue",     tr: "Okyanus Mavisi",    en: "Ocean Blue",       top: "#e0f2fe", l: "#bae6fd", r: "#7dd3fc", pattern: null,      stripeCol: null,                        swatch: "#7dd3fc" },
+{ id: "sage_green",   tr: "Adaçayı Yeşili",    en: "Sage Green",       top: "#dcfce7", l: "#bbf7d0", r: "#86efac", pattern: null,      stripeCol: null,                        swatch: "#86efac" },
+{ id: "blush_pink",   tr: "Pudra Pembe",       en: "Blush Pink",       top: "#fce7f3", l: "#fbcfe8", r: "#f9a8d4", pattern: null,      stripeCol: null,                        swatch: "#f9a8d4" },
+{ id: "lavender",     tr: "Lavanta",           en: "Lavender",         top: "#ede9fe", l: "#ddd6fe", r: "#c4b5fd", pattern: null,      stripeCol: null,                        swatch: "#c4b5fd" },
+{ id: "warm_gold",    tr: "Altın Sarısı",      en: "Warm Gold",        top: "#fef3c7", l: "#fde68a", r: "#fcd34d", pattern: null,      stripeCol: null,                        swatch: "#fcd34d" },
+{ id: "stripe_blue",  tr: "Mavi Dik Çizgili",  en: "Blue Stripes",     top: "#eff6ff", l: "#dbeafe", r: "#bfdbfe", pattern: "vstripe", stripeCol: "rgba(37, 99, 235, 0.30)",   swatch: "#60a5fa" },
+{ id: "stripe_bordo", tr: "Bordo Dik Çizgili", en: "Burgundy Stripes", top: "#fff1f2", l: "#ffe4e6", r: "#fecdd3", pattern: "vstripe", stripeCol: "rgba(159, 18, 57, 0.28)",   swatch: "#e11d48" },
+{ id: "stripe_mint",  tr: "Mint Dik Çizgili",  en: "Mint Stripes",     top: "#ecfdf5", l: "#d1fae5", r: "#a7f3d0", pattern: "vstripe", stripeCol: "rgba(16, 185, 129, 0.28)",  swatch: "#34d399" },
+{ id: "brick_loft",   tr: "Tuğla Loft",        en: "Loft Brick",       top: "#e7c8b8", l: "#d6a692", r: "#c08973", pattern: "brick",   stripeCol: "rgba(92, 46, 28, 0.28)",    swatch: "#c08973" }
+];
+const ROOM_FLOOR_STYLES = [
+{ id: "default",        tr: "Meşe Parke",        en: "Oak Parquet",      a: null,      b: null,      swatch: "#d9b382" },
+{ id: "dark_walnut",    tr: "Koyu Ceviz",        en: "Dark Walnut",      a: "#8b5a3c", b: "#70452b", swatch: "#70452b" },
+{ id: "white_marble",   tr: "Beyaz Mermer",      en: "White Marble",     a: "#f8fafc", b: "#e2e8f0", swatch: "#f1f5f9" },
+{ id: "checker_tile",   tr: "Siyah-Beyaz Karo",  en: "Checkerboard",     a: "#f8fafc", b: "#334155", swatch: "#64748b" },
+{ id: "terracotta",     tr: "Terracotta",        en: "Terracotta Tile",  a: "#d97745", b: "#c26334", swatch: "#c26334" },
+{ id: "carpet_navy",    tr: "Lacivert Halı",     en: "Navy Carpet",      a: "#1e3a8a", b: "#1e40af", swatch: "#1e3a8a" },
+{ id: "carpet_emerald", tr: "Zümrüt Halı",       en: "Emerald Carpet",   a: "#065f46", b: "#047857", swatch: "#047857" }
+];
+const PATH_FLOOR_STYLES = [
+{ id: "stone",  tr: "Kayrak Taşı",       en: "Flagstone",    curb: "#b5aa98", bed: "#d8cfc0", stroke: "#857a69", tones: ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"], swatch: "#d8cfc0" },
+{ id: "brick",  tr: "Kırmızı Tuğla",     en: "Red Brick",    curb: "#7c2d12", bed: "#b45309", stroke: "#5c2e1c", tones: ["#c2410c", "#b45309", "#d97757", "#9a3412"], swatch: "#c2410c" },
+{ id: "wood",   tr: "Ahşap Deck",        en: "Wood Deck",    curb: "#5c3a21", bed: "#8c5830", stroke: "#452814", tones: ["#b87c49", "#a96d3d", "#c68b59", "#9b6236"], swatch: "#a96d3d" },
+{ id: "marble", tr: "Beyaz Mermer",      en: "White Marble", curb: "#cbd5e1", bed: "#f1f5f9", stroke: "#94a3b8", tones: ["#ffffff", "#f1f5f9", "#e2e8f0", "#f8fafc"], swatch: "#f1f5f9" },
+{ id: "cobble", tr: "Arnavut Kaldırımı", en: "Cobblestone",  curb: "#64748b", bed: "#94a3b8", stroke: "#475569", tones: ["#cbd5e1", "#94a3b8", "#b4beca", "#e2e8f0"], swatch: "#94a3b8" },
+{ id: "sand",   tr: "Kumlu Patika",      en: "Coastal Sand", curb: "#d6c39b", bed: "#f3e5c0", stroke: "#a89268", tones: ["#e6d3a7", "#dfd0a8", "#ebe0c0", "#cbb588"], swatch: "#e6d3a7" }
+];
+function getRoomWallStyleObj(id) {
+return ROOM_WALL_STYLES.find(x => x.id === id) || ROOM_WALL_STYLES[0];
+}
+function getRoomFloorStyleObj(id) {
+return ROOM_FLOOR_STYLES.find(x => x.id === id) || ROOM_FLOOR_STYLES[0];
+}
+function getPathFloorStyleObj(id) {
+return PATH_FLOOR_STYLES.find(x => x.id === id) || PATH_FLOOR_STYLES[0];
+}
 window.addEventListener("pointerdown", () => initAudio(), { passive: true });
 const _AUDIO_PREFS_KEY = "hotel_audio_prefs_v1";
 const BGM_THEMES = [
@@ -11067,6 +11105,10 @@ parcelBuilt: !!s.parcelBuilt,
 hasTree: !!s.hasTree,
 recRot: s.recRot || 0,
 roomRot: s.roomRot || 0,
+wallStyle: s.wallStyle || null,
+floorStyle: s.floorStyle || null,
+pathStyle: s.pathStyle || null,
+pathBlocked: Number(s.pathBlocked) || 0,
 mergePartner: s.mergePartner != null ? s.mergePartner : null,
 mergeRole: s.mergeRole || null,
 mergeAxis: s.mergeAxis || null,
@@ -11471,6 +11513,10 @@ s.clearingTotal = 0;
 }
 s.recRot = Math.max(0, Math.min(3, Math.floor(Number(sd.recRot) || 0)));
 s.roomRot = Math.max(0, Math.min(3, Math.floor(Number(sd.roomRot) || 0)));
+s.wallStyle = (typeof sd.wallStyle === "string" && typeof getRoomWallStyleObj === "function") ? getRoomWallStyleObj(sd.wallStyle).id : null;
+s.floorStyle = (typeof sd.floorStyle === "string" && typeof getRoomFloorStyleObj === "function") ? getRoomFloorStyleObj(sd.floorStyle).id : null;
+s.pathStyle = (typeof sd.pathStyle === "string" && typeof getPathFloorStyleObj === "function") ? getPathFloorStyleObj(sd.pathStyle).id : null;
+s.pathBlocked = Math.max(0, Math.min(15, Math.floor(Number(sd.pathBlocked) || 0)));
 s.mergePartner = (typeof sd.mergePartner === "number" && Number.isFinite(sd.mergePartner)) ? sd.mergePartner : null;
 s.mergeRole = (sd.mergeRole === "master" || sd.mergeRole === "slave") ? sd.mergeRole : null;
 s.mergeAxis = (sd.mergeAxis === "u" || sd.mergeAxis === "v") ? sd.mergeAxis : null;
@@ -12072,6 +12118,10 @@ s.paidCost = 0;
 s.parcelBuilt = (f === 0 && i === 38);
 s.recRot = 0;
 s.roomRot = 0;
+s.wallStyle = null;
+s.floorStyle = null;
+s.pathStyle = null;
+s.pathBlocked = 0;
 s.mergePartner = null;
 s.mergeRole = null;
 s.mergeAxis = null;
@@ -18744,9 +18794,68 @@ refresh(); saveGame();
 }
 return;
 }
+if (s.type === "Path" && i !== 0 && i !== ActCount - 1) {
+if (i === 1 && typeof PATH_FLOOR_STYLES !== "undefined") {
+const curIdx = Math.max(0, PATH_FLOOR_STYLES.findIndex(x => x.id === (s.pathStyle || "stone")));
+const nextSt = PATH_FLOOR_STYLES[(curIdx + 1) % PATH_FLOOR_STYLES.length];
+s.pathStyle = nextSt.id;
+play("tap");
+log(L("🛤️ Yürüme yolu zemini: " + nextSt.tr, "🛤️ Path surface: " + nextSt.en));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+} else if (i >= 2 && i <= 5) {
+const dirMap = [
+[1, -1, 0, 2, L("Arka", "Back")],
+[2, 1, 0, 1, L("Ön", "Front")],
+[4, 0, -1, 8, L("Sol", "Left")],
+[8, 0, 1, 4, L("Sağ", "Right")]
+];
+const [bit, du, dv, oppBit, dNm] = dirMap[i - 2];
+const nextOff = !((Number(s.pathBlocked) || 0) & bit);
+s.pathBlocked = nextOff ? ((Number(s.pathBlocked) || 0) | bit) : ((Number(s.pathBlocked) || 0) & ~bit);
+if (s.floor && typeof parcelCoords === "function" && typeof slotAtGrid === "function") {
+const g = parcelCoords(s.idx);
+const nb = slotAtGrid(s.floor, g.gu + du, g.gv + dv);
+if (nb && nb.type === "Path") {
+nb.pathBlocked = nextOff ? ((Number(nb.pathBlocked) || 0) | oppBit) : ((Number(nb.pathBlocked) || 0) & ~oppBit);
+}
+}
+play("tap");
+log(nextOff ? L("🚫 " + dNm + " yolu ayrıştırıldı.", "🚫 " + dNm + " connection split.") : L("✅ " + dNm + " yolu bağlandı.", "✅ " + dNm + " connection linked."));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+}
+return;
+}
 const isSpecialRoomAct = (i === ActCount - 1) && (s.onFire || s.hasCorpse || (s.guest && s.guest.room === s) || pending);
 if (s.type === "Room" && !isSpecialRoomAct) {
 ensureRoomFurnLayout(s);
+if (i === ItemCount + 5 && typeof ROOM_WALL_STYLES !== "undefined") {
+const curIdx = Math.max(0, ROOM_WALL_STYLES.findIndex(x => x.id === (s.wallStyle || "default")));
+const nextSt = ROOM_WALL_STYLES[(curIdx + 1) % ROOM_WALL_STYLES.length];
+s.wallStyle = nextSt.id;
+if (s.mergePartner != null && s.floor && s.floor.slots[s.mergePartner] && s.floor.slots[s.mergePartner].type === "Room") {
+s.floor.slots[s.mergePartner].wallStyle = nextSt.id;
+}
+play("tap");
+log(L("🎨 " + s.roomNo + ". Oda duvarı: " + nextSt.tr, "🎨 Room " + s.roomNo + " wall: " + nextSt.en));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+return;
+}
+if (i === ItemCount + 6 && typeof ROOM_FLOOR_STYLES !== "undefined") {
+const curIdx = Math.max(0, ROOM_FLOOR_STYLES.findIndex(x => x.id === (s.floorStyle || "default")));
+const nextSt = ROOM_FLOOR_STYLES[(curIdx + 1) % ROOM_FLOOR_STYLES.length];
+s.floorStyle = nextSt.id;
+if (s.mergePartner != null && s.floor && s.floor.slots[s.mergePartner] && s.floor.slots[s.mergePartner].type === "Room") {
+s.floor.slots[s.mergePartner].floorStyle = nextSt.id;
+}
+play("tap");
+log(L("🪵 " + s.roomNo + ". Oda zemini: " + nextSt.tr, "🪵 Room " + s.roomNo + " floor: " + nextSt.en));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+refresh(); saveGame();
+return;
+}
 if (i === ItemCount + 1 && typeof getRoomAvailableDoorWalls === "function" && getRoomAvailableDoorWalls(s).length > 1 && (!s.hasDoor || s.maintenance >= 99.5)) {
 cycleRoomDoorWall(s);
 return;
@@ -21657,8 +21766,24 @@ L("\nOdaları, asansörü ve tesisleri birbirine bağlar. Konukların ve persone
 infoText.textContent = L("🪜 Klasik Otel Merdiveni ", "🪜 Hotel Stairs ") + coordStr +
 L("\nAsansöre ekonomik alternatif olarak katlar arasında ulaşım sağlar ve üst katların kilidini açar.", "\nAffordable alternative to elevators; connects floors and unlocks upper levels.");
 } else if (cur.type === "Path") {
-infoText.textContent = L("🛤️ Taş Patika Yol ", "🛤️ Stone Garden Path ") + coordStr +
-L("\nBinaları, bungalovları, havuzu ve bahçe kaldırımını otomatik olarak birbirine bağlar.", "\nAuto-connects nearby buildings, bungalows, pools, and the front sidewalk.");
+const pStObj = (typeof getPathFloorStyleObj === "function") ? getPathFloorStyleObj(cur.pathStyle || "stone") : { tr: "Kayrak Taşı", en: "Flagstone", swatch: "#d8cfc0" };
+const pStNm = isEn() ? pStObj.en : pStObj.tr;
+const pb = Number(cur.pathBlocked) || 0;
+infoText.textContent = L("🛤️ Yürüme Yolu ", "🛤️ Garden Path ") + coordStr + L("  •  Zemin: ", "  •  Surface: ") + pStNm +
+L("\nZemin türünü değiştirebilir veya komşularla bağlantısını yön yön açıp kapatabilirsin.", "\nChange the path surface or toggle each directional connection on/off.");
+setAct(1, L("🛤️ Zemin\n", "🛤️ Surface\n") + pStNm, true, true);
+if (actBtns[1] && pStObj.swatch) actBtns[1].style.background = "linear-gradient(180deg, #ffffff 0%, " + pStObj.swatch + " 100%)";
+const dirs = [
+[2, 1, L("↖ Arka", "↖ Back")],
+[3, 2, L("↘ Ön", "↘ Front")],
+[4, 4, L("↗ Sol", "↗ Left")],
+[5, 8, L("↙ Sağ", "↙ Right")]
+];
+for (const [btnI, bit, dLbl] of dirs) {
+const isOff = !!(pb & bit);
+setAct(btnI, dLbl + "\n" + (isOff ? L("🚫 Ayrık", "🚫 Split") : L("✅ Bağlı", "✅ Linked")), true, true, false);
+if (actBtns[btnI]) actBtns[btnI].style.background = isOff ? "linear-gradient(180deg, #fff1f2 0%, #fecdd3 100%)" : "linear-gradient(180deg, #f0fdf4 0%, #bbf7d0 100%)";
+}
 } else if (cur.type === "SecurityBooth") {
 infoText.textContent = L("🛡️ Güvenlik Kulübesi ", "🛡️ Security Booth ") + coordStr +
 L("\nPersonel menüsünde Güvenlik Görevlisi işe alma özelliğini açar. Tehditleri, hırsızları ve vampirleri engellemeye yardımcı olur.", "\nUnlocks hiring Security Guards in Staff to stop threats, thieves, and vampires.");
@@ -22016,6 +22141,12 @@ if (mNbrs.length > 0) {
 setAct(ItemCount + 4, L("🏰 Yan Odayla Birleştir\n", "🏰 Merge Room\n") + CostMergeRoom + " TL", true, !cur.guest && !cur.onFire && money >= CostMergeRoom);
 }
 }
+const wStObj = (typeof getRoomWallStyleObj === "function") ? getRoomWallStyleObj(cur.wallStyle || "default") : { tr: "Klasik Krem", en: "Classic Cream", swatch: "#f3ead8" };
+const fStObj = (typeof getRoomFloorStyleObj === "function") ? getRoomFloorStyleObj(cur.floorStyle || "default") : { tr: "Meşe Parke", en: "Oak Parquet", swatch: "#d9b382" };
+setAct(ItemCount + 5, L("🎨 Duvar\n", "🎨 Wall\n") + (isEn() ? wStObj.en : wStObj.tr), true, true);
+if (actBtns[ItemCount + 5] && wStObj.swatch) actBtns[ItemCount + 5].style.background = "linear-gradient(180deg, #ffffff 0%, " + wStObj.swatch + " 100%)";
+setAct(ItemCount + 6, L("🪵 Zemin\n", "🪵 Floor\n") + (isEn() ? fStObj.en : fStObj.tr), true, true);
+if (actBtns[ItemCount + 6] && fStObj.swatch) actBtns[ItemCount + 6].style.background = "linear-gradient(180deg, #ffffff 0%, " + fStObj.swatch + " 100%)";
 }
 const demIdx = (typeof getDemolishActionIdx === "function") ? getDemolishActionIdx(cur.type) : -1;
 if (demIdx >= 0 && demIdx < ActCount) {
@@ -22151,17 +22282,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 181;
-const APP_VERSION_NAME = "1.18.3";
+const APP_VERSION_CODE = 182;
+const APP_VERSION_NAME = "1.19.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.19.0",
+title: "Oda Duvar/Zemin Özelleştirme, Yürüme Yolu Zeminleri & Bağlantı Ayrıştırma",
+latest: true,
+items: [
+"🎨 Oda Duvar Renkleri & Desenleri: Her oda için ayrı ayrı 10 duvar stili (Klasik Krem, Okyanus Mavisi, Adaçayı Yeşili, Pudra Pembe, Lavanta, Altın Sarısı, Mavi/Bordo/Mint Dik Çizgili ve Tuğla Loft) seçilebiliyor.",
+"🪵 Oda Zemin Türleri: Her oda için 7 farklı zemin (Meşe Parke, Koyu Ceviz, Beyaz Mermer, Siyah-Beyaz Karo, Terracotta, Lacivert & Zümrüt Halı) seçilebiliyor.",
+"🛤️ Yürüme Yolu Zeminleri & Ayrıştırma: Yürüme yolları 6 zemin türüyle (Kayrak Taşı, Kırmızı Tuğla, Ahşap Deck, Beyaz Mermer, Arnavut Kaldırımı, Kumlu Patika) özelleştirilebiliyor ve 4 yöndeki bağlantıları tek tıkla ayrılıp bağlanabiliyor.",
+"✨ Havuz & Park Görsel Düzeltmesi: Havuzdaki kırmızı mantar yerine şık krom su kemeri fıskiyesi eklendi; park çardağının çatısındaki havada duran çalı kaldırıldı."
+]
+},
+{
 ver: "v1.18.3",
 title: "3B Aquapark & Park Kaydırakları + Park Bağlantı Yolları",
-latest: true,
+latest: false,
 items: [
 "🎢 3B Aquapark Su Kaydırakları: Sv.3 Aquapark kulesine merdiven ve korkuluklar eklendi; sarı ve turuncu kaydıraklar artık yan duvarlı, yükseltilmiş bordürlü, destek ayaklı ve köpüklü gerçek 3B oluk olarak çiziliyor.",
 "🛝 3B Park Kaydırağı: Tekil ve birleşik parklardaki kutu kaydırak, basamaklı merdiveni, korkuluklu platformu ve eğimli 3B kırmızı kayma oluğuyla yenilendi.",
@@ -26751,7 +26893,7 @@ extra += "|cp" + _pcFrameCafePeriod;
 } else if (st === "Path") {
 const pm = (typeof getPathConnectMask === "function") ? getPathConnectMask(s) : 0;
 const psi = (typeof seasonIdx === "function") ? seasonIdx() : 0;
-extra = "|pm" + pm + ":s" + psi;
+extra = "|pm" + pm + ":s" + psi + ":ps" + (s.pathStyle || "stone") + ":pb" + (s.pathBlocked || 0);
 } else if (st === "Pool" || st === "Park" || st === "RoofTerrace") {
 const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
 const hr = (typeof getGameHour === "function") ? Math.floor(getGameHour()) : 12;
@@ -26774,7 +26916,7 @@ const roofFlag = (typeof isRoofViewActive === "function" && isRoofViewActive())
 return st + (s.isBungalow ? "BG" : "") + (s.cribCount ? ("C" + s.cribCount) : "") + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
 (s.hasEnsuite ? 1 : 0) + "|" + (s.hasBalcony ? 1 : 0) + "|" + (s.balconyWall || "") + "|" + balBlock + "|" + (s.level || 1) + "|" +
 Math.round(s.maintenance || 0) + "|" + (s.hasCorpse ? 1 : 0) + "|" + (s.onFire ? 1 : 0) + "|" +
-(s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + ":" + (s.roomRot || 0) + ":" + (s.mergeRole || "") + ":" + (s.mergePartner != null ? s.mergePartner : -1) + "|" +
+(s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + ":" + (s.roomRot || 0) + ":" + (s.mergeRole || "") + ":" + (s.mergePartner != null ? s.mergePartner : -1) + ":" + (s.wallStyle || "") + ":" + (s.floorStyle || "") + "|" +
 guestTag + "|" + itemMask + "|" + (isSel ? 1 : 0) + "|" + (canBuildHere ? 1 : 0) + "|" +
 (showBuildGrid ? 1 : 0) + "|" + viewFloor + "|" + tVer + "|" + (isNight ? 1 : 0) + "|" +
 openFlag + "|" + pendFlag + "|rf" + roofFlag + "|" +
@@ -34361,21 +34503,25 @@ poolProps.push({
 u0: u0 + 44, u1: u0 + 62, v0: v0 + 76, v1: v0 + 94,
 depth: ((u0 + 53) + (v0 + 85)) * 0.5, key: 7,
 fn: () => {
-const mp = iso(u0 + 53, v0 + 85, z0 + 2);
+const bp = iso(u0 + 46, v0 + 76, z0 + 2);
+const tp = iso(u0 + 55, v0 + 86, z0 + 20);
+const sp = iso(u0 + 63, v0 + 96, z0 + 2.2);
 ctx.save();
-ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
-ctx.beginPath(); ctx.roundRect(mp.x - 3, mp.y - 17, 6, 17, 2); ctx.fill(); ctx.stroke();
-ctx.strokeStyle = "rgba(224, 242, 254, 0.85)"; ctx.lineWidth = 1.5;
-ctx.beginPath();
-ctx.moveTo(mp.x - 10, mp.y - 12); ctx.lineTo(mp.x - 12, mp.y + 1);
-ctx.moveTo(mp.x + 10, mp.y - 12); ctx.lineTo(mp.x + 12, mp.y + 1);
-ctx.moveTo(mp.x - 5, mp.y - 11); ctx.lineTo(mp.x - 6, mp.y + 2);
-ctx.moveTo(mp.x + 5, mp.y - 11); ctx.lineTo(mp.x + 6, mp.y + 2);
-ctx.stroke();
-ctx.fillStyle = "#ef4444"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.3;
-ctx.beginPath(); ctx.arc(mp.x, mp.y - 13, 12, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-ctx.fillStyle = "#ffffff";
-ctx.beginPath(); ctx.arc(mp.x - 5, mp.y - 18, 2.2, 0, Math.PI * 2); ctx.arc(mp.x + 4, mp.y - 19, 1.9, 0, Math.PI * 2); ctx.arc(mp.x + 0, mp.y - 15, 1.6, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.1;
+ctx.beginPath(); ctx.ellipse(bp.x, bp.y, 5.5, 3.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.lineCap = "round";
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 5.4;
+ctx.beginPath(); ctx.moveTo(bp.x, bp.y); ctx.quadraticCurveTo(bp.x - 1, tp.y - 4, tp.x, tp.y); ctx.stroke();
+ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3.2;
+ctx.beginPath(); ctx.moveTo(bp.x, bp.y); ctx.quadraticCurveTo(bp.x - 1, tp.y - 4, tp.x, tp.y); ctx.stroke();
+ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.1;
+ctx.beginPath(); ctx.moveTo(bp.x + 0.6, bp.y - 1); ctx.quadraticCurveTo(bp.x, tp.y - 4.5, tp.x, tp.y - 0.5); ctx.stroke();
+ctx.strokeStyle = "rgba(224, 242, 254, 0.9)"; ctx.lineWidth = 2.6;
+ctx.beginPath(); ctx.moveTo(tp.x, tp.y); ctx.quadraticCurveTo(tp.x + 6, tp.y + 1, sp.x, sp.y); ctx.stroke();
+ctx.strokeStyle = "rgba(186, 230, 253, 0.72)"; ctx.lineWidth = 1.3;
+ctx.beginPath(); ctx.moveTo(tp.x + 0.5, tp.y + 1); ctx.quadraticCurveTo(tp.x + 4, tp.y + 4, sp.x - 3, sp.y + 1); ctx.stroke();
+ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+ctx.beginPath(); ctx.ellipse(sp.x, sp.y, 6.2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
 });
@@ -34685,13 +34831,6 @@ for (let k = 1; k <= 3; k++) {
 const kv = gzV0 + ((gzV1 - gzV0) * k) / 4;
 isoBox(gzU0 - 3, kv - 2, gzU1 + 3, kv + 2, z0 + 36, z0 + 40, "#c89660", wMid, wDark, OUTLINE_COL, 0.8);
 }
-const sp = iso(gzU0 + 24, gzV0 + 18, z0 + 41);
-ctx.save();
-ctx.fillStyle = "#4d7c0f";
-ctx.beginPath(); ctx.ellipse(sp.x, sp.y, 12, 5.5, -0.25, 0, Math.PI * 2); ctx.fill();
-ctx.fillStyle = "#f472b6";
-ctx.beginPath(); ctx.arc(sp.x - 4, sp.y - 1, 2.1, 0, Math.PI * 2); ctx.arc(sp.x + 5, sp.y + 1, 1.9, 0, Math.PI * 2); ctx.fill();
-ctx.restore();
 }
 },
 {
@@ -36658,23 +36797,116 @@ function getPathConnectMask(s) {
 if (!s || !s.floor || typeof parcelCoords !== "function" || typeof slotAtGrid !== "function") return 0;
 const fl = s.floor;
 const { gu, gv } = parcelCoords(s.idx);
+const blocked = Number(s.pathBlocked) || 0;
 const back = slotAtGrid(fl, gu - 1, gv);
 const front = slotAtGrid(fl, gu + 1, gv);
 const left = slotAtGrid(fl, gu, gv - 1);
 const right = slotAtGrid(fl, gu, gv + 1);
+const nbNotBlocked = (nb, oppBit) => !(nb && nb.type === "Path" && ((Number(nb.pathBlocked) || 0) & oppBit));
 let mask = 0;
-if (_isPathConnectNeighbor(back, "back")) mask |= 1;
-if (_isPathConnectNeighbor(front, "front") || (fl.idx === 0 && gu === 5)) mask |= 2;
-if (_isPathConnectNeighbor(left, "left")) mask |= 4;
-if (_isPathConnectNeighbor(right, "right")) mask |= 8;
+if (!(blocked & 1) && nbNotBlocked(back, 2) && _isPathConnectNeighbor(back, "back")) mask |= 1;
+if (!(blocked & 2) && nbNotBlocked(front, 1) && (_isPathConnectNeighbor(front, "front") || (fl.idx === 0 && gu === 5))) mask |= 2;
+if (!(blocked & 4) && nbNotBlocked(left, 8) && _isPathConnectNeighbor(left, "left")) mask |= 4;
+if (!(blocked & 8) && nbNotBlocked(right, 4) && _isPathConnectNeighbor(right, "right")) mask |= 8;
 return mask;
 }
-function _drawFlagstonesInRect(au0, av0, au1, av1, z, seed) {
+function _drawFlagstonesInRect(au0, av0, au1, av1, z, seed, styleObj, isHoriz) {
+const stId = (styleObj && styleObj.id) || "stone";
+const tones = (styleObj && styleObj.tones) || ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"];
+const lineCol = (styleObj && styleObj.stroke) || "#a79b89";
+if (stId === "wood") {
+const planks = Math.max(2, Math.round((isHoriz ? (av1 - av0) : (au1 - au0)) / 11));
+if (isHoriz) {
+const dv = (av1 - av0) / planks;
+for (let j = 0; j < planks; j++) {
+const col = tones[(seed + j) % tones.length];
+isoQuad(au0 + 1, av0 + j * dv + 1, au1 - 1, av0 + (j + 1) * dv - 1, z, col, lineCol, 0.85);
+}
+} else {
+const du = (au1 - au0) / planks;
+for (let i = 0; i < planks; i++) {
+const col = tones[(seed + i) % tones.length];
+isoQuad(au0 + i * du + 1, av0 + 1, au0 + (i + 1) * du - 1, av1 - 1, z, col, lineCol, 0.85);
+}
+}
+return;
+}
+if (stId === "brick") {
+const rows = Math.max(2, Math.round((av1 - av0) / 14));
+const cols = Math.max(2, Math.round((au1 - au0) / 22));
+const du = (au1 - au0) / cols;
+const dv = (av1 - av0) / rows;
+for (let j = 0; j < rows; j++) {
+const off = (j % 2 === 1) ? du * 0.45 : 0;
+for (let i = 0; i < cols; i++) {
+const pu0 = Math.max(au0 + 1, au0 + i * du + off * 0.35 + 1.2);
+const pu1 = Math.min(au1 - 1, au0 + (i + 1) * du + off * 0.35 - 1.2);
+if (pu1 - pu0 < 4) continue;
+const pv0 = av0 + j * dv + 1.2;
+const pv1 = av0 + (j + 1) * dv - 1.2;
+const col = tones[(seed + i * 3 + j * 5) % tones.length];
+isoQuad(pu0, pv0, pu1, pv1, z, col, lineCol, 0.75);
+}
+}
+return;
+}
+if (stId === "marble") {
+const cols = Math.max(1, Math.round((au1 - au0) / 34));
+const rows = Math.max(1, Math.round((av1 - av0) / 34));
+const du = (au1 - au0) / cols;
+const dv = (av1 - av0) / rows;
+for (let i = 0; i < cols; i++) {
+for (let j = 0; j < rows; j++) {
+const col = tones[(seed + i + j) % tones.length];
+isoQuad(au0 + i * du + 1, av0 + j * dv + 1, au0 + (i + 1) * du - 1, av0 + (j + 1) * dv - 1, z, col, "#cbd5e1", 0.75);
+}
+}
+return;
+}
+if (stId === "cobble") {
+const cols = Math.max(2, Math.round((au1 - au0) / 16));
+const rows = Math.max(2, Math.round((av1 - av0) / 16));
+const du = (au1 - au0) / cols;
+const dv = (av1 - av0) / rows;
+for (let i = 0; i < cols; i++) {
+for (let j = 0; j < rows; j++) {
+const cp = iso(au0 + (i + 0.5) * du, av0 + (j + 0.5) * dv, z + 0.05);
+ctx.save();
+ctx.fillStyle = tones[(seed + i * 5 + j * 3) % tones.length];
+ctx.strokeStyle = lineCol;
+ctx.lineWidth = 0.7;
+ctx.beginPath();
+ctx.ellipse(cp.x, cp.y, 4.6, 2.7, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
+}
+return;
+}
+if (stId === "sand") {
+const cnt = Math.max(1, Math.round(Math.max(au1 - au0, av1 - av0) / 28));
+for (let k = 0; k < cnt; k++) {
+const t = (k + 0.5) / cnt;
+const su = isHoriz ? (au0 + (au1 - au0) * t) : (au0 + (au1 - au0) * 0.5 + ((k % 2 === 0) ? -8 : 8));
+const sv = isHoriz ? (av0 + (av1 - av0) * 0.5 + ((k % 2 === 0) ? -8 : 8)) : (av0 + (av1 - av0) * t);
+const cp = iso(su, sv, z + 0.06);
+ctx.save();
+ctx.fillStyle = "#d6cec0";
+ctx.strokeStyle = "#9c9180";
+ctx.lineWidth = 0.85;
+ctx.beginPath();
+ctx.ellipse(cp.x, cp.y, 7.2, 4.1, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
+return;
+}
 const cols = Math.max(1, Math.round((au1 - au0) / 30));
 const rows = Math.max(1, Math.round((av1 - av0) / 30));
 const du = (au1 - au0) / cols;
 const dv = (av1 - av0) / rows;
-const tones = ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"];
 for (let i = 0; i < cols; i++) {
 for (let j = 0; j < rows; j++) {
 const pu0 = au0 + i * du + 3;
@@ -36689,6 +36921,7 @@ isoQuad(pu0, pv0, pu1, pv1, z, col, "#a79b89", 0.9);
 function drawParcelPath(s, fIdx, u0, v0, u1, v1, z0, isSel) {
 const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
 const winter = si === 3;
+const stObj = (typeof getPathFloorStyleObj === "function") ? getPathFloorStyleObj(s.pathStyle || "stone") : { id: "stone", curb: "#b5aa98", bed: "#d8cfc0", stroke: "#857a69", tones: ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"] };
 if (isSel) isoQuad(u0, v0, u1, v1, z0, "rgba(255, 140, 0, 0.14)", "#ff8c00", 3.5);
 const mask = getPathConnectMask(s);
 const cBack = !!(mask & 1);
@@ -36698,29 +36931,30 @@ const cRight = !!(mask & 8);
 const pad = 62;
 const cu0 = u0 + pad, cu1 = u1 - pad;
 const cv0 = v0 + pad, cv1 = v1 - pad;
-const curbCol = winter ? "#cbd5e1" : "#b5aa98";
-const bedCol = winter ? "#e2e8f0" : "#d8cfc0";
+const curbCol = winter ? "#cbd5e1" : stObj.curb;
+const bedCol = winter ? "#e2e8f0" : stObj.bed;
+const strokeCol = winter ? "#64748b" : stObj.stroke;
 const zBed = z0 + 0.45;
 const zTop = z0 + 0.85;
 const { gu } = (typeof parcelCoords === "function") ? parcelCoords(s.idx) : { gu: 0 };
-const toSidewalk = (fIdx === 0 && gu === 5);
+const toSidewalk = (fIdx === 0 && gu === 5) && cFront;
 const frontEndU = toSidewalk ? (u1 + (typeof FRONT_GAP !== "undefined" ? FRONT_GAP : 90) + 4) : u1;
-isoQuad(cu0 - 5, cv0 - 5, cu1 + 5, cv1 + 5, zBed, curbCol, "#857a69", 1.1);
-if (cBack) isoQuad(u0, cv0 - 5, cu0 + 2, cv1 + 5, zBed, curbCol, "#857a69", 1.0);
-if (cFront) isoQuad(cu1 - 2, cv0 - 5, frontEndU, cv1 + 5, zBed, curbCol, "#857a69", 1.0);
-if (cLeft) isoQuad(cu0 - 5, v0, cu1 + 5, cv0 + 2, zBed, curbCol, "#857a69", 1.0);
-if (cRight) isoQuad(cu0 - 5, cv1 - 2, cu1 + 5, v1, zBed, curbCol, "#857a69", 1.0);
+isoQuad(cu0 - 5, cv0 - 5, cu1 + 5, cv1 + 5, zBed, curbCol, strokeCol, 1.1);
+if (cBack) isoQuad(u0, cv0 - 5, cu0 + 2, cv1 + 5, zBed, curbCol, strokeCol, 1.0);
+if (cFront) isoQuad(cu1 - 2, cv0 - 5, frontEndU, cv1 + 5, zBed, curbCol, strokeCol, 1.0);
+if (cLeft) isoQuad(cu0 - 5, v0, cu1 + 5, cv0 + 2, zBed, curbCol, strokeCol, 1.0);
+if (cRight) isoQuad(cu0 - 5, cv1 - 2, cu1 + 5, v1, zBed, curbCol, strokeCol, 1.0);
 isoQuad(cu0, cv0, cu1, cv1, zBed + 0.12, bedCol, null, 0);
 if (cBack) isoQuad(u0, cv0, cu0 + 3, cv1, zBed + 0.12, bedCol, null, 0);
 if (cFront) isoQuad(cu1 - 3, cv0, frontEndU, cv1, zBed + 0.12, bedCol, null, 0);
 if (cLeft) isoQuad(cu0, v0, cu1, cv0 + 3, zBed + 0.12, bedCol, null, 0);
 if (cRight) isoQuad(cu0, cv1 - 3, cu1, v1, zBed + 0.12, bedCol, null, 0);
 const seed = s.idx * 7 + fIdx * 13;
-_drawFlagstonesInRect(cu0, cv0, cu1, cv1, zTop, seed);
-if (cBack) _drawFlagstonesInRect(u0 + 2, cv0, cu0, cv1, zTop, seed + 11);
-if (cFront) _drawFlagstonesInRect(cu1, cv0, frontEndU - 2, cv1, zTop, seed + 23);
-if (cLeft) _drawFlagstonesInRect(cu0, v0 + 2, cu1, cv0, zTop, seed + 37);
-if (cRight) _drawFlagstonesInRect(cu0, cv1, cu1, v1 - 2, zTop, seed + 49);
+_drawFlagstonesInRect(cu0, cv0, cu1, cv1, zTop, seed, stObj, cBack || cFront);
+if (cBack) _drawFlagstonesInRect(u0 + 2, cv0, cu0, cv1, zTop, seed + 11, stObj, true);
+if (cFront) _drawFlagstonesInRect(cu1, cv0, frontEndU - 2, cv1, zTop, seed + 23, stObj, true);
+if (cLeft) _drawFlagstonesInRect(cu0, v0 + 2, cu1, cv0, zTop, seed + 37, stObj, false);
+if (cRight) _drawFlagstonesInRect(cu0, cv1, cu1, v1 - 2, zTop, seed + 49, stObj, false);
 const flowerCols = ["#fbbf24", "#f472b6", "#f8fafc", "#60a5fa"];
 const drawCornerAccent = (au, av, col) => {
 const p = iso(au, av, z0 + 1.2);
@@ -36952,13 +37186,24 @@ const P = THEME.room;
 const cBarMode = (typeof getCafeTimePeriod === "function" && getCafeTimePeriod() === "bar") || (typeof isNight !== "undefined" && !!isNight);
 const dTop = P.doorTop, dL = P.doorL, dR = P.doorR;
 const cwTop = P.cafeWoodTop || dTop, cwL = P.cafeWoodL || dL, cwR = P.cafeWoodR || dR;
+const wStyle = (s && s.type === "Room" && s.wallStyle && typeof getRoomWallStyleObj === "function") ? getRoomWallStyleObj(s.wallStyle) : null;
+const fStyle = (s && s.type === "Room" && s.floorStyle && typeof getRoomFloorStyleObj === "function") ? getRoomFloorStyleObj(s.floorStyle) : null;
+const hasCustomWall = !!(wStyle && wStyle.id !== "default" && wStyle.top);
+const hasCustomFloor = !!(fStyle && fStyle.id !== "default" && fStyle.a);
 return {
 P,
-fWood: P.floorWood, fWoodAlt: P.floorWoodAlt,
+fWood: hasCustomFloor ? fStyle.a : P.floorWood,
+fWoodAlt: hasCustomFloor ? fStyle.b : P.floorWoodAlt,
+floorStyleId: hasCustomFloor ? fStyle.id : "default",
 fEdgeL: P.floorEdgeL, fEdgeR: P.floorEdgeR,
 fToilet: P.floorToilet, fGym: P.floorGym, fGas: P.floorGas,
-wTop: P.wallTop, wL: P.wallL, wR: P.wallR,
-waTop: P.wallAltTop, waL: P.wallAltL, waR: P.wallAltR,
+wTop: hasCustomWall ? wStyle.top : P.wallTop,
+wL: hasCustomWall ? wStyle.l : P.wallL,
+wR: hasCustomWall ? wStyle.r : P.wallR,
+waTop: hasCustomWall ? wStyle.top : P.wallAltTop,
+waL: hasCustomWall ? wStyle.l : P.wallAltL,
+waR: hasCustomWall ? wStyle.r : P.wallAltR,
+wallStyleObj: hasCustomWall ? wStyle : null,
 tTop: P.trimTop, tL: P.trimL, tR: P.trimR,
 taTop: P.trimAltTop, taL: P.trimAltL, taR: P.trimAltR,
 rTop: P.railTop, rL: P.railL, rR: P.railR,
@@ -36982,10 +37227,140 @@ cSignTxt: cBarMode ? "BAR 🍸" : "KAFE ☕",
 balWall: (s.type === "Room" && s.hasBalcony && typeof getRoomBalconyWall === "function") ? getRoomBalconyWall(s) : null
 };
 }
+function drawRoomCustomFloor(u0, v0, u1, v1, z0, floorStyleId, fWood, fWoodAlt) {
+if (!floorStyleId || floorStyleId === "default") {
+if (typeof drawIsoTexturedFloor === "function") {
+drawIsoTexturedFloor(u0, v0, u1, v1, z0, "parquet", fWood);
+} else {
+const du_p = (u1 - u0) / 4, dv_p = (v1 - v0) / 4;
+for (let iu = 0; iu < 4; iu++) {
+for (let iv = 0; iv < 4; iv++) {
+const col = (iu + iv) % 2 === 0 ? fWoodAlt : fWood;
+isoQuad(u0 + iu * du_p + 1.2, v0 + iv * dv_p + 1.2, u0 + (iu + 1) * du_p - 1.2, v0 + (iv + 1) * dv_p - 1.2, z0 + 0.3, col, "rgba(140,90,50,0.18)", 0.8);
+}
+}
+}
+return;
+}
+if (floorStyleId === "dark_walnut") {
+const planks = 6, dv_p = (v1 - v0) / planks;
+for (let iv = 0; iv < planks; iv++) {
+const col = iv % 2 === 0 ? fWood : fWoodAlt;
+isoQuad(u0 + 0.8, v0 + iv * dv_p + 0.6, u1 - 0.8, v0 + (iv + 1) * dv_p - 0.6, z0 + 0.25, col, "rgba(42,24,14,0.34)", 0.75);
+}
+return;
+}
+if (floorStyleId === "white_marble") {
+if (typeof drawIsoTexturedFloor === "function") {
+drawIsoTexturedFloor(u0, v0, u1, v1, z0, "marble", "#f8fafc");
+} else {
+const du_m = (u1 - u0) / 4, dv_m = (v1 - v0) / 4;
+for (let iu = 0; iu < 4; iu++) {
+for (let iv = 0; iv < 4; iv++) {
+isoQuad(u0 + iu * du_m + 0.5, v0 + iv * dv_m + 0.5, u0 + (iu + 1) * du_m - 0.5, v0 + (iv + 1) * dv_m - 0.5, z0 + 0.25, (iu + iv) % 2 === 0 ? "#f8fafc" : "#e2e8f0", "#cbd5e1", 0.7);
+}
+}
+}
+return;
+}
+if (floorStyleId === "checker_tile") {
+const n = 6, du_c = (u1 - u0) / n, dv_c = (v1 - v0) / n;
+for (let iu = 0; iu < n; iu++) {
+for (let iv = 0; iv < n; iv++) {
+isoQuad(u0 + iu * du_c, v0 + iv * dv_c, u0 + (iu + 1) * du_c, v0 + (iv + 1) * dv_c, z0 + 0.25, (iu + iv) % 2 === 0 ? fWood : fWoodAlt, "rgba(15,23,42,0.18)", 0.55);
+}
+}
+return;
+}
+if (floorStyleId === "terracotta") {
+const n = 5, du_t = (u1 - u0) / n, dv_t = (v1 - v0) / n;
+for (let iu = 0; iu < n; iu++) {
+for (let iv = 0; iv < n; iv++) {
+isoQuad(u0 + iu * du_t + 0.8, v0 + iv * dv_t + 0.8, u0 + (iu + 1) * du_t - 0.8, v0 + (iv + 1) * dv_t - 0.8, z0 + 0.25, (iu + iv) % 2 === 0 ? fWood : fWoodAlt, "rgba(254,243,199,0.45)", 0.85);
+}
+}
+return;
+}
+isoQuad(u0 + 0.5, v0 + 0.5, u1 - 0.5, v1 - 0.5, z0 + 0.25, fWood, null, 0);
+isoQuad(u0 + 8, v0 + 8, u1 - 8, v1 - 8, z0 + 0.28, fWoodAlt, "rgba(255,255,255,0.22)", 0.9);
+}
+function drawRoomWallPattern(u0, v0, u1, v1, z0, z1, wallThick, side, openRange, styleObj) {
+if (!styleObj || !styleObj.pattern) return;
+const col = styleObj.stripeCol || "rgba(59, 130, 246, 0.25)";
+const zA = z0 + 7, zB = z1 - 5;
+const inOpen = (a, b) => openRange && a < openRange[1] && b > openRange[0];
+const fillVQuad = (pa, pb, pc, pd, fill, stroke, lw) => {
+const q1 = iso(pa[0], pa[1], pa[2]);
+const q2 = iso(pb[0], pb[1], pb[2]);
+const q3 = iso(pc[0], pc[1], pc[2]);
+const q4 = iso(pd[0], pd[1], pd[2]);
+ctx.beginPath();
+ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.lineTo(q3.x, q3.y); ctx.lineTo(q4.x, q4.y);
+ctx.closePath();
+if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+if (stroke && lw > 0) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+};
+ctx.save();
+if (styleObj.pattern === "vstripe") {
+if (side === "back") {
+const pu = u0 + wallThick + 0.25;
+for (let v = v0 + 6; v + 6 <= v1 - 2; v += 14) {
+if (inOpen(v, v + 6)) {
+fillVQuad([pu, v, z0 + 67], [pu, v + 6, z0 + 67], [pu, v + 6, zB], [pu, v, zB], col, null, 0);
+} else {
+fillVQuad([pu, v, zA], [pu, v + 6, zA], [pu, v + 6, zB], [pu, v, zB], col, null, 0);
+}
+}
+} else {
+const pv = v0 + wallThick + 0.25;
+for (let u = u0 + 6; u + 6 <= u1 - 2; u += 14) {
+if (inOpen(u, u + 6)) {
+fillVQuad([u, pv, z0 + 67], [u + 6, pv, z0 + 67], [u + 6, pv, zB], [u, pv, zB], col, null, 0);
+} else {
+fillVQuad([u, pv, zA], [u + 6, pv, zA], [u + 6, pv, zB], [u, pv, zB], col, null, 0);
+}
+}
+}
+} else if (styleObj.pattern === "brick") {
+const rowH = 12, bLen = 22;
+ctx.strokeStyle = col;
+ctx.lineWidth = 0.85;
+if (side === "back") {
+const pu = u0 + wallThick + 0.25;
+let r = 0;
+for (let z = zA; z < zB; z += rowH, r++) {
+const zTop = Math.min(zB, z + rowH);
+const off = (r % 2 === 1) ? bLen * 0.5 : 0;
+for (let v = v0 + off; v < v1 - 2; v += bLen) {
+const va = Math.max(v0 + 2, v), vb = Math.min(v1 - 2, v + bLen);
+if (vb - va < 3) continue;
+if (z < z0 + 66 && inOpen(va, vb)) continue;
+const tint = ((r + Math.floor(v / bLen)) % 3 === 0) ? "rgba(124,45,18,0.12)" : null;
+fillVQuad([pu, va, z], [pu, vb, z], [pu, vb, zTop], [pu, va, zTop], tint, col, 0.75);
+}
+}
+} else {
+const pv = v0 + wallThick + 0.25;
+let r = 0;
+for (let z = zA; z < zB; z += rowH, r++) {
+const zTop = Math.min(zB, z + rowH);
+const off = (r % 2 === 1) ? bLen * 0.5 : 0;
+for (let u = u0 + off; u < u1 - 2; u += bLen) {
+const ua = Math.max(u0 + 2, u), ub = Math.min(u1 - 2, u + bLen);
+if (ub - ua < 3) continue;
+if (z < z0 + 66 && inOpen(ua, ub)) continue;
+const tint = ((r + Math.floor(u / bLen)) % 3 === 0) ? "rgba(124,45,18,0.12)" : null;
+fillVQuad([ua, pv, z], [ub, pv, z], [ub, pv, zTop], [ua, pv, zTop], tint, col, 0.75);
+}
+}
+}
+}
+ctx.restore();
+}
 function drawParcelRoomShell(s, u0, v0, u1, v1, z0, z1, isSel, avail, leftSlot, rightSlot, doorWall, deferFg = false) {
 const {
-P, fWood, fWoodAlt, fEdgeL, fEdgeR, fToilet, fGym, fGas,
-wTop, wL, wR, waTop, waL, waR, tTop, tL, tR, taTop, taL, taR, rTop, rL, rR,
+P, fWood, fWoodAlt, floorStyleId, fEdgeL, fEdgeR, fToilet, fGym, fGas,
+wTop, wL, wR, waTop, waL, waR, wallStyleObj, tTop, tL, tR, taTop, taL, taR, rTop, rL, rR,
 gTop, gL, gR, gaTop, gaL, gaR, brTop, brL, brR, colTop, colL, colR, thr, thrL,
 dTop, dL, dR, tdTop, tdL, tdR, gsTop, gsL, gsR, swTop, swL, swR,
 stTop, stBg, stR, stFg, fSpa, fSpaB, fSpaLine, fCafeA, fCafeB, cwTop, cwL, cwR,
@@ -37003,17 +37378,7 @@ const roomSlabBot = Math.max(0, z0 - ((s && s.floor && s.floor.idx >= 1) ? 14 : 
 const roomPoly = isoBox(u0, v0, u1, v1, roomSlabBot, z0, floorCol, fEdgeL, fEdgeR, (s.type === "Room" && s.mergePartner != null) ? null : (isSel ? "#ff8c00" : avail ? "#2ecc40" : OUTLINE_COL), (s.type === "Room" && s.mergePartner != null) ? 0 : (isSel || avail ? 4 : 2.2));
 const rLvl = (s.type === "Room") ? getRoomLevel(s) : 1;
 if (s.type === "Room") {
-if (typeof drawIsoTexturedFloor === "function") {
-drawIsoTexturedFloor(u0, v0, u1, v1, z0, "parquet", fWood);
-} else {
-const du_p = (u1 - u0) / 4, dv_p = (v1 - v0) / 4;
-for (let iu = 0; iu < 4; iu++) {
-for (let iv = 0; iv < 4; iv++) {
-const col = (iu + iv) % 2 === 0 ? fWoodAlt : fWood;
-isoQuad(u0 + iu * du_p + 1.2, v0 + iv * dv_p + 1.2, u0 + (iu + 1) * du_p - 1.2, v0 + (iv + 1) * dv_p - 1.2, z0 + 0.3, col, "rgba(140,90,50,0.18)", 0.8);
-}
-}
-}
+drawRoomCustomFloor(u0, v0, u1, v1, z0, floorStyleId, fWood, fWoodAlt);
 if (s.mergeRole === "slave" && s.mergePartner != null && s.floor && s.floor.slots[s.mergePartner]) {
 const mb = slotIsoBox(s.floor.idx, s.mergePartner);
 drawRoomLevelCarpet(mb.u0, mb.v0, u1, v1, z0, rLvl);
@@ -37055,6 +37420,7 @@ if (mergeBack) {
 const vd0 = v0 + 95, vd1 = v0 + 135;
 isoQuad(u0 - 1.5, vd0, u0 + wallThick + 1.5, vd1, z0 + 0.25, thr, thrL, 1);
 isoWallWithOpeningV(u0, u0 + wallThick, v0, v1, vd0, vd1, z0, z0 + 64, z1, waTop, waL, waR, OUTLINE_COL, 2);
+if (s.type === "Room" && wallStyleObj) drawRoomWallPattern(u0, v0, u1, v1, z0, z1, wallThick, "back", [vd0 - 2.5, vd1 + 2.5], wallStyleObj);
 isoBox(u0 + wallThick - 1, v0, u0 + wallThick + 2, vd0 - 2.5, z0, z0 + 7, taTop, taL, taR, OUTLINE_COL, 1.1);
 isoBox(u0 + wallThick - 1, v0, u0 + wallThick + 2, vd0 - 2.5, z0 + 40, z0 + 43, rTop, rL, rR, null, 0);
 isoBox(u0 + wallThick - 1, vd1 + 2.5, u0 + wallThick + 2, v1, z0, z0 + 7, taTop, taL, taR, OUTLINE_COL, 1.1);
@@ -37112,6 +37478,7 @@ isoBox(u0 + 2, vd0 + 2, u0 + 5, (vd0 + vd1) * 0.5, z0 + 2, z0 + 68, "rgba(186,23
 isoQuad(u0 - 1, vd0, u0 + wallThick + 1, vd1, z0 + 0.3, thr, thrL, 0.9);
 } else {
 isoBox(u0, v0, u0 + wallThick, v1, z0, z1, waTop, waL, waR, OUTLINE_COL, 2);
+if (s.type === "Room" && wallStyleObj) drawRoomWallPattern(u0, v0, u1, v1, z0, z1, wallThick, "back", null, wallStyleObj);
 isoBox(u0 + wallThick - 1, v0, u0 + wallThick + 2, v1, z0, z0 + 7, taTop, taL, taR, OUTLINE_COL, 1.2);
 isoBox(u0 + wallThick - 1, v0, u0 + wallThick + 2, v1, z0 + 40, z0 + 43, rTop, rL, rR, null, 0);
 if (s.type === "Room") {
@@ -37129,6 +37496,7 @@ const uMid = (ud0 + ud1) * 0.5;
 const pV0 = v0 + wallThick - 0.2, pV1 = v0 + wallThick + 1.4, pVT = v0 + wallThick + 1.5;
 isoQuad(ud0, v0 - 1.5, ud1, v0 + wallThick + 1.5, z0 + 0.25, thr, thrL, 1);
 isoWallWithOpeningU(u0, u1, ud0, ud1, v0, v0 + wallThick, z0, z0 + 64, z1, waTop, waL, waR, OUTLINE_COL, 1.8);
+if (s.type === "Room" && wallStyleObj) drawRoomWallPattern(u0, v0, u1, v1, z0, z1, wallThick, "left", [ud0 - 2.5, ud1 + 2.5], wallStyleObj);
 isoBox(ud0 - 2.5, v0 + wallThick - 0.2, ud0, v0 + wallThick + 1.0, z0, z0 + 64, tTop, tL, tR, OUTLINE_COL, 1.0);
 isoBox(ud1, v0 + wallThick - 0.2, ud1 + 2.5, v0 + wallThick + 1.0, z0, z0 + 64, tTop, tL, tR, OUTLINE_COL, 1.0);
 isoBox(ud0 - 2.5, v0 + wallThick - 0.2, ud1 + 2.5, v0 + wallThick + 1.0, z0 + 64, z0 + 66.8, tTop, tL, tR, OUTLINE_COL, 1.0);
@@ -37174,6 +37542,7 @@ isoBox(ud0 + 2, v0 + 2, (ud0 + ud1) * 0.5, v0 + 5, z0 + 2, z0 + 68, "rgba(186,23
 isoQuad(ud0, v0 - 1, ud1, v0 + wallThick + 1, z0 + 0.3, thr, thrL, 0.9);
 } else {
 isoBox(u0, v0, u1, v0 + wallThick, z0, z1, waTop, waL, waR, OUTLINE_COL, 1.8);
+if (s.type === "Room" && wallStyleObj) drawRoomWallPattern(u0, v0, u1, v1, z0, z1, wallThick, "left", null, wallStyleObj);
 isoBox(u0, v0 + wallThick - 1, u1, v0 + wallThick + 2, z0, z0 + 7, taTop, taL, taR, OUTLINE_COL, 1.1);
 }
 if (s.type === "Room" || s.type === "Toilet" || s.type === "Gym" || s.type === "Spa" || s.type === "Cafe") {
