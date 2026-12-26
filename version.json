@@ -1,11 +1,11 @@
 {
-  "versionCode": 179,
-  "versionName": "1.18.1",
+  "versionCode": 180,
+  "versionName": "1.18.2",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.18.1: Başlangıçta Resepsiyon yalnızca ön sırada soldan ilk 5 kareye kurulabiliyor; kapı önü hücresi zemin eşyalarına kapatıldı (tavan/duvar eşyaları hariç); pencereler artık yalnızca dış cephede çiziliyor; parsellerdeki 'İNŞA ET / KORİDOR KUR' yazıları kaldırıldı.",
-  "sha256": "2196af27f4acbe65f1af0db2bdfefbb5f4a4eb5f6269e3748a034c026cbba5ec"
+  "notes": "v1.18.2: Yan yana kurulan havuzlar artık aradaki kenarları kaldırıp kesintisiz tek büyük havuz olarak birleşiyor; yan yana kurulan parklar da tek büyük parka dönüşüp yürüyüş yollarını bağlıyor ve oyun alanı, süs havuzu ile çardak bölgeleri oluşturuyor.",
+  "sha256": "4e957752a9bfc165d49a7b577df0ff02293db738622e4490efa5f86e4cf1ec31"
 }
