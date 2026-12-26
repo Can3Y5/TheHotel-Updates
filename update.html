@@ -22851,17 +22851,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 195;
-const APP_VERSION_NAME = "1.26.0";
+const APP_VERSION_CODE = 196;
+const APP_VERSION_NAME = "1.26.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.26.1",
+title: "Köşe Duvar Temizliği, Koridorsuz Oda Uyarısı & Birleşik Süit Halı/Gölge Düzeltmesi",
+latest: true,
+items: [
+"🧱 Temiz Duvar Köşeleri: Odaların köşelerinde çıkıntı yapan 7u pirinç başlıklı sütunlar kaldırıldı; dış ön ve sağ kesit duvarları eşit 10u kalınlıkla temiz köşe birleşimine kavuştu.",
+"🚪 Koridorsuz Oda Uyarısı: Koridora/patikaya bağlı olmayan odalarda kapı alınmış olsa bile belirgin kırmızı '⚠️ Koridor Gerekli!' etiketi gösteriliyor.",
+"🏰 Birleşik Süit Halı & Gölge Düzeltmesi: Ortadaki koyu gri gölge şeridi ve yatağın üstünü örten halı hatası giderildi; birleşik süitin halısı, eşyaları ve gölgeleri tek katmanda doğru sırayla çiziliyor."
+]
+},
+{
 ver: "v1.26.0",
 title: "Oda Duvarları, Gerçek Pencereler/Tablolar, Tek Ortak Duvar & Butik Oda Düzeni",
-latest: true,
+latest: false,
 items: [
 "🖼️ Gerçek Tablolar & Cam Pencereler: Düz çizgiye çöken tablo, pencere camı, tül, koridor penceresi ve yatak başlığı minderi gerçek 3B dikey yüzeylerle yenilendi; gece/gündüz cam parıltısı ve ahşap kayıt/denizlik eklendi.",
 "🧱 Tek Ortak Duvar & Süit Düzeltmesi: Komşu odalar/koridorlar arasındaki çift duvar ve çift kolon kaldırıldı; birleşik süitlerin ortasında havada kalan kolon ve çift kapı giderildi; yatak odasından yatak odasına açılan hatalı kapılar kaldırıldı.",
@@ -25682,7 +25692,16 @@ function isParcelInViewport(fIdx, sIdx, cw, ch) {
 if (typeof slotIsoBox !== "function") return true;
 const b = slotIsoBox(fIdx, sIdx);
 if (!b) return true;
-return isIsoBoxVisible(b.u0, b.v0, b.u1, b.v1, b.z0 - (fIdx >= 1 ? 14 : 6), b.z1 + 75, 75, cw, ch);
+let u0 = b.u0, v0 = b.v0, u1 = b.u1, v1 = b.v1;
+const sl = (typeof floors !== "undefined" && floors[fIdx] && floors[fIdx].slots) ? floors[fIdx].slots[sIdx] : null;
+if (sl && sl.type === "Room" && sl.mergePartner != null && floors[fIdx].slots[sl.mergePartner]) {
+const pb = slotIsoBox(fIdx, sl.mergePartner);
+if (pb) {
+u0 = Math.min(u0, pb.u0); v0 = Math.min(v0, pb.v0);
+u1 = Math.max(u1, pb.u1); v1 = Math.max(v1, pb.v1);
+}
+}
+return isIsoBoxVisible(u0, v0, u1, v1, b.z0 - (fIdx >= 1 ? 14 : 6), b.z1 + 75, 75, cw, ch);
 }
 let _camGlide = null;
 function cancelCameraGlide() {
@@ -39013,15 +39032,21 @@ drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, P, balWall, s);
 const roomSlabBot = Math.max(0, z0 - ((s && s.floor && s.floor.idx >= 1) ? 14 : 6));
 const roomPoly = isoBox(u0, v0, u1, v1, roomSlabBot, z0, floorCol, fEdgeL, fEdgeR, (s.type === "Room" && s.mergePartner != null) ? null : (isSel ? "#ff8c00" : avail ? "#2ecc40" : OUTLINE_COL), (s.type === "Room" && s.mergePartner != null) ? 0 : (isSel || avail ? 4 : 2.2));
 const rLvl = (s.type === "Room") ? getRoomLevel(s) : 1;
+const wallThick = 10;
+let backSlot = null;
+if (typeof slotAtGrid === "function" && typeof parcelCoords === "function" && s && s.floor) {
+const g = parcelCoords(s.idx);
+backSlot = slotAtGrid(s.floor, g.gu - 1, g.gv);
+}
+const _isMergeNbr = (nb) => !!(nb && s && s.type === "Room" && s.mergePartner != null && nb.floor === s.floor && nb.idx === s.mergePartner);
+const mergeBack = _isMergeNbr(backSlot);
+const mergeLeft = _isMergeNbr(leftSlot);
 if (s.type === "Room") {
 drawRoomCustomFloor(u0, v0, u1, v1, z0, floorStyleId, fWood, fWoodAlt);
-if (s.mergeRole === "slave" && s.mergePartner != null && s.floor && s.floor.slots[s.mergePartner]) {
-const mb = slotIsoBox(s.floor.idx, s.mergePartner);
-drawRoomLevelCarpet(mb.u0, mb.v0, u1, v1, z0, rLvl);
-} else if (s.mergeRole !== "master") {
+if (s.mergeRole !== "master" && s.mergeRole !== "slave") {
 drawRoomLevelCarpet(u0, v0, u1, v1, z0, rLvl);
 }
-if (typeof drawRoomFloorAO === "function") drawRoomFloorAO(u0, v0, u1, v1, z0);
+if (typeof drawRoomFloorAO === "function") drawRoomFloorAO(u0, v0, u1, v1, z0, !mergeBack, !mergeLeft);
 } else if (s.type === "Toilet") {
 if (typeof drawIsoTexturedFloor === "function") {
 drawIsoTexturedFloor(u0, v0, u1, v1, z0, "marble", fToilet);
@@ -39040,15 +39065,6 @@ isoQuad(u0 + iu * du_s + 0.6, v0 + iv * dv_s + 0.6, u0 + (iu + 1) * du_s - 0.6, 
 }
 if (typeof drawRoomFloorAO === "function") drawRoomFloorAO(u0, v0, u1, v1, z0);
 }
-const wallThick = 10;
-let backSlot = null;
-if (typeof slotAtGrid === "function" && typeof parcelCoords === "function" && s && s.floor) {
-const g = parcelCoords(s.idx);
-backSlot = slotAtGrid(s.floor, g.gu - 1, g.gv);
-}
-const _isMergeNbr = (nb) => !!(nb && s && s.type === "Room" && s.mergePartner != null && nb.floor === s.floor && nb.idx === s.mergePartner);
-const mergeBack = _isMergeNbr(backSlot);
-const mergeLeft = _isMergeNbr(leftSlot);
 const _isSlaveRm = !!(s && s.type === "Room" && s.mergeRole === "slave");
 const _isOutdoorBack = !backSlot || backSlot.type === "Empty" || backSlot.type === "Path" || backSlot.type === "Park" || backSlot.type === "Pool" || backSlot.type === "RoofTerrace";
 if (mergeBack) {
@@ -39203,14 +39219,6 @@ if (s.type === "Room" && _isOutdoorLeft && !_roomHasTallFurnOnEdge(s, "left", 58
 _drawIsoSideWindowV(u0 + 62, u0 + 132, v0 + wallThick + 0.4, z0 + 38, z1 - 16);
 }
 }
-if (s.type === "Room" || s.type === "Toilet" || s.type === "Gym" || s.type === "Spa" || s.type === "Cafe") {
-const colSize = 7;
-if (!mergeBack && !mergeLeft) {
-isoBox(u0, v0, u0 + colSize, v0 + colSize, z0, z1, colTop, colL, colR, OUTLINE_COL, 1.1);
-isoBox(u0 - 0.5, v0 - 0.5, u0 + colSize + 0.5, v0 + colSize + 0.5, z0, z0 + 5, brTop, brL, brR, OUTLINE_COL, 1);
-isoBox(u0 - 0.5, v0 - 0.5, u0 + colSize + 0.5, v0 + colSize + 0.5, z1 - 5, z1, brTop, brL, brR, OUTLINE_COL, 1);
-}
-}
 if (!deferFg) {
 drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, rightSlot, doorWall);
 }
@@ -39299,32 +39307,13 @@ isoBox(u1 - 8, vd0 + 2, u1 + 2, vd0 + 6, z0, z0 + 26, frontLeaf[0], frontLeaf[1]
 } else if (frontHasOwnBackWall) {
 } else if (balWall === "front" && s.type === "Room") {
 const vb0 = v0 + 56, vb1 = v1 - 56;
-isoBox(u1 - 4, v0, u1, vb0, z0, z0 + 14, waTop, waL, waR, OUTLINE_COL, 1.2);
-isoBox(u1 - 4, vb1, u1, v1, z0, z0 + 14, waTop, waL, waR, OUTLINE_COL, 1.2);
-isoBox(u1 - 3, vb0, u1 - 0.5, (vb0 + vb1) * 0.5, z0 + 1, z0 + 19, "rgba(186,230,253,0.5)", "rgba(147,197,253,0.55)", "rgba(125,211,252,0.5)", "#334155", 1.0);
-isoQuad(u1 - 4, vb0, u1 + 1, vb1, z0 + 0.4, thr, thrL, 0.9);
+isoBox(u1 - wallThick, v0, u1, vb0, z0, z0 + 14, waTop, waL, waR, OUTLINE_COL, 1.2);
+isoBox(u1 - wallThick, vb1, u1, v1, z0, z0 + 14, waTop, waL, waR, OUTLINE_COL, 1.2);
+isoBox(u1 - wallThick + 2, vb0, u1 - 2, (vb0 + vb1) * 0.5, z0 + 1, z0 + 19, "rgba(186,230,253,0.5)", "rgba(147,197,253,0.55)", "rgba(125,211,252,0.5)", "#334155", 1.0);
+isoQuad(u1 - wallThick, vb0, u1 + 1, vb1, z0 + 0.4, thr, thrL, 0.9);
 } else {
-isoBox(u1 - 4, v0, u1, v1, z0, z0 + 14, waTop, waL, waR, OUTLINE_COL, 1.2);
-isoBox(u1 - 5, v0, u1 + 1, v1, z0 + 12, z0 + 15, tTop, tL, tR, null, 0);
-}
-if (s.type === "Room" || s.type === "Toilet" || s.type === "Gym" || s.type === "Spa" || s.type === "Cafe") {
-const colSize = 7;
-if (!mergeRight && !mergeBack && !rightHasOwnLeftWall) {
-const cu = u0, cv = v1 - colSize;
-isoBox(cu, cv, cu + colSize, cv + colSize, z0, z1, colTop, colL, colR, OUTLINE_COL, 1.1);
-isoBox(cu - 0.5, cv - 0.5, cu + colSize + 0.5, cv + colSize + 0.5, z0, z0 + 5, brTop, brL, brR, OUTLINE_COL, 1);
-isoBox(cu - 0.5, cv - 0.5, cu + colSize + 0.5, cv + colSize + 0.5, z1 - 5, z1, brTop, brL, brR, OUTLINE_COL, 1);
-}
-if (!mergeFront && !mergeLeft && !frontHasOwnBackWall) {
-const cu = u1 - colSize, cv = v0;
-isoBox(cu, cv, cu + colSize, cv + colSize, z0, z1, colTop, colL, colR, OUTLINE_COL, 1.1);
-isoBox(cu - 0.5, cv - 0.5, cu + colSize + 0.5, cv + colSize + 0.5, z0, z0 + 5, brTop, brL, brR, OUTLINE_COL, 1);
-isoBox(cu - 0.5, cv - 0.5, cu + colSize + 0.5, cv + colSize + 0.5, z1 - 5, z1, brTop, brL, brR, OUTLINE_COL, 1);
-}
-if (!mergeFront && !mergeRight && !frontHasOwnBackWall && !rightHasOwnLeftWall) {
-isoBox(u1 - colSize, v1 - colSize, u1, v1, z0, z0 + 15, colTop, colL, colR, OUTLINE_COL, 1.1);
-isoBox(u1 - colSize - 0.5, v1 - colSize - 0.5, u1 + 0.5, v1 + 0.5, z0, z0 + 4, brTop, brL, brR, OUTLINE_COL, 1);
-}
+isoBox(u1 - wallThick, v0, u1, v1, z0, z0 + 14, waTop, waL, waR, OUTLINE_COL, 1.2);
+isoBox(u1 - wallThick - 1, v0, u1 + 1, v1, z0 + 12, z0 + 15, tTop, tL, tR, null, 0);
 }
 }
 function handleRoomFurnCellTap(s, ru, rv) {
@@ -39476,38 +39465,58 @@ if (s.type === "Room") {
 const isMerged = (typeof isMergedRoom === "function" && isMergedRoom(s));
 const isSlave = isMerged && s.mergeRole === "slave";
 const mMaster = isSlave && typeof getMergeMaster === "function" ? getMergeMaster(s) : s;
+if (isMerged && !isSlave) {
+addHitPoly(roomPoly, () => {
+if (pending && mMaster.Ready && !mMaster.guest && !mMaster.onFire) {
+selSlot = mMaster;
+placeGuestIntoRoom(pending, mMaster, pendingPrice, false);
+refresh();
+return;
+}
+selectSlot(mMaster);
+});
+return;
+}
 const mAxis = mMaster.mergeAxis || "v";
-const offU = isSlave && mAxis === "u" ? 4 : 0;
-const offV = isSlave && mAxis === "v" ? 4 : 0;
 const mBox = isSlave ? slotIsoBox(s.floor.idx, mMaster.idx) : { u0, v0, u1, v1 };
+const su0 = isSlave ? mBox.u0 : u0;
+const sv0 = isSlave ? mBox.v0 : v0;
+const su1 = u1;
+const sv1 = v1;
 const effSel = isSel || (isSlave && sel === "Slot" && selSlot === mMaster);
+const badgeSlot = isMerged ? mMaster : s;
+const badgeDoorWall = (typeof getRoomDoorWall === "function") ? getRoomDoorWall(badgeSlot) : doorWall;
 ensureRoomFurnLayout(mMaster);
 const cellU = PARCEL_SIZE / 4;
 const cellV = PARCEL_SIZE / 4;
+if (isMerged && isSlave) {
+drawRoomLevelCarpet(su0, sv0, su1, sv1, z0, getRoomLevel(mMaster));
+}
+const suitePoly = isSlave ? isoBoxSilhouette(su0, sv0, su1, sv1, z0, z0) : roomPoly;
 if (pending && mMaster.Ready && !mMaster.guest && !mMaster.onFire) {
-isoQuad(u0 + 2, v0 + 2, u1 - 2, v1 - 2, z0 + 1, "rgba(46, 204, 64, 0.28)", "#2ecc40", 3.5);
-if (!isSlave) isoLabel(L("📍 Buraya Yerleştir", "📍 Place Here"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 26, 11.5, "#ffffff", "#1e7e34", 8, 4, false);
-addHitPoly(roomPoly, () => {
+isoQuad(su0 + 2, sv0 + 2, su1 - 2, sv1 - 2, z0 + 1, "rgba(46, 204, 64, 0.28)", "#2ecc40", 3.5);
+isoLabel(L("📍 Buraya Yerleştir", "📍 Place Here"), (su0 + su1) * 0.5, (sv0 + sv1) * 0.5, z0 + 26, 11.5, "#ffffff", "#1e7e34", 8, 4, false);
+addHitPoly(suitePoly, () => {
 selSlot = mMaster;
 placeGuestIntoRoom(pending, mMaster, pendingPrice, false);
 refresh();
 });
 } else if (effSel && furnEditMode) {
-if (!isSlave) isoLabel(L("Eşyayı seç → yeşil kareye dokun", "Select item → tap a green tile"), (u0 + u1) * 0.45, (v0 + v1) * 0.45, z1 + 14, 9.2, "#3a281f", "#fff8dc", 6, 2, false);
-addHitPoly(roomPoly, () => {
+isoLabel(L("Eşyayı seç → yeşil kareye dokun", "Select item → tap a green tile"), (su0 + su1) * 0.45, (sv0 + sv1) * 0.45, z1 + 14, 9.2, "#3a281f", "#fff8dc", 6, 2, false);
+addHitPoly(suitePoly, () => {
 if (furnSelectedKey !== null) {
 furnSelectedKey = null;
 play("tap");
 refreshPanel();
 }
 });
-for (let ru = 0; ru < 4; ru++) {
-for (let rv = 0; rv < 4; rv++) {
-const cu0 = u0 + ru * cellU, cv0 = v0 + rv * cellV;
+const bndsEdit = (typeof getRoomGridBounds === "function") ? getRoomGridBounds(mMaster) : { maxU: 4, maxV: 4 };
+for (let ru = 0; ru < bndsEdit.maxU; ru++) {
+for (let rv = 0; rv < bndsEdit.maxV; rv++) {
+const cu0 = su0 + ru * cellU, cv0 = sv0 + rv * cellV;
 const cu1 = cu0 + cellU, cv1 = cv0 + cellV;
-const absRu = ru + offU, absRv = rv + offV;
 const hint = (typeof getFurnCellHint === "function")
-? getFurnCellHint(mMaster, furnSelectedKey, absRu, absRv, furnRot)
+? getFurnCellHint(mMaster, furnSelectedKey, ru, rv, furnRot)
 : "idle";
 let fillCol = "rgba(255, 235, 180, 0.36)";
 let strokeCol = "rgba(200, 160, 90, 0.55)";
@@ -39537,11 +39546,11 @@ strokeCol = "rgba(100, 116, 139, 0.4)";
 }
 const poly = isoQuad(cu0 + 1, cv0 + 1, cu1 - 1, cv1 - 1, z0 + 0.8, fillCol, strokeCol, strokeLw);
 if (hint === "door") isoLabel("🚪", (cu0 + cu1) * 0.5, (cv0 + cv1) * 0.5, z0 + 5, 10, "#991b1b", "rgba(254,226,226,0.92)", 3, 1, false);
-addHitPoly(poly, () => handleRoomFurnCellTap(mMaster, absRu, absRv));
+addHitPoly(poly, () => handleRoomFurnCellTap(mMaster, ru, rv));
 }
 }
 } else {
-addHitPoly(roomPoly, () => {
+addHitPoly(suitePoly, () => {
 if (pending && mMaster.Ready && !mMaster.guest && !mMaster.onFire) {
 selSlot = mMaster;
 placeGuestIntoRoom(pending, mMaster, pendingPrice, false);
@@ -39551,48 +39560,59 @@ return;
 selectSlot(mMaster);
 });
 }
-const roomPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(mMaster) : null;
-drawRoomFurnitureOn4x4(mMaster, mBox.u0, mBox.v0, mBox.u1, mBox.v1, z0, z1, cellU, cellV, !!(effSel && furnEditMode && !pending), roomPawns, isMerged ? (isSlave ? "slave" : "master") : null);
+const pMaster = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(mMaster) : null;
+const pSlave = (isMerged && isSlave && typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
+const roomPawns = (pMaster && pSlave) ? pMaster.concat(pSlave) : (pMaster || pSlave || null);
+drawRoomFurnitureOn4x4(mMaster, su0, sv0, su1, sv1, z0, z1, cellU, cellV, !!(effSel && furnEditMode && !pending), roomPawns, null);
 if (deferFg) {
+if (isMerged && isSlave) {
+drawParcelRoomForeground(mMaster, mBox.u0, mBox.v0, mBox.u1, mBox.v1, z0, z1, undefined, badgeDoorWall);
+drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, null);
+} else {
 drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, undefined, doorWall);
 }
-if (s.hasBalcony) {
-const balWall = (typeof getRoomBalconyWall === "function") ? getRoomBalconyWall(s) : "right";
-const lowerHasFacadeBal = (typeof viewFloor === "number" && s && s.floor && viewFloor > s.floor.idx);
+}
+if (badgeSlot.hasBalcony) {
+const balWall = (typeof getRoomBalconyWall === "function") ? getRoomBalconyWall(badgeSlot) : "right";
+const lowerHasFacadeBal = (typeof viewFloor === "number" && badgeSlot && badgeSlot.floor && viewFloor > badgeSlot.floor.idx);
 if ((balWall === "front" || balWall === "right") && !lowerHasFacadeBal) {
-drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, getRoomPalette(), balWall, s);
+drawRoomBalconyDeckAndRail(mBox.u0, mBox.v0, mBox.u1, mBox.v1, z0, getRoomPalette(), balWall, badgeSlot);
 }
 }
-if (s.onFire) drawRoomFireEffect(s, u0, v0, u1, v1, z0, z1);
-if (isSlave) return;
-const rLvlBadge = getRoomLevel(s);
+if (badgeSlot.onFire) drawRoomFireEffect(badgeSlot, su0, sv0, su1, sv1, z0, z1);
+const rLvlBadge = getRoomLevel(badgeSlot);
 let badgeTxt = (isMerged
-? L("🏰 Süit " + s.roomNo + " (2x)", "🏰 Suite " + s.roomNo + " (2x)")
-: (s.isBungalow
-? L("🏡 Villa " + s.roomNo, "🏡 Villa " + s.roomNo)
-: L("🚪 " + s.roomNo + ". Oda", "🚪 Room " + s.roomNo))) + (rLvlBadge > 1 ? (" (" + L("Sv.", "Lv.") + rLvlBadge + ")") : "");
-let badgeBg = isMerged ? "#fef9c3" : (s.isBungalow ? "#f0fdf4" : "#fffdf5");
-let badgeFg = isMerged ? "#78350f" : (s.isBungalow ? "#14532d" : "#3a281f");
-if (s.onFire) {
-const fSec = Math.max(0, Math.ceil(s.fireLeft || 0));
+? L("🏰 Süit " + badgeSlot.roomNo + " (2x)", "🏰 Suite " + badgeSlot.roomNo + " (2x)")
+: (badgeSlot.isBungalow
+? L("🏡 Villa " + badgeSlot.roomNo, "🏡 Villa " + badgeSlot.roomNo)
+: L("🚪 " + badgeSlot.roomNo + ". Oda", "🚪 Room " + badgeSlot.roomNo))) + (rLvlBadge > 1 ? (" (" + L("Sv.", "Lv.") + rLvlBadge + ")") : "");
+let badgeBg = isMerged ? "#fef9c3" : (badgeSlot.isBungalow ? "#f0fdf4" : "#fffdf5");
+let badgeFg = isMerged ? "#78350f" : (badgeSlot.isBungalow ? "#14532d" : "#3a281f");
+if (badgeSlot.onFire) {
+const fSec = Math.max(0, Math.ceil(badgeSlot.fireLeft || 0));
 badgeTxt = L("🔥 YANGIN!", "🔥 FIRE!") + (fSec > 0 ? (" " + fSec + "s") : "");
 badgeBg = "#ffebee"; badgeFg = "#c62828";
 }
-else if (s.hasCorpse) { badgeTxt = L("💀 OLAY YERİ!", "💀 CRIME SCENE!"); badgeBg = "#ffebee"; badgeFg = "#8c1414"; }
-else if (!s.hasDoor) {
-if (!doorWall) { badgeTxt += L("\n(Koridor Gerekli!)", "\n(Corridor Required!)"); badgeBg = "#fee2e2"; badgeFg = "#991b1b"; }
-else { badgeTxt += L("\n(Kapı Al!)", "\n(Buy Door!)"); badgeBg = "#fff3cd"; badgeFg = "#995200"; }
+else if (badgeSlot.hasCorpse) { badgeTxt = L("💀 OLAY YERİ!", "💀 CRIME SCENE!"); badgeBg = "#ffebee"; badgeFg = "#8c1414"; }
+else if (!badgeDoorWall) {
+badgeTxt += L("\n⚠️ Koridor Gerekli!", "\n⚠️ Corridor Required!");
+badgeBg = "#fee2e2"; badgeFg = "#991b1b";
 }
-else if (s.guest) {
-const fullName = isSel || (typeof zoom === "number" && zoom >= 1.0);
+else if (!badgeSlot.hasDoor) {
+badgeTxt += L("\n(Kapı Al!)", "\n(Buy Door!)");
+badgeBg = "#fff3cd"; badgeFg = "#995200";
+}
+else if (badgeSlot.guest) {
+const fullName = effSel || (typeof zoom === "number" && zoom >= 1.0);
 const daySuffix = L("g", "d");
 badgeTxt = fullName
-? (s.guest.sleeping ? "💤 " : "👤 ") + s.guest.name + " (" + s.guest.daysLeft + daySuffix + ")"
-: (s.guest.sleeping ? "💤 " : "👤 ") + s.guest.daysLeft + daySuffix;
+? (badgeSlot.guest.sleeping ? "💤 " : "👤 ") + badgeSlot.guest.name + " (" + badgeSlot.guest.daysLeft + daySuffix + ")"
+: (badgeSlot.guest.sleeping ? "💤 " : "👤 ") + badgeSlot.guest.daysLeft + daySuffix;
 badgeBg = "#e8f5e9"; badgeFg = "#1b5e20";
 }
-const lblPoly = isoLabel(badgeTxt, u0 + 44, v0 + 44, z0 + 90, 10.5, badgeFg, badgeBg, 6, 2.5, !(s.guest || s.onFire || s.hasCorpse));
-if (!isSel) addHitPoly(lblPoly, () => selectSlot(s));
+const lblPoly = isoLabel(badgeTxt, su0 + 44, sv0 + 44, z0 + 90, 10.5, badgeFg, badgeBg, 6, 2.5, !(badgeSlot.guest || badgeSlot.onFire || badgeSlot.hasCorpse || !badgeDoorWall));
+if (!effSel) addHitPoly(lblPoly, () => selectSlot(badgeSlot));
+void mAxis;
 } else if (s.type === "Gym") {
 const gymProps = [];
 for (let k = 0; k < s.gymLevel; k++) {
@@ -40762,6 +40782,7 @@ const castShadow = (key, defPos) => {
 const p = layout[key] || defPos;
 if (!p) return;
 const sp = itemSpan(key, p.rot || 0);
+if (!inHalf(p, sp)) return;
 const x0 = u0 + p.ru * cellU, y0 = v0 + p.rv * cellV;
 const x1 = x0 + sp.du * cellU, y1 = y0 + sp.dv * cellV;
 isoQuad(clampU(x0 + 4), clampV(y0 + 6), clampU(x1 + 10), clampV(y1 + 13), z0 + 0.7, "rgba(30,18,8,0.12)", null, 0);
@@ -40771,7 +40792,8 @@ castShadow(4, { ru: 0, rv: 2, rot: 0 });
 if (s.hasEnsuite) castShadow(9);
 if (s.items[IDolap]) castShadow(IDolap);
 if (s.items[IMasa]) castShadow(IMasa);
-if (s.items[IBebek]) castShadow(IBebek);
+const shCribs = (typeof getRoomCribKeys === "function") ? getRoomCribKeys(s) : (s.items[IBebek] ? [IBebek] : []);
+for (let ci = 0; ci < shCribs.length; ci++) castShadow(shCribs[ci]);
 if (s.items[ITv]) castShadow(ITv);
 if (s.items[IBuz]) castShadow(IBuz);
 }
