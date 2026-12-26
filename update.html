@@ -22632,17 +22632,26 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 190;
-const APP_VERSION_NAME = "1.22.2";
+const APP_VERSION_CODE = 191;
+const APP_VERSION_NAME = "1.23.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.23.0",
+title: "Açık Gökyüzü Ufku, Kıyı Adası Dağı & Deniz Ufuk Çizgisi",
+latest: true,
+items: [
+"🌤️ Açık Gökyüzü & Yatay Deniz Ufku: Ufuk çizgisi üzerindeki alan ferah gündüz gökyüzüne (gece yıldızlı lacivert gökyüzüne) kavuştu; deniz ve kumsal temiz yatay ufuk çizgisinde sonlanıyor.",
+"🏝️ Kıyı Adası Dağı & Doğal Koy: Sağ taraftaki kara tepeleri ve çamlar körfezde bitiyor; ufukta bağımsız fasetli kıyı adası dağı yükseliyor, sağında ise açık deniz gökyüzüyle buluşuyor."
+]
+},
+{
 ver: "v1.22.2",
 title: "Kuzey-Doğu Taş Duvar Arkası Kumsal Genişletildi",
-latest: true,
+latest: false,
 items: [
 "🏖️ Geniş Üst Kumsal: Otel arka taş duvarının gerisindeki kumsal şeridi yaklaşık 2 kat genişletildi; kesintisiz diyagonal kıyı çizgisi ve 4 canlı deniz katmanı korundu."
 ]
@@ -29110,30 +29119,55 @@ drawParkShadeTree(2220, 440, 0, 1.05, season);
 drawParkShadeTree(2220, 680, 0, 1.08, season);
 }
 }
-function drawDistantMountainBackdrop(si) {
+function drawDistantMountainBackdrop(si, isNightArg) {
 ctx.save();
 ctx.translate(0, -560 + (typeof EXT_BACK_U !== "undefined" ? EXT_BACK_U * ISO_H : 0));
+const nightMode = (typeof isNightArg === "boolean") ? isNightArg : (typeof isNight !== "undefined" && !!isNight);
 const isWinter = si === 3;
 const isAutumn = si === 2;
-const skyGrad = ctx.createLinearGradient(0, -950, 0, 110);
-if (isWinter) {
-skyGrad.addColorStop(0, "rgba(186, 230, 253, 0.55)");
-skyGrad.addColorStop(0.55, "rgba(224, 242, 254, 0.25)");
-skyGrad.addColorStop(1, "rgba(224, 242, 254, 0)");
+const HORIZ_Y = -135;
+const skyGrad = ctx.createLinearGradient(0, -1450, 0, HORIZ_Y);
+if (nightMode) {
+skyGrad.addColorStop(0, "#09142b");
+skyGrad.addColorStop(0.55, "#13274a");
+skyGrad.addColorStop(1, "#1e3a63");
+} else if (isWinter) {
+skyGrad.addColorStop(0, "#9fd8f8");
+skyGrad.addColorStop(0.6, "#cdebfb");
+skyGrad.addColorStop(1, "#e8f6fe");
 } else if (isAutumn) {
-skyGrad.addColorStop(0, "rgba(253, 230, 138, 0.38)");
-skyGrad.addColorStop(0.55, "rgba(254, 243, 199, 0.16)");
-skyGrad.addColorStop(1, "rgba(254, 243, 199, 0)");
+skyGrad.addColorStop(0, "#8cc8f2");
+skyGrad.addColorStop(0.65, "#c8e6f8");
+skyGrad.addColorStop(1, "#f7e8ca");
 } else {
-skyGrad.addColorStop(0, "rgba(125, 211, 252, 0.38)");
-skyGrad.addColorStop(0.55, "rgba(224, 242, 254, 0.16)");
-skyGrad.addColorStop(1, "rgba(224, 242, 254, 0)");
+skyGrad.addColorStop(0, "#82d0f2");
+skyGrad.addColorStop(0.65, "#a6e1f9");
+skyGrad.addColorStop(1, "#c9f0fc");
 }
 ctx.fillStyle = skyGrad;
-ctx.fillRect(-8000, -950, 16000, 1060);
-const farFill = isWinter ? "#cbd5e1" : isAutumn ? "#b4977a" : "#7fa9b8";
-const farFacet = isWinter ? "#f1f5f9" : isAutumn ? "#d6b89c" : "#b8d4de";
-const farOutline = isWinter ? "#64748b" : isAutumn ? "#7c5c3e" : "#4b6f7c";
+ctx.fillRect(-12000, -3600, 26000, 3600 + HORIZ_Y + 2);
+if (nightMode) {
+ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
+for (let i = 0; i < 64; i++) {
+const sx = -2600 + ((i * 571) % 7200);
+const sy = HORIZ_Y - 60 - ((i * 223) % 780);
+const sr = (i % 5 === 0) ? 2.6 : 1.5;
+ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+}
+} else {
+ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+for (const [cx, cy, rw, rh] of [
+[-1150, -560, 170, 34], [-180, -490, 210, 38], [680, -610, 180, 34],
+[1960, -540, 220, 40], [2980, -495, 185, 32], [3850, -590, 195, 36]
+]) {
+ctx.beginPath(); ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(cx - rw * 0.36, cy + 8, rw * 0.55, rh * 0.78, 0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(cx + rw * 0.38, cy + 10, rw * 0.52, rh * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+}
+}
+const farFill = nightMode ? "#2f3f58" : (isWinter ? "#cbd5e1" : isAutumn ? "#b4977a" : "#6f869c");
+const farFacet = nightMode ? "#465a78" : (isWinter ? "#f1f5f9" : isAutumn ? "#d6b89c" : "#96adc2");
+const farOutline = nightMode ? "#1c2838" : (isWinter ? "#64748b" : isAutumn ? "#7c5c3e" : "#445a6e");
 const peaks = [
 [-7600, -180, -7050, -340, -6450, -170],
 [-6450, -170, -5850, -390, -5200, -165],
@@ -29141,14 +29175,10 @@ const peaks = [
 [-3900, -170, -3200, -405, -2500, -160],
 [-2500, -160, -1820, -380, -1180, -155],
 [-1180, -155, -480, -425, 220, -165],
-[220, -165, 920, -390, 1620, -155],
-[1620, -155, 2320, -410, 3040, -165],
-[3040, -165, 3760, -370, 4480, -160],
-[4480, -160, 5220, -400, 5960, -165],
-[5960, -165, 6700, -355, 7480, -170]
+[220, -165, 920, -395, 1480, HORIZ_Y]
 ];
 ctx.beginPath();
-ctx.moveTo(-8000, -110);
+ctx.moveTo(-8000, HORIZ_Y + 4);
 ctx.lineTo(-8000, -180);
 for (let i = 0; i < peaks.length; i++) {
 const [x0, y0, px, py, x1, y1] = peaks[i];
@@ -29156,8 +29186,7 @@ ctx.lineTo(x0, y0);
 ctx.lineTo(px, py);
 ctx.lineTo(x1, y1);
 }
-ctx.lineTo(8000, -170);
-ctx.lineTo(8000, -110);
+ctx.lineTo(1480, HORIZ_Y + 4);
 ctx.closePath();
 ctx.fillStyle = farFill;
 ctx.fill();
@@ -29173,7 +29202,7 @@ ctx.lineTo(x0 + (px - x0) * 0.42, y0 + (py - y0) * 0.42);
 ctx.lineTo(px - 22, -160);
 ctx.closePath();
 ctx.fill();
-if (isWinter) {
+if (isWinter && !nightMode) {
 ctx.fillStyle = "#ffffff";
 ctx.beginPath();
 ctx.moveTo(px, py);
@@ -29183,30 +29212,31 @@ ctx.closePath();
 ctx.fill();
 }
 }
-const midTop = isWinter ? "#94a3b8" : isAutumn ? "#c27c3d" : "#4d9e59";
-const midBot = isWinter ? "148,163,184" : isAutumn ? "181,158,69" : "111,202,65";
+const midTop = nightMode ? "#264f3e" : (isWinter ? "#94a3b8" : isAutumn ? "#c27c3d" : "#4d9e59");
+const midBot = nightMode ? "30,72,54" : (isWinter ? "148,163,184" : isAutumn ? "181,158,69" : "111,202,65");
 const midGrad = ctx.createLinearGradient(0, -310, 0, -40);
 midGrad.addColorStop(0, midTop);
-midGrad.addColorStop(0.55, isWinter ? "#94a3b8" : isAutumn ? "#b59e45" : "#58ac4f");
+midGrad.addColorStop(0.62, nightMode ? "#214b37" : (isWinter ? "#94a3b8" : isAutumn ? "#b59e45" : "#58ac4f"));
 midGrad.addColorStop(1, `rgba(${midBot}, 0)`);
 ctx.fillStyle = midGrad;
 ctx.beginPath();
 ctx.moveTo(-8000, -30);
 ctx.lineTo(-8000, -140);
-for (let x = -8000; x < 8000; x += 640) {
+for (let x = -8000; x < 1000; x += 640) {
 const h = -235 - Math.abs(Math.sin(x * 0.0017)) * 68;
-ctx.quadraticCurveTo(x + 320, h, x + 640, -145 - (Math.cos(x * 0.0011) * 18));
+ctx.quadraticCurveTo(x + 320, h, Math.min(1000, x + 640), -145 - (Math.cos(x * 0.0011) * 18));
 }
-ctx.lineTo(8000, -30);
+ctx.quadraticCurveTo(1240, -225, 1460, HORIZ_Y + 2);
+ctx.lineTo(1460, -30);
 ctx.closePath();
 ctx.fill();
 const drawVillaSilhouette = (vx, vy, sc) => {
 ctx.save();
 ctx.translate(vx, vy);
 ctx.scale(sc, sc);
-ctx.fillStyle = isWinter ? "#f1f5f9" : "#fef3c7";
-ctx.strokeStyle = "#475569";
-ctx.lineWidth = 1.2;
+ctx.fillStyle = isWinter ? "#f1f5f9" : (nightMode ? "#94a3b8" : "#fef3c7");
+ctx.strokeStyle = "#334155";
+ctx.lineWidth = 1.1;
 ctx.fillRect(-10, -10, 20, 12);
 ctx.strokeRect(-10, -10, 20, 12);
 ctx.fillStyle = isWinter ? "#cbd5e1" : "#c2410c";
@@ -29216,20 +29246,11 @@ ctx.restore();
 drawVillaSilhouette(-920, -238, 1.0);
 drawVillaSilhouette(-885, -232, 0.8);
 drawVillaSilhouette(180, -250, 0.9);
-drawVillaSilhouette(1140, -225, 0.95);
-ctx.save();
-const lx = 1520, ly = -212;
-ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4;
-ctx.beginPath(); ctx.moveTo(lx - 7, ly); ctx.lineTo(lx - 4, ly - 38); ctx.lineTo(lx + 4, ly - 38); ctx.lineTo(lx + 7, ly); ctx.closePath(); ctx.fill(); ctx.stroke();
-ctx.fillStyle = "#dc2626";
-ctx.fillRect(lx - 5.5, ly - 22, 11, 8);
-ctx.fillStyle = "#fef08a";
-ctx.beginPath(); ctx.arc(lx, ly - 40, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.restore();
-const pineMain = isWinter ? "#64748b" : isAutumn ? "#9a5827" : "#2f7d40";
-const pineLight = isWinter ? "#cbd5e1" : isAutumn ? "#c87b35" : "#44a052";
+drawVillaSilhouette(1140, -218, 0.92);
+const pineMain = nightMode ? "#1c402c" : (isWinter ? "#64748b" : isAutumn ? "#9a5827" : "#2f7d40");
+const pineLight = nightMode ? "#2a5a3f" : (isWinter ? "#cbd5e1" : isAutumn ? "#c87b35" : "#44a052");
 ctx.fillStyle = pineMain;
-for (let x = -2800; x <= 3200; x += 118) {
+for (let x = -2800; x <= 1180; x += 118) {
 const ph = 32 + ((Math.abs(x * 13) % 24));
 const py = -126 + Math.sin(x * 0.003) * 14;
 if ((Math.abs(x) % 3) === 0) {
@@ -29254,12 +29275,56 @@ ctx.fillStyle = pineMain;
 }
 }
 const meadowBlend = ctx.createLinearGradient(0, -165, 0, -45);
-const mbCol = isWinter ? "237,245,252" : isAutumn ? "181,158,69" : "111,202,65";
+const mbCol = nightMode ? "30,72,54" : (isWinter ? "237,245,252" : isAutumn ? "181,158,69" : "111,202,65");
 meadowBlend.addColorStop(0, `rgba(${mbCol}, 0)`);
-meadowBlend.addColorStop(0.65, `rgba(${mbCol}, 0.55)`);
+meadowBlend.addColorStop(0.65, `rgba(${mbCol}, 0.52)`);
 meadowBlend.addColorStop(1, `rgba(${mbCol}, 0)`);
 ctx.fillStyle = meadowBlend;
-ctx.fillRect(-8000, -165, 16000, 120);
+ctx.fillRect(-8000, -165, 8740, 120);
+const islL = nightMode ? "#3b4c66" : (isWinter ? "#d5e3f0" : "#788aa0");
+const islR = nightMode ? "#263347" : (isWinter ? "#aebfd2" : "#5a6c82");
+const islEdge = nightMode ? "#1b2636" : (isWinter ? "#64748b" : "#445468");
+ctx.beginPath();
+ctx.moveTo(1480, HORIZ_Y + 2);
+ctx.lineTo(1545, HORIZ_Y - 72);
+ctx.lineTo(1645, HORIZ_Y - 148);
+ctx.lineTo(1740, HORIZ_Y - 228);
+ctx.lineTo(1805, HORIZ_Y - 255);
+ctx.lineTo(1920, HORIZ_Y - 196);
+ctx.lineTo(2055, HORIZ_Y - 112);
+ctx.lineTo(2205, HORIZ_Y + 2);
+ctx.closePath();
+ctx.fillStyle = islR;
+ctx.fill();
+ctx.beginPath();
+ctx.moveTo(1480, HORIZ_Y + 2);
+ctx.lineTo(1545, HORIZ_Y - 72);
+ctx.lineTo(1645, HORIZ_Y - 148);
+ctx.lineTo(1740, HORIZ_Y - 228);
+ctx.lineTo(1805, HORIZ_Y - 255);
+ctx.lineTo(1820, HORIZ_Y - 122);
+ctx.lineTo(1795, HORIZ_Y + 2);
+ctx.closePath();
+ctx.fillStyle = islL;
+ctx.fill();
+ctx.beginPath();
+ctx.moveTo(1480, HORIZ_Y + 2);
+ctx.lineTo(1545, HORIZ_Y - 72);
+ctx.lineTo(1645, HORIZ_Y - 148);
+ctx.lineTo(1740, HORIZ_Y - 228);
+ctx.lineTo(1805, HORIZ_Y - 255);
+ctx.lineTo(1920, HORIZ_Y - 196);
+ctx.lineTo(2055, HORIZ_Y - 112);
+ctx.lineTo(2205, HORIZ_Y + 2);
+ctx.strokeStyle = islEdge;
+ctx.lineWidth = 1.6;
+ctx.stroke();
+ctx.strokeStyle = nightMode ? "rgba(148, 197, 255, 0.25)" : "rgba(255, 255, 255, 0.42)";
+ctx.lineWidth = 2.0;
+ctx.beginPath();
+ctx.moveTo(1440, HORIZ_Y + 1);
+ctx.lineTo(14000, HORIZ_Y + 1);
+ctx.stroke();
 ctx.restore();
 }
 function _dPal() {
@@ -31012,6 +31077,10 @@ addStreetCar(parkingLot.leavingCars[i]);
 }
 }
 }
+function getWorldHorizonY() {
+const bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
+return -560 + bu * ISO_H - 135;
+}
 function _coastSmooth(a, b, x) {
 const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
 return t * t * (3 - 2 * t);
@@ -31034,6 +31103,11 @@ if (v <= 1755) u = Math.min(u, -642);
 if (v > 1700 && v < 2490) u = Math.min(u, 42);
 if (v >= 2490 && v <= 2980) u = Math.min(u, 270);
 if (v >= 3120 && v <= 3490) u = Math.min(u, 55);
+if (v < -160) {
+const tCap = _coastSmooth(-160, -520, v);
+const sh = _coastShoreU(v);
+u = u * (1 - tCap) + (sh + 24) * tCap;
+}
 return u;
 }
 function _coastShoreU(v) {
@@ -31215,8 +31289,13 @@ const seaTurq = winter ? "#e0f2fe" : (isNight ? "#0e7490" : "#36e6ec");
 const seaShallow = winter ? "#bae6fd" : (isNight ? "#0b6e8d" : "#18c8f5");
 const seaMid = winter ? "#7dd3fc" : (isNight ? "#075985" : "#0295e0");
 const seaDeep = winter ? "#60a5fa" : (isNight ? "#0b3f66" : "#026099");
-const V0 = -200, V1 = 5600, STEP = 44;
-_fillCoastStrip(V0, V1, STEP, () => -5200, (v) => _coastMidU(v) + 120, -1.3, seaDeep, null, 0);
+const V0 = -750, V1 = 5600, STEP = 44;
+const horizonY = getWorldHorizonY();
+ctx.save();
+ctx.beginPath();
+ctx.rect(-14000, horizonY, 28000, 24000);
+ctx.clip();
+_fillCoastStrip(V0, V1, STEP, () => -6200, (v) => _coastMidU(v) + 120, -1.3, seaDeep, null, 0);
 _fillCoastStrip(V0, V1, STEP, (v) => _coastMidU(v), (v) => _coastShallowU(v) + 80, -1.1, seaMid, null, 0);
 _fillCoastStrip(V0, V1, STEP, (v) => _coastShallowU(v), (v) => _coastTurqU(v) + 70, -0.9, seaShallow, null, 0);
 _fillCoastStrip(V0, V1, STEP, (v) => _coastTurqU(v), (v) => _coastShoreU(v) + 35, -0.7, seaTurq, null, 0);
@@ -31305,10 +31384,16 @@ const pu = _coastLandU(pv) + 12;
 drawPalmTree(pu, pv, 0, i % 2 === 0 ? 1.06 : 0.96, i % 2 === 0 ? 1 : -1, false);
 }
 }
+ctx.restore();
 }
 function drawCoastlineLive(si, isNight, tNow) {
 const winter = si === 3;
 const t = typeof tNow === "number" ? tNow : 0;
+const horizonY = getWorldHorizonY();
+ctx.save();
+ctx.beginPath();
+ctx.rect(-14000, horizonY, 28000, 24000);
+ctx.clip();
 if (!winter) {
 for (let row = 0; row < 2; row++) {
 const col = row === 0 ? "rgba(255,255,255,0.74)" : "rgba(224,242,254,0.48)";
@@ -31354,6 +31439,7 @@ _drawSailboat(_coastShallowU(sailV1) + 40, sailV1, Math.sin(t * 1.6) * 2.4, "#02
 const sailV2 = 3850 - ((t * 13 + 720) % 2150);
 _drawSailboat(_coastMidU(sailV2) + 85, sailV2, Math.sin(t * 1.3 + 2.0) * 2.0, "#dc2626", "#f8fafc", 0.90);
 }
+ctx.restore();
 }
 function drawBeachClubLockedBadge(si) {
 const bv = 2145;
@@ -32698,7 +32784,7 @@ fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
 drawList.sort((a, b) => a.depth - b.depth);
 for (let i = 0; i < drawList.length; i++) drawList[i].fn();
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v14_wide_north_coast";
+const WORLD_STATIC_CACHE_VER = "e3_decor_v16_clean_horizon";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
@@ -32883,7 +32969,7 @@ ctx.fillStyle = lawnGrad;
 ctx.fillRect(0, 0, cw, ch);
 ctx.save();
 applyCamTransform();
-drawCachedLayer("base", `${si}|${WORLD_STATIC_CACHE_VER}`, () => {
+drawCachedLayer("base", `${si}|${isNight ? 1 : 0}|${WORLD_STATIC_CACHE_VER}`, () => {
 const patchCol = si === 3 ? "#cfe0f0" : si === 2 ? "#a38c38" : "#62b339";
 for (const pt of [
 [-680, 120, 160, 65], [680, 110, 180, 70], [-760, 520, 140, 55],
@@ -32903,11 +32989,11 @@ for (const sp of [[-200, 300, 70, 24], [300, -80, 80, 28], [500, 800, 95, 32], [
 ctx.beginPath(); ctx.ellipse(sp[0], sp[1], sp[2], sp[3], 0.2, 0, Math.PI * 2); ctx.fill();
 }
 }
-if (typeof drawDistantMountainBackdrop === "function") {
-drawDistantMountainBackdrop(si);
-}
 if (typeof drawCoastlineBackdrop === "function") {
 drawCoastlineBackdrop(si, isNight);
+}
+if (typeof drawDistantMountainBackdrop === "function") {
+drawDistantMountainBackdrop(si, isNight);
 }
 if (typeof drawResortPerimeterWall === "function") {
 drawResortPerimeterWall(-240 + EXT_BACK_U, -160, 1150 + EXT_RIGHT_V);
