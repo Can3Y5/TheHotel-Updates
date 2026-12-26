@@ -8646,7 +8646,10 @@ revenueTotal: 0
 function buildParkingEntryWaypoints(bayIdx) {
 const b = PARKING_BAYS[bayIdx] || PARKING_BAYS[0];
 return [
-{ u: 1395, v: -960, speed: 240 },
+{ u: 1395, v: -2550, speed: 280 },
+{ u: 1395, v: -1655, speed: 270 },
+{ u: 1347, v: -1520, speed: 230 },
+{ u: 1395, v: -1385, speed: 260 },
 { u: 1395, v: -485, speed: 230 },
 { u: 1055, v: -485, speed: 155 },
 { u: 875,  v: -485, speed: 135 },
@@ -8664,7 +8667,10 @@ return [
 { u: 895,  v: -442, speed: 135 },
 { u: 1060, v: -442, speed: 145 },
 { u: 1395, v: -442, speed: 185 },
-{ u: 1395, v: 2050, speed: 250 }
+{ u: 1395, v: 3170, speed: 280 },
+{ u: 1347, v: 3305, speed: 230 },
+{ u: 1395, v: 3440, speed: 270 },
+{ u: 1395, v: 4380, speed: 290 }
 ];
 }
 function parkingMaterialsCount() {
@@ -16823,7 +16829,7 @@ const lc = parkingLot.leavingCars[i];
 if (!lc) { parkingLot.leavingCars.splice(i, 1); continue; }
 const done = _stepParkingCarPath(lc, safeDt);
 if (checkSensor(lc)) nearBarrier = true;
-if (done || lc.v >= 2040) {
+if (done || lc.v >= 4370) {
 parkingLot.leavingCars.splice(i, 1);
 }
 }
@@ -16920,7 +16926,7 @@ if (dep) {
 const { gu, gv } = parcelCoords(dep.idx);
 const box = (typeof slotIsoBox === "function") ? slotIsoBox(0, dep.idx) : { v0: gv * 195, v1: (gv + 1) * 195 };
 const centerV = (box.v0 + box.v1) * 0.5;
-const prog = clamp((centerV + 300) / 1700, 0.05, 0.95);
+const prog = clamp((centerV + 2620) / 7040, 0.05, 0.95);
 const totalW = (typeof TotalW !== "undefined") ? TotalW : 4000;
 const stopX = prog * (totalW + 4200) - 2100;
 return {
@@ -20627,6 +20633,7 @@ function openDrawer(dockName = "") {
 if (typeof closeTopPopovers === "function") closeTopPopovers();
 if (dockName === "build" && typeof roofViewMode !== "undefined" && roofViewMode) {
 roofViewMode = false;
+if (typeof _preRoofViewFloor !== "undefined") _preRoofViewFloor = null;
 if (typeof syncRoofHudButton === "function") syncRoofHudButton();
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 if (typeof invalidateLayerCache === "function") invalidateLayerCache();
@@ -20988,13 +20995,14 @@ btn.onclick = () => {
 play("tap");
 const fIdx = Number(btn.getAttribute("data-floor")) || 0;
 const fl = floors[fIdx];
-if (fl.state === "Built") {
 if (typeof roofViewMode !== "undefined" && roofViewMode) {
-viewFloor = fIdx;
-if (selSlot && selSlot.floor && selSlot.floor.idx !== fIdx) selSlot = null;
+roofViewMode = false;
+if (typeof _preRoofViewFloor !== "undefined") _preRoofViewFloor = null;
+if (typeof syncRoofHudButton === "function") syncRoofHudButton();
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 if (typeof invalidateLayerCache === "function") invalidateLayerCache();
-} else {
+}
+if (fl.state === "Built") {
 viewFloor = fIdx;
 const alertInfo = (typeof getFloorAlertInfo === "function") ? getFloorAlertInfo(fIdx) : null;
 const targetS = (alertInfo && alertInfo.slot) ||
@@ -21003,13 +21011,7 @@ fl.slots.find(s => isParcelBuildable(fIdx, s.idx)) ||
 fl.slots[26];
 selectSlot(targetS);
 openDrawer("build");
-}
 } else {
-if (typeof roofViewMode !== "undefined" && roofViewMode) {
-roofViewMode = false;
-if (typeof syncRoofHudButton === "function") syncRoofHudButton();
-if (typeof pcInvalidateAll === "function") pcInvalidateAll();
-}
 selectFloor(fl);
 openDrawer("upgrade");
 }
@@ -22937,17 +22939,26 @@ if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
 </script>
 <script>
-const APP_VERSION_CODE = 200;
-const APP_VERSION_NAME = "1.26.5";
+const APP_VERSION_CODE = 201;
+const APP_VERSION_NAME = "1.26.6";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.26.6",
+title: "Kesintisiz Trafik & Tam Bina Dış Çatı Görünümü",
+latest: true,
+items: [
+"🚗 Araçlar Artık Kaybolmuyor: Cadde arabaları, kargo kamyonları ve otopark giriş/çıkış araçları otelin ortasında (v=2240) kaybolmak yerine tüm şehir otoyolu boyunca (-2620..+4420) kesintisiz ilerliyor ve doğu dönel kavşağından (cv=3305) pürüzsüz dönüyor.",
+"🏠 Mantıklı Çatı Modu: Çatı görünümü açıldığında otelin inşa edilmiş tüm katları tek parça dış bina olarak gösteriliyor; alt kattaki odaların üstü üst kat tarafından kapatıldığında çatı çizilmiyor. Bir kat sekmesine tıklandığında çatı modu kapanıp doğrudan o katın iç kesitine geçiliyor."
+]
+},
+{
 ver: "v1.26.5",
 title: "Çatı Modu & Kat Geçişi Düzeltmesi",
-latest: true,
+latest: false,
 items: [
 "🏠 Kesintisiz Çatı Modu: Çatı görünümü açıkken kat değiştirdiğinde çatıların kaybolması veya İnşa çekmecesiyle çakışması giderildi; İnşa et'e basınca çatı modu otomatik kapanıyor.",
 "🏢 Tam Kapalı Cepheler & Katmanlar: 1. Kat ve 2. Kat görünümünde açıkta kalan alt kat kanatları kırma çatısını koruyor; pencereli dış cephe duvarları tüm görünen katlarda çatının altına tam oturuyor ve çatı altında oda etiketleri taşmıyor."
@@ -34282,7 +34293,7 @@ if (!isVisit) {
 for (const car of cars) {
 const pos = (typeof getIsoCarPos === "function") ? getIsoCarPos(car) : { u: car.dir === 1 ? 1395 : 1485, v: -1150 + ((car.x + 2100) / Math.max(1, TotalW + 4200)) * 3400 };
 const halfL = (typeof getIsoCarHalfLen === "function") ? getIsoCarHalfLen(car) : 42;
-if (pos.v <= -2420 || pos.v >= 3620) continue;
+if (pos.v <= -2640 || pos.v >= 4435) continue;
 if (hasVisExt && !isIsoBoxVisible(pos.u - 28, pos.v - halfL - 12, pos.u + 28, pos.v + halfL + 12, 0, 44, 55, cw, ch)) continue;
 streetItems.push({
 u0: pos.u - 22, u1: pos.u + 22, v0: pos.v - halfL, v1: pos.v + halfL,
@@ -34292,7 +34303,7 @@ fn: () => drawIsoCar(car)
 }
 for (const tr of trucks) {
 const pos = (typeof getIsoTruckPos === "function") ? getIsoTruckPos(tr) : { u: 1390, v: -1150 + ((tr.x + 2100) / Math.max(1, TotalW + 4200)) * 3400 };
-if (pos.v <= roadV0 + 5 || pos.v >= roadV1 - 30) continue;
+if (pos.v <= -2640 || pos.v >= 4435) continue;
 if (hasVisExt && !isIsoBoxVisible(pos.u - 30, pos.v - 70, pos.u + 30, pos.v + 75, 0, 54, 60, cw, ch)) continue;
 streetItems.push({
 u0: pos.u - 28, u1: pos.u + 28, v0: pos.v - 66, v1: pos.v + 70,
@@ -42277,13 +42288,13 @@ addHitPoly(poly, () => collectCrate());
 }
 function getIsoCarPos(car) {
 const prog = (car.x + 2100) / Math.max(1, TotalW + 4200);
-const v = -2450 + prog * 6100;
+const v = -2620 + prog * 7040;
 let u = car.dir === 1 ? 1395 : 1485;
 if (v > -1655 && v < -1385) {
 const t = (v + 1655) / 270;
 u += (car.dir === 1 ? -48 : 48) * Math.sin(t * Math.PI);
-} else if (v > 2585 && v < 2855) {
-const t = (v - 2585) / 270;
+} else if (v > 3170 && v < 3440) {
+const t = (v - 3170) / 270;
 u += (car.dir === 1 ? -48 : 48) * Math.sin(t * Math.PI);
 }
 return { u, v };
@@ -42603,8 +42614,8 @@ isoBox(uSide, vMirror - 2, uSide + 4.2, vMirror + 2, zBelt + 0.5, zBelt + 3.5, m
 }
 function drawIsoCar(car) {
 const { u, v } = getIsoCarPos(car);
-const alphaN = clamp((v + 1145) / 40, 0, 1);
-const alphaS = clamp((2240 - v) / 38, 0, 1);
+const alphaN = clamp((v + 2630) / 140, 0, 1);
+const alphaS = clamp((4420 - v) / 140, 0, 1);
 const alpha = Math.min(alphaN, alphaS);
 if (alpha <= 0.01) return;
 const nightMode = typeof isNight !== "undefined" && isNight;
@@ -42811,12 +42822,19 @@ ctx.restore();
 }
 function getIsoTruckPos(t) {
 const prog = (t.x + 2100) / Math.max(1, TotalW + 4200);
-return { u: 1390, v: -1150 + prog * 3400 };
+const v = -2620 + prog * 7040;
+let u = 1390;
+if (v > -1655 && v < -1385) {
+u -= 48 * Math.sin(((v + 1655) / 270) * Math.PI);
+} else if (v > 3170 && v < 3440) {
+u -= 48 * Math.sin(((v - 3170) / 270) * Math.PI);
+}
+return { u, v };
 }
 function drawIsoTruck(t) {
 const { u, v } = getIsoTruckPos(t);
-const alphaN = clamp((v + 1145) / 40, 0, 1);
-const alphaS = clamp((2220 - v) / 38, 0, 1);
+const alphaN = clamp((v + 2630) / 140, 0, 1);
+const alphaS = clamp((4420 - v) / 140, 0, 1);
 const alpha = Math.min(alphaN, alphaS);
 if (alpha <= 0.01) return;
 const nightMode = typeof isNight !== "undefined" && isNight;
@@ -45058,6 +45076,15 @@ window.renderPetModal = renderPetModal;
 <script>
 let _hmActiveFloor = 0;
 let _hmHitRects = [];
+let _preRoofViewFloor = null;
+function _getHighestBuiltFloorIdx() {
+if (typeof floors === "undefined" || !Array.isArray(floors)) return 0;
+let top = 0;
+for (let f = 0; f < floors.length; f++) {
+if (floors[f] && floors[f].state === "Built") top = f;
+}
+return top;
+}
 function syncRoofHudButton() {
 const btn = document.getElementById("hud-roof-btn");
 if (!btn) return;
@@ -45070,22 +45097,30 @@ if (typeof roofViewMode === "undefined") return false;
 const next = (typeof forceVal === "boolean") ? forceVal : !roofViewMode;
 roofViewMode = next;
 if (next) {
+if (_preRoofViewFloor === null && typeof viewFloor === "number") _preRoofViewFloor = viewFloor;
+if (typeof viewFloor === "number") viewFloor = _getHighestBuiltFloorIdx();
 if (typeof roofViewUsedOnce !== "undefined") roofViewUsedOnce = true;
 if (typeof setFurnEditMode === "function") setFurnEditMode(false);
 else if (typeof furnSelectedKey !== "undefined") furnSelectedKey = null;
 if (typeof drawerOpen !== "undefined" && drawerOpen && typeof activeDock !== "undefined" && activeDock === "build" && typeof closeDrawer === "function") {
 closeDrawer();
 }
+} else {
+if (typeof _preRoofViewFloor === "number" && typeof floors !== "undefined" && floors[_preRoofViewFloor] && floors[_preRoofViewFloor].state === "Built") {
+viewFloor = _preRoofViewFloor;
+}
+_preRoofViewFloor = null;
 }
 if (typeof play === "function") play("tap");
 syncRoofHudButton();
+if (typeof refreshHud === "function") refreshHud();
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 if (typeof invalidateLayerCache === "function") invalidateLayerCache();
 if (typeof checkAchievements === "function") checkAchievements();
 if (typeof log === "function") {
 const en = (typeof isEn === "function" && isEn());
 log(next
-? (en ? "🏠 Roof view ON (press R or build/edit to see inside)" : "🏠 Çatı görünümü AÇIK (R ile veya inşa/düzenlemede içine bak)")
+? (en ? "🏠 Roof view ON — full hotel exterior (press R or a floor tab to look inside)" : "🏠 Çatı görünümü AÇIK — tam bina dış görünümü (R veya kat seçerek içine bak)")
 : (en ? "🏠 Roof view OFF — cutaway interior restored" : "🏠 Çatı görünümü KAPALI — iç kesit görünümüne dönüldü"));
 }
 return next;

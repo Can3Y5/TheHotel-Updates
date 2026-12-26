@@ -1,11 +1,11 @@
 {
-  "versionCode": 200,
-  "versionName": "1.26.5",
+  "versionCode": 201,
+  "versionName": "1.26.6",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.26.5: Çatı modu kat geçişi, kapalı dış cephe duvarları ve alt kat çatı boşlukları düzeltildi.",
-  "sha256": "af77466292c19343949b7689095b34ab9e4117132162a38f1465efa76ebf84d2"
+  "notes": "v1.26.6: Cadde arabaları, kamyonlar ve otopark araçları yolun ortasında kaybolmadan tüm şehir otoyolunda devam ediyor; çatı modu çok katlı tam dış bina görünümüne geçti.",
+  "sha256": "651ef1fca05218c767e8d9aa8a215383348f8f2c51c323f49ce872ba02ded050"
 }
