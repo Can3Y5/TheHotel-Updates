@@ -1,11 +1,11 @@
 {
-  "versionCode": 176,
-  "versionName": "1.17.0",
+  "versionCode": 177,
+  "versionName": "1.17.1",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.17.0: Mobil gri dikdörtgen aydınlatma hatası ve resepsiyon-patika duvar bağlantısı düzeltildi; dış/genişleme arsalarına zehirli sarmaşık, kaya ve toprak yükseltisi engelleri eklendi; etraftaki kirleri toplayıp parayla kapalı alanları açan Bahçeci personeli eklendi.",
-  "sha256": "6e557d8d5b95ff410bfcb78f256a1f3c2b9097538270d476bfe3954e8c9531f4"
+  "notes": "v1.17.1: Bahçeciye aletli vuruş animasyonu, fırlayan kırıntı parçacıkları ve engel sarsıntısı eklendi (çift % düzeltildi); engeller yeni oyunda rastgele dağıtılıp fiyat etiketleri gizlendi; başlangıçta ücretsiz serbest Resepsiyon yerleştirme ile Oda/Resepsiyon 90° döndürme eklendi.",
+  "sha256": "03a3d21006e11601c9f7176cf23412df6cb687d2d590dca0fabad01c9e9ae5f1"
 }

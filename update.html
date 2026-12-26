@@ -6532,7 +6532,11 @@ if (typeof furnSelectedKey !== "undefined" && furnSelectedKey !== null) return f
 if (typeof drawerOpen !== "undefined" && drawerOpen && typeof activeDock !== "undefined" && activeDock === "build") return false;
 return true;
 }
-const _OBS_CLEAR_CORE = new Set([32, 26, 25, 31, 36, 37, 38, 71, 20, 21, 27, 30, 33, 34, 35]);
+const _OBS_CLEAR_CORE = new Set([36, 37, 38, 71]);
+let _obstacleRandSeed = Math.floor(Math.random() * 1e9);
+function randomizeObstacleSeed() {
+_obstacleRandSeed = Math.floor(Math.random() * 1e9);
+}
 function getDefaultParcelObstacle(f, idx) {
 if (f !== 0) return null;
 if (_OBS_CLEAR_CORE.has(idx)) return null;
@@ -6545,10 +6549,10 @@ else if (idx >= 57 && idx <= 74) { gu = Math.floor((idx - 57) / 3); gv = 6 + ((i
 else { gu = Math.floor(idx / 6); gv = idx % 6; }
 if (gu >= 3 && gu <= 5 && gv >= 0 && gv <= 4) return null;
 if (!(gu < 0 || gv >= 6 || gu <= 2 || gv === 5)) return null;
-const h = Math.abs(Math.imul(idx * 2654435761 + 1013904223, 374761393)) % 100;
-if (h >= 66) return null;
+const h = Math.abs(Math.imul(idx * 2654435761 + _obstacleRandSeed + 1013904223, 374761393)) % 100;
+if (h >= 60) return null;
 const types = ["ivy", "rocks", "mound"];
-return types[h % 3];
+return types[(Math.abs(h + Math.floor(_obstacleRandSeed / 7))) % 3];
 }
 const floors = [];
 const allSlots = [];
@@ -6561,14 +6565,13 @@ get WalkY() { return this.idx * FloorH + SlabH; }
 };
 const slotCount = TOTAL_SLOTS_PER_FLOOR;
 for (let i = 0; i < slotCount; i++) {
-const isInitRec = (f === 0 && i === 32);
 const isTennisClub = (f === 0 && i === 38);
-const isInitStarter = (f === 0 && (i === 32 || i === 26 || i === 25 || i === 31 || i === 38));
 const isTreeSlot = (f === 0 && (i === 36 || i === 37));
 const s = {
 floor: fl, idx: i,
-type: isInitRec ? "Reception" : (isTennisClub ? "TennisClub" : "Empty"),
-parcelBuilt: isInitStarter, hasEnsuite: false, furnLayout: {}, roomNo: 0, hasDoor: false, hasBalcony: false, balconyWall: null,
+type: isTennisClub ? "TennisClub" : "Empty",
+parcelBuilt: isTennisClub, hasEnsuite: false, furnLayout: {}, roomNo: 0, hasDoor: false, hasBalcony: false, balconyWall: null,
+recRot: 0, roomRot: 0,
 hasTree: isTreeSlot,
 obstacle: getDefaultParcelObstacle(f, i),
 clearingLeft: 0,
@@ -10556,6 +10559,9 @@ if (s.obstacle) return false;
 if (getParcelBalconyBlocker(fIdx, idx)) return false;
 if (s.parcelBuilt) return true;
 if (fIdx === 0) {
+if (typeof hasReception === "function" && !hasReception()) {
+return !s.obstacle && !s.hasTree && idx !== 36 && idx !== 37 && idx !== 38;
+}
 if ((idx === 36 || idx === 37) && !s.hasTree) return true;
 const { gu, gv } = parcelCoords(idx);
 return fl.slots.some(other => {
@@ -10569,6 +10575,75 @@ return Math.abs(oc.gu - gu) + Math.abs(oc.gv - gv) === 1;
 const below = floors[fIdx - 1].slots[idx];
 return !!(below && !below.isBungalow && isRoofedStructure(below.type) && !isSlotBuilding(below));
 }
+}
+function rotateRoomInterior(s) {
+if (!s || s.type !== "Room") return false;
+if (s.guest && s.guest.sleeping) {
+if (typeof play === "function") play("reject");
+if (typeof log === "function") log(L("😴 Yatakta uyuyan misafir varken oda döndürülemez!", "😴 Cannot rotate room while a guest is sleeping!"));
+return false;
+}
+ensureRoomFurnLayout(s);
+const oldLayout = s.furnLayout || {};
+const nextLayout = {};
+const activeKeys = [];
+for (const rawKey of Object.keys(oldLayout)) {
+const k = Number(rawKey);
+if (!Number.isFinite(k) || !oldLayout[k]) continue;
+activeKeys.push(k);
+}
+activeKeys.sort((a, b) => {
+const sa = itemSpan(a, 0), sb = itemSpan(b, 0);
+return (sb.du * sb.dv) - (sa.du * sa.dv) || (a - b);
+});
+for (const k of activeKeys) {
+const pos = oldLayout[k];
+if (isFurnWallItem(k)) {
+nextLayout[k] = { ...pos };
+continue;
+}
+const oldRot = pos.rot ? 1 : 0;
+const sp = itemSpan(k, oldRot);
+const newRot = (oldRot + 1) % 2;
+const nsp = itemSpan(k, newRot);
+const nRu = Math.max(0, Math.min(4 - nsp.du, pos.rv));
+const nRv = Math.max(0, Math.min(4 - nsp.dv, 4 - pos.ru - sp.du));
+let canPlace = true;
+for (const [ek, ev] of Object.entries(nextLayout)) {
+const ekNum = Number(ek);
+if (isFurnWallItem(ekNum) || !ev) continue;
+const esp = itemSpan(ekNum, ev.rot ? 1 : 0);
+if (nRu < ev.ru + esp.du && nRu + nsp.du > ev.ru && nRv < ev.rv + esp.dv && nRv + nsp.dv > ev.rv) {
+canPlace = false;
+break;
+}
+}
+if (canPlace) {
+nextLayout[k] = { ru: nRu, rv: nRv, rot: newRot };
+} else {
+const tmp = { ...s, furnLayout: nextLayout };
+const spot = (typeof findFirstFreeFurnSpot === "function") ? findFirstFreeFurnSpot(tmp, k, newRot) : null;
+nextLayout[k] = spot || { ru: nRu, rv: nRv, rot: newRot };
+}
+}
+s.furnLayout = nextLayout;
+const availWalls = (typeof getRoomAvailableDoorWalls === "function") ? getRoomAvailableDoorWalls(s) : [];
+if (availWalls.length > 1) {
+const order = ["front", "left", "back", "right"];
+const curW = (typeof getRoomDoorWall === "function") ? getRoomDoorWall(s) : availWalls[0];
+const startIdx = Math.max(0, order.indexOf(curW));
+for (let step = 1; step <= 4; step++) {
+const cand = order[(startIdx + step) % 4];
+if (availWalls.includes(cand)) { s.doorWall = cand; break; }
+}
+}
+s.roomRot = ((s.roomRot || 0) + 1) % 4;
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+if (typeof play === "function") play("tap");
+if (typeof log === "function") log(L("🔄 Oda ve içindeki eşyalar 90° döndürüldü!", "🔄 Room and furniture rotated 90°!"));
+if (typeof refresh === "function") refresh();
+if (typeof saveGame === "function") saveGame();
+return true;
 }
 const SAVE_KEY = "thehotel_save_v200";
 const LOCAL_HASH_KEY = "hotelore_last_local_hash_v1";
@@ -10757,6 +10832,8 @@ type: s.type,
 paidCost: Math.max(0, Math.round(Number(s.paidCost) || 0)),
 parcelBuilt: !!s.parcelBuilt,
 hasTree: !!s.hasTree,
+recRot: s.recRot || 0,
+roomRot: s.roomRot || 0,
 obstacle: s.obstacle || null,
 clearingLeft: s.clearingLeft > 0 ? s.clearingLeft : 0,
 clearingTotal: s.clearingTotal > 0 ? s.clearingTotal : 0,
@@ -11156,6 +11233,8 @@ s.obstacle = null;
 s.clearingLeft = 0;
 s.clearingTotal = 0;
 }
+s.recRot = Math.max(0, Math.min(3, Math.floor(Number(sd.recRot) || 0)));
+s.roomRot = Math.max(0, Math.min(3, Math.floor(Number(sd.roomRot) || 0)));
 const rawBL = Number(sd.buildLeft);
 s.buildLeft = (Number.isFinite(rawBL) && rawBL > 0) ? rawBL : 0;
 const rawBT = Number(sd.buildTotal);
@@ -11321,10 +11400,9 @@ cand.parcelBuilt = true;
 }
 if (typeof calcBuiltRoomsFromSlots === "function") builtRooms = calcBuiltRoomsFromSlots();
 winterGasWarnedYear = -1;
-floors[0].slots[32].parcelBuilt = true;
-floors[0].slots[26].parcelBuilt = true;
-floors[0].slots[25].parcelBuilt = true;
-floors[0].slots[31].parcelBuilt = true;
+if (floors[0] && floors[0].slots.some(sl => sl && sl.type === "Reception")) {
+floors[0].slots[32].parcelBuilt = floors[0].slots[32].type !== "Empty" || floors[0].slots[32].parcelBuilt;
+}
 if (floors[0] && floors[0].slots[38]) {
 const tc = floors[0].slots[38];
 const savedTc = (Array.isArray(data.floors) && data.floors[0] && Array.isArray(data.floors[0].slots)) ? data.floors[0].slots[38] : null;
@@ -11728,24 +11806,23 @@ else hotelMascot = "none";
 guestsSincePet = 3;
 for (let i = 0; i < treePlanted.length; i++) treePlanted[i] = (i === 0 || i === 4);
 for (const a of ACHIEVEMENTS) a.done = false;
+if (typeof randomizeObstacleSeed === "function") randomizeObstacleSeed();
 for (let f = 0; f < FloorCount; f++) {
 const fl = floors[f];
 fl.state = f === 0 ? "Built" : "Locked";
 fl.buildLeft = 0;
 fl.buildTotal = 0;
 fl.workers.length = 0;
-const count = (f === 0) ? 39 : 36;
+const count = fl.slots.length;
 for (let i = 0; i < count; i++) {
 const s = fl.slots[i];
 let t = "Empty";
-if (f === 0) {
-if (i === 32) t = "Reception";
-else if (i === 26 || i === 25) t = "Corridor";
-else if (i === 38) t = "TennisClub";
-}
+if (f === 0 && i === 38) t = "TennisClub";
 s.type = t;
 s.paidCost = 0;
-s.parcelBuilt = (f === 0 && (i === 32 || i === 31 || i === 26 || i === 25 || i === 38));
+s.parcelBuilt = (f === 0 && i === 38);
+s.recRot = 0;
+s.roomRot = 0;
 s.hasTree = (f === 0 && (i === 36 || i === 37));
 s.obstacle = (typeof getDefaultParcelObstacle === "function") ? getDefaultParcelObstacle(f, i) : null;
 s.clearingLeft = 0;
@@ -11787,16 +11864,8 @@ s.wall = pick(WallColors);
 s.picColor = pick(PictureColors);
 }
 }
-floors[0].slots[32].type = "Reception";
-floors[0].slots[32].parcelBuilt = true;
-floors[0].slots[26].type = "Empty";
-floors[0].slots[26].parcelBuilt = true;
-floors[0].slots[25].type = "Empty";
-floors[0].slots[25].parcelBuilt = true;
-floors[0].slots[31].type = "Empty";
-floors[0].slots[31].parcelBuilt = true;
 sel = "Slot";
-selSlot = floors[0].slots[26];
+selSlot = floors[0].slots[32];
 selFloor = null;
 if (typeof closeDrawer === "function") {
 closeDrawer();
@@ -15130,10 +15199,9 @@ gp.walking = true;
 return false;
 };
 const fl0 = (typeof floors !== "undefined" && floors[0]) ? floors[0] : null;
-let clearSlot = (gs.targetSlot && gs.targetSlot.obstacle && gs.targetSlot.clearingLeft > 0) ? gs.targetSlot : null;
-if (!clearSlot && fl0 && Array.isArray(fl0.slots)) {
-clearSlot = fl0.slots.find(sl => sl && sl.obstacle && sl.clearingLeft > 0) || null;
-}
+const clearSlot = (fl0 && Array.isArray(fl0.slots))
+? ((gs.targetSlot && gs.targetSlot.obstacle && gs.targetSlot.clearingLeft > 0) ? gs.targetSlot : (fl0.slots.find(sl => sl && sl.obstacle && sl.clearingLeft > 0) || null))
+: null;
 if (clearSlot) {
 gs.targetSlot = clearSlot;
 gs.targetDirt = null;
@@ -15141,14 +15209,34 @@ const b = slotIsoBox(0, clearSlot.idx);
 const cu = (b.u0 + b.u1) * 0.5, cv = (b.v0 + b.v1) * 0.5;
 if (moveToward(cu, cv, 96)) {
 gp.working = true;
+gp.workKind = clearSlot.obstacle || "ivy";
 clearSlot.clearingLeft = Math.max(0, clearSlot.clearingLeft - safeDt);
 gs.sparkTimer -= safeDt;
 if (gs.sparkTimer <= 0) {
-gs.sparkTimer = 0.58;
+gs.sparkTimer = 0.34;
 if (typeof window !== "undefined") {
+const pt = iso(cu + (Math.random() - 0.5) * 34, cv + (Math.random() - 0.5) * 34, 18);
 if (!Array.isArray(window._dirtCleanEffects)) window._dirtCleanEffects = [];
-const pt = iso(cu + (Math.random() - 0.5) * 44, cv + (Math.random() - 0.5) * 44, 18);
-window._dirtCleanEffects.push({ x: pt.x, y: pt.y, t: 0, dur: 0.45, col: "#4ade80", sparkle: "#fde047" });
+window._dirtCleanEffects.push({ x: pt.x, y: pt.y, t: 0, dur: 0.42, col: "#4ade80", sparkle: "#fde047" });
+if (!Array.isArray(window._clearDebris)) window._clearDebris = [];
+const obsType = clearSlot.obstacle || "ivy";
+const pal = obsType === "rocks"
+? ["#9ca3af", "#6b7280", "#d6d3d1"]
+: (obsType === "mound" ? ["#9c6f44", "#734d2c", "#65a30d"] : ["#22c55e", "#15803d", "#a855f7"]);
+for (let d = 0; d < 5; d++) {
+const ang = -Math.PI * (0.18 + Math.random() * 0.64);
+const spd = 28 + Math.random() * 44;
+window._clearDebris.push({
+x: pt.x, y: pt.y,
+vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 12,
+sz: 2.2 + Math.random() * 2.5,
+rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * 10,
+t: 0, dur: 0.55 + Math.random() * 0.25,
+col: pal[d % pal.length],
+round: obsType === "ivy" && d % 3 === 2
+});
+}
+if (window._clearDebris.length > 60) window._clearDebris.splice(0, window._clearDebris.length - 60);
 }
 }
 if (clearSlot.clearingLeft <= 0) {
@@ -15158,6 +15246,7 @@ clearSlot.clearingLeft = 0;
 clearSlot.clearingTotal = 0;
 gs.targetSlot = null;
 gp.working = false;
+gp.workKind = null;
 if (typeof window !== "undefined") {
 if (!Array.isArray(window._dirtCleanEffects)) window._dirtCleanEffects = [];
 const pt = iso(cu, cv, 16);
@@ -15194,11 +15283,29 @@ const tu = (typeof target.u === "number") ? target.u : 1080;
 const tv = (typeof target.v === "number") ? target.v : 560;
 if (moveToward(tu, tv, 68)) {
 gp.working = true;
+gp.workKind = "dirt";
 gs.workTimer += safeDt;
+gs.sparkTimer -= safeDt;
+if (gs.sparkTimer <= 0) {
+gs.sparkTimer = 0.45;
+if (typeof window !== "undefined") {
+const pt = iso(tu, tv, 8);
+if (!Array.isArray(window._clearDebris)) window._clearDebris = [];
+for (let d = 0; d < 3; d++) {
+window._clearDebris.push({
+x: pt.x + (Math.random() - 0.5) * 14, y: pt.y,
+vx: (Math.random() - 0.5) * 28, vy: -18 - Math.random() * 22,
+sz: 2.2 + Math.random() * 1.6, rot: 0, vRot: 4,
+t: 0, dur: 0.42, col: d % 2 === 0 ? "#bbf7d0" : "#f8fafc", round: true
+});
+}
+}
+}
 if (gs.workTimer >= 1.8) {
 gs.workTimer = 0;
 gs.targetDirt = null;
 gp.working = false;
+gp.workKind = null;
 if (typeof cleanDirt === "function") cleanDirt(target);
 }
 } else {
@@ -15208,6 +15315,7 @@ return;
 }
 }
 gp.working = false;
+gp.workKind = null;
 if (moveToward(gs.patrolU, gs.patrolV, 42)) {
 gs.idleTimer -= safeDt;
 if (gs.idleTimer <= 0) {
@@ -15222,19 +15330,45 @@ if (typeof gardenerHired === "undefined" || !gardenerHired || !gardenerPawn || g
 if (typeof drawMiniChibi !== "function") return;
 const gp = gardenerPawn;
 const t = (typeof timeNow === "number") ? timeNow : 0;
-const bobY = gp.walking ? Math.abs(Math.sin(t * 9)) * 2.5 : (gp.working ? Math.abs(Math.sin(t * 11)) * 1.8 : 0);
-const leanX = gp.working ? Math.sin(t * 11) * 1.6 : 0;
+const facing = gp.facing || 1;
+const swing = gp.working ? Math.sin(t * 11) : 0;
+const bobY = gp.walking ? Math.abs(Math.sin(t * 9)) * 2.5 : (gp.working ? Math.abs(swing) * 2.6 : 0);
+const leanX = gp.working ? swing * 2.2 * facing : 0;
 const sp = iso(gp.isoU, gp.isoV, 1.5);
 ctx.save();
 ctx.fillStyle = "rgba(0,0,0,0.22)";
-ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1, 9.5, 4.6, 0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
-drawMiniChibi(gp.isoU, gp.isoV, 2, "#fcd9b8", "#3f2e1f", "#15803d", 0.92, gp.facing || 1, "#facc15", { bobY, leanX });
+drawMiniChibi(gp.isoU, gp.isoV, 2, "#fcd9b8", "#3f2e1f", "#15803d", 0.94, facing, "#facc15", { bobY, leanX });
 if (gp.working) {
+const wk = gp.workKind || "ivy";
 ctx.save();
-ctx.font = "11px 'Segoe UI Emoji', sans-serif";
-ctx.textAlign = "center";
-ctx.fillText("🧹", sp.x + (gp.facing || 1) * 10, sp.y - 24 - bobY);
+ctx.translate(sp.x + facing * 7 + leanX * 0.5, sp.y - 12 - bobY);
+ctx.scale(facing, 1);
+ctx.rotate(-0.35 + swing * 0.72);
+if (wk === "rocks") {
+ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(13, -10); ctx.stroke();
+ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.2;
+ctx.beginPath(); ctx.arc(13, -10, 7, -Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.arc(13, -10, 7, -Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+} else if (wk === "mound") {
+ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(12, -10); ctx.stroke();
+ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.moveTo(10, -13); ctx.lineTo(18, -11); ctx.lineTo(15, -4); ctx.lineTo(9, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+} else if (wk === "dirt") {
+ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(-2, -12); ctx.lineTo(11, 5); ctx.stroke();
+ctx.fillStyle = "#eab308"; ctx.strokeStyle = "#713f12"; ctx.lineWidth = 1.1;
+ctx.beginPath(); ctx.moveTo(8, 3); ctx.lineTo(15, 2); ctx.lineTo(17, 10); ctx.lineTo(7, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+} else {
+ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(10, -6); ctx.stroke();
+ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.4;
+ctx.beginPath(); ctx.moveTo(9, -6); ctx.lineTo(17, -14); ctx.moveTo(9, -6); ctx.lineTo(18, -7); ctx.stroke();
+}
 ctx.restore();
 }
 }
@@ -17705,6 +17839,23 @@ refresh(); saveGame();
 }
 return;
 }
+if (s.floor.idx === 0 && typeof hasReception === "function" && !hasReception() && !s.obstacle && !s.hasTree && s.idx !== 36 && s.idx !== 37 && s.idx !== 38) {
+if (i === 0) {
+s.type = "Reception";
+s.parcelBuilt = true;
+s.recRot = 0;
+s.buildLeft = 0;
+s.buildTotal = 0;
+if (typeof syncStaffPawns === "function") syncStaffPawns();
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+if (typeof worldInvalidateStatic === "function") worldInvalidateStatic();
+play("done");
+log(L("🏨 Resepsiyon kuruldu! Şimdi yanına koridor ve ilk odanı kurarak otelini açabilirsin.", "🏨 Reception built! Now build a corridor and your first room beside it to open your hotel."));
+selectSlot(s);
+refresh(); saveGame();
+}
+return;
+}
 if (s.obstacle) {
 if (i === 0) {
 if (s.clearingLeft > 0) return;
@@ -18699,6 +18850,13 @@ else if (i === 3) toggleRecAllowFree();
 else if (i === 4) toggleRecAutoPlace();
 else if (i === 5) fireReceptionist();
 else if (i === 7 && typeof openPetModal === "function") openPetModal("pet");
+else if (i === 8) {
+s.recRot = ((s.recRot || 0) + 1) % 4;
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+play("tap");
+log(L("🔄 Resepsiyon 90° döndürüldü!", "🔄 Reception rotated 90°!"));
+saveGame();
+}
 } else if (s.type === "Gas") {
 if (i === 0) { toggleGas(); saveGame(); }
 else if (i === 1) doMaint(s);
@@ -18725,6 +18883,8 @@ const k = i - 1;
 installItem(s, k);
 } else if (i === ItemCount + 1) {
 doMaint(s);
+} else if (i === ItemCount + 2) {
+if (typeof rotateRoomInterior === "function") rotateRoomInterior(s);
 }
 }
 refresh();
@@ -19093,7 +19253,13 @@ if (guestbookModal.style.display === "flex") renderGuestBook();
 }
 const ACTIVE_QUESTS = [
 {
-tr: "1. ve 2. Koridoru kur", en: "Build Corridors 1 & 2",
+tr: "Resepsiyonu kur (Ücretsiz)", en: "Place Reception (Free)",
+rewTxt: "+20 TL",
+done: () => typeof hasReception === "function" && hasReception(),
+reward: () => { money += 20; }
+},
+{
+tr: "2 Koridor kur", en: "Build 2 Corridors",
 rewTxt: "+30 TL",
 done: () => {
 const f0 = floors && floors[0];
@@ -21093,6 +21259,12 @@ setAct(0, (gardenerHired ? L("🌿 Alanı Aç\n", "🌿 Clear Plot\n") : L("🔒
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 return;
 }
+if (cur.floor.idx === 0 && typeof hasReception === "function" && !hasReception() && !cur.obstacle && !cur.hasTree && cur.idx !== 36 && cur.idx !== 37 && cur.idx !== 38) {
+infoText.textContent = L("🏨 Başlangıç: Resepsiyonu bu parsele kurabilirsin! (Ücretsiz — istediğin açık kareyi seç) ", "🏨 Start: Place your Reception on this plot! (Free — pick any open plot) ") + coordStr;
+setAct(0, L("🏨 Resepsiyonu Buraya Kur\n(Ücretsiz)", "🏨 Place Reception Here\n(Free)"), true, true);
+if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
+return;
+}
 const anyRoomBuilt = allSlots.some(sl => sl.type === "Room" && sl.floor.state === "Built");
 const canBuildHere = isParcelBuildable(cur.floor.idx, cur.idx);
 const balBlocker = (typeof getParcelBalconyBlocker === "function") ? getParcelBalconyBlocker(cur.floor.idx, cur.idx) : null;
@@ -21364,6 +21536,7 @@ const flUnlock = isEn() ? ("🏢 Unlock " + (nextFl.idx + 1) + "F\n") : ("🏢 "
 setAct(6, flUnlock + FloorCost[nextFl.idx] + " TL", true, stars() >= nextFl.idx && floors[nextFl.idx - 1].state === "Built");
 }
 setAct(7, petAdopted ? L("🐾 Evcil Hayvan\n& Kulübe", "🐾 Pet &\nKennel") : L("🐾 Evcil Hayvan\nSahiplen", "🐾 Adopt a\nHotel Pet"), true, true);
+setAct(8, L("🔄 Resepsiyonu Döndür\n(90°)", "🔄 Rotate Reception\n(90°)"), true, true);
 } else if (cur.type === "Gas") {
 infoText.textContent = L("🔥 Doğalgaz Dairesi ", "🔥 Heating Plant ") + coordStr + L("  •  Vana: ", "  •  Valve: ") + (gasOn ? L("AÇIK", "OPEN") : L("KAPALI", "CLOSED")) + L("  •  Bakım: %", "  •  Condition: ") + Math.round(cur.maintenance) + (isEn() ? "%" : "") +
 (gasLeak ? L("\n🚨 GAZ KAÇAĞI! " + Math.ceil(gasLeakLeft) + " sn içinde vanayı kapat!", "\n🚨 GAS LEAK! Shut the valve within " + Math.ceil(gasLeakLeft) + "s!") : L("\nKışın tüm odaları ısıtır (günlük " + GasPerRoom + " TL/oda; kaçak riski yalnız kışın).", "\nHeats all rooms in Winter (" + GasPerRoom + " TL/room daily; leaks occur only in Winter)."));
@@ -21559,6 +21732,7 @@ setAct(ItemCount + 1, L("🔄 Kapı Yönü\n(" + wNm + " Koridor)", "🔄 Door W
 } else {
 setAct(ItemCount + 1, maintLabel, true, cur.maintenance < 99.5);
 }
+setAct(ItemCount + 2, L("🔄 Odayı Döndür\n(90°)", "🔄 Rotate Room\n(90°)"), true, !(cur.guest && cur.guest.sleeping));
 }
 const demIdx = (typeof getDemolishActionIdx === "function") ? getDemolishActionIdx(cur.type) : -1;
 if (demIdx >= 0 && demIdx < ActCount) {
@@ -21694,17 +21868,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 176;
-const APP_VERSION_NAME = "1.17.0";
+const APP_VERSION_CODE = 177;
+const APP_VERSION_NAME = "1.17.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.17.1",
+title: "Serbest Resepsiyon Başlangıcı, Oda Döndürme & Bahçeci Animasyonu",
+latest: true,
+items: [
+"🏨 Serbest Resepsiyon Başlangıcı: Yeni oyunda Resepsiyonu istediğin açık parsele ücretsiz kurabilirsin; ardından yanına koridor ve ilk odanı inşa et!",
+"🔄 Oda & Resepsiyon Döndürme: Hem Resepsiyon hem de Odalar için 90° döndürme butonu eklendi.",
+"⛏️ Bahçeci Animasyonları: Bahçeci artık kayaları kazmayla, sarmaşıkları budama makasıyla, toprak yükseltilerini kürekle ve kirleri süpürgeyle vuruş animasyonu & fırlayan parçacıklarla temizliyor; engeller temizlenirken sarsılıp küçülüyor.",
+"🎲 Rastgele & Sade Engeller: Kapalı parseller yeni oyunda rastgele dağılıyor ve üzerlerinde fiyat etiketi yazmıyor (tıklayınca alt panelde görünüyor)."
+]
+},
+{
 ver: "v1.17.0",
 title: "Engelli Parseller, Bahçeci Personeli & Mobil Işık / Patika Düzeltmeleri",
-latest: true,
+latest: false,
 items: [
 "🔧 Mobil Aydınlatma & Işık Düzeltmesi: Mobilde ekranın sağ/alt kısmını kesen gri dikdörtgen ölçekleme hatası giderildi; gece/akşam atmosferi ve mevsim parçacıkları tüm ekranı kaplıyor.",
 "🛤️ Resepsiyon-Patika Bağlantısı: Taş patikalar artık resepsiyonun arka, sol veya sağ duvarına kemerli açıklıkla doğrudan bağlanıyor.",
@@ -26226,7 +26411,7 @@ else if (s.obstacle) extra = "|ob" + s.obstacle + ":" + (s.clearingLeft > 0 ? Ma
 else if (st === "Empty") extra = "|eb" + (typeof builtRooms !== "undefined" ? builtRooms : 0);
 else if (st === "Dorm") extra = "|d" + dormLevel + ":" + _pcFrameStaffTotal;
 else if (st === "Storage") extra = "|s" + storageLevel + ":" + _pcFrameStockTotal;
-else if (st === "Reception") extra = "|r" + hotelName;
+else if (st === "Reception") extra = "|r" + hotelName + ":" + (s.recRot || 0);
 else if (st === "Gym" || st === "Spa" || st === "Cafe" || st === "Toilet" || st === "TennisClub") {
 extra = "|f" + (s.gymLevel || 1) + ":" + (s.spaLevel || 1) + ":" + (s.cafeLevel || 1) + ":" +
 (typeof barmenHired !== "undefined" && barmenHired ? 1 : 0) + ":" +
@@ -26260,7 +26445,7 @@ const roofFlag = (typeof isRoofViewActive === "function" && isRoofViewActive())
 return st + (s.isBungalow ? "BG" : "") + (s.cribCount ? ("C" + s.cribCount) : "") + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
 (s.hasEnsuite ? 1 : 0) + "|" + (s.hasBalcony ? 1 : 0) + "|" + (s.balconyWall || "") + "|" + balBlock + "|" + (s.level || 1) + "|" +
 Math.round(s.maintenance || 0) + "|" + (s.hasCorpse ? 1 : 0) + "|" + (s.onFire ? 1 : 0) + "|" +
-(s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + "|" +
+(s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + ":" + (s.roomRot || 0) + "|" +
 guestTag + "|" + itemMask + "|" + (isSel ? 1 : 0) + "|" + (canBuildHere ? 1 : 0) + "|" +
 (showBuildGrid ? 1 : 0) + "|" + viewFloor + "|" + tVer + "|" + (isNight ? 1 : 0) + "|" +
 openFlag + "|" + pendFlag + "|rf" + roofFlag + "|" +
@@ -31547,9 +31732,9 @@ const roadU0 = swU1;
 const roadU1 = roadU0 + 180;
 const roadV0 = -1150;
 const roadV1 = 2250 + EXT_RIGHT_V;
-const recSlotForPath = allSlots.find(s => s.type === "Reception" && s.floor.idx === 0) || floors[0].slots[32];
-const recBox = slotIsoBox(0, recSlotForPath.idx);
-const recCenterV = (recBox.v0 + recBox.v1) * 0.5;
+const recSlotForPath = allSlots.find(s => s.type === "Reception" && s.floor.idx === 0) || null;
+const recBox = recSlotForPath ? slotIsoBox(0, recSlotForPath.idx) : null;
+const recCenterV = recBox ? (recBox.v0 + recBox.v1) * 0.5 : 487.5;
 const oppSwU0 = roadU1;
 const oppSwU1 = oppSwU0 + 90;
 let gridFlags = "";
@@ -31562,7 +31747,7 @@ gridFlags += (s0 && !s0.parcelBuilt && s0.type === "Empty") ? "1" : "0";
 }
 }
 const streetGlow = decorGlow;
-drawCachedLayer("street", `${si}|${gridFlags}|${recSlotForPath.idx}`, () => {
+drawCachedLayer("street", `${si}|${gridFlags}|${recSlotForPath ? recSlotForPath.idx : -1}`, () => {
 for (let gu = GRID_MIN_U; gu <= GRID_MAX_U; gu++) {
 const vMin = (gu === GRID_MAX_U) ? -1 : GRID_MIN_V;
 const vMax = (gu === GRID_MAX_U) ? GRID_MAX_V + 1 : GRID_MAX_V;
@@ -31653,7 +31838,7 @@ if (typeof drawFlowerPlanterBox === "function" && (!hasVisSt || isIsoBoxVisible(
 drawFlowerPlanterBox(swU0 - 24, pv, 0, 46, 14);
 }
 }
-if (!hasVisSt || isIsoBoxVisible(recBox.u1 - 10, recCenterV - 60, swU0 + 10, recCenterV + 60, 0, 10, 80, cw, ch)) {
+if (recBox && (!hasVisSt || isIsoBoxVisible(recBox.u1 - 10, recCenterV - 60, swU0 + 10, recCenterV + 60, 0, 10, 80, cw, ch))) {
 drawEntranceStonePath(recBox.u1, swU0, recCenterV - 50, recCenterV + 50);
 }
 });
@@ -31760,14 +31945,15 @@ if (!s) continue;
 if (f === 0 && s.type === "Path") continue;
 const isBuilt = (s.type !== "Empty" || s.parcelBuilt || s.hasTree || !!s.obstacle);
 const isSel = (sel === "Slot" && selSlot === s);
-if (isBuilt || (f === viewFloor && (showBuildGrid || isSel))) {
+const effShowGrid = showBuildGrid || (f === 0 && typeof hasReception === "function" && !hasReception());
+if (isBuilt || (f === viewFloor && (effShowGrid || isSel))) {
 const canB = isBuilt ? true : isParcelBuildable(f, idx);
 const hasBalBlock = !isBuilt && !canB && f === viewFloor && typeof getParcelBalconyBlocker === "function" && !!getParcelBalconyBlocker(f, idx);
 if (isBuilt || canB || hasBalBlock) {
 if (!isSel && typeof isParcelInViewport === "function" && !isParcelInViewport(f, idx, cw, ch)) {
 continue;
 }
-drawParcelCached(s, f, idx, canB, showBuildGrid, true);
+drawParcelCached(s, f, idx, canB, effShowGrid, true);
 }
 }
 }
@@ -31869,6 +32055,30 @@ const sx = fx.x + Math.cos(st.ang) * r;
 const sy = fx.y + Math.sin(st.ang) * r * 0.55 - easeOut * st.rise;
 const sr = st.sz * Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.85 + 0.25) * (1 - p * 0.35);
 if (sr > 0.8) drawStar4(sx, sy, sr, st.col);
+}
+ctx.restore();
+}
+}
+if (typeof window !== "undefined" && Array.isArray(window._clearDebris) && window._clearDebris.length > 0) {
+const dbDt = 1 / 60;
+for (let i = window._clearDebris.length - 1; i >= 0; i--) {
+const db = window._clearDebris[i];
+db.t += dbDt;
+if (db.t >= db.dur) { window._clearDebris.splice(i, 1); continue; }
+db.vy += 125 * dbDt;
+db.x += db.vx * dbDt;
+db.y += db.vy * dbDt;
+db.rot += db.vRot * dbDt;
+const a = Math.max(0, 1 - db.t / db.dur);
+ctx.save();
+ctx.globalAlpha = a;
+ctx.translate(db.x, db.y);
+ctx.rotate(db.rot);
+ctx.fillStyle = db.col;
+if (db.round) {
+ctx.beginPath(); ctx.arc(0, 0, db.sz * 0.65, 0, Math.PI * 2); ctx.fill();
+} else {
+ctx.fillRect(-db.sz * 0.5, -db.sz * 0.5, db.sz, db.sz);
 }
 ctx.restore();
 }
@@ -31998,9 +32208,9 @@ const sortedStreetItems = (typeof sortIsoBoxesTopo === "function")
 for (let i = 0; i < sortedStreetItems.length; i++) {
 sortedStreetItems[i].fn();
 }
-const oppRecSlot = allSlots.find(s => s.type === "Reception" && s.floor.idx === 0) || floors[0].slots[32];
-const oppRecBox = slotIsoBox(0, oppRecSlot.idx);
-const oppRecCenterV = (oppRecBox.v0 + oppRecBox.v1) * 0.5;
+const oppRecSlot = allSlots.find(s => s.type === "Reception" && s.floor.idx === 0) || null;
+const oppRecBox = oppRecSlot ? slotIsoBox(0, oppRecSlot.idx) : null;
+const oppRecCenterV = oppRecBox ? (oppRecBox.v0 + oppRecBox.v1) * 0.5 : 487.5;
 drawCachedLayer("parkFence", `${oppRecCenterV}`, () => {
 if (typeof drawWroughtIronParkFence === "function") {
 drawWroughtIronParkFence(oppSwU1 + 2, -750, 1950, oppRecCenterV - 52, oppRecCenterV + 52);
@@ -32778,6 +32988,17 @@ const washCol = isSel
 : (isClearing ? "rgba(74, 222, 128, 0.24)" : "rgba(30, 41, 28, 0.14)");
 const strokeCol = isSel ? "#ff8c00" : (isClearing ? "#16a34a" : "rgba(30, 41, 28, 0.35)");
 const poly = isoQuad(u0 + 6, v0 + 6, u1 - 6, v1 - 6, z0 + 0.3, washCol, strokeCol, isSel ? 3.6 : 1.4);
+const dur = Math.max(0.1, s.clearingTotal || meta.dur);
+const baseP = iso(cu, cv, z0 + 6);
+if (isClearing) {
+const tAnim = (typeof timeNow === "number") ? timeNow : 0;
+const jitterX = Math.sin(tAnim * 24) * 2.2;
+const shrink = 0.60 + 0.40 * Math.max(0, s.clearingLeft / dur);
+ctx.save();
+ctx.translate(baseP.x + jitterX, baseP.y);
+ctx.scale(shrink, shrink);
+ctx.translate(-baseP.x, -baseP.y);
+}
 if (s.obstacle === "ivy") {
 const patchP = iso(cu, cv, z0 + 1);
 ctx.save();
@@ -32908,8 +33129,8 @@ ctx.beginPath(); ctx.ellipse(b1.x - 24, b1.y + 4, 6, 3.4, 0, 0, Math.PI * 2); ct
 ctx.beginPath(); ctx.ellipse(b1.x + 28, b1.y + 2, 5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
+if (isClearing) ctx.restore();
 if (isClearing) {
-const dur = Math.max(0.1, s.clearingTotal || meta.dur);
 const pct = Math.max(0, Math.min(100, Math.round((1 - s.clearingLeft / dur) * 100)));
 const lp = iso(cu, cv, z0 + 50);
 ctx.save();
@@ -32919,9 +33140,7 @@ ctx.beginPath(); ctx.roundRect(lp.x - 36, lp.y - 6, 72, 11, 5); ctx.fill(); ctx.
 ctx.fillStyle = "#4ade80";
 ctx.beginPath(); ctx.roundRect(lp.x - 34, lp.y - 4, Math.max(4, 68 * pct / 100), 7, 3.5); ctx.fill();
 ctx.restore();
-isoLabel(L("🌿 Açılıyor %", "🌿 Clearing ") + pct + "%", cu, cv, z0 + 72, 10, "#14532d", "#dcfce7", 6, 2.5);
-} else if (showBuildGrid || isSel) {
-isoLabel("🔒 " + meta.icon + " " + meta.cost + " TL", cu, cv, z0 + 46, 10, "#3b281e", isSel ? "#fef08a" : "rgba(255,251,235,0.92)", 6, 2.5);
+isoLabel(isEn() ? ("🌿 Clearing " + pct + "%") : ("🌿 Açılıyor %" + pct), cu, cv, z0 + 72, 10, "#14532d", "#dcfce7", 6, 2.5);
 }
 addHitPoly(poly, () => {
 selectSlot(s);
@@ -33061,7 +33280,20 @@ for (let su = u0 + 46; su <= u0 + 130; su += 12) {
 isoBox(su, v0 + 9.8, su + 4.5, v0 + 12.0, z0 + 10, z1 - 12, deskSlatTop, deskR, deskSlatR, null, 0);
 }
 }
-const offerPt = iso(u0 + 95, v0 + 82, z0 + 0.35);
+const rRot = (s.recRot || 0) % 4;
+const rW = u1 - u0, rH = v1 - v0;
+const _rPt = (lu, lv) => {
+if (rRot === 1) return { u: u0 + lv, v: v0 + (rH - lu) };
+if (rRot === 2) return { u: u0 + (rW - lu), v: v0 + (rH - lv) };
+if (rRot === 3) return { u: u0 + (rW - lv), v: v0 + lu };
+return { u: u0 + lu, v: v0 + lv };
+};
+const _rBox = (lu0, lv0, lu1, lv1) => {
+const a = _rPt(lu0, lv0), b = _rPt(lu1, lv1);
+return { u0: Math.min(a.u, b.u), v0: Math.min(a.v, b.v), u1: Math.max(a.u, b.u), v1: Math.max(a.v, b.v) };
+};
+const offerUV = _rPt(95, 82);
+const offerPt = iso(offerUV.u, offerUV.v, z0 + 0.35);
 ctx.save();
 ctx.fillStyle = "rgba(37, 99, 235, 0.22)";
 ctx.strokeStyle = "#2563eb";
@@ -33076,51 +33308,69 @@ ctx.beginPath();
 ctx.ellipse(offerPt.x, offerPt.y, 13, 6.8, 0, 0, Math.PI * 2);
 ctx.stroke();
 ctx.restore();
-isoQuad(u0 + 94, v0 + 96, u1 - 30, v1 - 42, z0 + 0.6, lobbyRug, OUTLINE_COL, 1.5);
+const rugB = _rBox(94, 96, rW - 30, rH - 42);
+isoQuad(rugB.u0, rugB.v0, rugB.u1, rugB.v1, z0 + 0.6, lobbyRug, OUTLINE_COL, 1.5);
 if (lobbyRugInner) {
-isoQuad(u0 + 100, v0 + 102, u1 - 36, v1 - 48, z0 + 0.65, lobbyRug, lobbyRugInner, 1.4);
+const rugI = _rBox(100, 102, rW - 36, rH - 48);
+isoQuad(rugI.u0, rugI.v0, rugI.u1, rugI.v1, z0 + 0.65, lobbyRug, lobbyRugInner, 1.4);
 }
 const slotPawns = (typeof getActiveSlotPawns === "function") ? getActiveSlotPawns(s) : null;
 const hasLobbyPawns = !!(slotPawns && slotPawns.length > 0);
+const deskB = _rBox(42, 26, 142, 66);
+const staffUV = _rPt(48, 54);
 const drawDeskFn = () => {
 if (hasLobbyPawns && fIdx === 0 && typeof drawMiniChibi === "function" && typeof receptionistLevel !== "undefined" && receptionistLevel >= 1) {
 const hasQ = (typeof queue !== "undefined" && Array.isArray(queue) && queue.length > 0);
 const idle = (typeof _computeCounterIdleAnim === "function") ? _computeCounterIdleAnim(timeNow || 0, hasQ, 0.7) : null;
-drawMiniChibi(u0 + 48, v0 + 54, z0 + 4, "#fcd9b8", "#3a281f", "#b04868", 0.82, 1, null, idle);
+drawMiniChibi(staffUV.u, staffUV.v, z0 + 4, "#fcd9b8", "#3a281f", "#b04868", 0.82, 1, null, idle);
 if (typeof _markReceptionLiveDrawn === "function") _markReceptionLiveDrawn();
 }
+if (rRot === 0) {
 drawReceptionDeskFront(u0, v0, z0, pal);
+} else {
+isoBox(deskB.u0, deskB.v0, deskB.u1, deskB.v1, z0, z0 + 25, deskTop, deskL, deskR, OUTLINE_COL, 1.6);
+isoBox(deskB.u0 - 2, deskB.v0 - 2, deskB.u1 + 2, deskB.v1 + 2, z0 + 25, z0 + 29, recepStepTop, floorMarbleEdgeL, floorMarbleEdgeR, OUTLINE_COL, 1.4);
+const bellUV = _rPt(82, 52);
+isoBox(bellUV.u - 3.5, bellUV.v - 3.5, bellUV.u + 3.5, bellUV.v + 3.5, z0 + 29, z0 + 34, goldTop, goldL, goldR, OUTLINE_COL, 1.0);
+const monUV = _rPt(108, 44);
+isoBox(monUV.u - 8, monUV.v - 5, monUV.u + 8, monUV.v + 5, z0 + 29, z0 + 42, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 1.1);
+}
 };
+const plantUV = _rPt(40, rH - 35);
+const cartUV = _rPt(158, 28);
+const sofaB = _rBox(100, 100, rW - 42, 134);
+const tblB = _rBox(114, 140, rW - 50, rH - 44);
+const lampUV = _rPt(32, 18);
 const recepProps = [
 {
-u0: u0 + 42, u1: u0 + 142, v0: v0 + 26, v1: v0 + 66,
-depth: ((u0 + 92) + (v0 + 46)) * 0.5, key: 1,
+u0: deskB.u0, u1: deskB.u1, v0: deskB.v0, v1: deskB.v1,
+depth: ((deskB.u0 + deskB.u1) + (deskB.v0 + deskB.v1)) * 0.25, key: 1,
 fn: drawDeskFn
 },
 {
-u0: u0 + 30, u1: u0 + 50, v0: v1 - 45, v1: v1 - 25,
-depth: ((u0 + 40) + (v1 - 35)) * 0.5, key: 2,
-fn: () => drawPottedPlant(u0 + 40, v1 - 35, z0, 0.9)
+u0: plantUV.u - 10, u1: plantUV.u + 10, v0: plantUV.v - 10, v1: plantUV.v + 10,
+depth: (plantUV.u + plantUV.v) * 0.5, key: 2,
+fn: () => drawPottedPlant(plantUV.u, plantUV.v, z0, 0.9)
 },
 {
-u0: u0 + 146, u1: u0 + 170, v0: v0 + 17, v1: v0 + 39,
-depth: ((u0 + 158) + (v0 + 28)) * 0.5, key: 3,
-fn: () => drawReceptionBellhopCart(u0 + 158, v0 + 28, z0, pal)
+u0: cartUV.u - 12, u1: cartUV.u + 12, v0: cartUV.v - 11, v1: cartUV.v + 11,
+depth: (cartUV.u + cartUV.v) * 0.5, key: 3,
+fn: () => drawReceptionBellhopCart(cartUV.u, cartUV.v, z0, pal)
 },
 {
-u0: u0 + 100, u1: u1 - 42, v0: v0 + 100, v1: v0 + 134,
-depth: (((u0 + 100 + u1 - 42) + (v0 + 100 + v0 + 134)) * 0.25), key: 4,
-fn: () => drawReceptionSofa(u0 + 100, v0 + 100, u1 - 42, v0 + 134, z0, pal)
+u0: sofaB.u0, u1: sofaB.u1, v0: sofaB.v0, v1: sofaB.v1,
+depth: ((sofaB.u0 + sofaB.u1) + (sofaB.v0 + sofaB.v1)) * 0.25, key: 4,
+fn: () => drawReceptionSofa(sofaB.u0, sofaB.v0, sofaB.u1, sofaB.v1, z0, pal)
 },
 {
-u0: u0 + 114, u1: u1 - 50, v0: v0 + 140, v1: v1 - 44,
-depth: (((u0 + 114 + u1 - 50) + (v0 + 140 + v1 - 44)) * 0.25), key: 5,
-fn: () => drawReceptionCoffeeTable(u0 + 114, v0 + 140, u1 - 50, v1 - 44, z0, pal)
+u0: tblB.u0, u1: tblB.u1, v0: tblB.v0, v1: tblB.v1,
+depth: ((tblB.u0 + tblB.u1) + (tblB.v0 + tblB.v1)) * 0.25, key: 5,
+fn: () => drawReceptionCoffeeTable(tblB.u0, tblB.v0, tblB.u1, tblB.v1, z0, pal)
 },
 {
-u0: u0 + 24, u1: u0 + 40, v0: v0 + 10, v1: v0 + 26,
-depth: ((u0 + 32) + (v0 + 18)) * 0.5, key: 6,
-fn: () => drawReceptionFloorLamp(u0 + 32, v0 + 18, z0, pal)
+u0: lampUV.u - 8, u1: lampUV.u + 8, v0: lampUV.v - 8, v1: lampUV.v + 8,
+depth: (lampUV.u + lampUV.v) * 0.5, key: 6,
+fn: () => drawReceptionFloorLamp(lampUV.u, lampUV.v, z0, pal)
 }
 ];
 if (typeof drawIsoPropsAndPawnsTopo === "function") {
@@ -40332,8 +40582,8 @@ addEdge("curb_kennel", "kennel_side");
 addEdge("curb_kennel", "curb_entry");
 addEdge("curb_entry", "stone_mid");
 const fl0 = (typeof floors !== "undefined" && floors[0] && floors[0].state === "Built") ? floors[0] : null;
-const recSlot = fl0 && fl0.slots && fl0.slots[32];
-if (fl0 && recSlot && recSlot.type === "Reception") {
+const recSlot = fl0 && fl0.slots && fl0.slots.find(sl => sl && sl.type === "Reception");
+if (fl0 && recSlot) {
 nodes.entry_door  = { u: 1165, v: 488, z: 8, kind: "transit" };
 nodes.lobby_front = { u: 1148, v: 488, z: 8, kind: "lobby" };
 nodes.lobby_mid   = { u: 1068, v: 476, z: 8, kind: "lobby" };
@@ -44892,8 +45142,8 @@ if (hadSavedGame) {
 log(L("💾 Kayıtlı otelin (" + hotelName + ") kaldığın yerden yüklendi!", "💾 Saved hotel (" + hotelName + ") loaded!"));
 } else {
 log(L(
-"🏨 HoteLore'a Hoş Geldin! Sırasıyla: 1) Resepsiyon arkasına 1. Koridoru kur (60 TL), 2) 2. Koridoru kur (60 TL), 3) 1. Odanı kur ve kapısını takarak otelini aç!",
-"🏨 Welcome to HoteLore! Step by step: 1) Build Corridor 1 behind Reception (60 TL), 2) Build Corridor 2 (60 TL), 3) Build Room 1 & add a Door to open!"
+"🏨 HoteLore'a Hoş Geldin! Önce istediğin açık bir kareye tıklayıp Resepsiyonu (Ücretsiz) kur, sonra yanına koridor ve ilk odanı inşa et!",
+"🏨 Welcome to HoteLore! First tap any open plot to place Reception (Free), then build a corridor and your first room beside it!"
 ));
 if (typeof prepareWeeklyNewspaper === "function") prepareWeeklyNewspaper(true);
 if (typeof spawnPaperboy === "function") spawnPaperboy();
