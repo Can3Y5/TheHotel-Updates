@@ -158,9 +158,33 @@ display: flex; align-items: flex-start; justify-content: space-between;
 padding: calc(8px + var(--sat)) calc(12px + var(--sar)) 8px calc(12px + var(--sal)); pointer-events: none; z-index: 12;
 }
 .hud-top-left {
-display: flex; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap;
+display: flex; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap; max-width: 340px;
 }
 .hud-top-left > * { pointer-events: auto; }
+.hud-quest-chip {
+display: inline-flex; align-items: center; gap: 5px;
+background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+color: #713f12; border: 2px solid #78350f; border-radius: 12px;
+padding: 3px 9px; font-size: 11px; font-weight: 800; line-height: 1.15;
+box-shadow: 0 2px 0 rgba(58, 40, 31, 0.35);
+white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+.hud-top-left { max-width: 195px; }
+.hud-quest-chip {
+position: fixed;
+top: calc(120px + var(--sat));
+left: calc(6px + var(--sal));
+font-size: 9.5px;
+padding: 3px 7px;
+border-radius: 10px;
+max-width: 168px;
+white-space: normal;
+line-height: 1.18;
+z-index: 12;
+pointer-events: auto;
+}
+}
 .lv-pill {
 position: relative; display: flex; align-items: center;
 background: linear-gradient(180deg, #2b3c4e 0%, #1d2936 100%);
@@ -3723,6 +3747,7 @@ padding: 0 !important;
         <span class="star-lbl-ort" data-i18n="top.avg">Ort.</span>
         <div class="star-icons" id="hud-star-icons">☆☆☆☆☆</div>
       </div>
+      <div id="hud-quest-chip" class="hud-quest-chip" style="display:none;"></div>
     </div>
 
     <div id="hud-center-banner" title="Otel İsmini Değiştir" data-i18n-title="top.banner_title">
@@ -5262,7 +5287,12 @@ highlights: ["Social features", "Special badges"]
 }
 };
 const GRID_SIZE = 6;
-const SlotCountPerFloor = 36;
+const GRID_MIN_U = -2, GRID_MAX_U = 5;
+const GRID_MIN_V = 0, GRID_MAX_V = 8;
+const EXT_BACK_U = -390;
+const EXT_RIGHT_V = 585;
+const TOTAL_SLOTS_PER_FLOOR = 75;
+const SlotCountPerFloor = 72;
 const StartMoney = 600, DayLength = 60, DayLengthMid = 90, DayLengthLong = 120, SeasonDays = 25;
 const Star1 = 250, Star2 = 500, Star3 = 750;
 const CostRoom = 100, CostRoomStep = 25, CostGym = 150, CostToilet = 120, CostGas = 250;
@@ -6517,7 +6547,7 @@ buildLeft: 0, buildTotal: 0, slots: [], workers: [],
 get BaseY() { return this.idx * FloorH; },
 get WalkY() { return this.idx * FloorH + SlabH; }
 };
-const slotCount = (f === 0) ? 39 : 36;
+const slotCount = TOTAL_SLOTS_PER_FLOOR;
 for (let i = 0; i < slotCount; i++) {
 const isInitRec = (f === 0 && i === 32);
 const isTennisClub = (f === 0 && i === 38);
@@ -6625,6 +6655,7 @@ let totalServed = 0, firesExtinguished = 0, gasLeaksFixed = 0, killersCaught = 0
 let themesTried = ["classic"];
 let guestsSinceNeedy = 6, saveTimer = 0;
 let hotelMascot = "none";
+let questStep = 0;
 let guestsSincePet = 3;
 function makeDefaultHotelPet() {
 return {
@@ -7521,13 +7552,13 @@ const DECOR_SLOTS = [
 { id: "front_8",  zone: "front", label: "Ön Bahçe #8",  u: 1215, v: 975,  size: "K", h: 15, flip: 1 },
 { id: "front_9",  zone: "front", label: "Ön Bahçe #9",  u: 1215, v: 1170, size: "K", h: 15, flip: 1 },
 { id: "front_10", zone: "front", label: "Ön Bahçe #10", u: 1215, v: 1365, size: "K", h: 15, flip: 1 },
-{ id: "right_1",  zone: "right", label: "Sağ Bahçe #1", u: 90,   v: 1212, size: "K", h: 15, flip: 1 },
-{ id: "right_2",  zone: "right", label: "Sağ Bahçe #2", u: 230,  v: 1212, size: "O", h: 28, flip: 1 },
-{ id: "right_3",  zone: "right", label: "Sağ Bahçe #3", u: 370,  v: 1212, size: "B", h: 38, flip: 1 },
-{ id: "right_4",  zone: "right", label: "Sağ Bahçe #4", u: 510,  v: 1212, size: "O", h: 28, flip: 1 },
-{ id: "right_5",  zone: "right", label: "Sağ Bahçe #5", u: 650,  v: 1212, size: "B", h: 38, flip: 1 },
-{ id: "right_6",  zone: "right", label: "Sağ Bahçe #6", u: 830,  v: 1545, size: "O", h: 28, flip: 1 },
-{ id: "right_7",  zone: "right", label: "Sağ Bahçe #7", u: 830,  v: 1650, size: "K", h: 15, flip: 1 },
+{ id: "right_1",  zone: "right", label: "Sağ Bahçe #1", u: 90,   v: 1797, size: "K", h: 15, flip: 1 },
+{ id: "right_2",  zone: "right", label: "Sağ Bahçe #2", u: 230,  v: 1797, size: "O", h: 28, flip: 1 },
+{ id: "right_3",  zone: "right", label: "Sağ Bahçe #3", u: 370,  v: 1797, size: "B", h: 38, flip: 1 },
+{ id: "right_4",  zone: "right", label: "Sağ Bahçe #4", u: 510,  v: 1797, size: "O", h: 28, flip: 1 },
+{ id: "right_5",  zone: "right", label: "Sağ Bahçe #5", u: 650,  v: 1797, size: "B", h: 38, flip: 1 },
+{ id: "right_6",  zone: "right", label: "Sağ Bahçe #6", u: 830,  v: 2130, size: "O", h: 28, flip: 1 },
+{ id: "right_7",  zone: "right", label: "Sağ Bahçe #7", u: 830,  v: 2235, size: "K", h: 15, flip: 1 },
 { id: "left_1",   zone: "left",  label: "Sol Bahçe #1", u: 90,   v: -62,  size: "K", h: 15, flip: -1 },
 { id: "left_2",   zone: "left",  label: "Sol Bahçe #2", u: 230,  v: -62,  size: "O", h: 28, flip: -1 },
 { id: "left_3",   zone: "left",  label: "Sol Bahçe #3", u: 370,  v: -62,  size: "K", h: 15, flip: -1 },
@@ -7540,7 +7571,7 @@ const DECOR_SLOT_MAP = {};
 for (let i = 0; i < DECOR_SLOTS.length; i++) {
 DECOR_SLOT_MAP[DECOR_SLOTS[i].id] = DECOR_SLOTS[i];
 }
-const GARDEN_SHED_POS = { u0: 1095, u1: 1235, v0: 1585, v1: 1720, cu: 1165, cv: 1652 };
+const GARDEN_SHED_POS = { u0: 1095, u1: 1235, v0: 2170, v1: 2305, cu: 1165, cv: 2237 };
 const VALID_GARDEN_SHED_STATES = ["Ruin", "Repairing", "Built"];
 const GardenShedRepairCost = 250;
 const GardenShedRepairSec = 15;
@@ -10230,21 +10261,42 @@ if (sigs.size === presetCount) distinctTriples++;
 }
 return { total, totalMasks, presetCount, passed, overlaps, outOfBounds, missing, distinctTriples, failures };
 }
+function isMainGridSlot(idx) {
+return (idx >= 0 && idx < 36) || (idx >= 39 && idx < TOTAL_SLOTS_PER_FLOOR);
+}
 function parcelCoords(idx) {
 if (idx === 36) return { gu: 5, gv: -1 };
-if (idx === 37) return { gu: 5, gv: 6 };
-if (idx === 38) return { gu: 4, gv: 6 };
+if (idx === 37) return { gu: 5, gv: 9 };
+if (idx === 38) return { gu: 4, gv: 9 };
+if (idx >= 39 && idx <= 56) return { gu: Math.floor((idx - 39) / 9) - 2, gv: (idx - 39) % 9 };
+if (idx >= 57 && idx <= 74) return { gu: Math.floor((idx - 57) / 3), gv: 6 + ((idx - 57) % 3) };
 return { gu: Math.floor(idx / 6), gv: idx % 6 };
 }
 function slotAtGrid(fl, gu, gv) {
 if (!fl || !fl.slots) return null;
 if (gu >= 0 && gu <= 5 && gv >= 0 && gv <= 5) return fl.slots[gu * 6 + gv] || null;
+if (gu >= -2 && gu <= -1 && gv >= 0 && gv <= 8) return fl.slots[39 + (gu + 2) * 9 + gv] || null;
+if (gu >= 0 && gu <= 5 && gv >= 6 && gv <= 8) return fl.slots[57 + gu * 3 + (gv - 6)] || null;
 if (fl.idx === 0) {
 if (gu === 5 && gv === -1) return fl.slots[36] || null;
-if (gu === 5 && gv === 6) return fl.slots[37] || null;
-if (gu === 4 && gv === 6) return fl.slots[38] || null;
+if (gu === 5 && gv === 9) return fl.slots[37] || null;
+if (gu === 4 && gv === 9) return fl.slots[38] || null;
 }
 return null;
+}
+function clearStarterEmptyFoundations() {
+if (typeof floors === "undefined" || !floors[0] || !floors[0].slots) return false;
+if (typeof hasReadyRoom === "function" && !hasReadyRoom()) return false;
+let changed = false;
+for (const idx of [26, 25, 31]) {
+const sl = floors[0].slots[idx];
+if (sl && sl.type === "Empty" && sl.parcelBuilt) {
+sl.parcelBuilt = false;
+changed = true;
+}
+}
+if (changed && typeof pcInvalidateAll === "function") pcInvalidateAll();
+return changed;
 }
 function isDoorFacilityType(type) {
 return type === "Room" || type === "Toilet" || type === "Gym" || type === "Spa" || type === "Cafe";
@@ -10374,14 +10426,14 @@ if (typeof refresh === "function") refresh();
 if (typeof saveGame === "function") saveGame();
 }
 function getParcelNeighborInDir(fIdx, idx, dir) {
-if (idx < 0 || idx >= 36) return null;
+if (!isMainGridSlot(idx)) return null;
 const fl = floors[fIdx];
 if (!fl) return null;
 const { gu, gv } = parcelCoords(idx);
-if (dir === "front") return gu < 5 ? slotAtGrid(fl, gu + 1, gv) : null;
-if (dir === "right") return gv < 5 ? slotAtGrid(fl, gu, gv + 1) : null;
-if (dir === "left") return gv > 0 ? slotAtGrid(fl, gu, gv - 1) : null;
-if (dir === "back") return gu > 0 ? slotAtGrid(fl, gu - 1, gv) : null;
+if (dir === "front") return gu < GRID_MAX_U ? slotAtGrid(fl, gu + 1, gv) : null;
+if (dir === "right") return gv < GRID_MAX_V ? slotAtGrid(fl, gu, gv + 1) : null;
+if (dir === "left") return gv > GRID_MIN_V ? slotAtGrid(fl, gu, gv - 1) : null;
+if (dir === "back") return gu > GRID_MIN_U ? slotAtGrid(fl, gu - 1, gv) : null;
 return null;
 }
 function _isSlotEmptyForBalcony(nb) {
@@ -10406,7 +10458,7 @@ return true;
 return false;
 }
 function getRoomAvailableBalconyWalls(s) {
-if (!s || s.type !== "Room" || !s.floor || s.floor.idx < 1 || s.idx < 0 || s.idx >= 36) return [];
+if (!s || s.type !== "Room" || !s.floor || s.floor.idx < 1 || !isMainGridSlot(s.idx)) return [];
 const fIdx = s.floor.idx;
 const doorWall = (typeof getRoomDoorWall === "function") ? getRoomDoorWall(s) : null;
 const primary = [];
@@ -10431,7 +10483,7 @@ primary.sort((a, b) => (b.frontCam - a.frontCam) || (b.outer - a.outer));
 return primary.map(x => x.dir).concat(fallback.map(x => x.dir));
 }
 function getRoomBalconyWall(s) {
-if (!s || s.type !== "Room" || !s.hasBalcony || !s.floor || s.floor.idx < 1 || s.idx < 0 || s.idx >= 36) return null;
+if (!s || s.type !== "Room" || !s.hasBalcony || !s.floor || s.floor.idx < 1 || !isMainGridSlot(s.idx)) return null;
 const doorWall = (typeof getRoomDoorWall === "function") ? getRoomDoorWall(s) : null;
 if (s.balconyWall && s.balconyWall !== doorWall) {
 const nb = getParcelNeighborInDir(s.floor.idx, s.idx, s.balconyWall);
@@ -10442,7 +10494,7 @@ s.balconyWall = avail[0] || null;
 return s.balconyWall;
 }
 function getParcelBalconyBlocker(fIdx, idx) {
-if (fIdx < 1 || idx < 0 || idx >= 36) return null;
+if (fIdx < 1 || !isMainGridSlot(idx)) return null;
 const fl = floors[fIdx];
 if (!fl || fl.state !== "Built") return null;
 const checks = [
@@ -10461,6 +10513,7 @@ return null;
 }
 function isParcelBuildable(fIdx, idx) {
 if (fIdx === 0 && idx === 38) return false;
+if (fIdx >= 1 && (idx === 36 || idx === 37 || idx === 38)) return false;
 const fl = floors[fIdx];
 if (!fl || fl.state !== "Built") return false;
 const s = fl.slots[idx];
@@ -10544,6 +10597,7 @@ dormState,
 dormLeft,
 dormLevel,
 securityBoothState,
+questStep: (typeof questStep === "number" ? questStep : 0),
 kitchenState, kitchenLeft, cookLevel, towerOrder: towerOrder.slice(),
 tennisState: (floors[0] && floors[0].slots[38] && floors[0].slots[38].type === "TennisClub") ? sanitizeTennisState(floors[0].slots[38].tennisState) : "Ruin",
 tennisRepairLeft: (typeof tennisRepairLeft === "number" && isFinite(tennisRepairLeft)) ? Math.max(0, Math.round(tennisRepairLeft * 10) / 10) : 0,
@@ -10867,6 +10921,7 @@ dormState = data.dormState || "Locked";
 dormLeft = _fin(data.dormLeft, 0, 0);
 dormLevel = Math.floor(_fin(data.dormLevel, 1, 1, 3));
 securityBoothState = data.securityBoothState || "Locked";
+questStep = Math.max(0, Math.floor(_fin(data.questStep, 0, 0, 99)));
 kitchenState = data.kitchenState || "Locked";
 kitchenLeft = _fin(data.kitchenLeft, 0, 0);
 cookLevel = Math.floor(_fin(data.cookLevel, 0, 0, 3));
@@ -11198,6 +11253,7 @@ startWander(g);
 if (allSlots.some(s => s.type === "Pool" && !(s.buildLeft > 0) && (!s.floor || s.floor.state === "Built"))) poolState = "Built";
 if (allSlots.some(s => s.type === "Park" && !(s.buildLeft > 0) && (!s.floor || s.floor.state === "Built"))) parkState = "Built";
 if (allSlots.some(s => s.type === "SecurityBooth" && !(s.buildLeft > 0) && (!s.floor || s.floor.state === "Built"))) securityBoothState = "Built";
+if (typeof clearStarterEmptyFoundations === "function") clearStarterEmptyFoundations();
 if (dormState === "Built" && !allSlots.some(s => s.type === "Dorm")) {
 const cand = floors[0].slots.find(s => s.type === "Empty" && isParcelBuildable(0, s.idx));
 if (cand) {
@@ -11528,6 +11584,7 @@ dormState = "Locked";
 dormLeft = 0;
 dormLevel = 1;
 securityBoothState = "Locked";
+questStep = 0;
 kitchenState = "Locked";
 kitchenLeft = 0;
 cookLevel = 0;
@@ -16011,10 +16068,10 @@ return [fromSlotIdx, toSlotIdx];
 function isTennisClubConnected() {
 if (typeof floors === "undefined" || !floors[0] || floors[0].state !== "Built") return false;
 const s26 = floors[0].slots[26];
-const s29 = floors[0].slots[29];
+const sClubAdj = floors[0].slots[71];
 if (!isCorridor(s26)) return false;
-if (!isCorridor(s29)) return false;
-const path = findCorridorSlotPath(0, 26, 29);
+if (!isCorridor(sClubAdj)) return false;
+const path = findCorridorSlotPath(0, 26, 71);
 if (!isSlotCorridorPathValid(0, path) || path.length < 2) return false;
 return true;
 }
@@ -16024,7 +16081,10 @@ const directChain = [
 { idx: 26, label: "5,3" },
 { idx: 27, label: "5,4" },
 { idx: 28, label: "5,5" },
-{ idx: 29, label: "5,6 (29. parsel)" }
+{ idx: 29, label: "5,6" },
+{ idx: 69, label: "5,7" },
+{ idx: 70, label: "5,8" },
+{ idx: 71, label: "5,9" }
 ];
 const missing = [];
 for (const item of directChain) {
@@ -16085,15 +16145,15 @@ exitPath.push({ u: 975, v: 505, z: 8 });
 exitPath.push({ u: room.floor.idx === 0 ? 940 : 1070, v: room.floor.idx === 0 ? 505 : 488, z: 8 });
 return exitPath;
 }
-const TENNIS_CLUB_DOOR_OUT = { u: 895, v: 1155, z: 12 };
-const TENNIS_CLUB_DOOR_IN = { u: 895, v: 1185, z: 12 };
-const TENNIS_CLUB_HALL = { u: 877, v: 1268, z: 12 };
-const TENNIS_CLUB_EXIT = { u: 877, v: 1368, z: 8 };
-const TENNIS_CLUB_PATH_MID = { u: 877, v: 1400, z: 2 };
-const TENNIS_COURT_GATE = { u: 760, v: 1400, z: 2 };
+const TENNIS_CLUB_DOOR_OUT = { u: 895, v: 1740, z: 12 };
+const TENNIS_CLUB_DOOR_IN = { u: 895, v: 1770, z: 12 };
+const TENNIS_CLUB_HALL = { u: 877, v: 1853, z: 12 };
+const TENNIS_CLUB_EXIT = { u: 877, v: 1953, z: 8 };
+const TENNIS_CLUB_PATH_MID = { u: 877, v: 1985, z: 2 };
+const TENNIS_COURT_GATE = { u: 760, v: 1985, z: 2 };
 const TENNIS_COURT_SPOTS = [
-{ u: 190, v: 1560, z: 1, facing: -1, via: [{ u: 725, v: 1280, z: 2 }, { u: 195, v: 1280, z: 2 }] },
-{ u: 650, v: 1560, z: 1, facing: 1, via: [{ u: 705, v: 1480, z: 2 }] }
+{ u: 190, v: 2145, z: 1, facing: -1, via: [{ u: 725, v: 1865, z: 2 }, { u: 195, v: 1865, z: 2 }] },
+{ u: 650, v: 2145, z: 1, facing: 1, via: [{ u: 705, v: 2065, z: 2 }] }
 ];
 function isSlotCorridorPathValid(fIdx, path) {
 if (!Array.isArray(path) || path.length === 0) return false;
@@ -16119,7 +16179,7 @@ const corrSlot = getRoomCorridorSlot(room);
 if (!doorPts || !corrSlot || !isCorridor(corrSlot)) return null;
 const spot = TENNIS_COURT_SPOTS[spotIdx] || TENNIS_COURT_SPOTS[0];
 const path = [doorPts.inside, doorPts.outside];
-if (!_appendDoorSlotCorridorRoute(path, room.floor.idx, corrSlot.idx, 0, 29)) return null;
+if (!_appendDoorSlotCorridorRoute(path, room.floor.idx, corrSlot.idx, 0, 71)) return null;
 path.push({ ...TENNIS_CLUB_DOOR_OUT });
 path.push({ ...TENNIS_CLUB_DOOR_IN });
 path.push({ ...TENNIS_CLUB_HALL });
@@ -16499,12 +16559,6 @@ if (g.sneaky) {
 g.sneakyDays = (g.sneakyDays || 0) + 1;
 s.maintenance = Math.max(0, s.maintenance - 5);
 if (securityLevel >= 1 || (s.items[IKamera] && Math.random() < 0.6)) { catchSneaky(g); continue; }
-if (g.sneakyDays >= 2) {
-log(L("🕵️ " + g.name + " " + s.roomNo + ". odadan fark edilmeden sıvıştı! (-3 İtibar)", "🕵️ " + g.name + " slipped out of Room " + s.roomNo + " unnoticed! (-3 Rep)"));
-reputation = Math.max(0, reputation - 3);
-s.guest = null; g.room = null; g.sneaky = false;
-startLeaving(g);
-}
 continue;
 }
 if (g.price > 0) {
@@ -17409,7 +17463,7 @@ return;
 }
 return;
 }
-if (i === 13 && s.floor && s.floor.idx === 0 && s.idx < 36 && !s.hasTree) {
+if (i === 13 && s.floor && s.floor.idx === 0 && isMainGridSlot(s.idx) && !s.hasTree) {
 if (pay(CostBungalow)) {
 s.type = "Room";
 s.isBungalow = true;
@@ -17422,6 +17476,7 @@ builtRooms++;
 if (typeof assignRoomNumbers === "function") assignRoomNumbers();
 else if (!s.roomNo) s.roomNo = allSlots.filter(x => x.type === "Room").length;
 if (typeof ensureRoomFurnLayout === "function") ensureRoomFurnLayout(s);
+if (typeof clearStarterEmptyFoundations === "function") clearStarterEmptyFoundations();
 play("build");
 log(L("🏡 Özel Bungalov Villa kuruldu! Koridor gerekmez (+0,4★ konuk puanı, %60 yüksek fiyat toleransı).", "🏡 Private Villa Bungalow built! No corridor needed (+0.4★ rating, +60% rate bonus)."));
 if (typeof checkAchievements === "function") checkAchievements();
@@ -17430,7 +17485,7 @@ refresh(); saveGame();
 }
 return;
 }
-if (i === 15 && s.floor && s.floor.idx === 0 && s.idx < 36 && !s.hasTree) {
+if (i === 15 && s.floor && s.floor.idx === 0 && isMainGridSlot(s.idx) && !s.hasTree) {
 if (pay(CostPath)) {
 s.type = "Path";
 s.paidCost = CostPath;
@@ -17442,7 +17497,7 @@ refresh(); saveGame();
 }
 return;
 }
-if (i === 16 && s.floor && s.floor.idx === 0 && s.idx < 36 && !s.hasTree) {
+if (i === 16 && s.floor && s.floor.idx === 0 && isMainGridSlot(s.idx) && !s.hasTree) {
 if (allSlots.some(sl => sl && sl.type === "SecurityBooth")) {
 play("reject");
 log(L("⚠️ Otelde zaten bir Güvenlik Kulübesi var!", "⚠️ You already have a Security Booth!"));
@@ -17971,6 +18026,7 @@ if (i === 0) {
 if (!s.hasDoor) {
 if (pay(CostDoor)) {
 s.hasDoor = true; play("build");
+if (typeof clearStarterEmptyFoundations === "function") clearStarterEmptyFoundations();
 log(L("🚪 " + s.roomNo + ". oda için kapı alındı! Artık sol alttan Oteli Açabilirsin.", "🚪 Door bought for Room " + s.roomNo + "! You can now Open the Hotel at bottom-left."));
 tryPlacePendingBodyguards();
 saveGame();
@@ -18658,6 +18714,7 @@ evHtml = '<span class="tm-ev"><span class="tm-sep"> • </span>' + evIco + '<spa
 const sName = (typeof getSeasonName === "function") ? getSeasonName(seasonIdx()) : SeasonNames[seasonIdx()];
 topMid.innerHTML = '<span class="tm-day">' + L("Gün ", "Day ") + day + '</span><span class="tm-sep"> • </span><span class="tm-season">' +
 sName + ' ' + part + '</span>' + evHtml;
+updateActiveQuest();
 const ctrSnap = (typeof inMenu !== "undefined" && inMenu) || document.hidden;
 const ctrReady = hudCtr.money.shown !== null, prevMoneyTarget = hudCtr.money.to, prevGemTarget = hudCtr.gems.to;
 hudCounterSet("money", money, ctrSnap);
@@ -18713,6 +18770,91 @@ const nextTxt = prefix + (isEn() ? ((fIdx + 1) + "F") : ((fIdx + 1) + ". Kat"));
 if (btn.textContent !== nextTxt) btn.textContent = nextTxt;
 }
 if (guestbookModal.style.display === "flex") renderGuestBook();
+}
+const ACTIVE_QUESTS = [
+{
+tr: "1. ve 2. Koridoru kur", en: "Build Corridors 1 & 2",
+rewTxt: "+30 TL",
+done: () => {
+const f0 = floors && floors[0];
+if (!f0 || !f0.slots) return false;
+const corrs = f0.slots.filter(s => s && s.type === "Corridor").length;
+return corrs >= 2;
+},
+reward: () => { money += 30; }
+},
+{
+tr: "İlk odanı kur ve kapısını tak", en: "Build Room 1 and buy its Door",
+rewTxt: "+50 TL",
+done: () => allSlots.some(s => s && s.type === "Room" && s.hasDoor),
+reward: () => { money += 50; }
+},
+{
+tr: "Oteli aç ve ilk misafirini ağırla", en: "Open hotel & welcome first guest",
+rewTxt: "+60 TL",
+done: () => (typeof servedTotal === "number" && servedTotal >= 1) || allSlots.some(s => s && s.type === "Room" && s.guest),
+reward: () => { money += 60; }
+},
+{
+tr: "İlk temizlikçini işe al", en: "Hire your first Cleaner",
+rewTxt: "+50 TL",
+done: () => typeof cleaners !== "undefined" && cleaners.length >= 1,
+reward: () => { money += 50; }
+},
+{
+tr: "Dinlenme Parkı veya Havuz kur", en: "Build a Park or Pool",
+rewTxt: "+5 💎",
+done: () => allSlots.some(s => s && (s.type === "Park" || s.type === "Pool")),
+reward: () => { gems += 5; if (typeof gemsEarnedTotal === "number") gemsEarnedTotal += 5; }
+},
+{
+tr: "Personel Lojmanı kur", en: "Build Staff Dorm",
+rewTxt: "+80 TL",
+done: () => allSlots.some(s => s && s.type === "Dorm"),
+reward: () => { money += 80; }
+},
+{
+tr: "Güvenlik Kulübesi kur", en: "Build Security Booth",
+rewTxt: "+5 💎",
+done: () => allSlots.some(s => s && s.type === "SecurityBooth"),
+reward: () => { gems += 5; if (typeof gemsEarnedTotal === "number") gemsEarnedTotal += 5; }
+},
+{
+tr: "Merdiven/Asansör kurup 2. Katı aç", en: "Build Stairs/Elevator & open 2F",
+rewTxt: "+10 💎",
+done: () => (floors && floors[1] && floors[1].state === "Built") || allSlots.some(s => s && (s.type === "Stairs" || s.type === "Elevator")),
+reward: () => { gems += 10; if (typeof gemsEarnedTotal === "number") gemsEarnedTotal += 10; }
+}
+];
+function updateActiveQuest() {
+const chip = document.getElementById("hud-quest-chip");
+if (!chip) return;
+if (typeof questStep !== "number") questStep = 0;
+const inStart = (typeof inMenu !== "undefined" && inMenu) || (typeof window !== "undefined" && window.visitMode);
+if (inStart || questStep >= ACTIVE_QUESTS.length) {
+chip.style.display = "none";
+return;
+}
+let advanced = 0;
+while (questStep < ACTIVE_QUESTS.length && ACTIVE_QUESTS[questStep].done()) {
+const q = ACTIVE_QUESTS[questStep];
+const hasLaterDone = ACTIVE_QUESTS.slice(questStep + 1).some(nq => nq.done());
+questStep++;
+if (!hasLaterDone && advanced === 0) {
+q.reward();
+if (typeof play === "function") play("good");
+if (typeof log === "function") log(L("🎉 Görev tamamlandı: " + q.tr + " (" + q.rewTxt + ")", "🎉 Quest complete: " + q.en + " (" + q.rewTxt + ")"));
+}
+advanced++;
+}
+if (questStep >= ACTIVE_QUESTS.length) {
+chip.style.display = "none";
+return;
+}
+const cur = ACTIVE_QUESTS[questStep];
+chip.style.display = "inline-flex";
+const txt = L("📋 " + cur.tr + " (" + cur.rewTxt + ")", "📋 " + cur.en + " (" + cur.rewTxt + ")");
+if (chip.textContent !== txt) chip.textContent = txt;
 }
 function openGuestBook() {
 if (typeof closeTopPopovers === "function") closeTopPopovers();
@@ -19698,6 +19840,73 @@ e.preventDefault();
 t.click();
 });
 }
+function handleGameBackAction() {
+const modalPairs = [
+["pet-modal", "btn-close-pet"],
+["feedback-modal", "btn-close-feedback"],
+["friends-modal", "btn-close-friends"],
+["online-modal", "btn-close-online"],
+["roadmap-modal", "btn-close-rm"],
+["changelog-modal", "btn-close-cl"],
+["update-modal", "btn-close-update"],
+["day-modal", "btn-close-ds"],
+["guestbook-modal", "btn-close-gb"],
+["hotel-map-modal", "btn-close-hotel-map"]
+];
+for (let i = 0; i < modalPairs.length; i++) {
+const mEl = document.getElementById(modalPairs[i][0]);
+if (mEl && getComputedStyle(mEl).display !== "none") {
+const closeBtn = document.getElementById(modalPairs[i][1]);
+if (closeBtn) closeBtn.click();
+else mEl.style.display = "none";
+if (typeof play === "function") play("tap");
+return true;
+}
+}
+const tp = document.getElementById("in-game-theme-panel");
+const ap = document.getElementById("in-game-audio-panel");
+const rb = document.getElementById("hud-rep-balloon");
+if (((tp && tp.style.display === "block") || (ap && ap.style.display === "block") || (rb && rb.classList.contains("show"))) && typeof closeTopPopovers === "function") {
+closeTopPopovers();
+if (typeof play === "function") play("tap");
+return true;
+}
+if (typeof furnEditMode !== "undefined" && furnEditMode && typeof setFurnEditMode === "function") {
+setFurnEditMode(false);
+if (typeof refresh === "function") refresh();
+if (typeof play === "function") play("tap");
+return true;
+}
+if (typeof drawerOpen !== "undefined" && drawerOpen && typeof closeDrawer === "function") {
+closeDrawer();
+if (typeof play === "function") play("tap");
+return true;
+}
+if (typeof inMenu !== "undefined" && !inMenu && typeof openStartMenu === "function") {
+openStartMenu();
+if (typeof play === "function") play("tap");
+return true;
+}
+if (typeof log === "function") {
+log(L("ℹ️ Oyundan çıkmak için ana ekran tuşunu kullanabilirsin.", "ℹ️ Use the home button to exit the game."));
+}
+return true;
+}
+if (typeof window !== "undefined") {
+try {
+if (!window.history.state || !window.history.state.hotelore) {
+window.history.pushState({ hotelore: true }, "");
+}
+} catch (_) {}
+window.addEventListener("popstate", () => {
+handleGameBackAction();
+try { window.history.pushState({ hotelore: true }, ""); } catch (_) {}
+});
+window.handleAndroidBackPress = () => {
+handleGameBackAction();
+return true;
+};
+}
 function renderAchPanel() {
 const listEl = document.getElementById("ach-list");
 if (!listEl) return;
@@ -20603,7 +20812,7 @@ setAct(6, dormLbl, true, canBuildHere && readyOnce && !dormBuilding);
 const parkCnt = (typeof countTotalType === "function") ? countTotalType("Park") : (parkState === "Built" ? 1 : 0);
 const parkFullCap = parkCnt >= LeisureMaxCount;
 setAct(10, parkFullCap ? (L("✅ Park (", "✅ Park (") + parkCnt + "/" + LeisureMaxCount + ")") : (L("🌳 Dinlenme Parkı (", "🌳 Park (") + parkCnt + "/" + LeisureMaxCount + ")\n" + ParkCost + " TL"), true, canBuildHere && readyOnce && !parkFullCap, parkFullCap);
-if (cur.idx < 36) {
+if (typeof isMainGridSlot === "function" ? isMainGridSlot(cur.idx) : cur.idx < 36) {
 setAct(13, L("🏡 Bungalov Villa\n", "🏡 Villa Bungalow\n") + CostBungalow + " TL", true, readyOnce && !cur.hasTree);
 if (actBtns[13]) actBtns[13].style.background = "";
 setAct(15, L("🛤️ Patika Yol\n", "🛤️ Stone Path\n") + CostPath + " TL", true, !cur.hasTree);
@@ -21084,7 +21293,7 @@ guestCardEl.classList.toggle("active", !!(g || pending));
 }
 if (g) {
 const more = queue.length > 1 ? L("  •  👥 Sırada: ", "  •  👥 Queue: ") + (queue.length - 1) : "";
-const status = L("⏳ Sabır: ", "⏳ Patience: ") + Math.ceil(g.patience) + L(" sn  •  🎯 Hak: ", "s  •  🎯 Tries: ") + (3 - g.attempts) + more;
+const status = L("🎯 Hak: ", "🎯 Tries: ") + (3 - g.attempts) + more;
 const kidTr = g.kids > 0 ? L(" (" + g.kids + " çocuklu)", " (" + g.kids + (g.kids > 1 ? " kids)" : " kid)")) : "";
 const petKindLabel = isEn()
 ? (typeof isDogType === "function" && isDogType(g.petType) ? "Dog" : "Cat")
@@ -21113,7 +21322,7 @@ guestText.textContent = "🎒 " + g.name + L(" (Ücretsiz • +10 İtibar) • "
 } else if (g.type === "Threat") {
 guestText.textContent = "😡 " + g.name + " • " + g.days + L(" gün", "d") + '  •  "' + g.story + '"\n' + L("⚠️ Bedava istiyor, reddedersen odaya gidip zarar verir!", "⚠️ Demands a free stay — if rejected, they'll vandalize a room!") + "  |  " + status;
 } else if (g.chinese) {
-const cnStatus = "耐心 " + Math.ceil(g.patience) + " 秒 · 机会 " + (3 - g.attempts) + " 次";
+const cnStatus = "机会 " + (3 - g.attempts) + " 次";
 let t = "🌏 " + g.name + " · " + g.days + "天" + (g.kids > 0 ? "（带孩子 " + g.kids + "）" : "") + " · 出价 " + g.offer + " 元\n我需要：" + wantList(g, true) + "\n" + cnStatus;
 if (g.hint) t += '\n💬 "' + g.hint + '"';
 if (canTranslate()) t += L("\n🛎️ Çeviri: ", "\n🛎️ Translation: ") + g.days + L(" gün, ", "d, ") + g.offer + " TL" + kidTr + L(" • İstek: ", " • Wants: ") + wantList(g, false) + (g.hintTr ? (' • 💬 "' + g.hintTr + '"') : "");
@@ -21137,17 +21346,29 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 170;
-const APP_VERSION_NAME = "1.14.0";
+const APP_VERSION_CODE = 171;
+const APP_VERSION_NAME = "1.15.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.15.0",
+title: "Genişletilmiş 8x9 Arsa, Görev Sistemi, Geri Tuşu & Sabırlı Müşteriler",
+latest: true,
+items: [
+"🏗️ 8x9 Genişletilmiş Yapı Alanı: İnşaat sınırı sağa +3 ve yukarı +2 kare genişletildi; arka duvar, sahil, tenis kortu, mini-golf, bahçe deposu ve şehir yolları uyumlu kaydırıldı.",
+"📋 Aktif Görev Takibi & Temel Temizliği: Sol üstte 8 aşamalı görev çipi eklendi; ilk oda ve kapı kurulduğunda kalan başlangıç beton rozetleri otomatik kalkıyor.",
+"↩️ Geri Tuşu Koruması: Android/tarayıcı geri tuşu artık oyunu kapatmak yerine sırayla açık pencere, düzenleme modu, alt çekmece ve ana menüyü kapatıp açıyor.",
+"🛎️ Sabırlı Müşteriler: Müşteriler gönderilmedikçe sıradan veya odadan kendi kendilerine ayrılmıyor.",
+"🛣️ Kavşak, Trafik & Merdiven Cilası: Dönel kavşak zemin seviyesi eşitlendi, T-kavşak araç çarpışma önleme güçlendirildi, merdiven-koridor halı birleşimi kesintisizleştirildi."
+]
+},
+{
 ver: "v1.14.0",
 title: "Güvenlik Kulübesi, Bulut Gölgeleri, Gazete Animasyonu & Çocuk Yatakları",
-latest: true,
+latest: false,
 items: [
 "🛡️ Güvenlik Kulübesi: Yeni 3B Güvenlik Kulübesi (240 TL) eklendi. Kulübe kurulana kadar Personel menüsünde Güvenlik Görevlisi gizli kalır; kurulunca kilidi açılır.",
 "☁️ Gölgeler & Hareketli Bulutlar: Bina gölgeleri artık taş yürüyüş yollarının üstüne düşüyor ve gökyüzündeki yumuşak bulut gölgeleri zemin üzerinde hareket ediyor.",
@@ -23658,8 +23879,8 @@ function cancelCameraGlide() {
 _camGlide = null;
 }
 function panCameraSmoothTo(tx, ty) {
-const cx = clamp(tx, -2150, 2450);
-const cy = clamp(ty, -2700, 480);
+const cx = clamp(tx, -2850, 2950);
+const cy = clamp(ty, -3050, 680);
 if (Math.hypot(cx - camCenter.x, cy - camCenter.y) < 1.5) {
 camCenter.x = cx;
 camCenter.y = cy;
@@ -24037,8 +24258,8 @@ floaties.push({ x: p.x, y: -p.y, msg, col, life: 2.2, max: 2.2 });
 }
 function applyCam() {
 zoom = clamp(zoom, 0.36, 1.95);
-camCenter.x = clamp(camCenter.x, -2150, 2450);
-camCenter.y = clamp(camCenter.y, -2700, 480);
+camCenter.x = clamp(camCenter.x, -2850, 2950);
+camCenter.y = clamp(camCenter.y, -3050, 680);
 }
 function fitMenuCamera() {
 cancelCameraGlide();
@@ -25274,12 +25495,9 @@ ctx.fillRect(0, 0, cw, ch);
 const SHADOW_KAT_UZUNLUK = 44;
 const SHADOW_YAN_KAYMA = 0.35;
 function _shadowSlotIdx(gu, gv) {
-if (gu < 0 || gu > 5) return -1;
-if (gv >= 0 && gv <= 5) return gu * 6 + gv;
-if (gu === 5 && gv === -1) return 36;
-if (gu === 5 && gv === 6) return 37;
-if (gu === 4 && gv === 6) return 38;
-return -1;
+if (typeof slotAtGrid !== "function" || typeof floors === "undefined" || !floors[0]) return -1;
+const sl = slotAtGrid(floors[0], gu, gv);
+return sl ? sl.idx : -1;
 }
 function drawBuildingShadows() {
 const shInt = (typeof shadowIntensity === "function") ? shadowIntensity() : 1.0;
@@ -25867,7 +26085,7 @@ if (!PARCEL_CACHE_ON || wallDropping || isBuildingSlot || isOnFire || hasActiveP
 const real = ctx;
 const m = real.getTransform();
 const zoomKey = canvas.width + "x" + canvas.height + "|" + m.a + "," + m.d;
-const key = fIdx * 64 + sIdx;
+const key = fIdx * 100 + sIdx;
 let e = PC.store.get(key);
 const qSig = !isSel ? _pcParcelQuickSig(s, fIdx, sIdx, canBuildHere, showBuildGrid, false) : "";
 const canTryBuild = (_pcCamSettled >= 2 && PC.buildsLeft > 0 && PC.buildMsSpent < PC.BUILD_BUDGET_MS);
@@ -27096,22 +27314,22 @@ ctx.beginPath(); ctx.arc(p.x, p.y - 4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.str
 }
 }
 const WORLD_TENNIS_BORDER_TREES = [
-{ u: 1080, v: 1480, sc: 1.05 },
-{ u: 1030, v: 1635, sc: 1.10 },
-{ u: 975,  v: 1790, sc: 1.05 },
-{ u: 910,  v: 1940, sc: 1.12 },
-{ u: 730,  v: 1945, sc: 1.08 },
-{ u: 540,  v: 1945, sc: 1.12 },
-{ u: 350,  v: 1945, sc: 1.06 },
-{ u: 160,  v: 1945, sc: 1.10 }
+{ u: 1080, v: 1480 + EXT_RIGHT_V, sc: 1.05 },
+{ u: 1030, v: 1635 + EXT_RIGHT_V, sc: 1.10 },
+{ u: 975,  v: 1790 + EXT_RIGHT_V, sc: 1.05 },
+{ u: 910,  v: 1940 + EXT_RIGHT_V, sc: 1.12 },
+{ u: 730,  v: 1945 + EXT_RIGHT_V, sc: 1.08 },
+{ u: 540,  v: 1945 + EXT_RIGHT_V, sc: 1.12 },
+{ u: 350,  v: 1945 + EXT_RIGHT_V, sc: 1.06 },
+{ u: 160,  v: 1945 + EXT_RIGHT_V, sc: 1.10 }
 ];
 const WORLD_TENNIS_BORDER_BUSHES = [
-{ u: 1055, v: 1558, sc: 0.95, type: "flower" },
-{ u: 1002, v: 1712, sc: 0.95, type: "flower" },
-{ u: 820,  v: 1942, sc: 1.00, type: "flower" },
-{ u: 635,  v: 1945, sc: 0.95, type: "flower" },
-{ u: 445,  v: 1945, sc: 1.00, type: "flower" },
-{ u: 255,  v: 1945, sc: 0.95, type: "flower" }
+{ u: 1055, v: 1558 + EXT_RIGHT_V, sc: 0.95, type: "flower" },
+{ u: 1002, v: 1712 + EXT_RIGHT_V, sc: 0.95, type: "flower" },
+{ u: 820,  v: 1942 + EXT_RIGHT_V, sc: 1.00, type: "flower" },
+{ u: 635,  v: 1945 + EXT_RIGHT_V, sc: 0.95, type: "flower" },
+{ u: 445,  v: 1945 + EXT_RIGHT_V, sc: 1.00, type: "flower" },
+{ u: 255,  v: 1945 + EXT_RIGHT_V, sc: 0.95, type: "flower" }
 ];
 function drawTennisCourtTreeBorder(si = 0) {
 const items = [];
@@ -27134,16 +27352,21 @@ if (typeof drawLushBush === "function") drawLushBush(it.u, it.v, 0, it.sc, it.ty
 }
 }
 function drawTennisClubStonePath(si = 0, courtU1 = 760, tennisState = "Ruin") {
+const _origIso = iso;
+const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
+const isoS = (u, v, z) => _origIso(u, v + _rv, z);
+const isoBoxS = (u0, v0, u1, v1, z0, z1, t, l, r, s, lw) => isoBox(u0, v0 + _rv, u1, v1 + _rv, z0, z1, t, l, r, s, lw);
+const isoQuadS = (u0, v0, u1, v1, z, f, s, lw) => isoQuad(u0, v0 + _rv, u1, v1 + _rv, z, f, s, lw);
 const isRepaired = (tennisState === "Repaired" || tennisState === "Open");
 const bedDirt = (si === 3) ? "#64748b" : "#6b5b4b";
 const bedDark = (si === 3) ? "#475569" : "#57483a";
 if (isRepaired) {
-isoQuad(850, 1365, 904, 1430, 0.25, "#a8a29e", OUTLINE_COL, 1.1);
-isoQuad(courtU1, 1372, 904, 1430, 0.25, "#cbd5e1", OUTLINE_COL, 1.1);
-isoBox(846, 1365, 851, 1372, 0, 2.0, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
-isoBox(901, 1365, 906, 1433, 0, 2.0, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
-isoBox(courtU1, 1369, 850, 1374, 0, 2.0, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
-isoBox(courtU1, 1428, 906, 1433, 0, 2.0, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+isoQuadS(850, 1365, 904, 1430, 0.25, "#a8a29e", OUTLINE_COL, 1.1);
+isoQuadS(courtU1, 1372, 904, 1430, 0.25, "#cbd5e1", OUTLINE_COL, 1.1);
+isoBoxS(846, 1365, 851, 1372, 0, 2.0, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+isoBoxS(901, 1365, 906, 1433, 0, 2.0, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+isoBoxS(courtU1, 1369, 850, 1374, 0, 2.0, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+isoBoxS(courtU1, 1428, 906, 1433, 0, 2.0, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
 const cleanPavers = [
 [854, 1367, 876, 1384, "#e2e8f0"], [878, 1367, 899, 1384, "#d6d3d1"],
 [854, 1386, 876, 1403, "#d6d3d1"], [878, 1386, 899, 1403, "#e2e8f0"],
@@ -27155,17 +27378,17 @@ const cleanPavers = [
 ];
 for (let i = 0; i < cleanPavers.length; i++) {
 const pv = cleanPavers[i];
-isoBox(pv[0], pv[1], pv[2], pv[3], 0.3, 1.9, pv[4], "#94a3b8", "#64748b", OUTLINE_COL, 0.75);
+isoBoxS(pv[0], pv[1], pv[2], pv[3], 0.3, 1.9, pv[4], "#94a3b8", "#64748b", OUTLINE_COL, 0.75);
 }
 return;
 }
 drawPoly2D([
-iso(848, 1365, 0.15), iso(904, 1365, 0.15), iso(906, 1435, 0.15),
-iso(courtU1 + 2, 1436, 0.15), iso(courtU1 + 2, 1373, 0.15), iso(845, 1375, 0.15)
+isoS(848, 1365, 0.15), isoS(904, 1365, 0.15), isoS(906, 1435, 0.15),
+isoS(courtU1 + 2, 1436, 0.15), isoS(courtU1 + 2, 1373, 0.15), isoS(845, 1375, 0.15)
 ], bedDirt, "rgba(59, 40, 30, 0.45)", 1.0);
 drawPoly2D([
-iso(856, 1372, 0.25), iso(896, 1372, 0.25), iso(898, 1427, 0.25),
-iso(courtU1 + 8, 1427, 0.25), iso(courtU1 + 8, 1381, 0.25), iso(855, 1384, 0.25)
+isoS(856, 1372, 0.25), isoS(896, 1372, 0.25), isoS(898, 1427, 0.25),
+isoS(courtU1 + 8, 1427, 0.25), isoS(courtU1 + 8, 1381, 0.25), isoS(855, 1384, 0.25)
 ], bedDark, null, 0);
 const brokenStones = [
 { u0: 856, v0: 1367, u1: 881, v1: 1384, h: 1.8, col: "#94a3b8", crack: true },
@@ -27182,12 +27405,12 @@ const brokenStones = [
 ];
 for (let i = 0; i < brokenStones.length; i++) {
 const st = brokenStones[i];
-isoBox(st.u0, st.v0, st.u1, st.v1, 0.3, st.h, st.col, "#69625b", "#4b4640", OUTLINE_COL, 0.9);
+isoBoxS(st.u0, st.v0, st.u1, st.v1, 0.3, st.h, st.col, "#69625b", "#4b4640", OUTLINE_COL, 0.9);
 if (st.crack) {
 const cu = (st.u0 + st.u1) * 0.5, cv = (st.v0 + st.v1) * 0.5;
-const p1 = iso(st.u0 + 2, st.v0 + 3, st.h + 0.1);
-const p2 = iso(cu + 1, cv - 1, st.h + 0.1);
-const p3 = iso(st.u1 - 2, st.v1 - 3, st.h + 0.1);
+const p1 = isoS(st.u0 + 2, st.v0 + 3, st.h + 0.1);
+const p2 = isoS(cu + 1, cv - 1, st.h + 0.1);
+const p3 = isoS(st.u1 - 2, st.v1 - 3, st.h + 0.1);
 ctx.strokeStyle = "#292524";
 ctx.lineWidth = 1.3;
 ctx.beginPath();
@@ -27201,7 +27424,7 @@ const pebbles = [
 ];
 for (let i = 0; i < pebbles.length; i++) {
 const pb = pebbles[i];
-isoBox(pb[0], pb[1], pb[0] + pb[2], pb[1] + pb[3], 0.2, 1.6, "#8a8278", "#69625b", "#524c47", OUTLINE_COL, 0.7);
+isoBoxS(pb[0], pb[1], pb[0] + pb[2], pb[1] + pb[3], 0.2, 1.6, "#8a8278", "#69625b", "#524c47", OUTLINE_COL, 0.7);
 }
 const weedCol = (si === 3) ? "#64748b" : (si === 2 ? "#716221" : "#3f6212");
 const weedTuftCol = (si === 3) ? "#94a3b8" : (si === 2 ? "#856b1d" : "#4d7c0f");
@@ -27210,15 +27433,15 @@ const weeds = [
 ];
 for (let i = 0; i < weeds.length; i++) {
 const w = weeds[i];
-const wp = iso(w[0], w[1], 0.4);
+const wp = isoS(w[0], w[1], 0.4);
 ctx.fillStyle = weedCol;
 ctx.beginPath(); ctx.ellipse(wp.x, wp.y, 4.5, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-if (typeof drawGrassTuft === "function") drawGrassTuft(w[0], w[1], weedTuftCol, 0.85);
+if (typeof drawGrassTuft === "function") drawGrassTuft(w[0], w[1] + _rv, weedTuftCol, 0.85);
 }
 }
 function drawResortTennisCourt(si, uOffset = -100, tennisState = "Ruin") {
 const u0 = 180 + uOffset, u1 = 860 + uOffset;
-const v0 = 1260, v1 = 1860;
+const v0 = 1260 + EXT_RIGHT_V, v1 = 1860 + EXT_RIGHT_V;
 const isRepaired = (tennisState === "Repaired" || tennisState === "Open");
 drawTennisClubStonePath(si, u1, tennisState);
 isoQuad(u0, v0, u1, v1, 0, "#0284c7", OUTLINE_COL, 2.2);
@@ -27282,10 +27505,10 @@ for (let u = u0; u <= u1; u += 85) {
 isoBox(u - 2, v1 - 2, u + 2, v1 + 2, 0, 38, "#64748b", "#475569", "#334155", null, 0);
 }
 for (let v = v0; v <= v1; v += 85) {
-if (Math.abs(v - 1400) < 35) continue;
+if (Math.abs(v - (1400 + EXT_RIGHT_V)) < 35) continue;
 isoBox(u1 - 2, v - 2, u1 + 2, v + 2, 0, 38, "#64748b", "#475569", "#334155", null, 0);
 }
-const gateV0 = 1372, gateV1 = 1428;
+const gateV0 = 1372 + EXT_RIGHT_V, gateV1 = 1428 + EXT_RIGHT_V;
 isoBox(u1 - 8, gateV0, u1 + 4, gateV1, 0, 2.0, isRepaired ? "#cbd5e1" : "#78716c", "#64748b", "#475569", OUTLINE_COL, 1.0);
 isoBox(u1 - 3, gateV0 - 2, u1 + 3, gateV0 + 2, 0, 42, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.0);
 isoBox(u1 - 3, gateV1 - 2, u1 + 3, gateV1 + 2, 0, 42, "#475569", "#334155", "#1e293b", OUTLINE_COL, 1.0);
@@ -27405,7 +27628,7 @@ drawParkShadeTree(2220, 680, 0, 1.08, season);
 }
 function drawDistantMountainBackdrop(si) {
 ctx.save();
-ctx.translate(0, -560);
+ctx.translate(0, -560 + (typeof EXT_BACK_U !== "undefined" ? EXT_BACK_U * ISO_H : 0));
 const isWinter = si === 3;
 const isAutumn = si === 2;
 const skyGrad = ctx.createLinearGradient(0, -950, 0, 110);
@@ -29331,27 +29554,29 @@ ctx.beginPath(); ctx.arc(cp.x, cp.y - 21, 2.8, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
 function drawCoastlineBackdrop(si, isNight) {
+const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
+const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const winter = si === 3;
 const sandCol = winter ? "#edf2f7" : "#f3d79b";
 const sandEdge = winter ? "#cbd5e1" : "#caa264";
 const seaShallow = winter ? "#bae6fd" : (isNight ? "#0e7490" : "#22d3ee");
 const seaMid = winter ? "#7dd3fc" : (isNight ? "#075985" : "#0ea5e9");
 const seaDeep = winter ? "#60a5fa" : (isNight ? "#0c4a6e" : "#0369a1");
-isoQuad(-1350, 1145, -340, 3200, -1.2, seaDeep, null, 0);
-isoQuad(-780, 1145, -340, 3200, -1.0, seaMid, null, 0);
-isoQuad(-490, 1145, -340, 3200, -0.8, seaShallow, null, 0);
+isoQuad(-1350 + _bu, 1145 + _rv, -340 + _bu, 3200 + _rv, -1.2, seaDeep, null, 0);
+isoQuad(-780 + _bu, 1145 + _rv, -340 + _bu, 3200 + _rv, -1.0, seaMid, null, 0);
+isoQuad(-490 + _bu, 1145 + _rv, -340 + _bu, 3200 + _rv, -0.8, seaShallow, null, 0);
 ctx.save();
 ctx.strokeStyle = winter ? "rgba(255,255,255,0.75)" : "rgba(240,253,255,0.68)";
 ctx.lineWidth = 3.2;
-const wA = iso(-348, 1170, -0.5);
-const wB = iso(-348, 3150, -0.5);
+const wA = iso(-348 + _bu, 1170 + _rv, -0.5);
+const wB = iso(-348 + _bu, 3150 + _rv, -0.5);
 ctx.beginPath(); ctx.moveTo(wA.x, wA.y); ctx.lineTo(wB.x, wB.y); ctx.stroke();
 ctx.restore();
-isoBox(-342, 1190, -218, 3100, -2.5, 1.4, sandCol, sandEdge, "#9c7b49", OUTLINE_COL, 1.4);
-isoQuad(-430, 1125, -215, 1210, 0.2, winter ? "#dbeafe" : "#56a83a", "#2e6b1e", 1.1);
+isoBox(-342 + _bu, 1190 + _rv, -218 + _bu, 3100 + _rv, -2.5, 1.4, sandCol, sandEdge, "#9c7b49", OUTLINE_COL, 1.4);
+isoQuad(-430 + _bu, 1125 + _rv, -215 + _bu, 1210 + _rv, 0.2, winter ? "#dbeafe" : "#56a83a", "#2e6b1e", 1.1);
 const rocks = [
-[-355, 1185, 22, 12], [-315, 1172, 16, 9], [-390, 1158, 19, 11],
-[-280, 1156, 14, 8], [-350, 1206, 12, 7]
+[-355 + _bu, 1185 + _rv, 22, 12], [-315 + _bu, 1172 + _rv, 16, 9], [-390 + _bu, 1158 + _rv, 19, 11],
+[-280 + _bu, 1156 + _rv, 14, 8], [-350 + _bu, 1206 + _rv, 12, 7]
 ];
 for (let i = 0; i < rocks.length; i++) {
 const [ru, rv, rx, ry] = rocks[i];
@@ -29366,7 +29591,7 @@ ctx.beginPath(); ctx.ellipse(rp.x - rx * 0.22, rp.y - ry * 0.28, rx * 0.55, ry *
 ctx.restore();
 }
 for (let cv = 2050; cv <= 2950; cv += 220) {
-const rp = iso(-228, cv, 1.8);
+const rp = iso(-228 + _bu, cv + _rv, 1.8);
 ctx.save();
 ctx.fillStyle = winter ? "#cbd5e1" : "#a8a29e";
 ctx.strokeStyle = OUTLINE_COL;
@@ -29376,8 +29601,10 @@ ctx.restore();
 }
 }
 function drawBeachClubLockedBadge(si) {
-const bx = -280, by = 1560;
-isoBox(-228, 1542, 82, 1578, 0, 2.0, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.1);
+const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
+const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
+const bx = -280 + _bu, by = 1560 + _rv;
+isoBox(-228 + _bu, 1542 + _rv, 82, 1578 + _rv, 0, 2.0, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.1);
 const p = iso(bx, by, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
@@ -29391,9 +29618,13 @@ if (typeof selectBeachClub === "function") selectBeachClub();
 isoLabel(L("🏖️ SAHİL KULÜBÜ AÇ", "🏖️ OPEN BEACH CLUB"), bx, by, 26, 10.5, "#0f172a", "#fef3c7", 6, 2.5, false);
 }
 function drawBeachClubBase(si, isNight) {
+const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
+const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const lv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
 const winter = si === 3;
-isoBox(-230, 1532, 82, 1588, 0, 2.8, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
+isoBox(-230 + _bu, 1532 + _rv, 82, 1588 + _rv, 0, 2.8, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
+ctx.save();
+ctx.translate((_rv - _bu) * ISO_W, (_bu + _rv) * ISO_H);
 const sandCols = [
 { u: -280, v: 1295, col: "#0284c7", tow: "#fef08a" },
 { u: -280, v: 1390, col: "#ef4444", tow: "#ffffff" },
@@ -29465,8 +29696,11 @@ isoBox(-200, 1522, -196, 1526, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_
 isoBox(-150, 1594, -146, 1598, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
 isoBox(-208, 1512, -138, 1608, 36, 42, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
 }
+ctx.restore();
 }
 function drawBeachClubLive(si, isNight, tNow) {
+const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
+const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const lv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
 const winter = si === 3;
 const t = typeof tNow === "number" ? tNow : 0;
@@ -29475,8 +29709,8 @@ ctx.save();
 ctx.strokeStyle = "rgba(255,255,255,0.62)";
 ctx.lineWidth = 2.0;
 for (let i = 0; i < 9; i++) {
-const waveU = -362 - ((t * 14 + i * 19) % 48);
-const vA = 1210 + i * 195;
+const waveU = -362 + _bu - ((t * 14 + i * 19) % 48);
+const vA = 1210 + _rv + i * 195;
 const p1 = iso(waveU, vA, 0.4), p2 = iso(waveU, vA + 105, 0.4);
 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
 }
@@ -29485,7 +29719,7 @@ ctx.restore();
 if (isNight && lv >= 3) {
 ctx.save();
 for (const tv of [1265, 1460, 1660, 1855]) {
-const tp = iso(-222, tv, 18);
+const tp = iso(-222 + _bu, tv + _rv, 18);
 const g = ctx.createRadialGradient(tp.x, tp.y, 2, tp.x, tp.y, 40);
 g.addColorStop(0, "rgba(254, 240, 138, 0.68)");
 g.addColorStop(1, "rgba(251, 191, 36, 0)");
@@ -29498,10 +29732,10 @@ if (typeof beachClub === "object" && Array.isArray(beachClub.visitors) && typeof
 for (let i = 0; i < beachClub.visitors.length; i++) {
 const v = beachClub.visitors[i];
 const vz = v.kind === "pier" ? 13.8 : (v.kind === "cabana" ? 4 : 2.0);
-drawMiniChibi(v.u, v.v, vz, v.skin, v.hair, v.shirt, 0.78, v.phase === "leave" ? 1 : -1);
+drawMiniChibi(v.u + _bu, v.v + _rv, vz, v.skin, v.hair, v.shirt, 0.78, v.phase === "leave" ? 1 : -1);
 }
 }
-const hitP = iso(-300, 1560, 14);
+const hitP = iso(-300 + _bu, 1560 + _rv, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
 { x: hitP.x - 190, y: hitP.y - 110 }, { x: hitP.x + 190, y: hitP.y - 110 },
@@ -29514,7 +29748,7 @@ if (typeof selectBeachClub === "function") selectBeachClub();
 const cap = (typeof getBeachClubCap === "function") ? getBeachClubCap() : 12;
 const served = (typeof beachClub === "object" && beachClub.servedToday) || 0;
 const lbl = lv >= 3 ? L("🌴 VIP KABANA", "🌴 VIP CABANA") : (lv === 2 ? L("⚓ İSKELE KULÜBÜ", "⚓ PIER CLUB") : L("🏖️ PLAJ KULÜBÜ", "🏖️ BEACH CLUB"));
-isoLabel(lbl + " (" + served + "/" + cap + ")", -280, 1560, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
+isoLabel(lbl + " (" + served + "/" + cap + ")", -280 + _bu, 1560 + _rv, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
 }
 function _lzDrawPicnicTable(u, v, clothCol) {
 isoBox(u - 22, v - 28, u - 14, v + 28, 0, 9, "#a8764a", "#7c522f", "#5c3a21", OUTLINE_COL, 1.0);
@@ -29621,6 +29855,7 @@ props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLush
 }
 props.sort((a, b) => a.uv - b.uv);
 for (let i = 0; i < props.length; i++) props[i].fn();
+ctx.restore();
 }
 function drawEastParkBotanicalPlaza(si, isNight) {
 const winter = si === 3;
@@ -29669,8 +29904,12 @@ props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLush
 }
 props.sort((a, b) => a.uv - b.uv);
 for (let i = 0; i < props.length; i++) props[i].fn();
+ctx.restore();
 }
 function drawEastResortGardenAndGolf(si, isNight) {
+const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
+ctx.save();
+ctx.translate(_rv * ISO_W, _rv * ISO_H);
 const winter = si === 3;
 const linkPts = [];
 for (let v = 1875; v <= 1985; v += 42) linkPts.push([510, v]);
@@ -29744,10 +29983,11 @@ props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLush
 }
 props.sort((a, b) => a.uv - b.uv);
 for (let i = 0; i < props.length; i++) props[i].fn();
+ctx.restore();
 }
 const _CITY_MONUMENTS = [
 { cu: 1440, cv: -1520, kind: "obelisk" },
-{ cu: 1440, cv: 2720, kind: "palm" }
+{ cu: 1440, cv: 3305, kind: "palm" }
 ];
 function _cnShade(hex, factor) {
 if (typeof hex !== "string" || hex[0] !== "#" || hex.length !== 7) return hex;
@@ -29834,34 +30074,28 @@ ctx.restore();
 }
 function _cnPaintAllSidewalks(pad, z, col) {
 isoQuad(1260 - pad, -2650, 1620 + pad, -1080, z, col, null, 0);
-isoQuad(1260 - pad, 2180, 1620 + pad, 3850, z, col, null, 0);
+isoQuad(1260 - pad, 2765, 1620 + pad, 4435, z, col, null, 0);
 isoQuad(620, -1640 - pad, 2310, -1400 + pad, z, col, null, 0);
-isoQuad(190, 2600 - pad, 2310, 2840 + pad, z, col, null, 0);
-isoQuad(2290 - pad, -1420, 2530 + pad, 2620, z, col, null, 0);
+isoQuad(190, 3185 - pad, 2310, 3425 + pad, z, col, null, 0);
+isoQuad(2290 - pad, -1420, 2530 + pad, 3205, z, col, null, 0);
 isoQuad(2485, 445 - pad, 3520, 675 + pad, z, col, null, 0);
 _cnDrawBendRibbon(2310, -1420, 0, 220 + pad, -Math.PI * 0.5, 0, z, col);
-_cnDrawBendRibbon(2310, 2620, 0, 220 + pad, 0, Math.PI * 0.5, z, col);
+_cnDrawBendRibbon(2310, 3205, 0, 220 + pad, 0, Math.PI * 0.5, z, col);
 _cnDrawCornerFillet(2530 + pad, 445 - pad, 2575, 400, Math.max(8, 45 - pad), Math.PI, Math.PI * 0.5, z, col);
 _cnDrawCornerFillet(2530 + pad, 675 + pad, 2575, 720, Math.max(8, 45 - pad), -Math.PI * 0.5, -Math.PI, z, col);
 _cnFillEllipseIso(1440, -1520, 128 + 24 + pad, z, col);
-_cnFillEllipseIso(1440, 2720, 128 + 24 + pad, z, col);
+_cnFillEllipseIso(1440, 3305, 128 + 24 + pad, z, col);
 _cnFillEllipseIso(620, -1520, 88 + 24 + pad, z, col);
-_cnFillEllipseIso(190, 2720, 95 + 24 + pad, z, col);
+_cnFillEllipseIso(190, 3305, 95 + 24 + pad, z, col);
 }
 function _cnDrawRoundaboutMarkingsAndIsland(cu, cv, rOuter, rIsland, si) {
 const winter = si === 3;
 const p = iso(cu, cv, 0.08);
 const rxLane = ((rOuter + rIsland) * 0.5) * 1.225;
 const ryLane = ((rOuter + rIsland) * 0.5) * 0.707;
-const rxEdge = (rOuter - 6) * 1.225;
-const ryEdge = (rOuter - 6) * 0.707;
 const rxIsl = rIsland * 1.225;
 const ryIsl = rIsland * 0.707;
 ctx.save();
-ctx.strokeStyle = "rgba(255,255,255,0.45)";
-ctx.lineWidth = 1.4;
-ctx.setLineDash([8, 10]);
-ctx.beginPath(); ctx.ellipse(p.x, p.y, rxEdge, ryEdge, 0, 0, Math.PI * 2); ctx.stroke();
 ctx.strokeStyle = "rgba(255,255,255,0.68)";
 ctx.lineWidth = 1.6;
 ctx.setLineDash([10, 9]);
@@ -30060,51 +30294,51 @@ function drawCityRoadNetwork(si, isNight) {
 const swCol = (typeof SidewalkCol !== "undefined" && SidewalkCol[si]) || "#cbd5e1";
 _cnPaintAllSidewalks(3.2, -0.1, OUTLINE_COL);
 _cnPaintAllSidewalks(0, 0, swCol);
-isoQuad(1350, -2650, 1530, -1080, -3.5, "#575c69", null, 0);
-isoQuad(1350, 2180, 1530, 3850, -3.5, "#575c69", null, 0);
+isoQuad(1350, -2650, 1530, -1080, 0.02, "#575c69", null, 0);
+isoQuad(1350, 2765, 1530, 4435, 0.02, "#575c69", null, 0);
 isoQuad(620, -1595, 2310, -1445, 0.02, "#575c69", null, 0);
-isoQuad(190, 2645, 2310, 2795, 0.02, "#575c69", null, 0);
-isoQuad(2335, -1420, 2485, 2620, 0.02, "#575c69", null, 0);
+isoQuad(190, 3230, 2310, 3380, 0.02, "#575c69", null, 0);
+isoQuad(2335, -1420, 2485, 3205, 0.02, "#575c69", null, 0);
 isoQuad(2485, 490, 3520, 630, 0.02, "#575c69", null, 0);
 _cnDrawBendRibbon(2310, -1420, 25, 175, -Math.PI * 0.5, 0, 0.02, "#575c69");
-_cnDrawBendRibbon(2310, 2620, 25, 175, 0, Math.PI * 0.5, 0.02, "#575c69");
+_cnDrawBendRibbon(2310, 3205, 25, 175, 0, Math.PI * 0.5, 0.02, "#575c69");
 _cnDrawCornerFillet(2485, 490, 2530, 445, 45, Math.PI, Math.PI * 0.5, 0.02, "#575c69");
 _cnDrawCornerFillet(2485, 630, 2530, 675, 45, -Math.PI * 0.5, -Math.PI, 0.02, "#575c69");
 _cnFillEllipseIso(1440, -1520, 128, 0.02, "#575c69");
-_cnFillEllipseIso(1440, 2720, 128, 0.02, "#575c69");
+_cnFillEllipseIso(1440, 3305, 128, 0.02, "#575c69");
 _cnFillEllipseIso(620, -1520, 88, 0.02, "#575c69");
-_cnFillEllipseIso(190, 2720, 95, 0.02, "#575c69");
-for (const [vA, vB] of [[-2650, -1670], [-1370, -1080], [2180, 2570], [2870, 3850]]) {
-isoQuad(1356, vA, 1360, vB, -3.0, "rgba(255,255,255,0.6)", null, 0);
-isoQuad(1520, vA, 1524, vB, -3.0, "rgba(255,255,255,0.6)", null, 0);
+_cnFillEllipseIso(190, 3305, 95, 0.02, "#575c69");
+for (const [vA, vB] of [[-2650, -1670], [-1370, -1080], [2765, 3155], [3455, 4435]]) {
+isoQuad(1356, vA, 1360, vB, 0.08, "rgba(255,255,255,0.6)", null, 0);
+isoQuad(1520, vA, 1524, vB, 0.08, "rgba(255,255,255,0.6)", null, 0);
 }
 for (const [uA, uB] of [[710, 1290], [1590, 2310]]) {
 isoQuad(uA, -1589, uB, -1585, 0.08, "rgba(255,255,255,0.55)", null, 0);
 isoQuad(uA, -1455, uB, -1451, 0.08, "rgba(255,255,255,0.55)", null, 0);
 }
 for (const [uA, uB] of [[290, 1290], [1590, 2310]]) {
-isoQuad(uA, 2651, uB, 2655, 0.08, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(uA, 2785, uB, 2789, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(uA, 3236, uB, 3240, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(uA, 3370, uB, 3374, 0.08, "rgba(255,255,255,0.55)", null, 0);
 }
-isoQuad(2341, -1420, 2345, 2620, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(2341, -1420, 2345, 3205, 0.08, "rgba(255,255,255,0.55)", null, 0);
 isoQuad(2475, -1420, 2479, 445, 0.08, "rgba(255,255,255,0.55)", null, 0);
-isoQuad(2475, 675, 2479, 2620, 0.08, "rgba(255,255,255,0.55)", null, 0);
+isoQuad(2475, 675, 2479, 3205, 0.08, "rgba(255,255,255,0.55)", null, 0);
 isoQuad(2530, 496, 3520, 500, 0.08, "rgba(255,255,255,0.55)", null, 0);
 isoQuad(2530, 620, 3520, 624, 0.08, "rgba(255,255,255,0.55)", null, 0);
 _cnStrokeArcIso(2310, -1420, 31, -Math.PI * 0.5, 0, 0.08, "rgba(255,255,255,0.55)", 1.5);
 _cnStrokeArcIso(2310, -1420, 169, -Math.PI * 0.5, 0, 0.08, "rgba(255,255,255,0.55)", 1.5);
 _cnStrokeArcIso(2310, -1420, 100, -Math.PI * 0.5, 0, 0.10, "#f5df66", 4.0, [12, 10]);
-_cnStrokeArcIso(2310, 2620, 31, 0, Math.PI * 0.5, 0.08, "rgba(255,255,255,0.55)", 1.5);
-_cnStrokeArcIso(2310, 2620, 169, 0, Math.PI * 0.5, 0.08, "rgba(255,255,255,0.55)", 1.5);
-_cnStrokeArcIso(2310, 2620, 100, 0, Math.PI * 0.5, 0.10, "#f5df66", 4.0, [12, 10]);
+_cnStrokeArcIso(2310, 3205, 31, 0, Math.PI * 0.5, 0.08, "rgba(255,255,255,0.55)", 1.5);
+_cnStrokeArcIso(2310, 3205, 169, 0, Math.PI * 0.5, 0.08, "rgba(255,255,255,0.55)", 1.5);
+_cnStrokeArcIso(2310, 3205, 100, 0, Math.PI * 0.5, 0.10, "#f5df66", 4.0, [12, 10]);
 _cnStrokeArcIso(2530, 445, 45, Math.PI * 0.5, Math.PI, 0.08, "rgba(255,255,255,0.55)", 1.5);
 _cnStrokeArcIso(2530, 675, 45, -Math.PI, -Math.PI * 0.5, 0.08, "rgba(255,255,255,0.55)", 1.5);
 for (let v = -2600; v <= -1180; v += 120) {
 if (Math.abs(v + 1520) < 210) continue;
 isoQuad(1434, v, 1446, v + 62, 0.10, "#f5df66", null, 0);
 }
-for (let v = 2240; v <= 3800; v += 120) {
-if (Math.abs(v - 2720) < 210) continue;
+for (let v = 2825; v <= 4385; v += 120) {
+if (Math.abs(v - 3305) < 210) continue;
 isoQuad(1434, v, 1446, v + 62, 0.10, "#f5df66", null, 0);
 }
 for (let u = 740; u <= 2230; u += 120) {
@@ -30113,9 +30347,9 @@ isoQuad(u, -1526, u + 62, -1514, 0.10, "#f5df66", null, 0);
 }
 for (let u = 320; u <= 2230; u += 120) {
 if (Math.abs(u - 1440) < 215) continue;
-isoQuad(u, 2714, u + 62, 2726, 0.10, "#f5df66", null, 0);
+isoQuad(u, 3299, u + 62, 3311, 0.10, "#f5df66", null, 0);
 }
-for (let v = -1340; v <= 2510; v += 130) {
+for (let v = -1340; v <= 3095; v += 130) {
 if (v > 395 && v < 725) continue;
 isoQuad(2404, v, 2416, v + 68, 0.10, "#f5df66", null, 0);
 }
@@ -30126,12 +30360,12 @@ _cnDrawApproach(1440, -1520, "v", +1, 128);
 _cnDrawApproach(1440, -1520, "v", -1, 128);
 _cnDrawApproach(1440, -1520, "u", +1, 128);
 _cnDrawApproach(1440, -1520, "u", -1, 128);
-_cnDrawApproach(1440, 2720, "v", +1, 128);
-_cnDrawApproach(1440, 2720, "v", -1, 128);
-_cnDrawApproach(1440, 2720, "u", +1, 128);
-_cnDrawApproach(1440, 2720, "u", -1, 128);
+_cnDrawApproach(1440, 3305, "v", +1, 128);
+_cnDrawApproach(1440, 3305, "v", -1, 128);
+_cnDrawApproach(1440, 3305, "u", +1, 128);
+_cnDrawApproach(1440, 3305, "u", -1, 128);
 _cnDrawRoundaboutMarkingsAndIsland(1440, -1520, 128, 56, si);
-_cnDrawRoundaboutMarkingsAndIsland(1440, 2720, 128, 56, si);
+_cnDrawRoundaboutMarkingsAndIsland(1440, 3305, 128, 56, si);
 for (const cv of [428, 692]) {
 for (let i = -2; i <= 2; i++) {
 isoQuad(2410 + i * 24 - 7, cv - 16, 2410 + i * 24 + 7, cv + 16, 0.10, "rgba(248,250,252,0.88)", null, 0);
@@ -30142,17 +30376,17 @@ isoQuad(2545, 560 + i * 22 - 6, 2575, 560 + i * 22 + 6, 0.10, "rgba(248,250,252,
 }
 isoQuad(2516, 496, 2524, 556, 0.12, "rgba(255,255,255,0.92)", null, 0);
 _cnDrawCulDeSac(620, -1520, 88, 38, si, "residential");
-_cnDrawCulDeSac(190, 2720, 95, 40, si, "coastal");
+_cnDrawCulDeSac(190, 3305, 95, 40, si, "coastal");
 _cnDrawCityBlock(840, -1960, 1240, -1700, 1, si, isNight, "vPos");
 _cnDrawCityBlock(1720, -1960, 2240, -1700, 2, si, isNight, "vPos");
 _cnDrawCityBlock(840, -1320, 1220, -960, 3, si, isNight, "vNeg");
-_cnDrawCityBlock(1720, 2120, 2240, 2540, 4, si, isNight, "vPos");
-_cnDrawCityBlock(1720, 2890, 2240, 3190, 5, si, isNight, "vNeg");
-_cnDrawCityBlock(580, 2890, 1140, 3190, 6, si, isNight, "vNeg");
+_cnDrawCityBlock(1720, 2705, 2240, 3125, 4, si, isNight, "vPos");
+_cnDrawCityBlock(1720, 3475, 2240, 3775, 5, si, isNight, "vNeg");
+_cnDrawCityBlock(580, 3475, 1140, 3775, 6, si, isNight, "vNeg");
 _cnDrawCityBlock(2580, -1120, 2850, -620, 7, si, isNight, "uNeg");
 _cnDrawCityBlock(2580, -420, 2850, 120, 8, si, isNight, "uNeg");
-_cnDrawCityBlock(2580, 860, 2850, 1460, 9, si, isNight, "uNeg");
-_cnDrawCityBlock(2580, 1660, 2850, 2260, 10, si, isNight, "uNeg");
+_cnDrawCityBlock(2580, 860, 2850, 1660, 9, si, isNight, "uNeg");
+_cnDrawCityBlock(2580, 1860, 2850, 2845, 10, si, isNight, "uNeg");
 }
 function _cnAddArc(pts, cu, cv, r, aStart, aEnd, steps) {
 for (let i = 0; i <= steps; i++) {
@@ -30167,16 +30401,16 @@ pts.push({ u: 1320, v: -1482 });
 _cnAddArc(pts, 1440, -1520, 92, 2.71, 0.43, 12);
 pts.push({ u: 2310, v: -1482 });
 _cnAddArc(pts, 2310, -1420, 62, -Math.PI * 0.5, 0, 10);
-pts.push({ u: 2372, v: 2620 });
-_cnAddArc(pts, 2310, 2620, 62, 0, Math.PI * 0.5, 10);
-pts.push({ u: 1560, v: 2682 });
-_cnAddArc(pts, 1440, 2720, 92, -0.43, -2.71, 12);
-pts.push({ u: 230, v: 2682 });
-_cnAddArc(pts, 190, 2720, 67, -Math.PI * 0.65, -Math.PI * 1.35, 10);
-pts.push({ u: 1320, v: 2758 });
-_cnAddArc(pts, 1440, 2720, 92, 2.71, 0.43, 12);
-pts.push({ u: 2310, v: 2758 });
-_cnAddArc(pts, 2310, 2620, 138, Math.PI * 0.5, 0, 10);
+pts.push({ u: 2372, v: 3205 });
+_cnAddArc(pts, 2310, 3205, 62, 0, Math.PI * 0.5, 10);
+pts.push({ u: 1560, v: 3267 });
+_cnAddArc(pts, 1440, 3305, 92, -0.43, -2.71, 12);
+pts.push({ u: 230, v: 3267 });
+_cnAddArc(pts, 190, 3305, 67, -Math.PI * 0.65, -Math.PI * 1.35, 10);
+pts.push({ u: 1320, v: 3343 });
+_cnAddArc(pts, 1440, 3305, 92, 2.71, 0.43, 12);
+pts.push({ u: 2310, v: 3343 });
+_cnAddArc(pts, 2310, 3205, 138, Math.PI * 0.5, 0, 10);
 pts.push({ u: 2448, v: -1420 });
 _cnAddArc(pts, 2310, -1420, 138, 0, -Math.PI * 0.5, 10);
 pts.push({ u: 1560, v: -1558 });
@@ -30205,15 +30439,15 @@ function _cnBuildEastCoastConnectorLoop() {
 const pts = [];
 pts.push({ u: 3420, v: 525 }, { u: 2540, v: 525 });
 _cnAddArc(pts, 2540, 695, 170, -Math.PI * 0.5, -Math.PI, 8);
-pts.push({ u: 2372, v: 2620 });
-_cnAddArc(pts, 2310, 2620, 62, 0, Math.PI * 0.5, 10);
-pts.push({ u: 1560, v: 2682 });
-_cnAddArc(pts, 1440, 2720, 92, -0.43, -2.71, 12);
-_cnAddArc(pts, 190, 2720, 67, -Math.PI * 0.65, -Math.PI * 1.35, 10);
-pts.push({ u: 1320, v: 2758 });
-_cnAddArc(pts, 1440, 2720, 92, 2.71, 0.43, 12);
-pts.push({ u: 2310, v: 2758 });
-_cnAddArc(pts, 2310, 2620, 138, Math.PI * 0.5, 0, 10);
+pts.push({ u: 2372, v: 3205 });
+_cnAddArc(pts, 2310, 3205, 62, 0, Math.PI * 0.5, 10);
+pts.push({ u: 1560, v: 3267 });
+_cnAddArc(pts, 1440, 3305, 92, -0.43, -2.71, 12);
+_cnAddArc(pts, 190, 3305, 67, -Math.PI * 0.65, -Math.PI * 1.35, 10);
+pts.push({ u: 1320, v: 3343 });
+_cnAddArc(pts, 1440, 3305, 92, 2.71, 0.43, 12);
+pts.push({ u: 2310, v: 3343 });
+_cnAddArc(pts, 2310, 3205, 138, Math.PI * 0.5, 0, 10);
 pts.push({ u: 2448, v: 690 });
 _cnAddArc(pts, 2543, 690, 95, Math.PI, Math.PI * 0.5, 8);
 pts.push({ u: 3420, v: 595 });
@@ -30266,7 +30500,7 @@ const cityCars = [];
 const layout = [
 [0, 0.04, 130, 0], [0, 0.16, 124, 1], [0, 0.28, 136, 2], [0, 0.41, 128, 4], [0, 0.56, 122, 5], [0, 0.72, 134, 3], [0, 0.88, 126, 6],
 [1, 0.08, 128, 7], [1, 0.46, 132, 2], [1, 0.82, 125, 1],
-[2, 0.06, 130, 4], [2, 0.52, 126, 0]
+[2, 0.14, 130, 4], [2, 0.58, 126, 0]
 ];
 for (let i = 0; i < layout.length; i++) {
 const [loop, frac, speed, ci] = layout[i];
@@ -30283,7 +30517,7 @@ const turnBlend = 1 - Math.exp(-12 * stepDt);
 const meta = cityCars.map(car => {
 const fx = Math.cos(car.angle), fy = Math.sin(car.angle);
 const inBox = _cnInTJunc(car.u, car.v);
-const lu = car.u + fx * 48, lv = car.v + fy * 48;
+const lu = car.u + fx * 76, lv = car.v + fy * 76;
 const enteringBox = !inBox && _cnInTJunc(lu, lv);
 return { fx, fy, inBox, lu, lv, enteringBox };
 });
@@ -30311,13 +30545,15 @@ speedMul = 0;
 break;
 }
 }
-if (sameDir && d < 108 && ahead > 0.45) {
-const followMul = d <= 72 ? 0 : (d - 72) / 36;
+if (sameDir && d < 114 && ahead > 0.42) {
+const followMul = d <= 78 ? 0 : (d - 78) / 36;
 if (followMul < speedMul) speedMul = followMul;
 continue;
 }
-if (!m.inBox && !sameDir && d < 72 && ahead > 0.25) {
-if (o.loop === 0 || (o.loop === car.loop && j < i)) {
+if (!sameDir && d < 82 && ahead > 0.22) {
+if (m.inBox && om.inBox) {
+if (j < i) speedMul = 0;
+} else if (!m.inBox && (o.loop === 0 || (o.loop === car.loop && j < i) || d < 66)) {
 speedMul = 0;
 }
 }
@@ -30411,10 +30647,10 @@ const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
 function _pcHasActiveSlotPawns(fIdx, sIdx) {
-return _slotPawnsMap.has(fIdx * 64 + sIdx);
+return _slotPawnsMap.has(fIdx * 100 + sIdx);
 }
 function getActiveSlotPawns(s) {
-return (s && s.floor) ? (_slotPawnsMap.get(s.floor.idx * 64 + s.idx) || null) : null;
+return (s && s.floor) ? (_slotPawnsMap.get(s.floor.idx * 100 + s.idx) || null) : null;
 }
 function _markReceptionLiveDrawn() {
 _drewReceptionLiveThisFrame = true;
@@ -30431,27 +30667,21 @@ const pf = (typeof FLOOR_Z === "number")
 if (pf > maxF || !floors[pf] || floors[pf].state !== "Built") return -1;
 const gu = Math.floor(uvz.u / PARCEL_SIZE);
 const gv = Math.floor(uvz.v / PARCEL_SIZE);
-let pIdx = -1;
-if (gu >= 0 && gu <= 5 && gv >= 0 && gv <= 5) pIdx = gu * 6 + gv;
-else if (pf === 0 && gu === 5 && gv === -1) pIdx = 36;
-else if (pf === 0 && gu === 5 && gv === 6) pIdx = 37;
-else if (pf === 0 && gu === 4 && gv === 6) pIdx = 38;
-if (pIdx < 0) return -1;
-const ps = floors[pf].slots && floors[pf].slots[pIdx];
+const ps = (typeof slotAtGrid === "function") ? slotAtGrid(floors[pf], gu, gv) : null;
 if (!ps || ps.type === "Empty" || ps.type === "TennisClub") return -1;
 if (typeof isSlotBuilding === "function" && isSlotBuilding(ps)) return -1;
 const isPsSel = (typeof sel === "string" && sel === "Slot" && typeof selSlot !== "undefined" && selSlot === ps);
-if (!isPsSel && typeof isParcelInViewport === "function" && !isParcelInViewport(pf, pIdx, cw, ch)) return -1;
-return pf * 64 + pIdx;
+if (!isPsSel && typeof isParcelInViewport === "function" && !isParcelInViewport(pf, ps.idx, cw, ch)) return -1;
+return pf * 100 + ps.idx;
 }
 const _GRASS_TUFTS = [
-[-180, 80], [-120, 240], [-80, 420], [-150, 780], [-100, 960],
+[-570, 80], [-510, 240], [-470, 420], [-540, 780], [-490, 960],
 [120, -180], [600, -100],
-[-520, -40], [-440, 180], [-600, 360], [-480, 560], [-560, 740],
+[-620, -40], [-540, 180], [-650, 360], [-580, 560], [-610, 740],
 [200, 480], [350, 320], [150, 720], [380, 800], [520, 640],
-[-300, 920], [-220, 1080], [450, 1020], [620, 980], [750, 820],
+[-480, 920], [-440, 1080], [450, 1920], [620, 1860], [750, 1790],
 [1050, 120], [980, 340], [1120, 520], [1040, 760],
-[1250, 140], [1240, 520], [1250, 1380]
+[1215, 140], [1215, 620], [1220, 1965]
 ];
 const WORLD_PALM_SPOTS = [
 { u: 1055, v: -575, flip: -1, sc: 1.05 }
@@ -30460,17 +30690,17 @@ const WORLD_LUSH_BUSHES = [
 { u: 70, v: -290, sc: 1.1, type: "normal" },
 { u: 360, v: -110, sc: 1.0, type: "flower" },
 { u: 740, v: -100, sc: 1.1, type: "normal" },
-{ u: -90, v: 480, sc: 1.05, type: "flower" },
-{ u: -100, v: 820, sc: 1.1, type: "normal" },
-{ u: 25, v: 1360, sc: 1.0, type: "flower" },
-{ u: 945, v: 1485, sc: 1.1, type: "normal" }
+{ u: -480, v: 480, sc: 1.05, type: "flower" },
+{ u: -490, v: 820, sc: 1.1, type: "normal" },
+{ u: 25, v: 1945, sc: 1.0, type: "flower" },
+{ u: 945, v: 2070, sc: 1.1, type: "normal" }
 ];
 const WORLD_LAWN_SPOTS = [
-{ u: -120, v: 240, fl: true }, { u: -180, v: 620, fl: false }, { u: -80, v: 920, fl: true },
+{ u: -510, v: 240, fl: true }, { u: -570, v: 620, fl: false }, { u: -470, v: 920, fl: true },
 { u: 220, v: -110, fl: false }, { u: 90, v: -370, fl: true }, { u: 1020, v: -110, fl: false },
-{ u: 1210, v: 100, fl: true }, { u: 1225, v: 280, fl: false }, { u: 1215, v: 480, fl: true },
-{ u: 1220, v: 720, fl: false }, { u: 1215, v: 910, fl: true }, { u: 1210, v: 1100, fl: true },
-{ u: 30, v: 1490, fl: false }, { u: 990, v: 1470, fl: true }, { u: 1180, v: 1350, fl: false },
+{ u: 1205, v: 110, fl: true }, { u: 1208, v: 345, fl: false }, { u: 1210, v: 395, fl: true },
+{ u: 1212, v: 660, fl: false }, { u: 1210, v: 910, fl: true }, { u: 1208, v: 1160, fl: true },
+{ u: 30, v: 2075, fl: false }, { u: 990, v: 2055, fl: true }, { u: 1180, v: 1935, fl: false },
 { u: 1570, v: 120, fl: true }, { u: 1580, v: 460, fl: false }, { u: 1575, v: 820, fl: true },
 { u: 1670, v: -120, fl: false }, { u: 1680, v: 280, fl: true }, { u: 1690, v: 620, fl: false },
 { u: 1720, v: 940, fl: true }, { u: 1760, v: 400, fl: true }, { u: 1780, v: -80, fl: false }
@@ -30624,7 +30854,7 @@ if (typeof drawCoastlineBackdrop === "function") {
 drawCoastlineBackdrop(si, isNight);
 }
 if (typeof drawResortPerimeterWall === "function") {
-drawResortPerimeterWall(-240, -160, 1150);
+drawResortPerimeterWall(-240 + EXT_BACK_U, -160, 1150 + EXT_RIGHT_V);
 }
 });
 if (typeof drawCityRoadNetwork === "function") {
@@ -30632,7 +30862,7 @@ drawCachedLayer("cityNetwork", `${si}|${isNight ? 1 : 0}|${WORLD_STATIC_CACHE_VE
 drawCityRoadNetwork(si, isNight);
 });
 }
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-1200, 850, 90, 3100, -10, 80, 140, cw, ch)) {
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-1200 + EXT_BACK_U, 850 + EXT_RIGHT_V, 90 + EXT_BACK_U, 3100 + EXT_RIGHT_V, -10, 80, 140, cw, ch)) {
 const bcOpen = (typeof beachClub === "object" && beachClub && beachClub.state === "Open");
 if (bcOpen && typeof drawBeachClubBase === "function") {
 const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
@@ -30646,15 +30876,15 @@ drawBeachClubLockedBadge(si);
 }
 if (typeof drawItalianCypress === "function") {
 const hasVis = typeof isIsoBoxVisible === "function";
-for (let cv = -120; cv <= 1150; cv += 140) {
-if (!hasVis || isIsoBoxVisible(-250, cv - 25, -210, cv + 25, 0, 120, 90, cw, ch)) {
-drawItalianCypress(-230, cv, 0, 1.05, si);
+for (let cv = -120; cv <= 1150 + EXT_RIGHT_V; cv += 140) {
+if (!hasVis || isIsoBoxVisible(-250 + EXT_BACK_U, cv - 25, -210 + EXT_BACK_U, cv + 25, 0, 120, 90, cw, ch)) {
+drawItalianCypress(-230 + EXT_BACK_U, cv, 0, 1.05, si);
 }
 }
 }
 if (typeof drawGrandMarbleFountain === "function") {
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-165, 530, -55, 640, 0, 75, 90, cw, ch)) {
-drawGrandMarbleFountain(-110, 585, 0, 1.05);
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-165 + EXT_BACK_U, 820, -55 + EXT_BACK_U, 930, 0, 75, 90, cw, ch)) {
+drawGrandMarbleFountain(-110 + EXT_BACK_U, 875, 0, 1.05);
 }
 }
 const decorShKey = isNight ? 0 : Math.round(((typeof shadowIntensity === "function") ? shadowIntensity() : 1) * 4);
@@ -30662,24 +30892,24 @@ const tcState = (typeof floors !== "undefined" && floors[0] && floors[0].slots &
 const gardenRustle = (typeof getActiveFoliageLayerStamp === "function") ? getActiveFoliageLayerStamp("garden") : "";
 drawCachedLayer("garden", `${si}|${WORLD_STATIC_CACHE_VER}|${tcState}|${decorShKey}${gardenRustle}`, () => {
 const hasVis = typeof isIsoBoxVisible === "function";
-if (typeof drawResortGazebo === "function" && (!hasVis || isIsoBoxVisible(-165, 195, -75, 285, 0, 80, 90, cw, ch))) {
-drawResortGazebo(-120, 240, 0, 1.0);
+if (typeof drawResortGazebo === "function" && (!hasVis || isIsoBoxVisible(-165 + EXT_BACK_U, 195, -75 + EXT_BACK_U, 285, 0, 80, 90, cw, ch))) {
+drawResortGazebo(-120 + EXT_BACK_U, 240, 0, 1.0);
 }
-if (typeof drawResortTennisCourt === "function" && (!hasVis || isIsoBoxVisible(60, 1140, 780, 1880, 0, 80, 120, cw, ch))) {
+if (typeof drawResortTennisCourt === "function" && (!hasVis || isIsoBoxVisible(60, 1140 + EXT_RIGHT_V, 780, 1880 + EXT_RIGHT_V, 0, 80, 120, cw, ch))) {
 drawResortTennisCourt(si, -100, tcState);
 }
-if (typeof drawEastResortGardenAndGolf === "function" && (!hasVis || isIsoBoxVisible(140, 1880, 1220, 2600, 0, 120, 140, cw, ch))) {
+if (typeof drawEastResortGardenAndGolf === "function" && (!hasVis || isIsoBoxVisible(140, 1880 + EXT_RIGHT_V, 1220, 2600 + EXT_RIGHT_V, 0, 120, 140, cw, ch))) {
 drawEastResortGardenAndGolf(si, isNight);
 }
 drawLushLawnDetails(si);
-if (!hasVis || isIsoBoxVisible(-20, -200, 100, -80, 0, 80, 90, cw, ch)) drawResortBush(40, -140, 0, 1.15);
-if (!hasVis || isIsoBoxVisible(-200, -20, -80, 100, 0, 80, 90, cw, ch)) drawResortBush(-140, 40, 0, 1.15);
+if (!hasVis || isIsoBoxVisible(-20 + EXT_BACK_U, -200, 100 + EXT_BACK_U, -80, 0, 80, 90, cw, ch)) drawResortBush(40 + EXT_BACK_U, -140, 0, 1.15);
+if (!hasVis || isIsoBoxVisible(-200 + EXT_BACK_U, -20, -80 + EXT_BACK_U, 100, 0, 80, 90, cw, ch)) drawResortBush(-140 + EXT_BACK_U, 40, 0, 1.15);
 });
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(35, -280, 175, -140, 0, 150, 90, cw, ch)) {
-drawPalmTree(105, -210, 0, 1.05, -1);
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(35 + EXT_BACK_U, -280, 175 + EXT_BACK_U, -140, 0, 150, 90, cw, ch)) {
+drawPalmTree(105 + EXT_BACK_U, -210, 0, 1.05, -1);
 }
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-230, 210, -90, 350, 0, 150, 90, cw, ch)) {
-drawPalmTree(-160, 280, 0, 1.1, 1);
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-230 + EXT_BACK_U, 210, -90 + EXT_BACK_U, 350, 0, 150, 90, cw, ch)) {
+drawPalmTree(-160 + EXT_BACK_U, 280, 0, 1.1, 1);
 }
 const decorGlow = Math.round(clamp(1 - b, 0, 1) * 10) / 10;
 const hasVisPk = typeof isIsoBoxVisible === "function";
@@ -30707,34 +30937,28 @@ const swU1 = swU0 + 90;
 const roadU0 = swU1;
 const roadU1 = roadU0 + 180;
 const roadV0 = -1150;
-const roadV1 = 2250;
+const roadV1 = 2250 + EXT_RIGHT_V;
 const recSlotForPath = allSlots.find(s => s.type === "Reception" && s.floor.idx === 0) || floors[0].slots[32];
 const recBox = slotIsoBox(0, recSlotForPath.idx);
 const recCenterV = (recBox.v0 + recBox.v1) * 0.5;
 const oppSwU0 = roadU1;
 const oppSwU1 = oppSwU0 + 90;
 let gridFlags = "";
-for (let gu = 0; gu < 6; gu++) {
-const vMin = (gu === 5) ? -1 : 0;
-const vMax = (gu === 5) ? 6 : 5;
+for (let gu = GRID_MIN_U; gu <= GRID_MAX_U; gu++) {
+const vMin = (gu === GRID_MAX_U) ? -1 : GRID_MIN_V;
+const vMax = (gu === GRID_MAX_U) ? GRID_MAX_V + 1 : GRID_MAX_V;
 for (let gv = vMin; gv <= vMax; gv++) {
-let idx = gu * 6 + gv;
-if (gv === -1) idx = 36;
-else if (gv === 6) idx = 37;
-const s0 = floors[0].slots[idx];
+const s0 = slotAtGrid(floors[0], gu, gv);
 gridFlags += (s0 && !s0.parcelBuilt && s0.type === "Empty") ? "1" : "0";
 }
 }
 const streetGlow = decorGlow;
 drawCachedLayer("street", `${si}|${gridFlags}|${recSlotForPath.idx}`, () => {
-for (let gu = 0; gu < 6; gu++) {
-const vMin = (gu === 5) ? -1 : 0;
-const vMax = (gu === 5) ? 6 : 5;
+for (let gu = GRID_MIN_U; gu <= GRID_MAX_U; gu++) {
+const vMin = (gu === GRID_MAX_U) ? -1 : GRID_MIN_V;
+const vMax = (gu === GRID_MAX_U) ? GRID_MAX_V + 1 : GRID_MAX_V;
 for (let gv = vMin; gv <= vMax; gv++) {
-let idx = gu * 6 + gv;
-if (gv === -1) idx = 36;
-else if (gv === 6) idx = 37;
-const s0 = floors[0].slots[idx];
+const s0 = slotAtGrid(floors[0], gu, gv);
 const u0 = gu * PARCEL_SIZE, v0 = gv * PARCEL_SIZE;
 if (s0 && !s0.parcelBuilt && s0.type === "Empty") {
 isoQuad(u0, v0, u0 + PARCEL_SIZE, v0 + PARCEL_SIZE, 0, null, "rgba(42, 85, 24, 0.22)", 1.2);
@@ -30771,14 +30995,14 @@ if (si === 3) {
 isoQuad(roadU0 + 1, roadV0, roadU0 + 7, roadV1, -2.8, "rgba(240,248,255,0.7)", null, 0);
 isoQuad(roadU1 - 7, roadV0, roadU1 - 1, roadV1, -2.8, "rgba(240,248,255,0.7)", null, 0);
 }
-isoQuad(swU0, -1080, swU1, 2180, 0, SidewalkCol[si], null, 0);
+isoQuad(swU0, -1080, swU1, 2180 + EXT_RIGHT_V, 0, SidewalkCol[si], null, 0);
 ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.8;
 {
-const s1 = iso(swU0, -1080, 0), s2 = iso(swU0, 2180, 0);
-const s3 = iso(swU1, -1080, 0), s4 = iso(swU1, 2180, 0);
+const s1 = iso(swU0, -1080, 0), s2 = iso(swU0, 2180 + EXT_RIGHT_V, 0);
+const s3 = iso(swU1, -1080, 0), s4 = iso(swU1, 2180 + EXT_RIGHT_V, 0);
 ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.moveTo(s3.x, s3.y); ctx.lineTo(s4.x, s4.y); ctx.stroke();
 }
-for (let v = -1030; v <= 2130; v += 90) {
+for (let v = -1030; v <= 2130 + EXT_RIGHT_V; v += 90) {
 if ((v / 90) % 2 === 0) {
 isoQuad(swU0 + 2, v - 86, swU1 - 2, v - 4, 0.15, "rgba(255,255,255,0.07)", null, 0);
 }
@@ -30788,20 +31012,20 @@ ctx.lineWidth = 1.5;
 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
 }
 if (si === 3) {
-isoQuad(swU0, -1080, swU0 + 6, 2180, 0.3, "rgba(245,250,255,0.85)", null, 0);
+isoQuad(swU0, -1080, swU0 + 6, 2180 + EXT_RIGHT_V, 0.3, "rgba(245,250,255,0.85)", null, 0);
 }
 const hasVisSt = typeof isIsoBoxVisible === "function";
 if (!hasVisSt || isIsoBoxVisible(roadU0, recCenterV - 60, roadU1, recCenterV + 60, -4, 2, 90, cw, ch)) {
 drawZebraCrossing(roadU0, roadU1, recCenterV, 96);
 }
-isoQuad(oppSwU0, -1080, oppSwU1, 2180, 0, SidewalkCol[si], null, 0);
+isoQuad(oppSwU0, -1080, oppSwU1, 2180 + EXT_RIGHT_V, 0, SidewalkCol[si], null, 0);
 ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.8;
 {
-const o1 = iso(oppSwU0, -1080, 0), o2 = iso(oppSwU0, 2180, 0);
-const o3 = iso(oppSwU1, -1080, 0), o4 = iso(oppSwU1, 2180, 0);
+const o1 = iso(oppSwU0, -1080, 0), o2 = iso(oppSwU0, 2180 + EXT_RIGHT_V, 0);
+const o3 = iso(oppSwU1, -1080, 0), o4 = iso(oppSwU1, 2180 + EXT_RIGHT_V, 0);
 ctx.beginPath(); ctx.moveTo(o1.x, o1.y); ctx.lineTo(o2.x, o2.y); ctx.moveTo(o3.x, o3.y); ctx.lineTo(o4.x, o4.y); ctx.stroke();
 }
-for (let v = -1030; v <= 2130; v += 90) {
+for (let v = -1030; v <= 2130 + EXT_RIGHT_V; v += 90) {
 if (hasVisSt && !isIsoBoxVisible(oppSwU0, v - 90, oppSwU1, v + 5, 0, 2, 60, cw, ch)) continue;
 if ((v / 90) % 2 === 0) {
 isoQuad(oppSwU0 + 2, v - 86, oppSwU1 - 2, v - 4, 0.15, "rgba(255,255,255,0.07)", null, 0);
@@ -30812,9 +31036,9 @@ ctx.lineWidth = 1.5;
 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
 }
 if (si === 3) {
-isoQuad(oppSwU1 - 6, -1080, oppSwU1, 2180, 0.3, "rgba(245,250,255,0.85)", null, 0);
+isoQuad(oppSwU1 - 6, -1080, oppSwU1, 2180 + EXT_RIGHT_V, 0.3, "rgba(245,250,255,0.85)", null, 0);
 }
-isoQuad(oppSwU0 - 4, -1080, oppSwU0, 2180, -0.5, "#6b7280", null, 0);
+isoQuad(oppSwU0 - 4, -1080, oppSwU0, 2180 + EXT_RIGHT_V, -0.5, "#6b7280", null, 0);
 for (const pv of WORLD_GARDEN_PLANTER_VS) {
 if (typeof drawFlowerPlanterBox === "function" && (!hasVisSt || isIsoBoxVisible(swU0 - 50, pv - 40, swU0, pv + 40, 0, 30, 80, cw, ch))) {
 drawFlowerPlanterBox(swU0 - 24, pv, 0, 46, 14);
@@ -30900,7 +31124,7 @@ for (let i = 0; i < dw.length; i++) pushPawnRouted(dw[i]);
 }
 const showBuildGrid = (drawerOpen && activeDock === "build") || (sel === "Slot" && selSlot && selSlot.type === "Empty");
 if (floors[0] && floors[0].state === "Built") {
-for (let idx = 0; idx < 36; idx++) {
+for (let idx = 0; idx < TOTAL_SLOTS_PER_FLOOR; idx++) {
 const s0 = floors[0].slots[idx];
 if (!s0 || s0.type !== "Path") continue;
 const isSel = (sel === "Slot" && selSlot === s0);
@@ -30909,17 +31133,16 @@ drawParcelCached(s0, 0, idx, true, showBuildGrid, true);
 }
 }
 drawBuildingShadows();
-for (let sum = 0; sum <= 11; sum++) {
-for (let gu = 0; gu < 6; gu++) {
+for (let sum = GRID_MIN_U - 1; sum <= GRID_MAX_U + GRID_MAX_V + 1; sum++) {
+for (let gu = GRID_MIN_U; gu <= GRID_MAX_U; gu++) {
 const gv = sum - gu;
-const isRoadFront = (gu === 5 && (gv === -1 || gv === 6));
-const isTennisClubParcel = (gu === 4 && gv === 6);
+const isRoadFront = (gu === GRID_MAX_U && (gv === -1 || gv === GRID_MAX_V + 1));
+const isTennisClubParcel = (gu === GRID_MAX_U - 1 && gv === GRID_MAX_V + 1);
 const isGroundExtra = isRoadFront || isTennisClubParcel;
-if (!isGroundExtra && (gv < 0 || gv >= 6)) continue;
-let idx = gu * 6 + gv;
-if (gu === 5 && gv === -1) idx = 36;
-else if (gu === 5 && gv === 6) idx = 37;
-else if (gu === 4 && gv === 6) idx = 38;
+if (!isGroundExtra && (gv < GRID_MIN_V || gv > GRID_MAX_V)) continue;
+const sBase = slotAtGrid(floors[0], gu, gv);
+if (!sBase) continue;
+const idx = sBase.idx;
 for (let f = 0; f <= viewFloor; f++) {
 if (floors[f].state !== "Built") continue;
 if (f > 0 && isGroundExtra) continue;
@@ -31843,9 +32066,9 @@ isoLabel(L("🌿 BALKON ALANI\n(Kurulamaz)", "🌿 BALCONY AREA\n(No Build)"), (
 addHitPoly(poly, () => selectSlot(s));
 } else if ((canBuildHere || (fIdx === 0 && !s.hasTree)) && (showBuildGrid || isSel)) {
 const poly = isoQuad(u0 + 6, v0 + 6, u1 - 6, v1 - 6, z0, isSel ? "rgba(255, 210, 80, 0.55)" : "rgba(72, 228, 92, 0.38)", isSel ? "#ff8c00" : "#1f7a2e", isSel ? 3.8 : 2.4);
-const posLabel = (sIdx === 36) ? L("YOL SOL", "ROAD L") : (sIdx === 37 ? L("YOL SAĞ", "ROAD R") : (gu + 1) + "," + (gv + 1));
+const posLabel = (sIdx === 36) ? L("YOL SOL", "ROAD L") : (sIdx === 37 ? L("YOL SAĞ", "ROAD R") : ((gu - (typeof GRID_MIN_U !== "undefined" ? GRID_MIN_U : 0) + 1) + "," + (gv + 1)));
 const tSt = (typeof getTennisState === "function") ? getTennisState() : "Ruin";
-const needClubConn = (fIdx === 0 && sIdx === 29) && ((tSt === "Repaired") || (tSt === "Open" && typeof isTennisClubConnected === "function" && !isTennisClubConnected()));
+const needClubConn = (fIdx === 0 && sIdx === 71) && ((tSt === "Repaired") || (tSt === "Open" && typeof isTennisClubConnected === "function" && !isTennisClubConnected()));
 if (needClubConn) {
 isoLabel(L("🎾 KULÜBE BAĞLAN\n(KORİDOR ", "🎾 CONNECT CLUB\n(CORRIDOR ") + CostCorridor + " TL)", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 20, 10.5, "#78350f", "#fef3c7", 6, 3);
 } else {
@@ -33666,7 +33889,7 @@ if (targetRoom.floor.idx !== viewFloor || !_isPeekRoomType(targetRoom.type)) ret
 const { gu, gv } = parcelCoords(targetRoom.idx);
 const frontCorr = slotAtGrid(targetRoom.floor, gu + 1, gv);
 if (!frontCorr || frontCorr.type !== "Corridor") return -1;
-return targetRoom.floor.idx * 64 + frontCorr.idx;
+return targetRoom.floor.idx * 100 + frontCorr.idx;
 }
 function updateWallPeekDrops(dt) {
 const activeKey = _getActivePeekCorridorKey();
@@ -33674,7 +33897,7 @@ if (activeKey < 0 && _wallDropMap.size === 0) return;
 const step = Math.max(0, dt || 0) / WALL_PEEK_SEC;
 const curVf = (typeof viewFloor === "number") ? viewFloor : 0;
 for (const [k, v] of _wallDropMap) {
-const kFloor = Math.floor(k / 64);
+const kFloor = Math.floor(k / 100);
 if (kFloor !== curVf) {
 _wallDropMap.delete(k);
 continue;
@@ -33693,7 +33916,7 @@ _wallDropMap.set(activeKey, Math.min(1, cur + step));
 }
 function getCorridorBackWallDrop(s) {
 if (!s || s.type !== "Corridor" || !s.floor || typeof viewFloor !== "number" || s.floor.idx !== viewFloor) return 0;
-return _wallDropMap.get(s.floor.idx * 64 + s.idx) || 0;
+return _wallDropMap.get(s.floor.idx * 100 + s.idx) || 0;
 }
 function isCorridorWallDropping(s) {
 const d = getCorridorBackWallDrop(s);
@@ -34180,25 +34403,33 @@ isoBox(u0, v0 + 9, u1, v0 + 12, z0 + 40, z0 + 43, railTop, railL, railR, null, 0
 const cv0 = v0 + 70, cv1 = v0 + 125;
 const cu0 = u0 + 70, cu1 = u0 + 125;
 if (sDoorWall === "front") {
-isoQuad(u0 + 162, cv0 - 5, u1, cv1 + 5, z0 + 0.2, rEdge, rEdgeS, 1);
-isoQuad(u0 + 162, cv0, u1, cv1, z0 + 0.45, rBase, null, 0);
-isoQuad(u0 + 162, cv0, u1, cv0 + 2.5, z0 + 0.55, rBorder, null, 0);
-isoQuad(u0 + 162, cv1 - 2.5, u1, cv1, z0 + 0.55, rBorder, null, 0);
+isoQuad(u0 + 162, cv0 - 5, u1 + 0.5, cv1 + 5, z0 + 0.2, rEdge, null, 0);
+isoQuad(u0 + 162, cv0 - 5, u1 + 0.5, cv0 - 4.2, z0 + 0.22, rEdgeS, null, 0);
+isoQuad(u0 + 162, cv1 + 4.2, u1 + 0.5, cv1 + 5, z0 + 0.22, rEdgeS, null, 0);
+isoQuad(u0 + 162, cv0, u1 + 0.5, cv1, z0 + 0.45, rBase, null, 0);
+isoQuad(u0 + 162, cv0, u1 + 0.5, cv0 + 2.5, z0 + 0.55, rBorder, null, 0);
+isoQuad(u0 + 162, cv1 - 2.5, u1 + 0.5, cv1, z0 + 0.55, rBorder, null, 0);
 } else if (sDoorWall === "back") {
-isoQuad(u0, cv0 - 5, u0 + 168, cv1 + 5, z0 + 0.2, rEdge, rEdgeS, 1);
-isoQuad(u0, cv0, u0 + 168, cv1, z0 + 0.45, rBase, null, 0);
-isoQuad(u0, cv0, u0 + 168, cv0 + 2.5, z0 + 0.55, rBorder, null, 0);
-isoQuad(u0, cv1 - 2.5, u0 + 168, cv1, z0 + 0.55, rBorder, null, 0);
+isoQuad(u0 - 0.5, cv0 - 5, u0 + 168, cv1 + 5, z0 + 0.2, rEdge, null, 0);
+isoQuad(u0 - 0.5, cv0 - 5, u0 + 168, cv0 - 4.2, z0 + 0.22, rEdgeS, null, 0);
+isoQuad(u0 - 0.5, cv1 + 4.2, u0 + 168, cv1 + 5, z0 + 0.22, rEdgeS, null, 0);
+isoQuad(u0 - 0.5, cv0, u0 + 168, cv1, z0 + 0.45, rBase, null, 0);
+isoQuad(u0 - 0.5, cv0, u0 + 168, cv0 + 2.5, z0 + 0.55, rBorder, null, 0);
+isoQuad(u0 - 0.5, cv1 - 2.5, u0 + 168, cv1, z0 + 0.55, rBorder, null, 0);
 } else if (sDoorWall === "left") {
-isoQuad(cu0 - 5, v0, cu1 + 5, v0 + 115, z0 + 0.2, rEdge, rEdgeS, 1);
-isoQuad(cu0, v0, cu1, v0 + 115, z0 + 0.45, rBase, null, 0);
-isoQuad(cu0, v0, cu0 + 2.5, v0 + 115, z0 + 0.55, rBorder, null, 0);
-isoQuad(cu1 - 2.5, v0, cu1, v0 + 115, z0 + 0.55, rBorder, null, 0);
+isoQuad(cu0 - 5, v0 - 0.5, cu1 + 5, v0 + 115, z0 + 0.2, rEdge, null, 0);
+isoQuad(cu0 - 5, v0 - 0.5, cu0 - 4.2, v0 + 115, z0 + 0.22, rEdgeS, null, 0);
+isoQuad(cu1 + 4.2, v0 - 0.5, cu1 + 5, v0 + 115, z0 + 0.22, rEdgeS, null, 0);
+isoQuad(cu0, v0 - 0.5, cu1, v0 + 115, z0 + 0.45, rBase, null, 0);
+isoQuad(cu0, v0 - 0.5, cu0 + 2.5, v0 + 115, z0 + 0.55, rBorder, null, 0);
+isoQuad(cu1 - 2.5, v0 - 0.5, cu1, v0 + 115, z0 + 0.55, rBorder, null, 0);
 } else if (sDoorWall === "right") {
-isoQuad(cu0 - 5, v0 + 125, cu1 + 5, v1, z0 + 0.2, rEdge, rEdgeS, 1);
-isoQuad(cu0, v0 + 125, cu1, v1, z0 + 0.45, rBase, null, 0);
-isoQuad(cu0, v0 + 125, cu0 + 2.5, v1, z0 + 0.55, rBorder, null, 0);
-isoQuad(cu1 - 2.5, v0 + 125, cu1, v1, z0 + 0.55, rBorder, null, 0);
+isoQuad(cu0 - 5, v0 + 125, cu1 + 5, v1 + 0.5, z0 + 0.2, rEdge, null, 0);
+isoQuad(cu0 - 5, v0 + 125, cu0 - 4.2, v1 + 0.5, z0 + 0.22, rEdgeS, null, 0);
+isoQuad(cu1 + 4.2, v0 + 125, cu1 + 5, v1 + 0.5, z0 + 0.22, rEdgeS, null, 0);
+isoQuad(cu0, v0 + 125, cu1, v1 + 0.5, z0 + 0.45, rBase, null, 0);
+isoQuad(cu0, v0 + 125, cu0 + 2.5, v1 + 0.5, z0 + 0.55, rBorder, null, 0);
+isoQuad(cu1 - 2.5, v0 + 125, cu1, v1 + 0.5, z0 + 0.55, rBorder, null, 0);
 }
 const landU0 = u0 + 16, landU1 = u0 + 76;
 const landV0 = v0 + 58, landV1 = v0 + 137;
@@ -39186,7 +39417,7 @@ slotAtGrid(fl0, gu, gv + 1)
 ];
 for (let k = 0; k < nbs.length; k++) {
 const nb = nbs[k];
-if (!nb || nb.idx >= 36 || nb.type !== "Corridor") continue;
+if (!nb || (typeof isMainGridSlot === "function" ? !isMainGridSlot(nb.idx) : nb.idx >= 36) || nb.type !== "Corridor") continue;
 const nbId = "corr_" + nb.idx;
 if (!nodes[nbId]) {
 const b = slotIsoBox(0, nb.idx);
@@ -40260,8 +40491,8 @@ c.setTransform(dpr, 0, 0, dpr, 0, 0);
 _hmHitRects = [];
 c.fillStyle = "#efe6d2";
 c.fillRect(0, 0, cssW, cssH);
-const uMin = -780, uMax = 2240;
-const vMin = -660, vMax = 2600;
+const uMin = -1170, uMax = 2240;
+const vMin = -660, vMax = 3185;
 const pad = 16;
 const rightMargin = cssW >= 420 ? 58 : 10;
 const scale = Math.min((cssW - pad * 2 - rightMargin) / (vMax - vMin), (cssH - pad * 2) / (uMax - uMin));
@@ -40279,8 +40510,8 @@ c.strokeRect(gR.x, gR.y, gR.w, gR.h);
 c.strokeStyle = "#57534e";
 c.lineWidth = 3;
 c.beginPath();
-c.moveTo(toX(-160), toY(-240));
-c.lineTo(toX(1150), toY(-240));
+c.moveTo(toX(-160), toY(-630));
+c.lineTo(toX(1735), toY(-630));
 c.stroke();
 const rd = mapRect(1350, vMin + 20, 1530, vMax - 20);
 c.fillStyle = "#64748b";
@@ -40311,17 +40542,17 @@ c.textAlign = "center";
 c.textBaseline = "middle";
 c.fillText(pkLv > 0 ? ("8 · P" + pkLv) : "8 · P", pk.x + pk.w * 0.5, pk.y + pk.h * 0.5);
 _hmHitRects.push({ ...pk, fn: () => _focusCameraOnWorldUV(570, -360, 0, 0, null) });
-const tcCourt = mapRect(80, 1260, 760, 1860);
+const tcCourt = mapRect(80, 1845, 760, 2445);
 c.fillStyle = "#0284c7";
 c.strokeStyle = "#064e3b";
 c.fillRect(tcCourt.x, tcCourt.y, tcCourt.w, tcCourt.h);
 c.strokeRect(tcCourt.x, tcCourt.y, tcCourt.w, tcCourt.h);
-const tcIn = mapRect(160, 1340, 680, 1780);
+const tcIn = mapRect(160, 1925, 680, 2365);
 c.fillStyle = "#15803d";
 c.fillRect(tcIn.x, tcIn.y, tcIn.w, tcIn.h);
 c.fillStyle = "#ffffff";
 c.fillText("🎾", tcCourt.x + tcCourt.w * 0.5, tcCourt.y + tcCourt.h * 0.5);
-_hmHitRects.push({ ...tcCourt, fn: () => _focusCameraOnWorldUV(420, 1560, 0, 0, null) });
+_hmHitRects.push({ ...tcCourt, fn: () => _focusCameraOnWorldUV(420, 2145, 0, 0, null) });
 const lk = mapRect(1820, 260, 2160, 860);
 c.fillStyle = (typeof seasonIdx === "function" && seasonIdx() === 3) ? "#bae6fd" : "#0284c7";
 c.strokeStyle = "#1e3a8a";
@@ -40331,26 +40562,27 @@ c.fillStyle = "#ffffff";
 c.fillText(en ? "9 · Lake" : "9 · Gölet", lk.x + lk.w * 0.5, lk.y + lk.h * 0.5);
 _hmHitRects.push({ ...lk, fn: () => _focusCameraOnWorldUV(1990, 560, 0, null, null) });
 const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 0;
-const sandR = mapRect(-340, 1180, -220, 2550);
+const sandR = mapRect(-340 + EXT_BACK_U, 1180 + EXT_RIGHT_V, -220 + EXT_BACK_U, 2550 + EXT_RIGHT_V);
 c.fillStyle = "#f5d79b";
 c.fillRect(sandR.x, sandR.y, sandR.w, sandR.h);
-const seaR = mapRect(-740, 1160, -340, 2550);
+const seaR = mapRect(-740 + EXT_BACK_U, 1160 + EXT_RIGHT_V, -340 + EXT_BACK_U, 2550 + EXT_RIGHT_V);
 c.fillStyle = (typeof seasonIdx === "function" && seasonIdx() === 3) ? "#bae6fd" : (bcLv > 0 ? "#06b6d4" : "#38bdf8");
 c.strokeStyle = "#0369a1";
 c.fillRect(seaR.x, seaR.y, seaR.w, seaR.h);
 c.strokeRect(seaR.x, seaR.y, seaR.w, seaR.h);
 if (bcLv >= 2) {
-const pr = mapRect(-710, 1520, -330, 1600);
+const pr = mapRect(-710 + EXT_BACK_U, 1520 + EXT_RIGHT_V, -330 + EXT_BACK_U, 1600 + EXT_RIGHT_V);
 c.fillStyle = "#c99768";
 c.fillRect(pr.x, pr.y, pr.w, pr.h);
 }
 c.fillStyle = "#ffffff";
 c.fillText(bcLv > 0 ? (en ? ("10 · Beach " + bcLv) : ("10 · Plaj " + bcLv)) : (en ? "10 · Coast" : "10 · Sahil"), seaR.x + seaR.w * 0.5, seaR.y + seaR.h * 0.5);
-_hmHitRects.push({ ...seaR, fn: () => _focusCameraOnWorldUV(-300, 1560, 0, null, null) });
+_hmHitRects.push({ ...seaR, fn: () => _focusCameraOnWorldUV(-300 + EXT_BACK_U, 1560 + EXT_RIGHT_V, 0, null, null) });
 const fl = floors[_hmActiveFloor];
 if (fl && fl.slots) {
 const z0 = _hmActiveFloor * (typeof FLOOR_Z === "number" ? FLOOR_Z : 90);
 for (let i = 0; i < fl.slots.length; i++) {
+if (_hmActiveFloor > 0 && (i === 36 || i === 37 || i === 38)) continue;
 const s = fl.slots[i];
 if (!s) continue;
 const { gu, gv } = (typeof parcelCoords === "function") ? parcelCoords(i) : { gu: Math.floor(i / 6), gv: i % 6 };
@@ -43117,14 +43349,6 @@ updateParticles(dt);
 if (isOpen) {
 spawnTimer -= dt;
 if (spawnTimer <= 0) spawnGuest();
-for (let i = queue.length - 1; i >= 0; i--) {
-const g = queue[i];
-if (!g.arrivedOnce) continue;
-const rate = 1 + i * 0.15;
-const mascotCalm = (typeof hotelMascot !== "undefined" && hotelMascot && hotelMascot !== "none") ? 0.88 : 1.0;
-g.patience -= dt * rate * mascotCalm;
-if (g.patience <= 0) queueTimeout(g);
-}
 }
 for (const g of guests) {
 if (g.state === "InRoom") {
