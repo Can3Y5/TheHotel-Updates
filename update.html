@@ -508,6 +508,7 @@ cursor: pointer; transition: transform 0.08s;
 background: linear-gradient(180deg, #fff3b0 0%, #f7c648 100%);
 transform: translateY(-3px);
 }
+.dock-btn .notif-dot { top: -5px; right: -5px; }
 .dock-icon { font-size: 27px; line-height: 1; margin-top: -4px; }
 .dock-label {
 position: absolute; bottom: -6px;
@@ -1561,20 +1562,20 @@ width: 92px; padding: 4px 6px; border-radius: 10px; border-width: 2px;
 .vp-btn { position: relative; width: 28px; height: 26px; font-size: 12px; border-radius: 6px; }
 .vp-btn::after { content: ""; position: absolute; inset: -9px -4px; }
 #bottom-dock {
-padding: 4px 8px calc(5px + var(--sab)) 8px; gap: 5px; border-radius: 16px 16px 0 0; border-width: 2.5px;
-max-width: calc(100% - 12px - var(--sal) - var(--sar));
+padding: 4px 7px calc(5px + var(--sab)) 7px; gap: 4px; border-radius: 16px 16px 0 0; border-width: 2.5px;
+max-width: calc(100% - 8px - var(--sal) - var(--sar));
 }
 .dock-btn {
-width: 44px; height: 44px; border-radius: 12px; border-width: 2px;
+width: 41px; height: 42px; border-radius: 11px; border-width: 2px;
 }
-.dock-icon { font-size: 19px; margin-top: -3px; }
-.dock-label { font-size: 8px; padding: 1px 4px; bottom: -5px; border-radius: 5px; }
+.dock-icon { font-size: 17.5px; margin-top: -3px; }
+.dock-label { font-size: 7.5px; padding: 1px 3.5px; bottom: -5px; border-radius: 5px; }
 #log-text {
-top: calc(158px + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); padding: 3px 9px; font-size: 9.5px;
+top: calc(114px + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); padding: 3px 9px; font-size: 9.5px;
 border-radius: 9px; border-width: 1.5px;
 }
 #ach-popup {
-top: calc(var(--ach-top, 164px) + var(--sat)); font-size: 11px; padding: 5px 10px;
+top: calc(var(--ach-top, 120px) + var(--sat)); font-size: 11px; padding: 5px 10px;
 width: auto; max-width: calc(100% - 24px - var(--sal) - var(--sar));
 }
 #bottom-area { width: 96%; }
@@ -1768,8 +1769,8 @@ top: calc(72px + var(--sat));
 right: calc(6px + var(--sar));
 width: min(244px, calc(100% - 14px));
 }
-#log-text { top: calc(160px + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
-#ach-popup { top: calc(var(--ach-top, 166px) + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
+#log-text { top: calc(114px + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
+#ach-popup { top: calc(var(--ach-top, 120px) + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
 #app.ach-showing #log-text { opacity: 0; pointer-events: none; }
 }
 #app.low-h-layout #hud-center-banner {
@@ -3820,19 +3821,8 @@ padding: 0 !important;
     </div>
   </div>
 
-  <!-- SOL ÜST YUVARLAK İKONLAR -->
+  <!-- SOL ÜST GÖREV ÇİPİ -->
   <div id="left-hud-top">
-    <div class="left-top-row">
-      <div class="round-hud-btn" id="btn-news" role="button" tabindex="0" title="Haftalık Gazete & Rapor" data-i18n-title="hud.news_title">
-        <div class="rhb-circle">📰</div>
-        <div class="notif-dot" id="news-notif-dot">!</div>
-        <div class="rhb-label" data-i18n="hud.news">Gazete</div>
-      </div>
-      <div class="round-hud-btn" id="btn-ach" role="button" tabindex="0" title="Başarımlar" data-i18n-title="hud.ach">
-        <div class="rhb-circle">🏆</div>
-        <div class="rhb-label" data-i18n="hud.ach">Başarımlar</div>
-      </div>
-    </div>
     <div id="hud-quest-chip" class="hud-quest-chip" style="display:none;"></div>
   </div>
 
@@ -3861,14 +3851,6 @@ padding: 0 !important;
     <div class="round-hud-btn" id="btn-upgrade-hud" role="button" tabindex="0" title="Üst Kat & Bina Yükseltmeleri" data-i18n-title="hud.upgrade_title">
       <div class="rhb-circle">⬆️</div>
       <div class="rhb-label" data-i18n="hud.upgrade">Yükselt</div>
-    </div>
-
-    <div id="satisfaction-card" title="Müşteri Memnuniyeti & İtibar" data-i18n-title="hud.sat_title">
-      <div class="sat-title" data-i18n-html="hud.sat_html">Müşteri<br>Memnuniyeti</div>
-      <div class="sat-bar-wrap">
-        <div id="sat-bar-fill"></div>
-        <div class="sat-smiley" id="sat-smiley-ico">😊</div>
-      </div>
     </div>
 
     <div class="cam-floor-box">
@@ -3904,6 +3886,15 @@ padding: 0 !important;
     <div class="dock-btn" id="dock-upgrade" role="button" tabindex="0" title="Üst Kat, Kapı, Balkon, Bakım ve Yükseltmeler" data-i18n-title="dock.upgrade_title">
       <div class="dock-icon">⬆️</div>
       <div class="dock-label" data-i18n="dock.upgrade">Yükselt</div>
+    </div>
+    <div class="dock-btn" id="btn-news" role="button" tabindex="0" title="Haftalık Gazete & Rapor" data-i18n-title="hud.news_title">
+      <div class="dock-icon">📰</div>
+      <div class="notif-dot" id="news-notif-dot">!</div>
+      <div class="dock-label" data-i18n="hud.news">Gazete</div>
+    </div>
+    <div class="dock-btn" id="btn-ach" role="button" tabindex="0" title="Başarımlar" data-i18n-title="hud.ach">
+      <div class="dock-icon">🏆</div>
+      <div class="dock-label" data-i18n="hud.ach">Başarımlar</div>
     </div>
     <div class="dock-btn" id="hud-garden-btn" role="button" tabindex="0" title="Bahçe Süsleri (💎)" data-i18n-title="dock.garden_title" style="display:none">
       <div class="dock-icon">🌳</div>
@@ -19462,7 +19453,8 @@ if (drawerOpen && sel === "Ach") { closeDrawer(); return; }
 selectMode("Ach");
 };
 }
-document.getElementById("satisfaction-card").onclick = () => { play("tap"); openGuestBook(); };
+const satCardEl = document.getElementById("satisfaction-card");
+if (satCardEl) satCardEl.onclick = () => { play("tap"); openGuestBook(); };
 const hudBellBtn = document.getElementById("hud-bell-btn");
 if (hudBellBtn) {
 hudBellBtn.onclick = () => { if (openBtn) openBtn.click(); };
@@ -21342,17 +21334,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 172;
-const APP_VERSION_NAME = "1.15.1";
+const APP_VERSION_CODE = 173;
+const APP_VERSION_NAME = "1.16.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.16.0",
+title: "Ferah Alt Menü, Kültür Merkezi Meydanı & Aşamalı Tatil Alanı",
+latest: true,
+items: [
+"📱 Sadeleştirilmiş HUD: Gereksiz Müşteri Memnuniyeti kartı kaldırıldı; Gazete ve Başarımlar butonları alt menüye taşındı. Üst bantta yalnızca görev çipi kalacak şekilde ferahlatıldı.",
+"🏛️ Kamusal Kültür Merkezi & Saat Kulesi: Güneydoğu apartman bloğu yerine sütunlu Halk Kütüphanesi & Kültür Merkezi, cam kubbe, meydan süs havuzu, banklar ve Saat Kulesi eklendi.",
+"⛳ Aşamalı Doğu Pergola & Mini-Golf: Mini-Golf sahası ve ahşap pergola artık başlangıçta hazır durmuyor; otel büyüyüp eşya/yıldız toplandıkça doğal çayırdan kademeli olarak yenilenip açılıyor."
+]
+},
+{
 ver: "v1.15.1",
 title: "Açık Koridor-Patika Geçişi, Büyük Otel Merdiveni & Ferah HUD",
-latest: true,
+latest: false,
 items: [
 "🛤️ Koridor-Patika Bağlantısı: Taş patikalar komşu koridora, resepsiyona ve güvenlik kulübesine tam bitişik bağlanıyor; koridor kenarı kapalı duvar yerine sütunlu ve fenerli açık teras geçişine dönüşüyor.",
 "🪜 Klasik Büyük Otel Merdiveni: Merdiven bağlı olduğu koridor yönüne otomatik dönüyor; kırmızı-altın yolluk halısı, pirinç halı çubukları, korkuluk çubukları ve ahşap sahanlıkla kesintisiz bağlanıyor.",
@@ -29912,15 +29914,66 @@ props.sort((a, b) => a.uv - b.uv);
 for (let i = 0; i < props.length; i++) props[i].fn();
 ctx.restore();
 }
+function getEastResortProgressStage() {
+let builtFacilities = 0;
+let totalFurn = 0;
+if (typeof allSlots !== "undefined" && Array.isArray(allSlots)) {
+for (let i = 0; i < allSlots.length; i++) {
+const s = allSlots[i];
+if (!s || !s.floor || s.floor.state !== "Built") continue;
+if (s.type !== "Empty" && s.type !== "Path" && s.type !== "Corridor" && s.type !== "Reception" && s.type !== "TennisClub") {
+builtFacilities++;
+}
+if (s.items && Array.isArray(s.items)) {
+for (let k = 0; k < s.items.length; k++) if (s.items[k]) totalFurn++;
+}
+}
+}
+const st = (typeof stars === "function") ? stars() : 0;
+const tcState = (typeof floors !== "undefined" && floors[0] && floors[0].slots && floors[0].slots[38] && floors[0].slots[38].tennisState) || "Ruin";
+if (st >= 2 || builtFacilities >= 8 || totalFurn >= 14 || tcState === "Open") return 2;
+if (st >= 1 || builtFacilities >= 4 || totalFurn >= 6 || tcState === "Repaired") return 1;
+return 0;
+}
 function drawEastResortGardenAndGolf(si, isNight) {
 const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
+const stage = (typeof getEastResortProgressStage === "function") ? getEastResortProgressStage() : 0;
 ctx.save();
 ctx.translate(_rv * ISO_W, _rv * ISO_H);
 const winter = si === 3;
+if (stage === 0) {
+isoQuad(344, 1984, 716, 2356, 0.3, winter ? "rgba(226,232,240,0.45)" : "rgba(74,142,46,0.38)", "rgba(92,84,68,0.28)", 1.0);
+isoQuad(852, 1972, 1068, 2238, 0.3, winter ? "rgba(226,232,240,0.45)" : "rgba(132,124,102,0.25)", "rgba(92,84,68,0.28)", 1.0);
+const ruinPosts = [[860, 1980], [1052, 1980], [860, 2222], [1052, 2222]];
+for (let i = 0; i < ruinPosts.length; i++) {
+isoBox(ruinPosts[i][0], ruinPosts[i][1], ruinPosts[i][0] + 8, ruinPosts[i][1] + 8, 0, 14 + (i % 2) * 5, "#9e7b56", "#785a3c", "#5c422a", OUTLINE_COL, 0.9);
+}
+const stones = [[510, 1895], [512, 1945], [385, 2035], [640, 2245], [910, 2070], [970, 2140]];
+for (let i = 0; i < stones.length; i++) {
+_lzDrawOrnamentalBoulder(stones[i][0], stones[i][1], 11 + (i % 3) * 3, 6 + (i % 2) * 2, si);
+}
+if (!winter) {
+for (const [wu, wv, wc] of [[420, 2130, "#facc15"], [585, 2080, "#f472b6"], [625, 2195, "#ffffff"], [940, 2035, "#facc15"], [985, 2175, "#f472b6"]]) {
+const wp = iso(wu, wv, 1.5);
+ctx.save(); ctx.fillStyle = wc; ctx.beginPath(); ctx.arc(wp.x, wp.y, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+}
+} else {
 const linkPts = [];
 for (let v = 1875; v <= 1985; v += 42) linkPts.push([510, v]);
 for (let u = 740; u <= 860; u += 46) linkPts.push([u, 2060]);
 _lzDrawStonePathTiles(linkPts, 20, si);
+if (stage === 1) {
+isoBox(338, 1978, 722, 2362, 0, 1.6, winter ? "#cbd5e1" : "#b8a684", "#8a785c", "#6c5d46", OUTLINE_COL, 1.1);
+isoQuad(348, 1988, 712, 2352, 1.8, winter ? "#e2e8f0" : "#22a84b", "#166534", 1.0);
+const hp1 = iso(530, 2170, 2.0);
+ctx.save();
+ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.8;
+ctx.beginPath(); ctx.moveTo(hp1.x, hp1.y); ctx.lineTo(hp1.x, hp1.y - 30); ctx.stroke();
+ctx.fillStyle = "#f59e0b"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 0.9;
+ctx.beginPath(); ctx.moveTo(hp1.x, hp1.y - 30); ctx.lineTo(hp1.x + 15, hp1.y - 25); ctx.lineTo(hp1.x, hp1.y - 19); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.restore();
+} else {
 isoBox(332, 1972, 728, 2368, 0, 2.2, winter ? "#cbd5e1" : "#b8a684", "#8a785c", "#6c5d46", OUTLINE_COL, 1.4);
 isoQuad(344, 1984, 716, 2356, 2.4, winter ? "#e2e8f0" : "#15803d", "#0f5132", 1.2);
 isoQuad(382, 2018, 678, 2322, 2.6, winter ? "#f1f5f9" : "#22c55e", "#166534", 1.0);
@@ -29946,6 +29999,7 @@ const gb = iso(410, 2065, 3.8);
 ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 0.8;
 ctx.beginPath(); ctx.arc(gb.x, gb.y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
 isoLabel(L("⛳ MİNİ-GOLF", "⛳ MINI-GOLF"), 540, 2055, 24, 9.5, "#14532d", "rgba(240,253,244,0.92)", 5, 2, false);
+}
 isoBox(838, 1958, 1082, 2252, 0, 1.8, winter ? "#e2e8f0" : "#e5dcc8", "#bdb29c", "#9c917c", OUTLINE_COL, 1.3);
 for (const pu of [858, 1052]) {
 for (const pv of [1978, 2222]) {
@@ -29966,6 +30020,7 @@ _lzDrawParkLamp(842, 1962, isNight);
 _lzDrawParkLamp(1078, 2248, isNight);
 _lzDrawFlowerBed(220, 2040, 290, 2140, si);
 _lzDrawFlowerBed(220, 2220, 290, 2320, si);
+}
 _lzDrawOrnamentalBoulder(255, 2415, 18, 10, si);
 _lzDrawOrnamentalBoulder(635, 2465, 21, 11, si);
 _lzDrawOrnamentalBoulder(985, 2395, 16, 9, si);
@@ -30257,6 +30312,103 @@ if (awningCol) {
 isoBox(u1, v0 + 18, u1 + 16, v1 - 18, 22, 27, awningCol, _cnShade(awningCol, 0.78), _cnShade(awningCol, 0.65), OUTLINE_COL, 0.9);
 }
 }
+function _cnDrawPublicCulturalPlaza(u0, v0, u1, v1, si, isNight) {
+const winter = si === 3;
+const paveTop = winter ? "#e2e8f0" : "#e7decb";
+const paveAlt = winter ? "#cbd5e1" : "#d8ccb4";
+const midV = (v0 + v1) * 0.5;
+const winCol = isNight ? "#fef08a" : "#7dd3fc";
+isoQuad((u0 + u1) * 0.5 - 42, v1 + 12, (u0 + u1) * 0.5 + 42, v1 + 78, 0.2, paveAlt, "#8e8473", 1.0);
+isoBox(u0 - 16, v0 - 16, u1 + 16, v1 + 16, -0.8, 1.5, paveTop, "#b2a794", "#8e8473", OUTLINE_COL, 1.3);
+const stepU = (u1 - u0) / 4, stepV = (v1 - v0) / 4;
+for (let iu = 0; iu < 4; iu++) {
+for (let iv = 0; iv < 4; iv++) {
+if ((iu + iv) % 2 === 0) continue;
+isoQuad(u0 + iu * stepU + 4, v0 + iv * stepV + 4, u0 + (iu + 1) * stepU - 4, v0 + (iv + 1) * stepV - 4, 1.65, paveAlt, "rgba(120,108,88,0.28)", 0.7);
+}
+}
+const lu0 = u0 + 35, lu1 = u0 + 260, lv0 = v0 + 40, lv1 = v0 + 320;
+isoBox(lu0 - 10, lv0 - 10, lu1 + 14, lv1 + 10, 1.5, 8, "#f1ede4", "#d6cec0", "#b8afa0", OUTLINE_COL, 1.1);
+isoBox(lu0, lv0, lu1, lv1, 8, 72, "#fdf8ee", "#efe3cc", "#d8c6a8", OUTLINE_COL, 1.3);
+isoBox(lu1, lv0 + 46, lu1 + 22, lv1 - 46, 8, 12, "#e5ddd0", "#c9bfb0", "#afa596", OUTLINE_COL, 1.0);
+for (let i = 0; i < 4; i++) {
+const cv = lv0 + 62 + i * 65;
+isoBox(lu1 + 11, cv - 4.5, lu1 + 19, cv + 4.5, 12, 66, "#faf6ee", "#dfd5c3", "#c4b8a4", OUTLINE_COL, 0.9);
+}
+isoBox(lu0 - 6, lv0 - 6, lu1 + 24, lv1 + 6, 66, 76, "#e8dfd0", "#cfc4b2", "#b5a894", OUTLINE_COL, 1.2);
+const rC = winter ? "#f1f5f9" : "#b45309";
+const rDark = winter ? "#cbd5e1" : "#92400e";
+const rMidU = (lu0 + lu1) * 0.5;
+const rA = iso(rMidU, lv0 + 38, 102), rB = iso(rMidU, lv1 - 38, 102);
+const rc00 = iso(lu0 - 6, lv0 - 6, 76), rc10 = iso(lu1 + 24, lv0 - 6, 76);
+const rc11 = iso(lu1 + 24, lv1 + 6, 76), rc01 = iso(lu0 - 6, lv1 + 6, 76);
+drawPoly2D([rc10, rc11, rB, rA], rC, OUTLINE_COL, 1.2);
+drawPoly2D([rc00, rc10, rA], rDark, OUTLINE_COL, 1.0);
+drawPoly2D([rc11, rc01, rB], _cnShade(rDark, 0.85), OUTLINE_COL, 1.0);
+drawPoly2D([rc01, rc00, rA, rB], _cnShade(rC, 0.9), OUTLINE_COL, 1.0);
+const dp = iso(rMidU, (lv0 + lv1) * 0.5, 104);
+ctx.save();
+ctx.fillStyle = winter ? "#bae6fd" : "#38bdf8";
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.ellipse(dp.x, dp.y, 26, 14, 0, Math.PI, 0, false); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#facc15";
+ctx.beginPath(); ctx.arc(dp.x, dp.y - 16, 3.2, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+for (const wv of [lv0 + 24, lv1 - 24]) {
+drawPoly2D([iso(lu1 + 0.8, wv - 9, 24), iso(lu1 + 0.8, wv + 9, 24), iso(lu1 + 0.8, wv + 9, 52), iso(lu1 + 0.8, wv - 9, 52)], winCol, "#334155", 0.9);
+}
+for (const wu of [lu0 + 50, lu0 + 115, lu0 + 180]) {
+drawPoly2D([iso(wu - 10, lv1 + 0.8, 26), iso(wu + 10, lv1 + 0.8, 26), iso(wu + 10, lv1 + 0.8, 54), iso(wu - 10, lv1 + 0.8, 54)], winCol, "#334155", 0.9);
+}
+isoLabel(L("🏛️ KÜLTÜR MERKEZİ", "🏛️ CULTURAL HALL"), rMidU, (lv0 + lv1) * 0.5, 144, 8.6, "#451a03", "rgba(255,251,235,0.92)", 5, 2, false);
+const fu = u0 + 390, fv = v0 + 150;
+const fp = iso(fu, fv, 3.5);
+ctx.save();
+ctx.fillStyle = winter ? "#cbd5e1" : "#d6cbb5";
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.4;
+ctx.beginPath(); ctx.ellipse(fp.x, fp.y + 4, 52, 29, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = winter ? "#bae6fd" : "#38bdf8";
+ctx.beginPath(); ctx.ellipse(fp.x, fp.y, 44, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+if (!winter) {
+ctx.strokeStyle = "rgba(240,253,255,0.85)"; ctx.lineWidth = 1.8;
+ctx.beginPath(); ctx.moveTo(fp.x, fp.y - 4); ctx.quadraticCurveTo(fp.x - 10, fp.y - 26, fp.x - 18, fp.y - 6); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(fp.x, fp.y - 4); ctx.quadraticCurveTo(fp.x + 10, fp.y - 26, fp.x + 18, fp.y - 6); ctx.stroke();
+}
+ctx.restore();
+if (typeof drawParkBench === "function") {
+drawParkBench(fu - 58, fv, 1.8, 0.9, "v");
+drawParkBench(fu + 62, fv, 1.8, 0.9, "v");
+}
+const tu0 = u0 + 335, tu1 = u0 + 395, tv0 = v0 + 305, tv1 = v0 + 365;
+isoBox(tu0 - 6, tv0 - 6, tu1 + 6, tv1 + 6, 1.5, 16, "#e5ddd0", "#c9bfb0", "#afa596", OUTLINE_COL, 1.1);
+isoBox(tu0, tv0, tu1, tv1, 16, 108, "#f7f1e3", "#e6d8be", "#cdbc9d", OUTLINE_COL, 1.3);
+isoBox(tu0 - 4, tv0 - 4, tu1 + 4, tv1 + 4, 108, 114, "#d6c8b0", "#b8a88d", "#9c8d74", OUTLINE_COL, 1.1);
+const cF = iso(tu1 + 1.2, (tv0 + tv1) * 0.5, 92);
+ctx.save();
+ctx.fillStyle = isNight ? "#fef9c3" : "#fffbeb";
+ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1.6;
+ctx.beginPath(); ctx.arc(cF.x, cF.y, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.4;
+ctx.beginPath(); ctx.moveTo(cF.x, cF.y); ctx.lineTo(cF.x, cF.y - 5.2); ctx.moveTo(cF.x, cF.y); ctx.lineTo(cF.x + 4.2, cF.y + 1.5); ctx.stroke();
+ctx.restore();
+const ctTip = iso((tu0 + tu1) * 0.5, (tv0 + tv1) * 0.5, 148);
+const ct0 = iso(tu0 - 4, tv1 + 4, 114), ct1 = iso(tu1 + 4, tv1 + 4, 114), ct2 = iso(tu1 + 4, tv0 - 4, 114);
+drawPoly2D([ctTip, ct0, ct1], winter ? "#f1f5f9" : "#b45309", OUTLINE_COL, 1.1);
+drawPoly2D([ctTip, ct1, ct2], winter ? "#cbd5e1" : "#92400e", OUTLINE_COL, 1.1);
+if (typeof _lzDrawFlowerBed === "function") {
+_lzDrawFlowerBed(u0 + 295, v0 + 24, u0 + 355, v0 + 78, si);
+_lzDrawFlowerBed(u1 - 78, v0 + 24, u1 - 22, v0 + 78, si);
+}
+if (typeof drawParkShadeTree === "function") {
+drawParkShadeTree(u0 + 8, v0 + 8, 1.5, 0.92, si);
+drawParkShadeTree(u1 - 8, v0 + 18, 1.5, 0.88, si);
+drawParkShadeTree(u0 + 14, v1 - 12, 1.5, 0.88, si);
+}
+if (typeof _lzDrawParkLamp === "function") {
+_lzDrawParkLamp(fu - 50, fv - 58, isNight);
+_lzDrawParkLamp(fu + 50, fv + 58, isNight);
+}
+}
 function _cnDrawCityBlock(u0, v0, u1, v1, seed, si, isNight, linkEdge) {
 const winter = si === 3;
 const wCol = winter ? "#e2e8f0" : "#d8cfc0";
@@ -30386,7 +30538,7 @@ _cnDrawCulDeSac(190, 3305, 95, 40, si, "coastal");
 _cnDrawCityBlock(840, -1960, 1240, -1700, 1, si, isNight, "vPos");
 _cnDrawCityBlock(1720, -1960, 2240, -1700, 2, si, isNight, "vPos");
 _cnDrawCityBlock(840, -1320, 1220, -960, 3, si, isNight, "vNeg");
-_cnDrawCityBlock(1720, 2705, 2240, 3125, 4, si, isNight, "vPos");
+_cnDrawPublicCulturalPlaza(1720, 2705, 2240, 3125, si, isNight);
 _cnDrawCityBlock(1720, 3475, 2240, 3775, 5, si, isNight, "vNeg");
 _cnDrawCityBlock(580, 3475, 1140, 3775, 6, si, isNight, "vNeg");
 _cnDrawCityBlock(2580, -1120, 2850, -620, 7, si, isNight, "uNeg");
@@ -30895,8 +31047,9 @@ drawGrandMarbleFountain(-110 + EXT_BACK_U, 875, 0, 1.05);
 }
 const decorShKey = isNight ? 0 : Math.round(((typeof shadowIntensity === "function") ? shadowIntensity() : 1) * 4);
 const tcState = (typeof floors !== "undefined" && floors[0] && floors[0].slots && floors[0].slots[38] && floors[0].slots[38].tennisState) || "Ruin";
+const eastStage = (typeof getEastResortProgressStage === "function") ? getEastResortProgressStage() : 0;
 const gardenRustle = (typeof getActiveFoliageLayerStamp === "function") ? getActiveFoliageLayerStamp("garden") : "";
-drawCachedLayer("garden", `${si}|${WORLD_STATIC_CACHE_VER}|${tcState}|${decorShKey}${gardenRustle}`, () => {
+drawCachedLayer("garden", `${si}|${WORLD_STATIC_CACHE_VER}|${tcState}|${eastStage}|${decorShKey}${gardenRustle}`, () => {
 const hasVis = typeof isIsoBoxVisible === "function";
 if (typeof drawResortGazebo === "function" && (!hasVis || isIsoBoxVisible(-165 + EXT_BACK_U, 195, -75 + EXT_BACK_U, 285, 0, 80, 90, cw, ch))) {
 drawResortGazebo(-120 + EXT_BACK_U, 240, 0, 1.0);
