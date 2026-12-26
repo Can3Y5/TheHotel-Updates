@@ -8643,9 +8643,39 @@ revenueToday: 0,
 carsTotal: 0,
 revenueTotal: 0
 };
+function _pkSmoothWaypoints(pts, cornerR = 46, arcSteps = 5) {
+if (!Array.isArray(pts) || pts.length < 3) return pts;
+const out = [pts[0]];
+for (let i = 1; i < pts.length - 1; i++) {
+const prev = pts[i - 1], cur = pts[i], next = pts[i + 1];
+const d1u = cur.u - prev.u, d1v = cur.v - prev.v;
+const d2u = next.u - cur.u, d2v = next.v - cur.v;
+const l1 = Math.hypot(d1u, d1v), l2 = Math.hypot(d2u, d2v);
+if (l1 < 4 || l2 < 4) { out.push(cur); continue; }
+const dot = Math.max(-1, Math.min(1, (d1u * d2u + d1v * d2v) / (l1 * l2)));
+const turnAng = Math.acos(dot);
+if (turnAng < 0.21) { out.push(cur); continue; }
+const r = Math.min(cornerR, l1 * 0.42, l2 * 0.42);
+const p0u = cur.u - (d1u / l1) * r, p0v = cur.v - (d1v / l1) * r;
+const p2u = cur.u + (d2u / l2) * r, p2v = cur.v + (d2v / l2) * r;
+const spd = cur.speed || 130;
+const turnSpd = Math.max(80, spd * (1 - 0.18 * Math.min(1, turnAng / 1.57)));
+for (let s = 0; s <= arcSteps; s++) {
+const t = s / arcSteps;
+const omt = 1 - t;
+out.push({
+u: omt * omt * p0u + 2 * omt * t * cur.u + t * t * p2u,
+v: omt * omt * p0v + 2 * omt * t * cur.v + t * t * p2v,
+speed: turnSpd
+});
+}
+}
+out.push(pts[pts.length - 1]);
+return out;
+}
 function buildParkingEntryWaypoints(bayIdx) {
 const b = PARKING_BAYS[bayIdx] || PARKING_BAYS[0];
-return [
+return _pkSmoothWaypoints([
 { u: 1395, v: -2550, speed: 280 },
 { u: 1395, v: -1655, speed: 270 },
 { u: 1347, v: -1520, speed: 230 },
@@ -8656,11 +8686,11 @@ return [
 { u: 860,  v: -360, speed: 130 },
 { u: b.u,  v: -360, speed: 135 },
 { u: b.u,  v: b.v,  speed: 95 }
-];
+]);
 }
 function buildParkingExitWaypoints(bayIdx) {
 const b = PARKING_BAYS[bayIdx] || PARKING_BAYS[0];
-return [
+return _pkSmoothWaypoints([
 { u: b.u,  v: b.v,  speed: 95 },
 { u: b.u,  v: -360, speed: 105 },
 { u: 875,  v: -360, speed: 135 },
@@ -8671,7 +8701,7 @@ return [
 { u: 1347, v: 3305, speed: 230 },
 { u: 1395, v: 3440, speed: 270 },
 { u: 1395, v: 4380, speed: 290 }
-];
+]);
 }
 function parkingMaterialsCount() {
 const kit = (parkingLot && parkingLot.kit) ? parkingLot.kit : {};
@@ -16747,13 +16777,21 @@ delay: 0
 }
 return true;
 }
+function _pkLerpAngle(a, b, alpha) {
+let diff = b - a;
+while (diff > Math.PI) diff -= Math.PI * 2;
+while (diff < -Math.PI) diff += Math.PI * 2;
+return a + diff * alpha;
+}
 function _stepParkingCarPath(c, dt) {
 if (!c || !Array.isArray(c.path) || c.pathIdx >= c.path.length) return true;
 if (c.delay > 0) {
 c.delay = Math.max(0, c.delay - dt);
 return false;
 }
-let rem = Math.max(0, dt);
+const origDt = Math.max(0, dt);
+let targetAng = null;
+let rem = origDt;
 while (rem > 0 && c.pathIdx < c.path.length) {
 const wp = c.path[c.pathIdx];
 const du = wp.u - c.u;
@@ -16766,6 +16804,7 @@ c.v = wp.v;
 c.pathIdx++;
 continue;
 }
+if (targetAng === null) targetAng = Math.atan2(dv, du);
 if (Math.abs(du) >= Math.abs(dv)) {
 c.axis = "u";
 c.dir = du >= 0 ? 1 : -1;
@@ -16785,6 +16824,20 @@ c.u += du * k;
 c.v += dv * k;
 rem = 0;
 }
+}
+if (targetAng !== null) {
+if (typeof c.angle !== "number") {
+c.angle = targetAng;
+c.turnDir = 0;
+} else {
+let diff = targetAng - c.angle;
+while (diff > Math.PI) diff -= Math.PI * 2;
+while (diff < -Math.PI) diff += Math.PI * 2;
+c.turnDir = diff;
+c.angle = _pkLerpAngle(c.angle, targetAng, 1 - Math.exp(-11 * origDt));
+}
+} else {
+c.turnDir = 0;
 }
 return c.pathIdx >= c.path.length;
 }
@@ -16814,6 +16867,8 @@ c.u = bay.u;
 c.v = bay.v;
 c.axis = "v";
 c.dir = bay.facing;
+c.angle = bay.facing >= 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+c.turnDir = 0;
 c.path = null;
 c.pathIdx = 0;
 if (c.pendingFeeFloat > 0) {
@@ -22939,17 +22994,27 @@ if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
 </script>
 <script>
-const APP_VERSION_CODE = 201;
-const APP_VERSION_NAME = "1.26.6";
+const APP_VERSION_CODE = 202;
+const APP_VERSION_NAME = "1.26.7";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.26.7",
+title: "Araç 3B Dönüş Animasyonları & Dönüş Sinyalleri",
+latest: true,
+items: [
+"🔄 3B Kavşak & Viraj Dönüşü: Cadde arabaları ve kargo kamyonları batı/doğu dönel kavşaklardan geçerken artık teğet açısına göre pürüzsüz 3B gövde dönüşü yapıyor.",
+"🅿️ Otopark Araçları Akıcı Dönüş: Otoparka giren ve çıkan araçlar yumuşatılmış kavisli rotada 360° serbest açılı gövdeyle dönüyor; anlık 90° sıçrama kaldırıldı.",
+"💡 Yanıp Sönen Sinyal Lambaları: Cadde, kamyon, otopark ve şehir trafiğindeki araçlar virajlarda dönüş yönünde kehribar sinyal yakıyor."
+]
+},
+{
 ver: "v1.26.6",
 title: "Kesintisiz Trafik & Tam Bina Dış Çatı Görünümü",
-latest: true,
+latest: false,
 items: [
 "🚗 Araçlar Artık Kaybolmuyor: Cadde arabaları, kargo kamyonları ve otopark giriş/çıkış araçları otelin ortasında (v=2240) kaybolmak yerine tüm şehir otoyolu boyunca (-2620..+4420) kesintisiz ilerliyor ve doğu dönel kavşağından (cv=3305) pürüzsüz dönüyor.",
 "🏠 Mantıklı Çatı Modu: Çatı görünümü açıldığında otelin inşa edilmiş tüm katları tek parça dış bina olarak gösteriliyor; alt kattaki odaların üstü üst kat tarafından kapatıldığında çatı çizilmiyor. Bir kat sekmesine tıklandığında çatı modu kapanıp doğrudan o katın iç kesitine geçiliyor."
@@ -25732,7 +25797,33 @@ _dprSlowWindows = 0;
 _dprWinStart = now;
 _dprSamples.length = 0;
 }
+var _isoYawActive = false;
+var _isoYawCu = 0, _isoYawCv = 0, _isoYawCos = 1, _isoYawSin = 0;
+function withIsoYaw(cu, cv, yawRad, fn) {
+if (!yawRad || Math.abs(yawRad) < 0.002) return fn();
+const pA = _isoYawActive, pCu = _isoYawCu, pCv = _isoYawCv, pCos = _isoYawCos, pSin = _isoYawSin;
+_isoYawActive = true;
+_isoYawCu = cu;
+_isoYawCv = cv;
+_isoYawCos = Math.cos(yawRad);
+_isoYawSin = Math.sin(yawRad);
+try {
+return fn();
+} finally {
+_isoYawActive = pA;
+_isoYawCu = pCu;
+_isoYawCv = pCv;
+_isoYawCos = pCos;
+_isoYawSin = pSin;
+}
+}
 function iso(u, v, z = 0) {
+if (_isoYawActive) {
+const du = u - _isoYawCu;
+const dv = v - _isoYawCv;
+u = _isoYawCu + du * _isoYawCos - dv * _isoYawSin;
+v = _isoYawCv + du * _isoYawSin + dv * _isoYawCos;
+}
 return {
 x: (v - u) * ISO_W,
 y: (u + v) * ISO_H - z
@@ -31348,7 +31439,105 @@ ctx.fill();
 ctx.restore();
 }
 }
-function drawParkingVehicle(u, v, z, col, kind, axis, dir, isNight) {
+function _pkOrientedPrism(u, v, ang, f0, f1, r0, r1, z0, z1, topCol, sideCol, endCol, lw = 1.1) {
+const fu = Math.cos(ang), fv = Math.sin(ang);
+const ru = -fv, rv = fu;
+const pt = (f, r, pz) => iso(u + fu * f + ru * r, v + fv * f + rv * r, pz);
+const b0 = pt(f0, r0, z0), b1 = pt(f1, r0, z0), b2 = pt(f1, r1, z0), b3 = pt(f0, r1, z0);
+const t0 = pt(f0, r0, z1), t1 = pt(f1, r0, z1), t2 = pt(f1, r1, z1), t3 = pt(f0, r1, z1);
+const faces = [
+{ pts: [b0, b1, t1, t0], col: sideCol, midY: (b0.y + b1.y) * 0.5, id: "sL" },
+{ pts: [b2, b3, t3, t2], col: sideCol, midY: (b2.y + b3.y) * 0.5, id: "sR" },
+{ pts: [b1, b2, t2, t1], col: endCol, midY: (b1.y + b2.y) * 0.5, id: "front" },
+{ pts: [b3, b0, t0, t3], col: endCol, midY: (b3.y + b0.y) * 0.5, id: "rear" }
+];
+faces.sort((a, b) => a.midY - b.midY);
+const vis = [faces[2], faces[3]];
+for (let i = 0; i < 2; i++) drawPoly2D(vis[i].pts, vis[i].col, OUTLINE_COL, lw);
+if (topCol) drawPoly2D([t0, t1, t2, t3], topCol, OUTLINE_COL, lw);
+return vis;
+}
+function drawOrientedParkingVehicle(u, v, z, col, kind, ang, isNight, turnDir) {
+const t = _pkCarTones(col);
+const hw = 18;
+const hl = kind === "suv" ? 37 : 34;
+const bodyTop = kind === "suv" ? (z + 17) : (z + 14.5);
+const fu = Math.cos(ang), fv = Math.sin(ang);
+const ru = -fv, rv = fu;
+const pt = (f, r, pz) => iso(u + fu * f + ru * r, v + fv * f + rv * r, z + pz);
+drawPoly2D(
+[pt(-hl - 3, -hw - 3, 0.35), pt(hl + 4, -hw - 3, 0.35), pt(hl + 4, hw + 4, 0.35), pt(-hl - 3, hw + 4, 0.35)],
+"rgba(15, 23, 42, 0.34)", null, 0
+);
+if (isNight) {
+const fp = pt(hl + 12, 0, 4);
+ctx.save();
+if (typeof getLightSprite === "function") {
+ctx.globalAlpha = 0.44;
+ctx.drawImage(getLightSprite(254, 249, 195), fp.x - 32, fp.y - 32, 64, 64);
+} else {
+ctx.fillStyle = "rgba(254, 249, 195, 0.22)";
+ctx.beginPath(); ctx.ellipse(fp.x, fp.y, 18, 10, 0, 0, Math.PI * 2); ctx.fill();
+}
+ctx.restore();
+}
+_pkOrientedPrism(u, v, ang, -hl, hl, -hw, hw, z + 2, z + 5, "#1e293b", "#141a22", "#0f172a", 1.0);
+const visBody = _pkOrientedPrism(u, v, ang, -hl, hl, -hw, hw, z + 4.5, bodyTop, t.top, t.side, t.end, 1.45);
+const sideSign = pt(0, hw, 0).y > pt(0, -hw, 0).y ? 1 : -1;
+const rW = sideSign * (hw + 0.6);
+for (const wf of [-hl * 0.56, hl * 0.56]) {
+const wp = pt(wf, rW, 5.5);
+ctx.save();
+ctx.fillStyle = "#1f2937"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.ellipse(wp.x, wp.y, 6.2, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#cbd5e1"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 0.7;
+ctx.beginPath(); ctx.ellipse(wp.x, wp.y, 3.1, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.restore();
+}
+if (kind === "ev") {
+const rs = sideSign * (hw + 0.3);
+drawPoly2D([pt(-14, rs, 8.5), pt(14, rs, 8.5), pt(14, rs, 11.5), pt(-14, rs, 11.5)], "#06b6d4", null, 0);
+}
+for (let i = 0; i < visBody.length; i++) {
+const fid = visBody[i].id;
+if (fid === "front") {
+drawPoly2D([pt(hl + 0.3, -13, 6.5), pt(hl + 0.3, -6, 6.5), pt(hl + 0.3, -6, 11.2), pt(hl + 0.3, -13, 11.2)], "#fef9c3", OUTLINE_COL, 0.55);
+drawPoly2D([pt(hl + 0.3, 6, 6.5), pt(hl + 0.3, 13, 6.5), pt(hl + 0.3, 13, 11.2), pt(hl + 0.3, 6, 11.2)], "#fef9c3", OUTLINE_COL, 0.55);
+} else if (fid === "rear") {
+drawPoly2D([pt(-hl - 0.3, -13, 7), pt(-hl - 0.3, -6, 7), pt(-hl - 0.3, -6, 11.2), pt(-hl - 0.3, -13, 11.2)], "#ef4444", OUTLINE_COL, 0.55);
+drawPoly2D([pt(-hl - 0.3, 6, 7), pt(-hl - 0.3, 13, 7), pt(-hl - 0.3, 13, 11.2), pt(-hl - 0.3, 6, 11.2)], "#ef4444", OUTLINE_COL, 0.55);
+}
+}
+if (kind === "cabrio") {
+_pkOrientedPrism(u, v, ang, -14, 14, -hw + 3, hw - 3, bodyTop - 1, bodyTop + 2.5, "#78350f", "#92400e", "#451a03", 1.0);
+_pkOrientedPrism(u, v, ang, 10.5, 13.5, -hw + 2.5, hw - 2.5, bodyTop, bodyTop + 8.5, "#bae6fd", "#7dd3fc", "#38bdf8", 1.1);
+} else {
+const cf0 = kind === "suv" ? -22 : -18;
+const cf1 = kind === "suv" ? 20 : 14;
+const cabZ = kind === "suv" ? (z + 28) : (z + 25);
+_pkOrientedPrism(u, v, ang, cf0, cf1, -hw + 3.2, hw - 3.2, bodyTop, cabZ, t.top, "#7dd3fc", "#93c5fd", 1.2);
+_pkOrientedPrism(u, v, ang, cf0 + 2, cf1 - 2, -hw + 4.2, hw - 4.2, cabZ - 2.2, cabZ + 0.4, t.top, t.side, t.end, 1.0);
+const fm = (cf0 + cf1) * 0.5;
+drawPoly2D([pt(fm - 6, -8, cabZ + 0.6), pt(fm + 6, -8, cabZ + 0.6), pt(fm + 6, 8, cabZ + 0.6), pt(fm - 6, 8, cabZ + 0.6)], "#0f172a", "#475569", 0.8);
+}
+if (Math.abs(turnDir || 0) > 0.06 && ((((typeof performance !== "undefined" ? performance.now() : Date.now()) / 140) | 0) % 2 === 0)) {
+const sr = turnDir > 0 ? (hw - 2) : -(hw - 2);
+for (const sf of [hl - 1, -hl + 1]) {
+const sp = pt(sf, sr, 9.5);
+ctx.save();
+ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
+ctx.beginPath(); ctx.arc(sp.x, sp.y, 5.2, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "#fbbf24";
+ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.8, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+}
+}
+function drawParkingVehicle(u, v, z, col, kind, axis, dir, isNight, angle, turnDir) {
+if (typeof angle === "number") {
+drawOrientedParkingVehicle(u, v, z, col, kind, angle, isNight, turnDir);
+return;
+}
 if (axis === "u") drawDetailedCarAlongU(u, v, z, col, kind, dir, isNight);
 else drawDetailedParkedCar(u, v, z, col, kind, dir, isNight);
 }
@@ -31727,7 +31916,7 @@ const b = PARKING_BAYS[c.bayIdx];
 if (!b || lv < b.unlockLv) continue;
 if (c.animState === "entering") {
 if (c.delay > 0 || (Number(c.u) || 0) >= 1215) continue;
-lotVehicles.push({ u: c.u, v: c.v, axis: c.axis || "u", dir: c.dir || -1, col: c.col, kind: c.kind });
+lotVehicles.push({ u: c.u, v: c.v, axis: c.axis || "u", dir: c.dir || -1, col: c.col, kind: c.kind, angle: c.angle, turnDir: c.turnDir });
 } else {
 lotVehicles.push({ u: b.u, v: b.v, axis: "v", dir: b.facing, col: c.col, kind: c.kind });
 }
@@ -31736,13 +31925,13 @@ const leaving = Array.isArray(parkingLot.leavingCars) ? parkingLot.leavingCars :
 for (let i = 0; i < leaving.length; i++) {
 const lc = leaving[i];
 if (!lc || lc.delay > 0 || (Number(lc.u) || 0) >= 1215) continue;
-lotVehicles.push({ u: lc.u, v: lc.v, axis: lc.axis || "u", dir: lc.dir || 1, col: lc.col, kind: lc.kind });
+lotVehicles.push({ u: lc.u, v: lc.v, axis: lc.axis || "u", dir: lc.dir || 1, col: lc.col, kind: lc.kind, angle: lc.angle, turnDir: lc.turnDir });
 }
 }
 lotVehicles.sort((a, b) => (a.u + a.v) - (b.u + b.v));
 for (let i = 0; i < lotVehicles.length; i++) {
 const vc = lotVehicles[i];
-drawParkingVehicle(vc.u, vc.v, 0, vc.col, vc.kind, vc.axis, vc.dir, isNight);
+drawParkingVehicle(vc.u, vc.v, 0, vc.col, vc.kind, vc.axis, vc.dir, isNight, vc.angle, vc.turnDir);
 }
 if (lv >= 3) {
 isoBox(200, -564, 416, -452, 48, 52, "#1e293b", "#0f172a", "#020617", "#eab308", 1.5);
@@ -31810,7 +31999,7 @@ u1: cu + hu,
 v0: cv - hv,
 v1: cv + hv,
 depth: (cu + cv) * 0.5,
-fn: () => drawParkingVehicle(cu, cv, 0, c.col, c.kind, axis, c.dir || 1, isNight)
+fn: () => drawParkingVehicle(cu, cv, 0, c.col, c.kind, axis, c.dir || 1, isNight, c.angle, c.turnDir)
 });
 };
 if (Array.isArray(parkingLot.cars)) {
@@ -33473,7 +33662,13 @@ car.dist = (car.dist + car.speed * speedMul * stepDt) % total;
 const s = _cnSampleLoop(car.loop, car.dist);
 car.u = s.u;
 car.v = s.v;
+let diff = s.angle - car.angle;
+while (diff > Math.PI) diff -= Math.PI * 2;
+while (diff < -Math.PI) diff += Math.PI * 2;
+car.turnDir = diff;
 car.angle = _cnLerpAngle(car.angle, s.angle, turnBlend);
+} else {
+car.turnDir = (car.turnDir || 0) * 0.85;
 }
 }
 }
@@ -33497,7 +33692,7 @@ drawPoly2D(vis[i].pts, vis[i].col, OUTLINE_COL, 1.0);
 drawPoly2D([t0, t1, t2, t3], topCol, OUTLINE_COL, 1.1);
 return vis;
 }
-function _cnDrawOrientedCar(u, v, ang, col, isNight) {
+function _cnDrawOrientedCar(u, v, ang, col, isNight, turnDir) {
 const fu = Math.cos(ang), fv = Math.sin(ang);
 const ru = -fv, rv = fu;
 const pt = (f, r, z) => iso(u + fu * f + ru * r, v + fv * f + rv * r, z);
@@ -33535,6 +33730,18 @@ drawPoly2D([pt(-28.3, 5, 5), pt(-28.3, 11, 5), pt(-28.3, 11, 8.5), pt(-28.3, 5, 
 }
 _cnOrientedPrism(u, v, ang, -14, 13, -11.5, 11.5, 11, 19.5, "#bae6fd", "#7dd3fc", "#93c5fd");
 _cnOrientedPrism(u, v, ang, -12, 10, -10, 10, 19.5, 21.5, col, sideCol, endCol);
+if (Math.abs(turnDir || 0) > 0.05 && ((((typeof performance !== "undefined" ? performance.now() : Date.now()) / 140) | 0) % 2 === 0)) {
+const sigSide = turnDir > 0 ? 12.5 : -12.5;
+for (const sf of [28.5, -28.5]) {
+const sp = pt(sf, sigSide, 7.5);
+ctx.save();
+ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
+ctx.beginPath(); ctx.arc(sp.x, sp.y, 4.8, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "#fbbf24";
+ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+}
 }
 function drawCityTraffic(isNight, cw, ch) {
 const hasVis = typeof isIsoBoxVisible === "function";
@@ -33550,7 +33757,7 @@ const car = cityCars[i];
 if (hasVis && !isIsoBoxVisible(car.u - 36, car.v - 36, car.u + 36, car.v + 36, -4, 34, 42, cw, ch)) continue;
 drawList.push({
 depth: car.u + car.v,
-fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
+fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight, car.turnDir)
 });
 }
 drawList.sort((a, b) => a.depth - b.depth);
@@ -42289,15 +42496,32 @@ addHitPoly(poly, () => collectCrate());
 function getIsoCarPos(car) {
 const prog = (car.x + 2100) / Math.max(1, TotalW + 4200);
 const v = -2620 + prog * 7040;
+const amp = car.dir === 1 ? -48 : 48;
 let u = car.dir === 1 ? 1395 : 1485;
+let yaw = 0;
 if (v > -1655 && v < -1385) {
 const t = (v + 1655) / 270;
-u += (car.dir === 1 ? -48 : 48) * Math.sin(t * Math.PI);
+u += amp * Math.sin(t * Math.PI);
+const dudv = amp * (Math.PI / 270) * Math.cos(t * Math.PI);
+yaw = Math.atan2(-dudv, 1);
 } else if (v > 3170 && v < 3440) {
 const t = (v - 3170) / 270;
-u += (car.dir === 1 ? -48 : 48) * Math.sin(t * Math.PI);
+u += amp * Math.sin(t * Math.PI);
+const dudv = amp * (Math.PI / 270) * Math.cos(t * Math.PI);
+yaw = Math.atan2(-dudv, 1);
 }
-return { u, v };
+return { u, v, yaw };
+}
+function _drawTurnSignalGlow(u, v, z) {
+const blink = ((((typeof performance !== "undefined" ? performance.now() : Date.now()) / 140) | 0) % 2) === 0;
+if (!blink) return;
+const p = iso(u, v, z);
+ctx.save();
+ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
+ctx.beginPath(); ctx.arc(p.x, p.y, 5.8, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = "#fbbf24";
+ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
 }
 function getIsoCarHalfLen(car) {
 const k = car && car.kind ? car.kind : 0;
@@ -42613,7 +42837,7 @@ ctx.restore();
 isoBox(uSide, vMirror - 2, uSide + 4.2, vMirror + 2, zBelt + 0.5, zBelt + 3.5, mirrorCol, mirrorCol, mirrorCol, OUTLINE_COL, 1.1);
 }
 function drawIsoCar(car) {
-const { u, v } = getIsoCarPos(car);
+const { u, v, yaw } = getIsoCarPos(car);
 const alphaN = clamp((v + 2630) / 140, 0, 1);
 const alphaS = clamp((4420 - v) / 140, 0, 1);
 const alpha = Math.min(alphaN, alphaS);
@@ -42629,6 +42853,7 @@ const vFront = dir === 1 ? v1 : v0;
 const tones = _vehTones(car.col || "#d93636");
 ctx.save();
 if (alpha < 0.999) ctx.globalAlpha *= alpha;
+const _drawBody = () => {
 _drawVehicleShadow(u0, v0, u1, v1);
 if (dir === -1) _drawHeadlightCones(u, vFront, dir, halfW);
 if (kind === 0 || kind === 1) {
@@ -42818,21 +43043,36 @@ _drawIsoWheel(u1, v - 29, 8.8, 7.6, car.wheelRot, "#f5efe0");
 _drawIsoWheel(u1, v + 29, 8.8, 7.6, car.wheelRot, "#f5efe0");
 }
 if (dir === 1) _drawHeadlightCones(u, vFront, dir, halfW);
+if (Math.abs(yaw) > 0.08) {
+const sigU = (yaw * dir > 0) ? (u0 + 1.5) : (u1 - 1.5);
+_drawTurnSignalGlow(sigU, vFront, 11.5);
+_drawTurnSignalGlow(sigU, dir === 1 ? v0 : v1, 11.5);
+}
+};
+if (typeof withIsoYaw === "function") withIsoYaw(u, v, yaw, _drawBody);
+else _drawBody();
 ctx.restore();
 }
 function getIsoTruckPos(t) {
 const prog = (t.x + 2100) / Math.max(1, TotalW + 4200);
 const v = -2620 + prog * 7040;
 let u = 1390;
+let yaw = 0;
 if (v > -1655 && v < -1385) {
-u -= 48 * Math.sin(((v + 1655) / 270) * Math.PI);
+const tt = (v + 1655) / 270;
+u -= 48 * Math.sin(tt * Math.PI);
+const dudv = -48 * (Math.PI / 270) * Math.cos(tt * Math.PI);
+yaw = Math.atan2(-dudv, 1);
 } else if (v > 3170 && v < 3440) {
-u -= 48 * Math.sin(((v - 3170) / 270) * Math.PI);
+const tt = (v - 3170) / 270;
+u -= 48 * Math.sin(tt * Math.PI);
+const dudv = -48 * (Math.PI / 270) * Math.cos(tt * Math.PI);
+yaw = Math.atan2(-dudv, 1);
 }
-return { u, v };
+return { u, v, yaw };
 }
 function drawIsoTruck(t) {
-const { u, v } = getIsoTruckPos(t);
+const { u, v, yaw } = getIsoTruckPos(t);
 const alphaN = clamp((v + 2630) / 140, 0, 1);
 const alphaS = clamp((4420 - v) / 140, 0, 1);
 const alpha = Math.min(alphaN, alphaS);
@@ -42840,6 +43080,7 @@ if (alpha <= 0.01) return;
 const nightMode = typeof isNight !== "undefined" && isNight;
 ctx.save();
 if (alpha < 0.999) ctx.globalAlpha *= alpha;
+const _drawTruckBody = () => {
 _drawVehicleShadow(u - 28, v - 66, u + 28, v + 70);
 isoBox(u - 24, v - 62, u + 24, v + 66, 5.5, 11.5, "#334155", "#262c36", "#1a1f27", OUTLINE_COL, 1.7);
 isoBox(u - 28, v - 66, u + 28, v + 28, 11.5, 50, "#ffffff", "#e6edf5", "#cfdbe8", OUTLINE_COL, 2.0);
@@ -42878,6 +43119,14 @@ _drawIsoWheel(u + 26, v - 44, 10.2, 8.8, t.wheelRot, "#cbd5e1");
 _drawIsoWheel(u + 26, v - 20, 10.2, 8.8, t.wheelRot, "#cbd5e1");
 _drawIsoWheel(u + 26, v + 49, 10.2, 8.8, t.wheelRot, "#cbd5e1");
 _drawHeadlightCones(u, v + 70, 1, 25);
+if (Math.abs(yaw) > 0.08) {
+const sigU = yaw > 0 ? (u - 24) : (u + 24);
+_drawTurnSignalGlow(sigU, v + 68, 15);
+_drawTurnSignalGlow(sigU, v - 64, 15);
+}
+};
+if (typeof withIsoYaw === "function") withIsoYaw(u, v, yaw, _drawTruckBody);
+else _drawTruckBody();
 ctx.restore();
 }
 function updateCarsAndBirds(dt) {
