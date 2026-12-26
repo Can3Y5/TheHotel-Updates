@@ -22632,17 +22632,26 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 188;
-const APP_VERSION_NAME = "1.22.0";
+const APP_VERSION_CODE = 189;
+const APP_VERSION_NAME = "1.22.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.22.1",
+title: "Kesintisiz Diyagonal Kıyı Çizgisi & Daha Geniş Altın Kumsal",
+latest: true,
+items: [
+"🌊 Kırılmasız Kıyı Şeridi: Kıyı çizgisi otel duvarı girintisinden ayrıldı; artık sol-üstten sağ-alta tek bir doğal dalgalı diyagonal hat olarak akıyor ve 4 canlı deniz katmanı sağ-üst ufku kesintisiz kaplıyor.",
+"🏖️ Geniş Kumsal Dengesi: Tenis Kortu ve Mini-Golf önündeki kumsal genişletildi; cankurtaran kulesi ve halk şemsiyeleri geniş kum alanının ortasına dengeli yerleştirildi."
+]
+},
+{
 ver: "v1.22.0",
 title: "Organik Kıvrımlı Sahil Şeridi & Ufku Dolduran Dalgalı Deniz",
-latest: true,
+latest: false,
 items: [
 "🏖️ Doğal Kıvrımlı Kumsal: Düz dikdörtgen sahil kaldırıldı; otelin arka duvarından başlayıp Tenis Kortu ve Mini-Golf çevresinden kıvrılarak uzanan organik koy, ıslak/kuru kum ve kıyıya uyumlu palmiye/şamandıra/dalga çizgileri eklendi.",
 "🌊 4 Katmanlı Dalgalı Deniz: Turkuaz sığ sudan derin okyanusa yumuşak kıvrımlarla geçiş yapan deniz ufku tamamen kaplıyor; Plaj Kulübü (iskele, kabanalar, şezlonglar) yeni kıyı çizgisine otomatik hizalanıyor."
@@ -31000,42 +31009,41 @@ const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
 return t * t * (3 - 2 * t);
 }
 function _coastLandU(v) {
-const wBack = _coastSmooth(1660, 1980, v);
-const wResort = _coastSmooth(2380, 2720, v);
-const wCul = _coastSmooth(2960, 3260, v);
-const wFar = _coastSmooth(3360, 3850, v);
-let baseU = -655;
-baseU = baseU * (1 - wBack) + (-15) * wBack;
-baseU = baseU * (1 - wResort) + 125 * wResort;
-baseU = baseU * (1 - wCul) + (-12) * wCul;
-baseU = baseU * (1 - wFar) + 160 * wFar;
-const wobble = Math.sin(v * 0.0052) * 30 + Math.sin(v * 0.0135 + 1.1) * 15 + Math.cos(v * 0.023) * 8;
-let u = baseU + wobble * (0.45 + 0.55 * wBack);
-const coveBump = Math.exp(-Math.pow((v - 1835) / 140, 2)) * 90;
+const wBack = _coastSmooth(1700, 1890, v);
+const wResort = _coastSmooth(2380, 2660, v);
+const wCul = _coastSmooth(2960, 3220, v);
+const wFar = _coastSmooth(3360, 3820, v);
+let baseU = -648;
+baseU = baseU * (1 - wBack) + 28 * wBack;
+baseU = baseU * (1 - wResort) + 240 * wResort;
+baseU = baseU * (1 - wCul) + 46 * wCul;
+baseU = baseU * (1 - wFar) + 190 * wFar;
+const wobble = Math.sin(v * 0.0056) * 24 + Math.sin(v * 0.014 + 1.1) * 12 + Math.cos(v * 0.025) * 6;
+let u = baseU + wobble * (0.35 + 0.65 * wBack);
+const coveBump = Math.exp(-Math.pow((v - 1835) / 110, 2)) * 55;
 if (v > 1755) u += coveBump;
-if (v <= 1760) u = Math.min(u, -642);
-if (v > 1700 && v < 2490) u = Math.min(u, 38);
+if (v <= 1755) u = Math.min(u, -642);
+if (v > 1700 && v < 2490) u = Math.min(u, 42);
 if (v >= 2490 && v <= 2980) u = Math.min(u, 270);
-if (v >= 3120 && v <= 3490) u = Math.min(u, 52);
+if (v >= 3120 && v <= 3490) u = Math.min(u, 55);
 return u;
 }
 function _coastShoreU(v) {
-const wWide = _coastSmooth(1640, 2060, v);
-const beachW = 265 + wWide * 145;
-const wobble = Math.sin(v * 0.0046 + 0.7) * 44 + Math.sin(v * 0.0115 + 2.3) * 22 + Math.cos(v * 0.019) * 10;
-return _coastLandU(v) - beachW + wobble;
+const base = -895 + (v - 1000) * 0.148;
+const wobble = Math.sin(v * 0.0055 + 0.6) * 28 + Math.sin(v * 0.014 + 2.1) * 14 + Math.cos(v * 0.027) * 7;
+return base + wobble;
 }
 function _coastWetU(v) {
-return _coastShoreU(v) + 64 + Math.sin(v * 0.014 + 0.5) * 14 + Math.cos(v * 0.029) * 6;
+return _coastShoreU(v) + 74 + Math.sin(v * 0.013 + 0.5) * 16 + Math.cos(v * 0.025) * 8;
 }
 function _coastTurqU(v) {
-return _coastShoreU(v) - 185 - Math.sin(v * 0.0048 + 1.6) * 52 - Math.sin(v * 0.012) * 22 - Math.cos(v * 0.021) * 9;
+return _coastShoreU(v) - 175 - Math.sin(v * 0.0062 + 1.4) * 34 - Math.sin(v * 0.0155) * 16 - Math.cos(v * 0.028) * 7;
 }
 function _coastShallowU(v) {
-return _coastTurqU(v) - 275 - Math.sin(v * 0.0041 + 2.9) * 68 - Math.cos(v * 0.0105) * 28;
+return _coastTurqU(v) - 255 - Math.sin(v * 0.0052 + 2.7) * 44 - Math.cos(v * 0.013) * 20;
 }
 function _coastMidU(v) {
-return _coastShallowU(v) - 430 - Math.sin(v * 0.0036 + 0.4) * 88 - Math.sin(v * 0.0092 + 1.8) * 36;
+return _coastShallowU(v) - 395 - Math.sin(v * 0.0044 + 0.5) * 56 - Math.sin(v * 0.011 + 1.9) * 24;
 }
 function _fillCoastStrip(v0, v1, step, fnOuterU, fnInnerU, z, fillCol, strokeCol, lw) {
 ctx.save();
@@ -31195,12 +31203,12 @@ function drawCoastlineBackdrop(si, isNight) {
 const winter = si === 3;
 const sandDry = winter ? "#f1f5f9" : "#f5de9e";
 const sandWet = winter ? "#cbd5e1" : "#deb770";
-const seaTurq = winter ? "#e0f2fe" : (isNight ? "#0e7490" : "#22e3ee");
-const seaShallow = winter ? "#bae6fd" : (isNight ? "#0b6e8d" : "#0ea5e9");
-const seaMid = winter ? "#7dd3fc" : (isNight ? "#075985" : "#0284c7");
-const seaDeep = winter ? "#60a5fa" : (isNight ? "#0b3f66" : "#036094");
-const V0 = 200, V1 = 5400, STEP = 44;
-_fillCoastStrip(V0, V1, STEP, () => -4600, (v) => _coastMidU(v) + 120, -1.3, seaDeep, null, 0);
+const seaTurq = winter ? "#e0f2fe" : (isNight ? "#0e7490" : "#36e6ec");
+const seaShallow = winter ? "#bae6fd" : (isNight ? "#0b6e8d" : "#18c8f5");
+const seaMid = winter ? "#7dd3fc" : (isNight ? "#075985" : "#0295e0");
+const seaDeep = winter ? "#60a5fa" : (isNight ? "#0b3f66" : "#026099");
+const V0 = -200, V1 = 5600, STEP = 44;
+_fillCoastStrip(V0, V1, STEP, () => -5200, (v) => _coastMidU(v) + 120, -1.3, seaDeep, null, 0);
 _fillCoastStrip(V0, V1, STEP, (v) => _coastMidU(v), (v) => _coastShallowU(v) + 80, -1.1, seaMid, null, 0);
 _fillCoastStrip(V0, V1, STEP, (v) => _coastShallowU(v), (v) => _coastTurqU(v) + 70, -0.9, seaShallow, null, 0);
 _fillCoastStrip(V0, V1, STEP, (v) => _coastTurqU(v), (v) => _coastShoreU(v) + 35, -0.7, seaTurq, null, 0);
@@ -31262,17 +31270,18 @@ _drawBeachShell(su, sv, 0.6, shellCols[i % shellCols.length]);
 const logV = 3190, logU = _coastWetU(logV) + 18;
 isoBox(logU - 5, logV - 24, logU + 5, logV + 24, 0.3, 4.2, "#a17d56", "#7c5a37", "#5c3f24", OUTLINE_COL, 0.9);
 }
-const lgV = 2945, lgU = _coastLandU(lgV) - 110;
+const lgV = 2945, lgU = (_coastLandU(lgV) + _coastWetU(lgV)) * 0.5;
 _drawLifeguardStand(lgU, lgV, 0.4, winter);
 if (!winter) {
 const pubGroups = [
-{ v: 2740, off: -92, col: "#0284c7", tow1: "#38bdf8", tow2: "#fb7185" },
-{ v: 3280, off: -105, col: "#f97316", tow1: "#facc15", tow2: "#10b981" },
-{ v: 3680, off: -98, col: "#eab308", tow1: "#a855f7", tow2: "#38bdf8" }
+{ v: 2740, frac: 0.42, col: "#0284c7", tow1: "#38bdf8", tow2: "#fb7185" },
+{ v: 3280, frac: 0.55, col: "#f97316", tow1: "#facc15", tow2: "#10b981" },
+{ v: 3680, frac: 0.45, col: "#eab308", tow1: "#a855f7", tow2: "#38bdf8" }
 ];
 for (let i = 0; i < pubGroups.length; i++) {
 const pg = pubGroups[i];
-const uBase = _coastLandU(pg.v) + pg.off;
+const lu = _coastLandU(pg.v), wu = _coastWetU(pg.v);
+const uBase = lu - (lu - wu) * pg.frac;
 _drawBeachTowel(uBase + 22, pg.v - 28, 0.55, pg.tow1, "#ffffff");
 _drawBeachTowel(uBase + 22, pg.v + 30, 0.55, pg.tow2, "#fef08a");
 if (typeof drawIsoUmbrella === "function") {
@@ -31281,7 +31290,7 @@ drawIsoUmbrella(uBase - 12, pg.v, 0.55, pg.col, 0.95);
 }
 }
 if (typeof drawPalmTree === "function") {
-const palmVs = [1845, 2025, 2285, 2560, 2860, 3165, 3490, 3810];
+const palmVs = [1855, 2045, 2320, 2600, 2900, 3200, 3550, 3880];
 for (let i = 0; i < palmVs.length; i++) {
 const pv = palmVs[i];
 const pu = _coastLandU(pv) + 12;
@@ -32681,7 +32690,7 @@ fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
 drawList.sort((a, b) => a.depth - b.depth);
 for (let i = 0; i < drawList.length; i++) drawList[i].fn();
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v12_organic_coast";
+const WORLD_STATIC_CACHE_VER = "e3_decor_v13_diag_coast";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
