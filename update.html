@@ -1756,22 +1756,22 @@ height: 26px; padding: 2px 6px 2px 20px; font-size: 10px;
 .curr-icon.gem, .curr-icon.tool { font-size: 10.5px; }
 .hud-sub-pill { padding: 2px 4px; gap: 3px; }
 .sub-icon-btn { width: 24px; height: 24px; font-size: 11px; }
+.hud-top-left { margin-top: 28px; }
 #hud-center-banner {
-left: 50%; transform: translateX(-50%); top: calc(3px + var(--sat));
-padding: 2px 11px; border-radius: 11px; max-width: calc(100% - 16px - var(--sal) - var(--sar));
+left: calc(6px + var(--sal)); transform: none; top: calc(3px + var(--sat));
+padding: 2px 10px; border-radius: 11px; max-width: calc(100% - 190px - var(--sal) - var(--sar));
 }
-#top-bar { padding-top: calc(30px + var(--sat)); }
 #top-mid { font-size: 9.8px; }
 #left-hud-top { top: calc(64px + var(--sat)); }
-#right-hud { top: calc(96px + var(--sat)); }
+#right-hud { top: calc(68px + var(--sat)); }
 #in-game-theme-panel,
 #in-game-audio-panel {
-top: calc(96px + var(--sat));
+top: calc(68px + var(--sat));
 right: calc(6px + var(--sar));
 width: min(244px, calc(100% - 14px));
 }
-#log-text { top: calc(104px + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
-#ach-popup { top: calc(var(--ach-top, 112px) + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
+#log-text { top: calc(96px + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
+#ach-popup { top: calc(var(--ach-top, 102px) + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
 #app.ach-showing #log-text { opacity: 0; pointer-events: none; }
 }
 #app.low-h-layout #hud-center-banner {
@@ -14758,7 +14758,7 @@ if (typeof window !== "undefined") {
 if (!Array.isArray(window._dirtCleanEffects)) window._dirtCleanEffects = [];
 window._dirtCleanEffects.push({
 x: dp.x, y: dp.y,
-t: 0, dur: 0.55,
+t: 0, dur: 0.45,
 col: isTool ? "#38bdf8" : "#4ade80",
 sparkle: isTool ? "#fde047" : "#bbf7d0"
 });
@@ -21414,17 +21414,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 174;
-const APP_VERSION_NAME = "1.16.1";
+const APP_VERSION_CODE = 175;
+const APP_VERSION_NAME = "1.16.2";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.16.2",
+title: "Sol Üst Gün Çubuğu, Kültür Merkezi & Patika Görsel Cilası",
+latest: true,
+items: [
+"📱 Mobil Üst HUD Hizalaması: Gün/Mevsim bandı sol üste taşındı; sağdaki para/alet satırı en üste oturarak kat ve yakınlaştırma kontrolleri hemen altına yukarı kaydırıldı.",
+"🏛️ Kültür Merkezi & Saat Kulesi: Saat kulesinin ön köşe çizgisi korniş kuşağıyla kesintisiz birleştirildi; meydan taş çizgileri yumuşatılıp yürüyüş aksı kenarlıkları kaldırıldı ve çatıdaki mavi yarım daire yerine temiz mahya çizgisi eklendi.",
+"🛤️ Doğal Taş Patika Zemini: Patika karelerinin altındaki soluk çim dolgusu kaldırıldı; taşlar artık doğrudan doğal dünya çimi üzerinde kesintisiz görünüyor.",
+"✨ Yıldızlı Kir Temizleme Efekti: Düz yeşil halka yerine 4 köşeli parıltı yıldızları (✦) ve yükselen minik temizlik toz bulutçukları eklendi."
+]
+},
+{
 ver: "v1.16.1",
 title: "İnce Taş Patikalar, Akıllı Kirler, Saat Kulesi & Üst Gün Çubuğu",
-latest: true,
+latest: false,
 items: [
 "📅 Mobil Üst Gün Çubuğu: Gün/Mevsim bandı telefonda ekranın en üstüne ortalanarak yerleştirildi; altındaki HUD satırları düzenli ve ferah hizalandı.",
 "🏛️ Kültür Merkezi Cilası: Arka köşe ağacı çatının arkasına alındı, zemin traverten/terakota mozaiği ve süs havuzu madalyonuyla zenginleştirildi; Saat Kulesi kadranları gerçek izometrik eğime kavuştu.",
@@ -30457,11 +30468,11 @@ for (let u = u0; u < u1; u += step) {
 for (let v = v0; v < v1; v += step) {
 const iu = Math.floor((u - u0) / step), iv = Math.floor((v - v0) / step);
 isoQuad(u + 2, v + 2, Math.min(u1, u + step) - 2, Math.min(v1, v + step) - 2, 1.62,
-(iu + iv) % 2 === 0 ? paveTop : paveAlt, "rgba(120,104,78,0.22)", 0.65);
+(iu + iv) % 2 === 0 ? paveTop : paveAlt, "rgba(120,104,78,0.14)", 0.5);
 }
 }
-isoQuad(lu1 + 18, fv - 28, fu + 45, fv + 28, 1.72, avenueCol, "#b5a48a", 0.8);
-isoQuad(fu - 26, fv, fu + 26, v1 + 4, 1.72, avenueCol, "#b5a48a", 0.8);
+isoQuad(lu1 + 18, fv - 28, fu + 45, fv + 28, 1.72, avenueCol, null, 0);
+isoQuad(fu - 26, fv, fu + 26, v1 + 4, 1.72, avenueCol, null, 0);
 const medP = iso(fu, fv, 1.78);
 ctx.save();
 ctx.fillStyle = terraBorder;
@@ -30494,13 +30505,11 @@ drawPoly2D([rc10, rc11, rB, rA], rC, OUTLINE_COL, 1.2);
 drawPoly2D([rc00, rc10, rA], rDark, OUTLINE_COL, 1.0);
 drawPoly2D([rc11, rc01, rB], _cnShade(rDark, 0.85), OUTLINE_COL, 1.0);
 drawPoly2D([rc01, rc00, rA, rB], _cnShade(rC, 0.9), OUTLINE_COL, 1.0);
-const dp = iso(rMidU, (lv0 + lv1) * 0.5, 104);
 ctx.save();
-ctx.fillStyle = winter ? "#bae6fd" : "#38bdf8";
-ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.2;
-ctx.beginPath(); ctx.ellipse(dp.x, dp.y, 26, 14, 0, Math.PI, 0, false); ctx.closePath(); ctx.fill(); ctx.stroke();
-ctx.fillStyle = "#facc15";
-ctx.beginPath(); ctx.arc(dp.x, dp.y - 16, 3.2, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.6;
+ctx.beginPath(); ctx.moveTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.stroke();
+ctx.strokeStyle = winter ? "#ffffff" : "#f59e0b"; ctx.lineWidth = 0.8;
+ctx.beginPath(); ctx.moveTo(rA.x, rA.y - 1); ctx.lineTo(rB.x, rB.y - 1); ctx.stroke();
 ctx.restore();
 for (const wv of [lv0 + 24, lv1 - 24]) {
 drawPoly2D([iso(lu1 + 0.8, wv - 9, 24), iso(lu1 + 0.8, wv + 9, 24), iso(lu1 + 0.8, wv + 9, 52), iso(lu1 + 0.8, wv - 9, 52)], winCol, "#334155", 0.9);
@@ -30529,8 +30538,9 @@ drawParkBench(fu + 62, fv, 1.8, 0.9, "v");
 const tu0 = u0 + 335, tu1 = u0 + 395, tv0 = v0 + 305, tv1 = v0 + 365;
 const tMidU = (tu0 + tu1) * 0.5, tMidV = (tv0 + tv1) * 0.5;
 isoBox(tu0 - 6, tv0 - 6, tu1 + 6, tv1 + 6, 1.5, 16, "#e5ddd0", "#c9bfb0", "#afa596", OUTLINE_COL, 1.1);
-isoBox(tu0, tv0, tu1, tv1, 16, 108, "#f7f1e3", "#e6d8be", "#cdbc9d", OUTLINE_COL, 1.3);
+isoBox(tu0, tv0, tu1, tv1, 16, 58, "#f7f1e3", "#e6d8be", "#cdbc9d", OUTLINE_COL, 1.3);
 isoBox(tu0 - 2.5, tv0 - 2.5, tu1 + 2.5, tv1 + 2.5, 58, 62, "#d6c8b0", "#b8a88d", "#9c8d74", OUTLINE_COL, 0.9);
+isoBox(tu0, tv0, tu1, tv1, 62, 108, "#f7f1e3", "#e6d8be", "#cdbc9d", OUTLINE_COL, 1.3);
 isoBox(tu0 - 4, tv0 - 4, tu1 + 4, tv1 + 4, 108, 114, "#d6c8b0", "#b8a88d", "#9c8d74", OUTLINE_COL, 1.1);
 _cnDrawIsoClockFace(tu1 + 0.8, tMidV, 86, "u", 13, isNight);
 _cnDrawIsoClockFace(tMidU, tv1 + 0.8, 86, "v", 13, isNight);
@@ -31520,22 +31530,49 @@ window._dirtCleanEffects.splice(i, 1);
 continue;
 }
 const alpha = 1 - p;
-ctx.save();
-ctx.globalAlpha = alpha;
-ctx.strokeStyle = fx.col;
-ctx.lineWidth = 3.2 * (1 - p * 0.5);
+const drawStar4 = (sx, sy, r, col) => {
+const inner = r * 0.28;
+ctx.fillStyle = col;
 ctx.beginPath();
-ctx.ellipse(fx.x, fx.y, 14 + p * 30, 8 + p * 17, 0, 0, Math.PI * 2);
-ctx.stroke();
-for (let k = 0; k < 8; k++) {
-const ang = (k / 8) * Math.PI * 2 + p * 0.6;
-const r = 8 + p * 34;
-const sx = fx.x + Math.cos(ang) * r;
-const sy = fx.y + Math.sin(ang) * r * 0.58 - p * 14;
-ctx.fillStyle = (k % 2 === 0) ? fx.sparkle : "#ffffff";
-ctx.beginPath();
-ctx.arc(sx, sy, Math.max(1.2, 4.2 * (1 - p)), 0, Math.PI * 2);
+ctx.moveTo(sx, sy - r);
+ctx.lineTo(sx + inner, sy - inner);
+ctx.lineTo(sx + r, sy);
+ctx.lineTo(sx + inner, sy + inner);
+ctx.lineTo(sx, sy + r);
+ctx.lineTo(sx - inner, sy + inner);
+ctx.lineTo(sx - r, sy);
+ctx.lineTo(sx - inner, sy - inner);
+ctx.closePath();
 ctx.fill();
+};
+ctx.save();
+for (let k = 0; k < 5; k++) {
+const ang = (k / 5) * Math.PI * 2 + 0.35;
+const dist = 4 + p * 18;
+const px = fx.x + Math.cos(ang) * dist;
+const py = fx.y + Math.sin(ang) * dist * 0.48 - p * 14;
+ctx.globalAlpha = alpha * 0.48;
+ctx.fillStyle = "#f8fafc";
+ctx.beginPath();
+ctx.arc(px, py, Math.max(1.2, 4.4 * (1 - p * 0.55)), 0, Math.PI * 2);
+ctx.fill();
+}
+const stars = [
+{ ang: -Math.PI * 0.72, d0: 5, d1: 24, rise: 18, sz: 7.5, col: "#fde047" },
+{ ang: -Math.PI * 0.28, d0: 6, d1: 26, rise: 22, sz: 8.5, col: "#ffffff" },
+{ ang: Math.PI * 0.16, d0: 5, d1: 22, rise: 10, sz: 6.2, col: fx.sparkle || "#bbf7d0" },
+{ ang: Math.PI * 0.82, d0: 6, d1: 23, rise: 12, sz: 6.8, col: fx.sparkle || "#fef08a" },
+{ ang: -Math.PI * 0.50, d0: 3, d1: 14, rise: 28, sz: 5.5, col: "#ffffff" }
+];
+const easeOut = 1 - (1 - p) * (1 - p);
+ctx.globalAlpha = alpha;
+for (let k = 0; k < stars.length; k++) {
+const st = stars[k];
+const r = st.d0 + easeOut * (st.d1 - st.d0);
+const sx = fx.x + Math.cos(st.ang) * r;
+const sy = fx.y + Math.sin(st.ang) * r * 0.55 - easeOut * st.rise;
+const sr = st.sz * Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.85 + 0.25) * (1 - p * 0.35);
+if (sr > 0.8) drawStar4(sx, sy, sr, st.col);
 }
 ctx.restore();
 }
@@ -34995,8 +35032,7 @@ isoQuad(pu0, pv0, pu1, pv1, z, col, "#a79b89", 0.9);
 function drawParcelPath(s, fIdx, u0, v0, u1, v1, z0, isSel) {
 const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
 const winter = si === 3;
-const grassCol = (typeof GrassCol !== "undefined" && GrassCol[si]) || (winter ? "#ebf2fa" : "#8ccc66");
-isoQuad(u0, v0, u1, v1, z0, grassCol, isSel ? "#ff8c00" : "rgba(60,90,40,0.22)", isSel ? 3.5 : 1);
+if (isSel) isoQuad(u0, v0, u1, v1, z0, "rgba(255, 140, 0, 0.14)", "#ff8c00", 3.5);
 const mask = getPathConnectMask(s);
 const cBack = !!(mask & 1);
 const cFront = !!(mask & 2);
