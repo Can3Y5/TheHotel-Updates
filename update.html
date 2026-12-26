@@ -22632,17 +22632,26 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 191;
-const APP_VERSION_NAME = "1.23.0";
+const APP_VERSION_CODE = 192;
+const APP_VERSION_NAME = "1.23.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.23.1",
+title: "Temiz Körfez Kıyı Ucu & Perspektifli Ada Dağı",
+latest: true,
+items: [
+"🏖️ Doğal Körfez Ucu: Kumsal üzerindeki dikey sis izi ve kum/deniz üstündeki ağaçlar kaldırıldı; kumsal ucu körfez sularıyla yumuşakça buluşuyor.",
+"⛰️ Perspektifli Kıyı Adası Dağı: Sivri piramit şekli kaldırıldı; yerine uzaklık ve ışık yönüne uyumlu, yumuşak eğimli doğal ada dağı eklendi."
+]
+},
+{
 ver: "v1.23.0",
 title: "Açık Gökyüzü Ufku, Kıyı Adası Dağı & Deniz Ufuk Çizgisi",
-latest: true,
+latest: false,
 items: [
 "🌤️ Açık Gökyüzü & Yatay Deniz Ufku: Ufuk çizgisi üzerindeki alan ferah gündüz gökyüzüne (gece yıldızlı lacivert gökyüzüne) kavuştu; deniz ve kumsal temiz yatay ufuk çizgisinde sonlanıyor.",
 "🏝️ Kıyı Adası Dağı & Doğal Koy: Sağ taraftaki kara tepeleri ve çamlar körfezde bitiyor; ufukta bağımsız fasetli kıyı adası dağı yükseliyor, sağında ise açık deniz gökyüzüyle buluşuyor."
@@ -29213,21 +29222,19 @@ ctx.fill();
 }
 }
 const midTop = nightMode ? "#264f3e" : (isWinter ? "#94a3b8" : isAutumn ? "#c27c3d" : "#4d9e59");
-const midBot = nightMode ? "30,72,54" : (isWinter ? "148,163,184" : isAutumn ? "181,158,69" : "111,202,65");
-const midGrad = ctx.createLinearGradient(0, -310, 0, -40);
+const midMid = nightMode ? "#214b37" : (isWinter ? "#94a3b8" : isAutumn ? "#b59e45" : "#58ac4f");
+const midGrad = ctx.createLinearGradient(0, -310, 0, HORIZ_Y + 4);
 midGrad.addColorStop(0, midTop);
-midGrad.addColorStop(0.62, nightMode ? "#214b37" : (isWinter ? "#94a3b8" : isAutumn ? "#b59e45" : "#58ac4f"));
-midGrad.addColorStop(1, `rgba(${midBot}, 0)`);
+midGrad.addColorStop(1, midMid);
 ctx.fillStyle = midGrad;
 ctx.beginPath();
-ctx.moveTo(-8000, -30);
+ctx.moveTo(-8000, HORIZ_Y + 2);
 ctx.lineTo(-8000, -140);
-for (let x = -8000; x < 1000; x += 640) {
+for (let x = -8000; x < 920; x += 640) {
 const h = -235 - Math.abs(Math.sin(x * 0.0017)) * 68;
-ctx.quadraticCurveTo(x + 320, h, Math.min(1000, x + 640), -145 - (Math.cos(x * 0.0011) * 18));
+ctx.quadraticCurveTo(x + 320, h, Math.min(920, x + 640), -165 - (Math.cos(x * 0.0011) * 18));
 }
-ctx.quadraticCurveTo(1240, -225, 1460, HORIZ_Y + 2);
-ctx.lineTo(1460, -30);
+ctx.quadraticCurveTo(1160, -215, 1360, HORIZ_Y + 2);
 ctx.closePath();
 ctx.fill();
 const drawVillaSilhouette = (vx, vy, sc) => {
@@ -29246,13 +29253,13 @@ ctx.restore();
 drawVillaSilhouette(-920, -238, 1.0);
 drawVillaSilhouette(-885, -232, 0.8);
 drawVillaSilhouette(180, -250, 0.9);
-drawVillaSilhouette(1140, -218, 0.92);
+drawVillaSilhouette(1090, -208, 0.86);
 const pineMain = nightMode ? "#1c402c" : (isWinter ? "#64748b" : isAutumn ? "#9a5827" : "#2f7d40");
 const pineLight = nightMode ? "#2a5a3f" : (isWinter ? "#cbd5e1" : isAutumn ? "#c87b35" : "#44a052");
 ctx.fillStyle = pineMain;
-for (let x = -2800; x <= 1180; x += 118) {
+for (let x = -2800; x <= 540; x += 118) {
 const ph = 32 + ((Math.abs(x * 13) % 24));
-const py = -126 + Math.sin(x * 0.003) * 14;
+const py = HORIZ_Y + 2;
 if ((Math.abs(x) % 3) === 0) {
 ctx.beginPath();
 ctx.ellipse(x, py - ph * 0.55, 8.5, ph * 0.6, 0, 0, Math.PI * 2);
@@ -29274,55 +29281,43 @@ ctx.fill();
 ctx.fillStyle = pineMain;
 }
 }
-const meadowBlend = ctx.createLinearGradient(0, -165, 0, -45);
-const mbCol = nightMode ? "30,72,54" : (isWinter ? "237,245,252" : isAutumn ? "181,158,69" : "111,202,65");
-meadowBlend.addColorStop(0, `rgba(${mbCol}, 0)`);
-meadowBlend.addColorStop(0.65, `rgba(${mbCol}, 0.52)`);
-meadowBlend.addColorStop(1, `rgba(${mbCol}, 0)`);
-ctx.fillStyle = meadowBlend;
-ctx.fillRect(-8000, -165, 8740, 120);
-const islL = nightMode ? "#3b4c66" : (isWinter ? "#d5e3f0" : "#788aa0");
-const islR = nightMode ? "#263347" : (isWinter ? "#aebfd2" : "#5a6c82");
-const islEdge = nightMode ? "#1b2636" : (isWinter ? "#64748b" : "#445468");
+const islL = nightMode ? "#42546e" : (isWinter ? "#dbe7f2" : "#8094aa");
+const islR = nightMode ? "#2e3d52" : (isWinter ? "#b8c8d8" : "#61758d");
+const islEdge = nightMode ? "rgba(25, 36, 52, 0.55)" : (isWinter ? "rgba(100, 116, 139, 0.45)" : "rgba(68, 86, 108, 0.42)");
+const traceIsland = () => {
 ctx.beginPath();
-ctx.moveTo(1480, HORIZ_Y + 2);
-ctx.lineTo(1545, HORIZ_Y - 72);
-ctx.lineTo(1645, HORIZ_Y - 148);
-ctx.lineTo(1740, HORIZ_Y - 228);
-ctx.lineTo(1805, HORIZ_Y - 255);
-ctx.lineTo(1920, HORIZ_Y - 196);
-ctx.lineTo(2055, HORIZ_Y - 112);
-ctx.lineTo(2205, HORIZ_Y + 2);
+ctx.moveTo(1390, HORIZ_Y + 2);
+ctx.quadraticCurveTo(1415, HORIZ_Y - 58, 1495, HORIZ_Y - 102);
+ctx.quadraticCurveTo(1575, HORIZ_Y - 152, 1650, HORIZ_Y - 182);
+ctx.quadraticCurveTo(1672, HORIZ_Y - 190, 1698, HORIZ_Y - 176);
+ctx.quadraticCurveTo(1795, HORIZ_Y - 128, 1905, HORIZ_Y - 72);
+ctx.quadraticCurveTo(1985, HORIZ_Y - 34, 2030, HORIZ_Y + 2);
 ctx.closePath();
+};
+traceIsland();
 ctx.fillStyle = islR;
 ctx.fill();
+ctx.save();
+traceIsland();
+ctx.clip();
 ctx.beginPath();
-ctx.moveTo(1480, HORIZ_Y + 2);
-ctx.lineTo(1545, HORIZ_Y - 72);
-ctx.lineTo(1645, HORIZ_Y - 148);
-ctx.lineTo(1740, HORIZ_Y - 228);
-ctx.lineTo(1805, HORIZ_Y - 255);
-ctx.lineTo(1820, HORIZ_Y - 122);
-ctx.lineTo(1795, HORIZ_Y + 2);
+ctx.moveTo(1390, HORIZ_Y + 2);
+ctx.lineTo(1390, HORIZ_Y - 210);
+ctx.lineTo(1668, HORIZ_Y - 210);
+ctx.quadraticCurveTo(1662, HORIZ_Y - 135, 1685, HORIZ_Y - 72);
+ctx.quadraticCurveTo(1692, HORIZ_Y - 28, 1676, HORIZ_Y + 4);
 ctx.closePath();
 ctx.fillStyle = islL;
 ctx.fill();
-ctx.beginPath();
-ctx.moveTo(1480, HORIZ_Y + 2);
-ctx.lineTo(1545, HORIZ_Y - 72);
-ctx.lineTo(1645, HORIZ_Y - 148);
-ctx.lineTo(1740, HORIZ_Y - 228);
-ctx.lineTo(1805, HORIZ_Y - 255);
-ctx.lineTo(1920, HORIZ_Y - 196);
-ctx.lineTo(2055, HORIZ_Y - 112);
-ctx.lineTo(2205, HORIZ_Y + 2);
+ctx.restore();
+traceIsland();
 ctx.strokeStyle = islEdge;
-ctx.lineWidth = 1.6;
+ctx.lineWidth = 1.1;
 ctx.stroke();
-ctx.strokeStyle = nightMode ? "rgba(148, 197, 255, 0.25)" : "rgba(255, 255, 255, 0.42)";
+ctx.strokeStyle = nightMode ? "rgba(148, 197, 255, 0.22)" : "rgba(255, 255, 255, 0.45)";
 ctx.lineWidth = 2.0;
 ctx.beginPath();
-ctx.moveTo(1440, HORIZ_Y + 1);
+ctx.moveTo(1360, HORIZ_Y + 1);
 ctx.lineTo(14000, HORIZ_Y + 1);
 ctx.stroke();
 ctx.restore();
@@ -31103,10 +31098,11 @@ if (v <= 1755) u = Math.min(u, -642);
 if (v > 1700 && v < 2490) u = Math.min(u, 42);
 if (v >= 2490 && v <= 2980) u = Math.min(u, 270);
 if (v >= 3120 && v <= 3490) u = Math.min(u, 55);
-if (v < -160) {
-const tCap = _coastSmooth(-160, -520, v);
+if (v < 260) {
+const tLin = Math.max(0, Math.min(1, (260 - v) / 560));
+const tArc = 1 - Math.sqrt(Math.max(0, 1 - tLin * tLin));
 const sh = _coastShoreU(v);
-u = u * (1 - tCap) + (sh + 24) * tCap;
+u = u * (1 - tArc) + sh * tArc;
 }
 return u;
 }
@@ -31299,9 +31295,9 @@ _fillCoastStrip(V0, V1, STEP, () => -6200, (v) => _coastMidU(v) + 120, -1.3, sea
 _fillCoastStrip(V0, V1, STEP, (v) => _coastMidU(v), (v) => _coastShallowU(v) + 80, -1.1, seaMid, null, 0);
 _fillCoastStrip(V0, V1, STEP, (v) => _coastShallowU(v), (v) => _coastTurqU(v) + 70, -0.9, seaShallow, null, 0);
 _fillCoastStrip(V0, V1, STEP, (v) => _coastTurqU(v), (v) => _coastShoreU(v) + 35, -0.7, seaTurq, null, 0);
-_strokeCoastCurve(V0, V1, 36, (v) => _coastShoreU(v) - 6, -0.35, winter ? "rgba(255,255,255,0.82)" : "rgba(240,253,255,0.78)", 4.2);
-_fillCoastStrip(V0, V1, STEP, _coastShoreU, _coastLandU, 0.22, sandDry, winter ? "rgba(148,163,184,0.4)" : "rgba(180,142,82,0.42)", 1.5);
-_fillCoastStrip(V0, V1, STEP, _coastShoreU, _coastWetU, 0.36, sandWet, null, 0);
+_strokeCoastCurve(-300, V1, 28, (v) => _coastShoreU(v) - 6, -0.35, winter ? "rgba(255,255,255,0.82)" : "rgba(240,253,255,0.78)", 4.2);
+_fillCoastStrip(-300, V1, 28, _coastShoreU, _coastLandU, 0.22, sandDry, winter ? "rgba(148,163,184,0.4)" : "rgba(180,142,82,0.42)", 1.5);
+_fillCoastStrip(-300, V1, 28, _coastShoreU, _coastWetU, 0.36, sandWet, null, 0);
 ctx.save();
 ctx.strokeStyle = winter ? "rgba(148,163,184,0.30)" : "rgba(196,154,86,0.36)";
 ctx.lineWidth = 1.6;
@@ -32784,7 +32780,7 @@ fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
 drawList.sort((a, b) => a.depth - b.depth);
 for (let i = 0; i < drawList.length; i++) drawList[i].fn();
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v16_clean_horizon";
+const WORLD_STATIC_CACHE_VER = "e3_decor_v18_round_cove";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
