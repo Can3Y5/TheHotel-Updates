@@ -22632,17 +22632,26 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 187;
-const APP_VERSION_NAME = "1.21.1";
+const APP_VERSION_CODE = 188;
+const APP_VERSION_NAME = "1.22.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.22.0",
+title: "Organik Kıvrımlı Sahil Şeridi & Ufku Dolduran Dalgalı Deniz",
+latest: true,
+items: [
+"🏖️ Doğal Kıvrımlı Kumsal: Düz dikdörtgen sahil kaldırıldı; otelin arka duvarından başlayıp Tenis Kortu ve Mini-Golf çevresinden kıvrılarak uzanan organik koy, ıslak/kuru kum ve kıyıya uyumlu palmiye/şamandıra/dalga çizgileri eklendi.",
+"🌊 4 Katmanlı Dalgalı Deniz: Turkuaz sığ sudan derin okyanusa yumuşak kıvrımlarla geçiş yapan deniz ufku tamamen kaplıyor; Plaj Kulübü (iskele, kabanalar, şezlonglar) yeni kıyı çizgisine otomatik hizalanıyor."
+]
+},
+{
 ver: "v1.21.1",
 title: "Tema Seçici Kaldırıldı, Tema Stilleri Odalara Eklendi & Sade Menü",
-latest: true,
+latest: false,
 items: [
 "🎨 Tema → Oda Duvar & Zemin Stilleri: Genel Tema değiştirici (ana menü ve sağ üst HUD ikonu) kaldırıldı; Modern ve Deniz Kenarı duvar renkleri ile parke/mermer zeminleri oda bazlı satın alınabilir kataloglara eklendi.",
 "🌐 Ana Menü Düzeni: Dil seçici Arkadaşlar butonunun sağ yarısına taşındı; iki kontrol tek satırda yarı yarıya hizalandı."
@@ -30986,6 +30995,92 @@ addStreetCar(parkingLot.leavingCars[i]);
 }
 }
 }
+function _coastSmooth(a, b, x) {
+const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+return t * t * (3 - 2 * t);
+}
+function _coastLandU(v) {
+const wBack = _coastSmooth(1660, 1980, v);
+const wResort = _coastSmooth(2380, 2720, v);
+const wCul = _coastSmooth(2960, 3260, v);
+const wFar = _coastSmooth(3360, 3850, v);
+let baseU = -655;
+baseU = baseU * (1 - wBack) + (-15) * wBack;
+baseU = baseU * (1 - wResort) + 125 * wResort;
+baseU = baseU * (1 - wCul) + (-12) * wCul;
+baseU = baseU * (1 - wFar) + 160 * wFar;
+const wobble = Math.sin(v * 0.0052) * 30 + Math.sin(v * 0.0135 + 1.1) * 15 + Math.cos(v * 0.023) * 8;
+let u = baseU + wobble * (0.45 + 0.55 * wBack);
+const coveBump = Math.exp(-Math.pow((v - 1835) / 140, 2)) * 90;
+if (v > 1755) u += coveBump;
+if (v <= 1760) u = Math.min(u, -642);
+if (v > 1700 && v < 2490) u = Math.min(u, 38);
+if (v >= 2490 && v <= 2980) u = Math.min(u, 270);
+if (v >= 3120 && v <= 3490) u = Math.min(u, 52);
+return u;
+}
+function _coastShoreU(v) {
+const wWide = _coastSmooth(1640, 2060, v);
+const beachW = 265 + wWide * 145;
+const wobble = Math.sin(v * 0.0046 + 0.7) * 44 + Math.sin(v * 0.0115 + 2.3) * 22 + Math.cos(v * 0.019) * 10;
+return _coastLandU(v) - beachW + wobble;
+}
+function _coastWetU(v) {
+return _coastShoreU(v) + 64 + Math.sin(v * 0.014 + 0.5) * 14 + Math.cos(v * 0.029) * 6;
+}
+function _coastTurqU(v) {
+return _coastShoreU(v) - 185 - Math.sin(v * 0.0048 + 1.6) * 52 - Math.sin(v * 0.012) * 22 - Math.cos(v * 0.021) * 9;
+}
+function _coastShallowU(v) {
+return _coastTurqU(v) - 275 - Math.sin(v * 0.0041 + 2.9) * 68 - Math.cos(v * 0.0105) * 28;
+}
+function _coastMidU(v) {
+return _coastShallowU(v) - 430 - Math.sin(v * 0.0036 + 0.4) * 88 - Math.sin(v * 0.0092 + 1.8) * 36;
+}
+function _fillCoastStrip(v0, v1, step, fnOuterU, fnInnerU, z, fillCol, strokeCol, lw) {
+ctx.save();
+ctx.beginPath();
+let first = true;
+for (let v = v0; v <= v1; v += step) {
+const p = iso(fnOuterU(v), v, z);
+if (first) { ctx.moveTo(p.x, p.y); first = false; } else ctx.lineTo(p.x, p.y);
+}
+const pEndOut = iso(fnOuterU(v1), v1, z);
+ctx.lineTo(pEndOut.x, pEndOut.y);
+for (let v = v1; v >= v0; v -= step) {
+const p = iso(fnInnerU(v), v, z);
+ctx.lineTo(p.x, p.y);
+}
+const pStartIn = iso(fnInnerU(v0), v0, z);
+ctx.lineTo(pStartIn.x, pStartIn.y);
+ctx.closePath();
+ctx.fillStyle = fillCol;
+ctx.fill();
+if (strokeCol && lw > 0) {
+ctx.strokeStyle = strokeCol;
+ctx.lineWidth = lw;
+ctx.stroke();
+}
+ctx.restore();
+}
+function _strokeCoastCurve(v0, v1, step, fnU, z, strokeCol, lw, dash) {
+ctx.save();
+ctx.strokeStyle = strokeCol;
+ctx.lineWidth = lw;
+ctx.lineCap = "round";
+ctx.lineJoin = "round";
+if (dash) ctx.setLineDash(dash);
+ctx.beginPath();
+let first = true;
+for (let v = v0; v <= v1; v += step) {
+const p = iso(fnU(v), v, z);
+if (first) { ctx.moveTo(p.x, p.y); first = false; } else ctx.lineTo(p.x, p.y);
+}
+const pEnd = iso(fnU(v1), v1, z);
+ctx.lineTo(pEnd.x, pEnd.y);
+ctx.stroke();
+ctx.restore();
+}
 function _drawWhiteCabana(u, v, z0) {
 isoBox(u - 22, v - 22, u + 22, v + 22, z0, z0 + 3, "#d6b084", "#b0895c", "#8c6842", OUTLINE_COL, 1.3);
 isoBox(u - 16, v - 16, u + 16, v + 16, z0 + 3, z0 + 7.5, "#f8fafc", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1.0);
@@ -31075,12 +31170,7 @@ ctx.fillStyle = hullCol;
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 1.3;
 ctx.beginPath();
-ctx.moveTo(-21, -1);
-ctx.lineTo(17, -7);
-ctx.lineTo(25, -1);
-ctx.lineTo(14, 6);
-ctx.lineTo(-16, 7);
-ctx.closePath();
+ctx.moveTo(-21, -1); ctx.lineTo(17, -7); ctx.lineTo(25, -1); ctx.lineTo(14, 6); ctx.lineTo(-16, 7); ctx.closePath();
 ctx.fill(); ctx.stroke();
 ctx.fillStyle = "#f8fafc";
 ctx.beginPath();
@@ -31102,136 +31192,136 @@ ctx.fill(); ctx.stroke();
 ctx.restore();
 }
 function drawCoastlineBackdrop(si, isNight) {
-const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
-const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const winter = si === 3;
-const sandDry = winter ? "#f1f5f9" : "#f5dc9d";
-const sandWet = winter ? "#cbd5e1" : "#dfb772";
-const sandEdge = winter ? "#cbd5e1" : "#c49a56";
-const seaTurq = winter ? "#e0f2fe" : (isNight ? "#0e7490" : "#5eead4");
-const seaShallow = winter ? "#bae6fd" : (isNight ? "#0d6e87" : "#22d3ee");
-const seaMid = winter ? "#7dd3fc" : (isNight ? "#075985" : "#0ea5e9");
-const seaDeep = winter ? "#60a5fa" : (isNight ? "#0c4a6e" : "#0369a1");
-isoQuad(-1680 + _bu, 1145 + _rv, -430 + _bu, 3240 + _rv, -1.3, seaDeep, null, 0);
-isoQuad(-1160 + _bu, 1145 + _rv, -430 + _bu, 3240 + _rv, -1.1, seaMid, null, 0);
-isoQuad(-740 + _bu, 1145 + _rv, -430 + _bu, 3240 + _rv, -0.9, seaShallow, null, 0);
-isoQuad(-545 + _bu, 1145 + _rv, -430 + _bu, 3240 + _rv, -0.7, seaTurq, null, 0);
+const sandDry = winter ? "#f1f5f9" : "#f5de9e";
+const sandWet = winter ? "#cbd5e1" : "#deb770";
+const seaTurq = winter ? "#e0f2fe" : (isNight ? "#0e7490" : "#22e3ee");
+const seaShallow = winter ? "#bae6fd" : (isNight ? "#0b6e8d" : "#0ea5e9");
+const seaMid = winter ? "#7dd3fc" : (isNight ? "#075985" : "#0284c7");
+const seaDeep = winter ? "#60a5fa" : (isNight ? "#0b3f66" : "#036094");
+const V0 = 200, V1 = 5400, STEP = 44;
+_fillCoastStrip(V0, V1, STEP, () => -4600, (v) => _coastMidU(v) + 120, -1.3, seaDeep, null, 0);
+_fillCoastStrip(V0, V1, STEP, (v) => _coastMidU(v), (v) => _coastShallowU(v) + 80, -1.1, seaMid, null, 0);
+_fillCoastStrip(V0, V1, STEP, (v) => _coastShallowU(v), (v) => _coastTurqU(v) + 70, -0.9, seaShallow, null, 0);
+_fillCoastStrip(V0, V1, STEP, (v) => _coastTurqU(v), (v) => _coastShoreU(v) + 35, -0.7, seaTurq, null, 0);
+_strokeCoastCurve(V0, V1, 36, (v) => _coastShoreU(v) - 6, -0.35, winter ? "rgba(255,255,255,0.82)" : "rgba(240,253,255,0.78)", 4.2);
+_fillCoastStrip(V0, V1, STEP, _coastShoreU, _coastLandU, 0.22, sandDry, winter ? "rgba(148,163,184,0.4)" : "rgba(180,142,82,0.42)", 1.5);
+_fillCoastStrip(V0, V1, STEP, _coastShoreU, _coastWetU, 0.36, sandWet, null, 0);
 ctx.save();
-ctx.strokeStyle = winter ? "rgba(255,255,255,0.82)" : "rgba(240,253,255,0.78)";
-ctx.lineWidth = 3.6;
-const wA = iso(-434 + _bu, 1165 + _rv, -0.4);
-const wB = iso(-434 + _bu, 3210 + _rv, -0.4);
-ctx.beginPath(); ctx.moveTo(wA.x, wA.y); ctx.lineTo(wB.x, wB.y); ctx.stroke();
-ctx.restore();
-isoBox(-430 + _bu, 1190 + _rv, -192 + _bu, 3160 + _rv, -2.5, 1.4, sandDry, sandEdge, "#9c7b49", OUTLINE_COL, 1.4);
-isoQuad(-430 + _bu, 1190 + _rv, -384 + _bu, 3160 + _rv, 1.46, sandWet, null, 0);
-ctx.save();
-ctx.strokeStyle = winter ? "rgba(148,163,184,0.35)" : "rgba(196,154,86,0.42)";
+ctx.strokeStyle = winter ? "rgba(148,163,184,0.30)" : "rgba(196,154,86,0.36)";
 ctx.lineWidth = 1.6;
-for (let dv = 1280; dv <= 3060; dv += 260) {
-const a = iso(-335 + _bu, dv + _rv, 1.55);
-const b = iso(-245 + _bu, dv + 95 + _rv, 1.55);
-ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 - 6, b.x, b.y); ctx.stroke();
+for (let dv = 1150; dv <= 4300; dv += 260) {
+const lu = _coastLandU(dv), wu = _coastWetU(dv);
+const mid1 = lu * 0.65 + wu * 0.35;
+const mid2 = lu * 0.32 + wu * 0.68;
+const a = iso(mid1, dv, 0.45);
+const b = iso(mid2, dv + 90, 0.45);
+ctx.beginPath();
+ctx.moveTo(a.x, a.y);
+ctx.quadraticCurveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 - 6, b.x, b.y);
+ctx.stroke();
 }
 ctx.restore();
-isoQuad(-510 + _bu, 1125 + _rv, -190 + _bu, 1215 + _rv, 0.2, winter ? "#dbeafe" : "#56a83a", "#2e6b1e", 1.1);
-const rocks = [
-[-420 + _bu, 1185 + _rv, 25, 13], [-365 + _bu, 1170 + _rv, 18, 10], [-470 + _bu, 1158 + _rv, 21, 11],
-[-310 + _bu, 1156 + _rv, 16, 9], [-240 + _bu, 1172 + _rv, 14, 8], [-395 + _bu, 1208 + _rv, 13, 7]
-];
-for (let i = 0; i < rocks.length; i++) {
-const [ru, rv, rx, ry] = rocks[i];
-const rp = iso(ru, rv, 2.5);
+const rockVs = [1645, 1690, 1735, 1775, 1815];
+for (let i = 0; i < rockVs.length; i++) {
+const rv = rockVs[i];
+const ru = _coastLandU(rv) - 24 - (i % 2) * 32;
+const rx = 20 - (i % 3) * 3, ry = 10 - (i % 2) * 2;
+const rp = iso(ru, rv, 2.0);
 ctx.save();
 ctx.fillStyle = winter ? "#cbd5e1" : "#94a3b8";
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 1.2;
-ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rx, ry, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rx, ry, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.fillStyle = winter ? "#f8fafc" : "#cbd5e1";
-ctx.beginPath(); ctx.ellipse(rp.x - rx * 0.22, rp.y - ry * 0.28, rx * 0.55, ry * 0.42, -0.25, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(rp.x - rx * 0.22, rp.y - ry * 0.28, rx * 0.55, ry * 0.42, -0.22, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
-if (typeof drawLushBush === "function") {
-drawLushBush(-230 + _bu, 1168 + _rv, 0, 0.95, "flower", si);
-drawLushBush(-330 + _bu, 1184 + _rv, 0, 0.85, "normal", si);
-}
-for (let cv = 1990; cv <= 3050; cv += 210) {
-const rp = iso(-204 + _bu, cv + _rv, 1.8);
+for (let cv = 1880; cv <= 4100; cv += 250) {
+const ru = _coastLandU(cv) - 18;
+const rp = iso(ru, cv, 1.3);
 ctx.save();
 ctx.fillStyle = winter ? "#cbd5e1" : "#a8a29e";
 ctx.strokeStyle = OUTLINE_COL;
-ctx.lineWidth = 1.0;
-ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 13, 6.5, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.lineWidth = 0.9;
+ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 12, 6, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.restore();
 }
 if (!winter) {
-_drawStarfish(-395 + _bu, 1330 + _rv, 1.6, "#fb7185", 1.0);
-_drawStarfish(-402 + _bu, 1790 + _rv, 1.6, "#f97316", 0.92);
-_drawStarfish(-390 + _bu, 2260 + _rv, 1.6, "#f43f5e", 1.05);
-_drawStarfish(-398 + _bu, 2740 + _rv, 1.6, "#fb923c", 0.95);
-for (const [su, sv, sc] of [
-[-372, 1280, "#fef3c7"], [-358, 1495, "#fce7f3"], [-376, 1940, "#fef3c7"],
-[-342, 2110, "#e0f2fe"], [-368, 2500, "#fef9c3"], [-355, 2910, "#fce7f3"]
+for (const [sv, col, sc] of [
+[1940, "#fb7185", 1.0], [2380, "#f97316", 0.92], [2840, "#f43f5e", 1.05], [3320, "#fb923c", 0.95], [3760, "#fb7185", 0.9]
 ]) {
-_drawBeachShell(su + _bu, sv + _rv, 1.6, sc);
+_drawStarfish(_coastShoreU(sv) + 28, sv, 0.6, col, sc);
 }
-isoBox(-375 + _bu, 2600 + _rv, -365 + _bu, 2648 + _rv, 1.4, 5.2, "#a17d56", "#7c5a37", "#5c3f24", OUTLINE_COL, 0.9);
+const shellCols = ["#fef3c7", "#fce7f3", "#e0f2fe", "#fef9c3"];
+for (let i = 0; i < 10; i++) {
+const sv = 1780 + i * 220;
+const su = _coastShoreU(sv) + 52 + (i % 3) * 34;
+_drawBeachShell(su, sv, 0.6, shellCols[i % shellCols.length]);
 }
-_drawLifeguardStand(-275 + _bu, 2360 + _rv, 1.4, winter);
+const logV = 3190, logU = _coastWetU(logV) + 18;
+isoBox(logU - 5, logV - 24, logU + 5, logV + 24, 0.3, 4.2, "#a17d56", "#7c5a37", "#5c3f24", OUTLINE_COL, 0.9);
+}
+const lgV = 2945, lgU = _coastLandU(lgV) - 110;
+_drawLifeguardStand(lgU, lgV, 0.4, winter);
 if (!winter) {
-_drawBeachTowel(-318 + _bu, 2165 + _rv, 1.55, "#38bdf8", "#ffffff");
-_drawBeachTowel(-318 + _bu, 2225 + _rv, 1.55, "#fb7185", "#fef08a");
+const pubGroups = [
+{ v: 2740, off: -92, col: "#0284c7", tow1: "#38bdf8", tow2: "#fb7185" },
+{ v: 3280, off: -105, col: "#f97316", tow1: "#facc15", tow2: "#10b981" },
+{ v: 3680, off: -98, col: "#eab308", tow1: "#a855f7", tow2: "#38bdf8" }
+];
+for (let i = 0; i < pubGroups.length; i++) {
+const pg = pubGroups[i];
+const uBase = _coastLandU(pg.v) + pg.off;
+_drawBeachTowel(uBase + 22, pg.v - 28, 0.55, pg.tow1, "#ffffff");
+_drawBeachTowel(uBase + 22, pg.v + 30, 0.55, pg.tow2, "#fef08a");
 if (typeof drawIsoUmbrella === "function") {
-drawIsoUmbrella(-345 + _bu, 2195 + _rv, 1.55, "#0284c7", 0.95);
-drawIsoUmbrella(-320 + _bu, 2690 + _rv, 1.55, "#f97316", 0.92);
-drawIsoUmbrella(-275 + _bu, 2810 + _rv, 1.55, "#eab308", 0.90);
+drawIsoUmbrella(uBase - 12, pg.v, 0.55, pg.col, 0.95);
 }
-_drawBeachTowel(-290 + _bu, 2715 + _rv, 1.55, "#facc15", "#ffffff");
-_drawBeachTowel(-252 + _bu, 2785 + _rv, 1.55, "#10b981", "#fef9c3");
+}
 }
 if (typeof drawPalmTree === "function") {
-const palmVs = [1280, 1455, 1690, 1980, 2255, 2540, 2855];
+const palmVs = [1845, 2025, 2285, 2560, 2860, 3165, 3490, 3810];
 for (let i = 0; i < palmVs.length; i++) {
-drawPalmTree(-176 + _bu, palmVs[i] + _rv, 0, i % 2 === 0 ? 1.05 : 0.95, i % 2 === 0 ? 1 : -1, false);
+const pv = palmVs[i];
+const pu = _coastLandU(pv) + 12;
+drawPalmTree(pu, pv, 0, i % 2 === 0 ? 1.06 : 0.96, i % 2 === 0 ? 1 : -1, false);
 }
 }
 }
 function drawCoastlineLive(si, isNight, tNow) {
-const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
-const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const winter = si === 3;
 const t = typeof tNow === "number" ? tNow : 0;
 if (!winter) {
-ctx.save();
 for (let row = 0; row < 2; row++) {
-ctx.strokeStyle = row === 0 ? "rgba(255,255,255,0.72)" : "rgba(224,242,254,0.48)";
-ctx.lineWidth = row === 0 ? 2.4 : 1.7;
-for (let i = 0; i < 10; i++) {
-const waveU = -442 + _bu - row * 28 - ((t * (13 + row * 4) + i * 21) % 52);
-const vA = 1200 + _rv + i * 195 + (row * 75);
-if (vA > 3140 + _rv) continue;
-const p1 = iso(waveU, vA, 0.4), p2 = iso(waveU, Math.min(3190 + _rv, vA + 115), 0.4);
-ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+const col = row === 0 ? "rgba(255,255,255,0.74)" : "rgba(224,242,254,0.48)";
+const lw = row === 0 ? 2.5 : 1.7;
+for (let i = 0; i < 14; i++) {
+const vA = 950 + i * 240 + row * 95;
+const vB = vA + 125;
+const drift = ((t * (14 + row * 4) + i * 23) % 58) + row * 34;
+_strokeCoastCurve(vA, vB, 32, (v) => _coastShoreU(v) - 10 - drift, 0.35, col, lw);
 }
 }
-ctx.restore();
 }
 ctx.save();
-ctx.fillStyle = isNight ? "rgba(224,242,254,0.38)" : "rgba(255,255,255,0.52)";
-for (let i = 0; i < 14; i++) {
+ctx.fillStyle = isNight ? "rgba(224,242,254,0.38)" : "rgba(255,255,255,0.54)";
+for (let i = 0; i < 18; i++) {
 const pulse = 0.5 + 0.5 * Math.sin(t * 2.1 + i * 1.7);
 if (pulse < 0.45) continue;
-const su = -620 - ((i * 97) % 860) + _bu;
-const sv = 1250 + ((i * 211) % 1820) + _rv;
-const sp = iso(su, sv, -0.5);
+const sv = 1050 + ((i * 233) % 3150);
+const frac = ((i * 37) % 100) / 100;
+const su = _coastShoreU(sv) - 80 - frac * (_coastShoreU(sv) - _coastMidU(sv) - 120);
+const sp = iso(su, sv, -0.45);
 ctx.globalAlpha = (pulse - 0.45) * 1.4;
 ctx.beginPath(); ctx.ellipse(sp.x, sp.y, 7 + pulse * 5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
 }
 ctx.restore();
-for (let i = 0; i < 8; i++) {
-const bv = 1270 + i * 250 + _rv;
+for (let i = 0; i < 10; i++) {
+const bv = 1350 + i * 290;
+const bu = _coastTurqU(bv) + 32;
 const bob = Math.sin(t * 2.3 + i * 0.9) * 1.6;
-const bp = iso(-590 + _bu, bv, bob);
+const bp = iso(bu, bv, bob);
 ctx.save();
 ctx.fillStyle = i % 2 === 0 ? "#ef4444" : "#facc15";
 ctx.strokeStyle = OUTLINE_COL;
@@ -31242,20 +31332,19 @@ ctx.beginPath(); ctx.arc(bp.x - 1, bp.y - 1.5, 1.6, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
 if (!winter) {
-const sailV1 = 1280 + ((t * 18) % 1820) + _rv;
-const bob1 = Math.sin(t * 1.6) * 2.4;
-_drawSailboat(-820 + _bu, sailV1, bob1, "#0284c7", "#ffffff", 1.02);
-const sailV2 = 3080 - ((t * 13 + 650) % 1820) + _rv;
-const bob2 = Math.sin(t * 1.3 + 2.0) * 2.0;
-_drawSailboat(-1140 + _bu, sailV2, bob2, "#dc2626", "#f8fafc", 0.88);
+const sailV1 = 1580 + ((t * 18) % 2100);
+_drawSailboat(_coastShallowU(sailV1) + 40, sailV1, Math.sin(t * 1.6) * 2.4, "#0284c7", "#ffffff", 1.04);
+const sailV2 = 3850 - ((t * 13 + 720) % 2150);
+_drawSailboat(_coastMidU(sailV2) + 85, sailV2, Math.sin(t * 1.3 + 2.0) * 2.0, "#dc2626", "#f8fafc", 0.90);
 }
 }
 function drawBeachClubLockedBadge(si) {
-const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
-const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
-const bx = -310 + _bu, by = 1560 + _rv;
-isoBox(-205 + _bu, 1542 + _rv, 82, 1578 + _rv, 0, 2.0, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.1);
-const p = iso(bx, by, 14);
+const bv = 2145;
+const landU = _coastLandU(bv);
+const shoreU = _coastShoreU(bv);
+const bx = (landU + shoreU) * 0.5;
+isoBox(landU - 55, bv - 18, 82, bv + 18, 0, 2.0, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.1);
+const p = iso(bx, bv, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
 { x: p.x - 86, y: p.y - 36 }, { x: p.x + 86, y: p.y - 36 },
@@ -31265,65 +31354,66 @@ if (typeof inMenu !== "undefined" && inMenu) return;
 if (typeof selectBeachClub === "function") selectBeachClub();
 });
 }
-isoLabel(L("🏖️ SAHİL KULÜBÜ AÇ", "🏖️ OPEN BEACH CLUB"), bx, by, 26, 10.5, "#0f172a", "#fef3c7", 6, 2.5, false);
+isoLabel(L("🏖️ SAHİL KULÜBÜ AÇ", "🏖️ OPEN BEACH CLUB"), bx, bv, 26, 10.5, "#0f172a", "#fef3c7", 6, 2.5, false);
 }
 function drawBeachClubBase(si, isNight) {
-const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
-const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const lv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
 const winter = si === 3;
-isoBox(-208 + _bu, 1532 + _rv, 82, 1588 + _rv, 0, 2.8, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
-ctx.save();
-ctx.translate((_rv - _bu) * ISO_W, (_bu + _rv) * ISO_H);
-const sandCols = [
-{ u: -348, v: 1295, col: "#0284c7", tow: "#fef08a" },
-{ u: -265, v: 1345, col: "#ef4444", tow: "#ffffff" },
-{ u: -348, v: 1435, col: "#0d9488", tow: "#fed7aa" },
-{ u: -265, v: 1480, col: "#ec4899", tow: "#ffffff" },
-{ u: -348, v: 1665, col: "#f97316", tow: "#e0f2fe" },
-{ u: -265, v: 1730, col: "#eab308", tow: "#f472b6" },
-{ u: -348, v: 1850, col: "#8b5cf6", tow: "#fef9c3" },
-{ u: -265, v: 1920, col: "#10b981", tow: "#fef08a" }
+const pierV = 2145;
+const pierLandU = _coastLandU(pierV);
+const pierShoreU = _coastShoreU(pierV);
+isoBox(pierLandU - 78, pierV - 28, 82, pierV + 28, 0, 2.8, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
+const sandRows = [
+{ v: 1890, frac: 0.44, col: "#0284c7", tow: "#fef08a" },
+{ v: 1945, frac: 0.76, col: "#ef4444", tow: "#ffffff" },
+{ v: 2015, frac: 0.46, col: "#0d9488", tow: "#fed7aa" },
+{ v: 2065, frac: 0.76, col: "#ec4899", tow: "#ffffff" },
+{ v: 2250, frac: 0.44, col: "#f97316", tow: "#e0f2fe" },
+{ v: 2315, frac: 0.76, col: "#eab308", tow: "#f472b6" },
+{ v: 2415, frac: 0.46, col: "#8b5cf6", tow: "#fef9c3" },
+{ v: 2485, frac: 0.76, col: "#10b981", tow: "#fef08a" }
 ];
-for (let i = 0; i < sandCols.length; i++) {
-const sr = sandCols[i];
+for (let i = 0; i < sandRows.length; i++) {
+const sr = sandRows[i];
+const lu = _coastLandU(sr.v), wu = _coastWetU(sr.v);
+const su = lu - (lu - wu) * sr.frac;
 if (typeof drawSunLounger === "function") {
-drawSunLounger(sr.u + 12, sr.v - 14, 1.8, false, sr.tow);
+drawSunLounger(su + 12, sr.v - 14, 0.9, false, sr.tow);
 }
 if (typeof drawIsoUmbrella === "function") {
-drawIsoUmbrella(sr.u - 12, sr.v + 12, 1.8, sr.col, 0.92);
+drawIsoUmbrella(su - 12, sr.v + 12, 0.9, sr.col, 0.92);
 }
 }
 if (lv >= 2) {
-for (let pu = -815; pu <= -435; pu += 62) {
-isoBox(pu, 1518, pu + 7, 1525, -3, 13.5, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
-isoBox(pu, 1595, pu + 7, 1602, -3, 13.5, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
+const pStart = pierShoreU + 16;
+const pEnd = pierShoreU - 420;
+for (let pu = pEnd + 16; pu <= pStart - 16; pu += 64) {
+isoBox(pu, pierV - 42, pu + 7, pierV - 35, -3, 13.5, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
+isoBox(pu, pierV + 35, pu + 7, pierV + 42, -3, 13.5, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
 }
-isoBox(-830, 1520, -415, 1600, 9.5, 13.8, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.5);
+isoBox(pEnd, pierV - 40, pStart, pierV + 40, 9.5, 13.8, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.5);
 ctx.save();
 ctx.strokeStyle = "rgba(92,58,33,0.45)";
 ctx.lineWidth = 1.0;
 ctx.beginPath();
-for (let tu = -812; tu <= -430; tu += 22) {
-const a = iso(tu, 1522, 14.0), b = iso(tu, 1598, 14.0);
+for (let tu = pEnd + 18; tu <= pStart - 14; tu += 22) {
+const a = iso(tu, pierV - 38, 14.0), b = iso(tu, pierV + 38, 14.0);
 ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
 }
 ctx.stroke();
 ctx.restore();
-for (const iu of [-535, -630, -725]) {
-if (typeof drawIsoUmbrella === "function") {
-drawIsoUmbrella(iu, 1542, 13.8, "#f8fafc", 0.72);
+for (const off of [120, 215, 310]) {
+const iu = pStart - off;
+if (typeof drawIsoUmbrella === "function") drawIsoUmbrella(iu, pierV - 18, 13.8, "#f8fafc", 0.72);
+if (typeof drawSunLounger === "function") drawSunLounger(iu + 6, pierV + 12, 13.8, false, "#38bdf8");
 }
-if (typeof drawSunLounger === "function") {
-drawSunLounger(iu + 6, 1572, 13.8, false, "#38bdf8");
-}
-}
-isoBox(-885, 1505, -820, 1615, 9.5, 14.8, "#a8764a", "#7c522f", "#5e3c20", OUTLINE_COL, 1.5);
-isoBox(-881, 1509, -876, 1514, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(-829, 1509, -824, 1514, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(-881, 1606, -876, 1611, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(-829, 1606, -824, 1611, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(-888, 1502, -817, 1618, 45, 50, winter ? "#f1f5f9" : "#e2c799", "#bfa06b", "#9e8150", OUTLINE_COL, 1.4);
+const pav0 = pEnd - 58, pav1 = pEnd + 10;
+isoBox(pav0, pierV - 55, pav1, pierV + 55, 9.5, 14.8, "#a8764a", "#7c522f", "#5e3c20", OUTLINE_COL, 1.5);
+isoBox(pav0 + 4, pierV - 51, pav0 + 9, pierV - 46, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(pav1 - 9, pierV - 51, pav1 - 4, pierV - 46, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(pav0 + 4, pierV + 46, pav0 + 9, pierV + 51, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(pav1 - 9, pierV + 46, pav1 - 4, pierV + 51, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(pav0 - 3, pierV - 58, pav1 + 3, pierV + 58, 45, 50, winter ? "#f1f5f9" : "#e2c799", "#bfa06b", "#9e8150", OUTLINE_COL, 1.4);
 const drawKayak = (ku, kv, col) => {
 const kp = iso(ku, kv, 1.2);
 ctx.save();
@@ -31335,29 +31425,33 @@ ctx.fillStyle = "#1e293b";
 ctx.beginPath(); ctx.ellipse(0, 0, 6.2, 2.5, 0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 };
-drawKayak(-645, 1645, "#facc15");
-drawKayak(-575, 1660, "#ef4444");
+drawKayak(pStart - 220, pierV + 85, "#facc15");
+drawKayak(pStart - 150, pierV + 100, "#ef4444");
 }
 if (lv >= 3) {
-isoBox(-196, 1190, -105, 1930, 0, 2.2, winter ? "#e2e8f0" : "#4da635", "#3d8829", "#2e6b1e", OUTLINE_COL, 1.2);
-for (const cv of [1265, 1395, 1725, 1855]) {
-_drawWhiteCabana(-150, cv, 2.2);
+for (const cv of [1905, 2040, 2325, 2455]) {
+const cu = _coastLandU(cv) - 62;
+_drawWhiteCabana(cu, cv, 0.6);
 }
-isoBox(-182, 1520, -122, 1600, 2.2, 18, "#a8764a", "#78512d", "#5c3a21", OUTLINE_COL, 1.4);
-isoBox(-180, 1522, -176, 1526, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
-isoBox(-128, 1594, -124, 1598, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
-isoBox(-188, 1512, -118, 1608, 36, 42, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
+const barU = pierLandU - 34;
+isoBox(barU - 30, pierV - 40, barU + 30, pierV + 40, 0.6, 16.5, "#a8764a", "#78512d", "#5c3a21", OUTLINE_COL, 1.4);
+isoBox(barU - 28, pierV - 38, barU - 24, pierV - 34, 16.5, 34.5, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(barU + 24, pierV + 34, barU + 28, pierV + 38, 16.5, 34.5, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(barU - 36, pierV - 48, barU + 36, pierV + 48, 34.5, 40.5, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
 }
-ctx.restore();
 }
 function drawBeachClubLive(si, isNight, tNow) {
 const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
 const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const lv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
+const pierV = 2145;
+const landU = _coastLandU(pierV);
+const shoreU = _coastShoreU(pierV);
+const midU = (landU + shoreU) * 0.5;
 if (isNight && lv >= 3) {
 ctx.save();
-for (const tv of [1265, 1460, 1660, 1855]) {
-const tp = iso(-200 + _bu, tv + _rv, 18);
+for (const tv of [1865, 2045, 2245, 2445]) {
+const tp = iso(_coastLandU(tv) - 52, tv, 18);
 const g = ctx.createRadialGradient(tp.x, tp.y, 2, tp.x, tp.y, 40);
 g.addColorStop(0, "rgba(254, 240, 138, 0.68)");
 g.addColorStop(1, "rgba(251, 191, 36, 0)");
@@ -31369,11 +31463,16 @@ ctx.restore();
 if (typeof beachClub === "object" && Array.isArray(beachClub.visitors) && typeof drawMiniChibi === "function") {
 for (let i = 0; i < beachClub.visitors.length; i++) {
 const v = beachClub.visitors[i];
-const vz = v.kind === "pier" ? 13.8 : (v.kind === "cabana" ? 4 : 2.0);
-drawMiniChibi(v.u + _bu, v.v + _rv, vz, v.skin, v.hair, v.shirt, 0.78, v.phase === "leave" ? 1 : -1);
+const vv = v.v + _rv;
+const vuRaw = v.u + _bu;
+const vu = v.kind === "pier"
+? Math.min(shoreU - 20, vuRaw)
+: Math.max(_coastWetU(vv) + 18, Math.min(_coastLandU(vv) - 24, vuRaw));
+const vz = v.kind === "pier" ? 13.8 : (v.kind === "cabana" ? 2.5 : 0.8);
+drawMiniChibi(vu, vv, vz, v.skin, v.hair, v.shirt, 0.78, v.phase === "leave" ? 1 : -1);
 }
 }
-const hitP = iso(-325 + _bu, 1560 + _rv, 14);
+const hitP = iso(midU, pierV, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
 { x: hitP.x - 190, y: hitP.y - 110 }, { x: hitP.x + 190, y: hitP.y - 110 },
@@ -31386,7 +31485,7 @@ if (typeof selectBeachClub === "function") selectBeachClub();
 const cap = (typeof getBeachClubCap === "function") ? getBeachClubCap() : 12;
 const served = (typeof beachClub === "object" && beachClub.servedToday) || 0;
 const lbl = lv >= 3 ? L("🌴 VIP KABANA", "🌴 VIP CABANA") : (lv === 2 ? L("⚓ İSKELE KULÜBÜ", "⚓ PIER CLUB") : L("🏖️ PLAJ KULÜBÜ", "🏖️ BEACH CLUB"));
-isoLabel(lbl + " (" + served + "/" + cap + ")", -310 + _bu, 1560 + _rv, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
+isoLabel(lbl + " (" + served + "/" + cap + ")", midU, pierV, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
 }
 function _lzDrawPicnicTable(u, v, clothCol) {
 isoBox(u - 22, v - 28, u - 14, v + 28, 0, 9, "#a8764a", "#7c522f", "#5c3a21", OUTLINE_COL, 1.0);
@@ -32582,7 +32681,7 @@ fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
 drawList.sort((a, b) => a.depth - b.depth);
 for (let i = 0; i < drawList.length; i++) drawList[i].fn();
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v11_stage";
+const WORLD_STATIC_CACHE_VER = "e3_decor_v12_organic_coast";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
@@ -32802,7 +32901,7 @@ drawCachedLayer("cityNetwork", `${si}|${isNight ? 1 : 0}|${WORLD_STATIC_CACHE_VE
 drawCityRoadNetwork(si, isNight);
 });
 }
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-1680 + EXT_BACK_U, 850 + EXT_RIGHT_V, 90 + EXT_BACK_U, 3260 + EXT_RIGHT_V, -10, 90, 160, cw, ch)) {
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-4000, 200, 260, 5200, -10, 90, 200, cw, ch)) {
 if (typeof drawCoastlineLive === "function") drawCoastlineLive(si, isNight, timeNow);
 const bcOpen = (typeof beachClub === "object" && beachClub && beachClub.state === "Open");
 if (bcOpen && typeof drawBeachClubBase === "function") {
