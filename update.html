@@ -640,6 +640,33 @@ box-shadow: 0 3px 8px rgba(0,0,0,0.28);
 position: absolute; inset: 0; background: rgba(15, 12, 10, 0.82);
 display: none; align-items: center; justify-content: center; z-index: 54; padding: 3.5%;
 backdrop-filter: blur(2px);
+perspective: 1100px;
+transition: opacity 0.24s ease;
+}
+#day-modal.opening { animation: newsFadeIn 0.24s ease forwards; }
+#day-modal.closing { animation: newsFadeOut 0.26s ease forwards; pointer-events: none; }
+#day-modal.opening .newspaper-card { animation: newsUnfold 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+#day-modal.closing .newspaper-card { animation: newsFoldClose 0.26s cubic-bezier(0.55, 0, 0.78, 0.2) forwards; }
+@keyframes newsFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes newsFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes newsUnfold {
+0% { opacity: 0; transform: scale(0.72) rotateX(-52deg) translateY(22px); }
+65% { opacity: 1; transform: scale(1.02) rotateX(6deg) translateY(-2px); }
+100% { opacity: 1; transform: scale(1) rotateX(0deg) translateY(0); }
+}
+@keyframes newsFoldClose {
+0% { opacity: 1; transform: scale(1) rotateX(0deg) translateY(0); }
+100% { opacity: 0; transform: scale(0.68) rotateX(58deg) translateY(18px); }
+}
+.news-locked-sheet {
+display: flex; align-items: center; justify-content: center; text-align: center;
+padding: 14px 12px; background: #efe8d5; border: 1.5px dashed #7a6a54;
+border-radius: 3px; color: #524331; font-size: clamp(11.5px, 3vw, 13px);
+font-weight: 700; line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+#day-modal.opening, #day-modal.closing,
+#day-modal.opening .newspaper-card, #day-modal.closing .newspaper-card { animation: none !important; }
 }
 .ds-box.newspaper-card {
 width: 100%; max-width: 440px; max-height: 90%; overflow-y: auto;
@@ -3895,7 +3922,7 @@ padding: 0 !important;
         </div>
       </div>
       <div id="ds-content"></div>
-      <button id="btn-close-ds" class="newspaper-close-btn" data-i18n="news.close">🗞️ Gazeteyi Katla ve Devam Et</button>
+      <button id="btn-close-ds" class="newspaper-close-btn" data-i18n="news.close">🗞️ Gazeteyi Katla</button>
     </div>
   </div>
   <!-- OYUN GİRİŞ EKRANI -->
@@ -4339,13 +4366,13 @@ buildNames: {
 tr: {
 Corridor: "Koridor & Hol", Elevator: "Asansör", Stairs: "Merdiven", Path: "Patika Yol", Toilet: "Genel Tuvalet",
 Gym: "Spor Odası", Gas: "Doğalgaz Dairesi", Kitchen: "Restoran & Mutfak",
-Storage: "Depo Binası", Dorm: "Personel Lojmanı", Park: "Dinlenme Parkı",
+Storage: "Depo Binası", Dorm: "Personel Lojmanı", SecurityBooth: "Güvenlik Kulübesi", Park: "Dinlenme Parkı",
 RoofTerrace: "Çatı Terası", Pool: "Açık Yüzme Havuzu", Spa: "Spa & Hamam", Cafe: "Kafe & Bar"
 },
 en: {
 Corridor: "Corridor & Hall", Elevator: "Elevator", Stairs: "Stairs", Path: "Stone Path", Toilet: "Public Restroom",
 Gym: "Fitness Room", Gas: "Heating Plant", Kitchen: "Restaurant & Kitchen",
-Storage: "Warehouse", Dorm: "Staff Dorm", Park: "Relaxation Park",
+Storage: "Warehouse", Dorm: "Staff Dorm", SecurityBooth: "Security Booth", Park: "Relaxation Park",
 RoofTerrace: "Roof Terrace", Pool: "Outdoor Pool", Spa: "Spa & Hammam", Cafe: "Cafe & Bar"
 }
 }
@@ -4519,7 +4546,7 @@ tr: {
 "news.price": "FİYATI: 50 KURUŞ",
 "news.title": "OTEL & ŞEHİR POSTASI",
 "news.sub": "BÖLGE EKONOMİSİ, ASAYİŞ VE BİLANÇO",
-"news.close": "🗞️ Gazeteyi Katla ve Devam Et",
+"news.close": "🗞️ Gazeteyi Katla",
 "onl.title": "☁️ HoteLore — Bulut Kayıt & Hesap",
 "onl.name_lbl": "🏷️ Oyuncu Adı:",
 "onl.name_ph": "Oyuncu adın (2-16)...",
@@ -4678,7 +4705,7 @@ en: {
 "news.price": "PRICE: 50 CENTS",
 "news.title": "THE GRAND HOTEL HERALD",
 "news.sub": "LOCAL ECONOMY, SECURITY & LEDGER",
-"news.close": "🗞️ Fold Newspaper & Continue",
+"news.close": "🗞️ Fold Newspaper",
 "onl.title": "☁️ HoteLore — Cloud Save & Account",
 "onl.name_lbl": "🏷️ Player Name:",
 "onl.name_ph": "Your player name (2-16)...",
@@ -5488,6 +5515,7 @@ Corridor: 10,
 Elevator: 20,
 Stairs: 12,
 Path: 0,
+SecurityBooth: 25,
 Toilet: 20,
 Gym: 30,
 Gas: 30,
@@ -5579,7 +5607,7 @@ const StorageX = -680, StorageW = 380, StorageH = 230;
 const DormX = TotalW + 40, DormW = 380, DormH = 240;
 const ParkX = TotalW + 460, ParkW = 600;
 const WalkSpeed = 150, ClimbSpeed = 230;
-const FloorCount = 4, ActCount = 17;
+const FloorCount = 4, ActCount = 18;
 const TreeX = [-780, -1000, -1220, -1440, TotalW + 1140, TotalW + 1360, TotalW + 1580];
 const Pencil = "#1f1f26", Orange = "#ff8c00", Green = "#33cc4d", GhostLine = "rgba(77,89,115,0.9)";
 const WallColors = ["#fad9cc", "#d9edfa", "#e0f7d9", "#faf2c7", "#eddbf7", "#ccf2ed"];
@@ -5761,7 +5789,7 @@ let bgmTheme = "auto";
 const SOUND_LIST = [
 "open", "close", "bell", "coin", "build", "done", "alarm", "tap", "clean", "reject", "place", "meow", "bark",
 "vip", "checkout", "achievement", "upgrade", "truck_horn", "crate", "cafe", "spa", "tennis", "pool",
-"extinguish", "police", "newspaper", "dawn", "night"
+"extinguish", "police", "newspaper", "paper_drop", "dawn", "night"
 ];
 (function _loadAudioPrefs() {
 try {
@@ -6395,6 +6423,11 @@ _playNoiseBurst(t, 0.13, "highpass", 2600, 1.0, 0.13, out);
 _playTone(1480, t + 0.06, 0.20, 0.12, "sine", out, null, 0.002);
 _playTone(1975.5, t + 0.12, 0.22, 0.11, "sine", out, null, 0.002);
 return true;
+case "paper_drop":
+_playTone(155 * pf, t, 0.09, 0.20, "triangle", out, 72 * pf, 0.003);
+_playNoiseBurst(t + 0.01, 0.07, "bandpass", 1750 * pf, 1.1, 0.18, out);
+_playNoiseBurst(t + 0.055, 0.08, "highpass", 3400 * pf, 0.9, 0.10, out);
+return true;
 case "dawn":
 _playTone(1318.5, t, 0.10, 0.09, "sine", out, 1567.98, 0.01);
 _playTone(1567.98, t + 0.11, 0.11, 0.10, "sine", out, 1975.5, 0.01);
@@ -6627,6 +6660,7 @@ let storageState = "Locked", storageLeft = 0, storageLevel = 1;
 const storageWorkers = [];
 let dormState = "Locked", dormLeft = 0, dormLevel = 1;
 const dormWorkers = [];
+let securityBoothState = "Locked";
 let kitchenState = "Locked", kitchenLeft = 0, cookLevel = 0, cookPawn = null;
 const kitchenWorkers = [];
 let towerOrder = [];
@@ -9494,6 +9528,30 @@ g.zTimer = 1.0;
 g.state = "Sleeping";
 g.pawn.sleeping = true;
 }
+if (Array.isArray(g.kidPawns) && g.kidPawns.length > 0 && typeof IBebek !== "undefined") {
+const cribKeys = [IBebek, typeof IBebek2 !== "undefined" ? IBebek2 : 10, typeof IBebek3 !== "undefined" ? IBebek3 : 11];
+const cellU = PARCEL_SIZE / 4, cellV = PARCEL_SIZE / 4;
+for (let kIdx = 0; kIdx < g.kidPawns.length; kIdx++) {
+const kp = g.kidPawns[kIdx];
+if (!kp || kp.dead) continue;
+const ck = cribKeys[kIdx];
+const cp = (ck !== undefined && g.room.furnLayout) ? g.room.furnLayout[ck] : null;
+if (cp && b) {
+kp.cribKey = ck;
+kp.follow = null;
+kp.wander = false;
+kp.speed = 80;
+const cu = b.u0 + (cp.ru + 0.5) * cellU;
+const cv = b.v0 + (cp.rv + 0.5) * cellV;
+kp.iso = kp.iso || { u: b.u0 + 100, v: b.v0 + 100, z: b.z0 + 8 };
+kp.isoPath = [{ u: cu, v: cv, z: b.z0 + 8 }];
+kp.onIsoArrive = () => {
+if (g.state !== "ToBed" && g.state !== "Sleeping") return;
+kp.sleeping = true;
+};
+}
+}
+}
 }
 function wakeUp(g) {
 g.wakeDelay = 0;
@@ -9503,6 +9561,17 @@ p.sleeping = false;
 p.onIsoArrive = null;
 p.onArrive = null;
 p.iso = null;
+if (Array.isArray(g.kidPawns)) {
+for (const kp of g.kidPawns) {
+if (!kp) continue;
+kp.sleeping = false;
+kp.cribKey = null;
+kp.onIsoArrive = null;
+kp.isoPath = [];
+kp.iso = null;
+kp.follow = p;
+}
+}
 if (!g.room) return;
 p.pos = { x: g.room.X0 + SlotW * 0.5, y: g.room.floor.WalkY };
 g.state = "InRoom";
@@ -9553,10 +9622,13 @@ if (typeof applyCam === "function") applyCam();
 furnEditMode = true;
 }
 const IBanyo = 9;
+const IBebek2 = 10;
+const IBebek3 = 11;
 const CostEnsuite = 90;
 const CostElevator = 150;
 const CostStairs = 80;
 const CostPath = 25;
+const CostSecurityBooth = 240;
 const CostRoofTerrace = 180;
 const CostCorridor = 60;
 const ROOM_FURN_PRESETS = [
@@ -9574,8 +9646,23 @@ const ITEM_FOOTPRINTS = {
 6: { w: 1, h: 1, name: "TV (1x1)", icon: "📺", defU: 2, defV: 2, wall: false },
 7: { w: 1, h: 1, name: "Klima", icon: "❄️", defU: 0, defV: 3, wall: true },
 8: { w: 1, h: 1, name: "Buzdolabı (1x1)", icon: "🧊", defU: 2, defV: 3, wall: false },
-9: { w: 2, h: 1, name: "Özel Banyo (2x1)", icon: "🚿", defU: 0, defV: 0, wall: false }
+9: { w: 2, h: 1, name: "Özel Banyo (2x1)", icon: "🚿", defU: 0, defV: 0, wall: false },
+10: { w: 1, h: 1, name: "Beşik (1x1)", icon: "🍼", defU: 2, defV: 0, wall: false },
+11: { w: 1, h: 1, name: "Beşik (1x1)", icon: "🍼", defU: 3, defV: 0, wall: false }
 };
+function getRoomCribCount(s) {
+if (!s || !s.items || !s.items[IBebek]) return 0;
+const n = Math.floor(Number(s.cribCount) || 1);
+return Math.max(1, Math.min(3, n));
+}
+function getRoomCribKeys(s) {
+const cnt = getRoomCribCount(s);
+return [IBebek, IBebek2, IBebek3].slice(0, cnt);
+}
+function roomFitsGuestKids(room, g) {
+if (!g || !(g.kids > 0)) return true;
+return getRoomCribCount(room) >= g.kids;
+}
 function isFurnWallItem(key) {
 const fp = ITEM_FOOTPRINTS[key];
 return !!(fp && fp.wall);
@@ -9584,6 +9671,8 @@ function isFurnItemActive(s, key) {
 if (!s) return false;
 if (key === 9) return !!s.hasEnsuite;
 if (key === 4) return true;
+if (key === IBebek2) return getRoomCribCount(s) >= 2;
+if (key === IBebek3) return getRoomCribCount(s) >= 3;
 return !!(s.items && s.items[key]);
 }
 function _getActiveFloorKeys(s, extraKeys = []) {
@@ -9593,6 +9682,9 @@ for (let k = 0; k < ItemCount; k++) {
 if (k === 4 || isFurnWallItem(k)) continue;
 if ((s.items && s.items[k]) || extraKeys.includes(k)) keys.push(k);
 }
+const cc = getRoomCribCount(s);
+if (cc >= 2 || extraKeys.includes(IBebek2)) keys.push(IBebek2);
+if (cc >= 3 || extraKeys.includes(IBebek3)) keys.push(IBebek3);
 keys.sort((a, b) => {
 const sa = itemSpan(a, 0), sb = itemSpan(b, 0);
 return (sb.du * sb.dv) - (sa.du * sa.dv) || (a - b);
@@ -9737,7 +9829,7 @@ const { du, dv } = itemSpan(key, rot);
 if (ru < 0 || rv < 0 || ru + du > 4 || rv + dv > 4) return false;
 const fp = ITEM_FOOTPRINTS[key];
 if (fp && fp.wall) return true;
-for (let k = 0; k <= 9; k++) {
+for (let k = 0; k <= 11; k++) {
 if (k === key || !isKeyActive(k)) continue;
 const otherFp = ITEM_FOOTPRINTS[k];
 if (otherFp && otherFp.wall) continue;
@@ -9783,7 +9875,7 @@ key, preferRot
 }
 function findFloorItemAtCell(s, ru, rv, ignoreKey = -1) {
 if (!s || !s.furnLayout) return null;
-for (let k = 0; k <= 9; k++) {
+for (let k = 0; k <= 11; k++) {
 if (k === ignoreKey || isFurnWallItem(k) || !isFurnItemActive(s, k)) continue;
 const pos = s.furnLayout[k];
 if (!pos) continue;
@@ -10048,6 +10140,9 @@ wallList = [
 for (const [key, defPos] of wallList) {
 if (s.items && s.items[key]) placed[key] = { ...defPos };
 }
+const extraCribs = getRoomCribCount(s);
+if (extraCribs >= 2) _placeFirstValid(placed, isPlaced, IBebek2, [{ ru: 2, rv: 0, rot: 0 }, { ru: 3, rv: 0, rot: 0 }, { ru: 3, rv: 1, rot: 0 }, { ru: 2, rv: 1, rot: 0 }, { ru: 3, rv: 2, rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 3, rv: 3, rot: 0 }, { ru: 2, rv: 3, rot: 0 }], 0);
+if (extraCribs >= 3) _placeFirstValid(placed, isPlaced, IBebek3, [{ ru: 3, rv: 0, rot: 0 }, { ru: 3, rv: 1, rot: 0 }, { ru: 2, rv: 0, rot: 0 }, { ru: 2, rv: 1, rot: 0 }, { ru: 3, rv: 2, rot: 0 }, { ru: 2, rv: 2, rot: 0 }, { ru: 3, rv: 3, rot: 0 }, { ru: 2, rv: 3, rot: 0 }], 0);
 return placed;
 }
 function autoArrangeRoom(s, presetIdx) {
@@ -10156,9 +10251,13 @@ return type === "Room" || type === "Toilet" || type === "Gym" || type === "Spa" 
 }
 function isRoofedStructure(type) {
 return type === "Room" || type === "Reception" || type === "Kitchen" ||
-type === "Storage" || type === "Dorm" || type === "Gym" ||
+type === "Storage" || type === "Dorm" || type === "SecurityBooth" || type === "Gym" ||
 type === "Spa" || type === "Cafe" || type === "Toilet" || type === "Gas" ||
 type === "Corridor" || type === "Elevator" || type === "Stairs" || type === "TennisClub";
+}
+function hasSecurityBooth() {
+return (typeof allSlots !== "undefined" && allSlots.some(sl => sl && sl.type === "SecurityBooth" && !isSlotBuilding(sl) && sl.floor && sl.floor.state === "Built"))
+|| (typeof securityBoothState !== "undefined" && securityBoothState === "Built");
 }
 function isSlotStructurallyConnected(s) {
 if (!s || isSlotBuilding(s) || !isRoofedStructure(s.type)) return false;
@@ -10443,7 +10542,9 @@ storageLeft,
 storageLevel,
 dormState,
 dormLeft,
-dormLevel, kitchenState, kitchenLeft, cookLevel, towerOrder: towerOrder.slice(),
+dormLevel,
+securityBoothState,
+kitchenState, kitchenLeft, cookLevel, towerOrder: towerOrder.slice(),
 tennisState: (floors[0] && floors[0].slots[38] && floors[0].slots[38].type === "TennisClub") ? sanitizeTennisState(floors[0].slots[38].tennisState) : "Ruin",
 tennisRepairLeft: (typeof tennisRepairLeft === "number" && isFinite(tennisRepairLeft)) ? Math.max(0, Math.round(tennisRepairLeft * 10) / 10) : 0,
 tennisFee: sanitizeTennisFee(tennisFee),
@@ -10578,6 +10679,7 @@ balconyWall: s.balconyWall || null,
 hasCorpse: !!s.hasCorpse,
 corpseName: s.corpseName || "",
 items: s.items.slice(),
+cribCount: (s.type === "Room" && typeof getRoomCribCount === "function") ? getRoomCribCount(s) : 0,
 maintenance: s.maintenance,
 wall: s.wall,
 picColor: s.picColor,
@@ -10764,6 +10866,7 @@ storageLevel = Math.floor(_fin(data.storageLevel, 1, 1, 3));
 dormState = data.dormState || "Locked";
 dormLeft = _fin(data.dormLeft, 0, 0);
 dormLevel = Math.floor(_fin(data.dormLevel, 1, 1, 3));
+securityBoothState = data.securityBoothState || "Locked";
 kitchenState = data.kitchenState || "Locked";
 kitchenLeft = _fin(data.kitchenLeft, 0, 0);
 cookLevel = Math.floor(_fin(data.cookLevel, 0, 0, 3));
@@ -10980,6 +11083,7 @@ s.corpseName = sd.corpseName || "";
 if (Array.isArray(sd.items)) {
 for (let k = 0; k < ItemCount; k++) s.items[k] = !!sd.items[k];
 }
+s.cribCount = s.items[IBebek] ? Math.max(1, Math.min(3, Math.floor(_fin(sd.cribCount, 1, 1, 3)))) : 0;
 s.maintenance = _fin(sd.maintenance, 100, 0, 100);
 if (sd.wall) s.wall = sd.wall;
 if (sd.picColor) s.picColor = sd.picColor;
@@ -11093,6 +11197,7 @@ startWander(g);
 }
 if (allSlots.some(s => s.type === "Pool" && !(s.buildLeft > 0) && (!s.floor || s.floor.state === "Built"))) poolState = "Built";
 if (allSlots.some(s => s.type === "Park" && !(s.buildLeft > 0) && (!s.floor || s.floor.state === "Built"))) parkState = "Built";
+if (allSlots.some(s => s.type === "SecurityBooth" && !(s.buildLeft > 0) && (!s.floor || s.floor.state === "Built"))) securityBoothState = "Built";
 if (dormState === "Built" && !allSlots.some(s => s.type === "Dorm")) {
 const cand = floors[0].slots.find(s => s.type === "Empty" && isParcelBuildable(0, s.idx));
 if (cand) {
@@ -11422,6 +11527,7 @@ storageLevel = 1;
 dormState = "Locked";
 dormLeft = 0;
 dormLevel = 1;
+securityBoothState = "Locked";
 kitchenState = "Locked";
 kitchenLeft = 0;
 cookLevel = 0;
@@ -11549,6 +11655,7 @@ s.spaBusy = [false, false, false];
 s.cafeLevel = 1;
 s.poolLevel = 1;
 s.isBungalow = false;
+s.cribCount = 0;
 s.cafeBusy = [false, false, false];
 s.toiletBusy = [false, false];
 s.tennisCourtBusy = [false, false];
@@ -12492,7 +12599,7 @@ return;
 p.visible = true;
 p.sleeping = false;
 for (const kid of g.kidPawns) {
-kid.wander = false; kid.path = []; kid.onArrive = null; kid.follow = p;
+kid.sleeping = false; kid.cribKey = null; kid.wander = false; kid.path = []; kid.isoPath = []; kid.onIsoArrive = null; kid.onArrive = null; kid.iso = null; kid.follow = p;
 }
 if (g.petPawn) {
 g.petPawn.wander = false; g.petPawn.path = []; g.petPawn.onArrive = null; g.petPawn.follow = p;
@@ -12535,6 +12642,14 @@ if (gi >= 0) guests.splice(gi, 1);
 }
 function placeGuestIntoRoom(g, room, price, byAuto = false) {
 if (!g || !room || !room.Ready || room.guest || room.onFire) return false;
+if (typeof roomFitsGuestKids === "function" && !roomFitsGuestKids(room, g)) {
+if (!byAuto) {
+play("reject");
+const curC = (typeof getRoomCribCount === "function") ? getRoomCribCount(room) : 0;
+log(L("⚠️ Bu ailede " + g.kids + " çocuk var! Odaya en az " + g.kids + " çocuk yatağı almalısın (mevcut: " + curC + ").", "⚠️ This family has " + g.kids + " kids! Add at least " + g.kids + " cribs to this room (current: " + curC + ")."));
+}
+return false;
+}
 const idx = queue.indexOf(g);
 if (idx >= 0) queue.splice(idx, 1);
 g.hasBubble = false;
@@ -12593,12 +12708,19 @@ function placeGuest() {
 const g = pending, room = selSlot;
 if (!g) return;
 if (sel !== "Slot" || !room || !room.Ready || room.guest || room.onFire) { play("reject"); log(L("Bu oda uygun değil.", "This room isn't available.")); return; }
+if (typeof roomFitsGuestKids === "function" && !roomFitsGuestKids(room, g)) {
+play("reject");
+const curC = (typeof getRoomCribCount === "function") ? getRoomCribCount(room) : 0;
+log(L("⚠️ Bu ailede " + g.kids + " çocuk var! Odaya en az " + g.kids + " çocuk yatağı almalısın (mevcut: " + curC + ").", "⚠️ This family has " + g.kids + " kids! Add at least " + g.kids + " cribs to this room (current: " + curC + ")."));
+return;
+}
 placeGuestIntoRoom(g, room, pendingPrice, false);
 }
 function bestAutoRoom(g) {
 let best = null, bestScore = -999;
 for (const s of allSlots) {
 if (!s.Ready || s.guest || s.onFire) continue;
+if (typeof roomFitsGuestKids === "function" && !roomFitsGuestKids(s, g)) continue;
 let sc = s.maintenance * 0.05;
 for (let k = 0; k < ItemCount; k++) {
 if (g.wants[k]) sc += s.items[k] ? 10 : -4;
@@ -14831,6 +14953,11 @@ refresh(); saveGame();
 }
 function hireOrUpgradeSecurity() {
 if (!hasReadyRoom()) { play("reject"); log(L("Önce ilk odanı ve kapısını kur!", "Build your first room and door first!")); return; }
+if (typeof hasSecurityBooth === "function" && !hasSecurityBooth() && securityLevel === 0) {
+play("reject");
+log(L("⚠️ Güvenlik görevlisi almak için önce Güvenlik Kulübesi kurmalısın!", "⚠️ Build a Security Booth first to hire a Security Guard!"));
+return;
+}
 if (securityLevel >= 3) return;
 if (securityLevel === 0 && totalStaffCount() >= staffCap()) {
 play("reject");
@@ -14947,6 +15074,7 @@ Gas: en ? "Heating Plant" : "Doğalgaz Dairesi",
 Kitchen: en ? "Restaurant & Kitchen" : "Restoran & Mutfak",
 Storage: en ? "Warehouse" : "Depo Binası",
 Dorm: en ? "Staff Dorm" : "Personel Lojmanı",
+SecurityBooth: en ? "Security Booth" : "Güvenlik Kulübesi",
 Park: en ? "Lounge Park" : "Dinlenme Parkı",
 RoofTerrace: en ? "Roof Terrace" : "Çatı Terası",
 Pool: en ? "Outdoor Pool" : "Açık Yüzme Havuzu",
@@ -16518,7 +16646,7 @@ p.isoPath = [
 p.onIsoWaypoint = (wpt, remaining) => {
 if (remaining === 1) {
 unreadNewspaper = true;
-play("tap");
+play("paper_drop");
 floatText(waitX(), floors[0].WalkY + 140, L("🗞️ Gazete Geldi!", "🗞️ Newspaper Arrived!"), "#2d5fa1");
 log(L("🗞️ [Otel Postası] Gazeteci haftalık gazeteyi kapıya bıraktı! Okumak için yerdeki gazeteye dokun veya sol üstteki Gazete butonuna bas.", "🗞️ [Hotel Post] The paperboy dropped off the weekly newspaper! Tap it on the ground or press News at top-left."));
 refresh();
@@ -16852,8 +16980,20 @@ h += en
 h += "</div></div>";
 h += "</div>";
 const fromD = Math.max(1, day - (isWeekEnd ? 7 : ((day - 1) % 7)));
+const dormOk = (typeof hasDorm === "function") ? hasDorm() : (typeof dormState !== "undefined" && dormState === "Built");
+let weeklyGems = 0;
+if (isWeekEnd && day > 1 && st.rCnt >= 5 && typeof addGems === "function") {
+const avgNum = st.rSum / st.rCnt;
+weeklyGems = avgNum >= 4.5 ? 15 : avgNum >= 4.0 ? 8 : avgNum >= 3.5 ? 4 : 0;
+if (weeklyGems > 0) addGems(weeklyGems, { silent: false });
+}
 h += "<div class='news-financial-sheet'>";
 h += "<div class='news-sheet-title'>" + (en ? ("📊 WEEKLY BALANCE & ACCOUNTING REPORT (Day " + fromD + " – Day " + day + ")") : ("📊 HAFTALIK BİLANÇO VE MUHASEBE RAPORU (Gün " + fromD + " – Gün " + day + ")")) + "</div>";
+if (!dormOk) {
+h += "<div class='news-locked-sheet'>" + (en
+? "🔒 Locked — Build a Staff Dorm to unlock the weekly balance &amp; accounting report."
+: "🔒 Kilitli — Haftalık bilanço ve muhasebe raporunu açmak için Lojman alın.") + "</div>";
+} else {
 h += row(en ? "🛏️ Room revenue" : "🛏️ Oda gelirleri", "+" + st.income + " TL", "#166534");
 if (st.meals > 0) h += row(en ? "🍳 Meal revenue (net)" : "🍳 Yemek geliri (net)", sg(st.meals - st.mealCost), "#166534");
 if (st.wage > 0) h += row(en ? "👷 Staff wages" : "👷 Personel maaşları", "-" + st.wage + " TL", "#991b1b");
@@ -16871,34 +17011,43 @@ h += "<div class='ds-sep'></div>";
 h += row(en ? "💰 Weekly net profit/loss" : "💰 Haftalık net kâr/zarar", sg(net), net >= 0 ? "#166534" : "#991b1b");
 h += row(en ? "👥 Guests hosted" : "👥 Ağırlanan müşteri", String(st.served || 0));
 h += row(en ? "⭐ Weekly rating avg" : "⭐ Haftalık yorum ortalaması", avg + (st.rCnt > 0 ? (" (" + st.rCnt + (en ? " reviews)" : " yorum)")) : ""));
-let weeklyGems = 0;
-if (isWeekEnd && day > 1 && st.rCnt >= 5 && typeof addGems === "function") {
-const avgNum = st.rSum / st.rCnt;
-weeklyGems = avgNum >= 4.5 ? 15 : avgNum >= 4.0 ? 8 : avgNum >= 3.5 ? 4 : 0;
 if (weeklyGems > 0) {
-addGems(weeklyGems, { silent: false });
 h += row(en ? "💎 Weekly Quality Gem Bonus" : "💎 Haftalık Kalite Elmas Primi", "+" + weeklyGems + " 💎", "#0284c7");
-}
 }
 h += row(en ? "🏆 Reputation change" : "🏆 İtibar değişimi", (repD >= 0 ? "+" : "") + Math.round(repD), repD >= 0 ? "#166534" : "#991b1b");
 h += row(en ? "💵 Current Balance" : "💵 Güncel Kasa", money + " TL", "#1e3a8a");
+}
 h += "</div>";
 const dateBar = document.getElementById("news-date");
 if (dateBar) dateBar.textContent = (en ? ("Week " + weekNo + " • " + sName + " • Day " + day) : ("Hafta " + weekNo + " • " + sName + " • Gün " + day));
 const volBar = document.getElementById("news-vol");
 if (volBar) volBar.textContent = (en ? ("YEAR: 1980 • ISSUE: #" + weekNo) : ("YIL: 1980 • BASKI: #" + weekNo));
 document.getElementById("ds-content").innerHTML = h;
-document.getElementById("day-modal").style.display = "flex";
+const dm = document.getElementById("day-modal");
+if (typeof _newsCloseTimer !== "undefined" && _newsCloseTimer) { clearTimeout(_newsCloseTimer); _newsCloseTimer = null; }
+dm.classList.remove("closing");
+dm.style.display = "flex";
+void dm.offsetWidth;
+dm.classList.add("opening");
 summaryOpen = true;
 if (isWeekEnd) {
 weekMurders = 0;
 dayStats = { income: 0, meals: 0, mealCost: 0, wage: 0, gas: 0, orders: 0, spent: 0, served: 0, rSum: 0, rCnt: 0, rep0: reputation, bonus: 0, money0: money, tennisSessions: 0, tennisIncome: 0, spaSessions: 0, spaIncome: 0, spaCost: 0, cafeSessions: 0, cafeIncome: 0, cafeCost: 0, leisureCost: 0, petCare: 0 };
 }
 }
+let _newsCloseTimer = null;
 function closeDaySummary() {
-document.getElementById("day-modal").style.display = "none";
+const dm = document.getElementById("day-modal");
+if (!dm || dm.classList.contains("closing")) return;
+play("newspaper");
+dm.classList.remove("opening");
+dm.classList.add("closing");
+_newsCloseTimer = setTimeout(() => {
+_newsCloseTimer = null;
+dm.style.display = "none";
+dm.classList.remove("closing");
 summaryOpen = false;
-play("tap");
+}, 260);
 }
 function checkStartupSoftlock() {
 if (!hasReadyRoom()) {
@@ -16950,6 +17099,7 @@ Corridor: 0,
 Elevator: 0,
 Stairs: 0,
 Path: 0,
+SecurityBooth: 0,
 RoofTerrace: 0,
 Pool: 3,
 Park: 0
@@ -16966,6 +17116,7 @@ Corridor: en ? "Corridor & Hall" : "Koridor & Hol",
 Elevator: en ? "Elevator" : "Asansör",
 Stairs: en ? "Stairs" : "Merdiven",
 Path: en ? "Stone Path" : "Patika Yol",
+SecurityBooth: en ? "Security Booth" : "Güvenlik Kulübesi",
 Gym: en ? "Gym" : "Spor Odası",
 Toilet: en ? "Public WC" : "Genel Tuvalet",
 Spa: en ? "Spa & Hammam" : "Spa & Hamam",
@@ -17023,6 +17174,7 @@ case "Corridor": total = hasPaid ? s.paidCost : CostCorridor; break;
 case "Elevator": total = hasPaid ? s.paidCost : CostElevator; break;
 case "Stairs": total = hasPaid ? s.paidCost : CostStairs; break;
 case "Path": total = hasPaid ? s.paidCost : CostPath; break;
+case "SecurityBooth": total = hasPaid ? s.paidCost : CostSecurityBooth; break;
 case "Kitchen": total = hasPaid ? s.paidCost : CostKitchen; break;
 case "Pool": total = hasPaid ? s.paidCost : PoolCost; break;
 case "Park": total = hasPaid ? s.paidCost : ParkCost; break;
@@ -17083,6 +17235,9 @@ builtRooms = Math.max(0, builtRooms - 1);
 }
 if (prevType === "Kitchen") {
 kitchenState = "Locked"; kitchenLeft = 0; cookLevel = 0;
+} else if (prevType === "SecurityBooth") {
+const anyBooth = allSlots.some(sl => sl !== s && sl.type === "SecurityBooth" && !isSlotBuilding(sl));
+if (!anyBooth) securityBoothState = "Locked";
 } else if (prevType === "Pool") {
 const anyLeft = allSlots.some(sl => sl !== s && sl.type === "Pool" && !isSlotBuilding(sl) && sl.floor && sl.floor.state === "Built");
 poolState = anyLeft ? "Built" : "Locked";
@@ -17284,6 +17439,29 @@ play("build");
 log(L("🛤️ Taş patika yol döşendi! Binaları, bungalovları ve bahçeyi birbirine bağlar.", "🛤️ Stone garden path laid! Connects buildings, bungalows, and the yard."));
 if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 refresh(); saveGame();
+}
+return;
+}
+if (i === 16 && s.floor && s.floor.idx === 0 && s.idx < 36 && !s.hasTree) {
+if (allSlots.some(sl => sl && sl.type === "SecurityBooth")) {
+play("reject");
+log(L("⚠️ Otelde zaten bir Güvenlik Kulübesi var!", "⚠️ You already have a Security Booth!"));
+return;
+}
+const instantBuild = builtRooms <= INSTANT_BUILD_THRESHOLD;
+if (pay(CostSecurityBooth)) {
+s.type = "SecurityBooth";
+s.paidCost = CostSecurityBooth;
+s.parcelBuilt = true;
+if (!startSlotBuild(s, { instant: instantBuild })) {
+securityBoothState = "Built";
+play("build");
+log(L("🛡️ Güvenlik Kulübesi kuruldu! Artık Personel menüsünden Güvenlik Görevlisi işe alabilirsin.", "🛡️ Security Booth built! You can now hire a Security Guard in the Staff menu."));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+if (typeof checkAchievements === "function") checkAchievements();
+refresh(); saveGame();
+}
+selectSlot(s);
 }
 return;
 }
@@ -17843,6 +18021,49 @@ refresh(); return;
 }
 const k = i - 1;
 const kNm = (typeof getItemName === "function") ? getItemName(k) : ItemNames[k];
+if (k === IBebek) {
+const curCribs = (typeof getRoomCribCount === "function") ? getRoomCribCount(s) : (s.items[IBebek] ? 1 : 0);
+if (curCribs >= 3) {
+play("tap");
+log(L("🍼 Bu odada zaten maksimum 3 çocuk yatağı var!", "🍼 This room already has the maximum of 3 cribs!"));
+refresh();
+return;
+}
+const nextKey = curCribs === 0 ? IBebek : (curCribs === 1 ? IBebek2 : IBebek3);
+const placedPlan = resolveRoomFurnPlacement(s, nextKey, furnRot);
+if (!placedPlan) {
+play("reject");
+log(L("⚠️ Odada yeni çocuk yatağı için yer kalmadı!", "⚠️ No space left for another crib!"));
+refresh();
+return;
+}
+let paidCrib = false;
+if (stock[IBebek] > 0) {
+stock[IBebek]--;
+paidCrib = true;
+play("place");
+} else {
+const cCost = (typeof getItemCost === "function") ? getItemCost(IBebek) : ItemCosts[IBebek];
+if (pay(cCost)) {
+paidCrib = true;
+play("place");
+}
+}
+if (paidCrib) {
+s.items[IBebek] = true;
+s.cribCount = curCribs + 1;
+if (placedPlan.solvedLayout) s.furnLayout = placedPlan.solvedLayout;
+else s.furnLayout[nextKey] = placedPlan.spot;
+if (typeof setFurnEditMode === "function") setFurnEditMode(true, s);
+furnRot = (s.furnLayout[nextKey] && s.furnLayout[nextKey].rot) || 0;
+furnSelectedKey = nextKey;
+log(L("🍼 Çocuk Yatağı eklendi (" + s.cribCount + "/3)! Çocuklu aileler için gerekli.", "🍼 Crib added (" + s.cribCount + "/3)! Required for families with kids."));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+saveGame();
+}
+refresh();
+return;
+}
 if (s.items[k]) {
 if (furnSelectedKey === k) {
 furnSelectedKey = null;
@@ -17902,7 +18123,10 @@ if (i === 0) hireCleaner();
 else if (i === 1) fireCleaner();
 else if (i === 2) buyTool();
 else if (i === 3) hireOrUpgradeReceptionist();
-else if (i === 4) hireOrUpgradeSecurity();
+else if (i === 4) {
+if (typeof hasSecurityBooth === "function" && !hasSecurityBooth() && securityLevel === 0) return;
+hireOrUpgradeSecurity();
+}
 else if (i === 5) { focusBuilding("Dorm"); return; }
 else if (i === 6) { focusBuilding("Storage"); return; }
 else if (i === 7) { focusBuilding("Kitchen"); return; }
@@ -20015,14 +20239,17 @@ const lvPre = L("Sv.", "Lv.");
 const recStr = receptionistLevel > 0 ? (lvPre + receptionistLevel) : noneTxt;
 const secStr = securityLevel > 0 ? (lvPre + securityLevel) : noneTxt;
 const cookStr = cookLevel > 0 ? (lvPre + cookLevel) : noneTxt;
+const secUnlocked = (typeof hasSecurityBooth === "function" && hasSecurityBooth()) || securityLevel > 0;
 const secDesc = securityLevel === 1 ? L("Sv.1 • Tehdit & kaçak", "Lv.1 • Threats & overstays") :
 securityLevel === 2 ? L("Sv.2 • Tehdit, kaçak & hırsız", "Lv.2 • Threats, overstays & thieves") :
 securityLevel >= 3  ? L("Sv.3 • Tehdit, kaçak, hırsız & vampir", "Lv.3 • Threats, overstays, thieves & vampires") :
 L("Sv.1–3", "Lv.1–3");
 infoText.textContent = L("👷 Personel & Alet  •  Kapasite: ", "👷 Staff & Tools  •  Capacity: ") + totalStaffCount() + "/" + staffCap() +
 (hasDorm() ? L(" (Lojman Sv." + dormLevel + ")", " (Dorm Lv." + dormLevel + ")") : L(" (Lojman yok: kapasite 1)", " (No Dorm: cap 1)")) +
-"\n🧹 " + L("Temizlikçi: ", "Cleaners: ") + cleaners.length + "  •  🛎️ " + L("Resepsiyonist: ", "Receptionist: ") + recStr + "  •  🛡️ " + L("Güvenlik: ", "Security: ") + secStr + "  •  🍳 " + L("Aşçı: ", "Cook: ") + cookStr + "  •  💰 " + L("Maaş: ", "Wages: ") + totalDailyWage() + L(" TL/gün", " TL/day") +
-"\n🛡️ " + L("Güvenlik (" + secDesc + "): Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.", "Security (" + secDesc + "): Cannot stop the serial killer; spot their initial in the Newspaper and call Police.");
+"\n🧹 " + L("Temizlikçi: ", "Cleaners: ") + cleaners.length + "  •  🛎️ " + L("Resepsiyonist: ", "Receptionist: ") + recStr +
+(secUnlocked ? ("  •  🛡️ " + L("Güvenlik: ", "Security: ") + secStr) : "") +
+"  •  🍳 " + L("Aşçı: ", "Cook: ") + cookStr + "  •  💰 " + L("Maaş: ", "Wages: ") + totalDailyWage() + L(" TL/gün", " TL/day") +
+(secUnlocked ? ("\n🛡️ " + L("Güvenlik (" + secDesc + "): Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.", "Security (" + secDesc + "): Cannot stop the serial killer; spot their initial in the Newspaper and call Police.")) : "");
 const canHireMore = totalStaffCount() < staffCap();
 setAct(0, L("👷 Temizlikçi Al\n", "👷 Hire Cleaner\n") + CleanerHire + " TL", true, readyOnce && cleaners.length < MaxCleaners && canHireMore);
 setAct(1, L("👋 Temizlikçi Çıkar", "👋 Fire Cleaner"), true, cleaners.length > 0);
@@ -20035,6 +20262,7 @@ setAct(3, rLbl, true, rOk);
 } else {
 setAct(3, L("✅ Resepsiyonist Sv.3", "✅ Receptionist Lv.3"), true, false, true);
 }
+if (secUnlocked) {
 if (securityLevel < 3) {
 const sCost = SecHireCost[securityLevel + 1];
 const sLbl = securityLevel === 0 ? (L("🛡️ Güvenlik Al\n", "🛡️ Hire Security\n") + sCost + " TL") : (L("⬆️ Güvenlik Sv.", "⬆️ Security Lv.") + (securityLevel + 1) + "\n" + sCost + " TL");
@@ -20042,6 +20270,7 @@ const sOk = readyOnce && (securityLevel > 0 || canHireMore);
 setAct(4, sLbl, true, sOk);
 } else {
 setAct(4, L("✅ Güvenlik Sv.3", "✅ Security Lv.3"), true, false, true);
+}
 }
 setAct(5, hasDorm() ? (L("🏠 Lojman Binası\nSv.", "🏠 Staff Dorm\nLv.") + dormLevel + " (" + totalStaffCount() + "/" + staffCap() + ")") : (L("🏠 Lojman Kur\n(Parsel Seç: ", "🏠 Build Dorm\n(Pick Plot: ") + CostDorm + " TL)"), true, true);
 setAct(6, hasStorage() ? (L("📦 Depo Binası\nSv.", "📦 Warehouse\nLv.") + storageLevel + " (" + storageUsed() + "/" + storageCap() + ")") : (L("📦 Depo Kur\n(Parsel Seç: ", "📦 Build Warehouse\n(Pick Plot: ") + CostStorage + " TL)"), true, true);
@@ -20054,8 +20283,8 @@ setAct(8, cLbl, true, readyOnce && hasKitchen() && (cookLevel > 0 || canHireMore
 setAct(8, L("✅ Aşçı Sv.3", "✅ Cook Lv.3"), true, false, true);
 }
 if (cookLevel > 0) setAct(9, L("👋 Aşçıyı Çıkar", "👋 Fire Cook"), true, true);
-if (securityLevel > 0) setAct(10, L("👋 Güvenliği Çıkar", "👋 Fire Security"), true, true);
-if (receptionistLevel > 0) setAct(securityLevel > 0 ? 11 : 10, L("👋 Resepsiyonisti Çıkar", "👋 Fire Receptionist"), true, true);
+if (secUnlocked && securityLevel > 0) setAct(10, L("👋 Güvenliği Çıkar", "👋 Fire Security"), true, true);
+if (receptionistLevel > 0) setAct((secUnlocked && securityLevel > 0) ? 11 : 10, L("👋 Resepsiyonisti Çıkar", "👋 Fire Receptionist"), true, true);
 const shLv = (typeof shuttleLevel === "number") ? shuttleLevel : 0;
 if (shLv < 2) {
 const shCost = (typeof SHUTTLE_COSTS !== "undefined" ? SHUTTLE_COSTS[shLv + 1] : 900);
@@ -20379,6 +20608,9 @@ setAct(13, L("🏡 Bungalov Villa\n", "🏡 Villa Bungalow\n") + CostBungalow + 
 if (actBtns[13]) actBtns[13].style.background = "";
 setAct(15, L("🛤️ Patika Yol\n", "🛤️ Stone Path\n") + CostPath + " TL", true, !cur.hasTree);
 if (actBtns[15]) actBtns[15].style.background = "";
+const hasBooth = (typeof allSlots !== "undefined" && allSlots.some(sl => sl && sl.type === "SecurityBooth"));
+setAct(16, hasBooth ? L("✅ Güvenlik Kulübesi", "✅ Security Booth") : (L("🛡️ Güvenlik Kulübesi\n", "🛡️ Security Booth\n") + CostSecurityBooth + " TL"), true, readyOnce && !cur.hasTree && !hasBooth, hasBooth);
+if (actBtns[16]) actBtns[16].style.background = "";
 }
 } else {
 const terCnt = (typeof countTotalType === "function") ? countTotalType("RoofTerrace") : 0;
@@ -20423,6 +20655,9 @@ L("\nAsansöre ekonomik alternatif olarak katlar arasında ulaşım sağlar ve �
 } else if (cur.type === "Path") {
 infoText.textContent = L("🛤️ Taş Patika Yol ", "🛤️ Stone Garden Path ") + coordStr +
 L("\nBinaları, bungalovları, havuzu ve bahçe kaldırımını otomatik olarak birbirine bağlar.", "\nAuto-connects nearby buildings, bungalows, pools, and the front sidewalk.");
+} else if (cur.type === "SecurityBooth") {
+infoText.textContent = L("🛡️ Güvenlik Kulübesi ", "🛡️ Security Booth ") + coordStr +
+L("\nPersonel menüsünde Güvenlik Görevlisi işe alma özelliğini açar. Tehditleri, hırsızları ve vampirleri engellemeye yardımcı olur.", "\nUnlocks hiring Security Guards in Staff to stop threats, thieves, and vampires.");
 } else if (cur.type === "RoofTerrace") {
 const tSt = (typeof getTerraceStatus === "function") ? getTerraceStatus(cur) : { open: true, reason: "Açık", served: Math.max(0, cur.servedToday || 0), cap: LeisureDailyCap };
 const rTxt = !isEn() ? tSt.reason : (tSt.reason === "Koridora bağlı değil" ? "Not connected to corridor" : tSt.reason === "Dolu" ? "Full" : tSt.reason === "Kapalı: mevsim/saat" ? "Closed: season/hours" : tSt.reason);
@@ -20738,6 +20973,18 @@ let hikeTag = "";
 if (marketEvent && marketEvent.active && marketEvent.itemKey === k && marketEvent.daysLeft > 0) {
 hikeTag = marketEvent.isHike ? " 🔺" : " 🔻";
 }
+if (k === IBebek) {
+const cCnt = (typeof getRoomCribCount === "function") ? getRoomCribCount(cur) : (hasIt ? 1 : 0);
+if (cCnt >= 3) {
+setAct(k + 1, "✅ " + iNm + " (3/3)\n" + L("(Tam)", "(Max)"), true, false, true);
+} else {
+const cLbl = stock[k] > 0
+? (ItemIcons[k] + " " + iNm + " (" + cCnt + "/3)\n" + L("📦 Depodan (", "📦 Stock (") + stock[k] + ")")
+: (ItemIcons[k] + " " + iNm + " (" + cCnt + "/3)\n" + effectiveCost + " TL" + hikeTag);
+setAct(k + 1, cLbl, true, readyOnce, false, furnSelectedKey === IBebek || furnSelectedKey === 10 || furnSelectedKey === 11);
+}
+continue;
+}
 const buyLbl = stock[k] > 0
 ? (ItemIcons[k] + " " + iNm + sizeTag + L("\n📦 Depodan (", "\n📦 From Stock (") + stock[k] + ")")
 : (ItemIcons[k] + " " + iNm + sizeTag + "\n" + effectiveCost + " TL" + hikeTag);
@@ -20797,9 +21044,13 @@ shown = true;
 }
 }
 if (!shown && pending) {
-const ok = sel === "Slot" && selSlot && selSlot.Ready && !selSlot.guest && !selSlot.onFire;
-setAct(ActCount - 1, L("✅ Yerleştir\n", "✅ Place Guest\n") + pending.name, true, ok);
-actBtns[ActCount - 1].style.background = "linear-gradient(180deg, #a4f578 0%, #58c934 100%)";
+const kidsOk = (typeof roomFitsGuestKids !== "function") || roomFitsGuestKids(selSlot, pending);
+const ok = sel === "Slot" && selSlot && selSlot.Ready && !selSlot.guest && !selSlot.onFire && kidsOk;
+const pLbl = (!kidsOk && sel === "Slot" && selSlot && selSlot.Ready)
+? L("🍼 " + pending.kids + " Beşik Şart\n", "🍼 Need " + pending.kids + " Cribs\n") + pending.name
+: L("✅ Yerleştir\n", "✅ Place Guest\n") + pending.name;
+setAct(ActCount - 1, pLbl, true, ok);
+actBtns[ActCount - 1].style.background = (!kidsOk && sel === "Slot" && selSlot && selSlot.Ready) ? "#fde68a" : "linear-gradient(180deg, #a4f578 0%, #58c934 100%)";
 shown = true;
 }
 if (!shown && sel === "Slot" && selSlot && selSlot.guest && !selSlot.guest.expired && selSlot.guest.room === selSlot) {
@@ -20886,17 +21137,29 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 169;
-const APP_VERSION_NAME = "1.13.6";
+const APP_VERSION_CODE = 170;
+const APP_VERSION_NAME = "1.14.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.14.0",
+title: "Güvenlik Kulübesi, Bulut Gölgeleri, Gazete Animasyonu & Çocuk Yatakları",
+latest: true,
+items: [
+"🛡️ Güvenlik Kulübesi: Yeni 3B Güvenlik Kulübesi (240 TL) eklendi. Kulübe kurulana kadar Personel menüsünde Güvenlik Görevlisi gizli kalır; kurulunca kilidi açılır.",
+"☁️ Gölgeler & Hareketli Bulutlar: Bina gölgeleri artık taş yürüyüş yollarının üstüne düşüyor ve gökyüzündeki yumuşak bulut gölgeleri zemin üzerinde hareket ediyor.",
+"🗞️ Gazete Yenilikleri: Gazeteci için özel bırakma sesi, gazete açılma/katlanma animasyonu ve sadeleştirilmiş 'Gazeteyi Katla' butonu eklendi.",
+"📊 Lojmana Bağlı Bilanço: Haftalık bilanço ve muhasebe bölümü artık Lojman alınana kadar kilitli ('Açmak için Lojman alın') görünüyor.",
+"🍼 Çocuk Yatakları & Uyku: Odalara en fazla 3 çocuk yatağı (beşik) alınabiliyor; çocuk sayısı kadar yatak zorunlu ve çocuklar gece kendi beşiklerinde uyuyor."
+]
+},
+{
 ver: "v1.13.6",
 title: "Merdiven, Patika Yol & Bungalov Görsel Cilası",
-latest: true,
+latest: false,
 items: [
 "🏡 Bungalov İç Duvar Düzeltmesi: Bungalov villa iç duvar tabanlarında ve yatak yanında görünen yeşil çerçeve şeridi tamamen kaldırıldı.",
 "🛤️ Patika Yol Giriş & Kaldırım Bağlantısı: Ön sıradaki taş patikalar yeşil şeridi geçerek doğrudan ön kaldırıma bağlanıyor ve binaların sadece gerçek kapı cephelerine ekleniyor.",
@@ -23578,8 +23841,24 @@ return { u: 0, v: 0, z: 0, hidden: true };
 }
 ensureRoomFurnLayout(activeSlot);
 const b = slotIsoBox(activeSlot.floor.idx, activeSlot.idx);
-const bedPos = (activeSlot.furnLayout && activeSlot.furnLayout[4]) || { ru: 0, rv: 2, rot: 0 };
 const cellU = PARCEL_SIZE / 4, cellV = PARCEL_SIZE / 4;
+if (pawn.sleeping && pawn.cribKey != null && activeSlot.furnLayout && activeSlot.furnLayout[pawn.cribKey]) {
+const cp = activeSlot.furnLayout[pawn.cribKey];
+const cx0 = b.u0 + cp.ru * cellU + 6, cy0 = b.v0 + cp.rv * cellV + 6;
+const cx1 = cx0 + cellV - 12, cy1 = cy0 + cellV - 12;
+const cRot = cp.rot ? 1 : 0;
+const hU = cRot ? (cx0 + cx1) * 0.5 : cx0 + 10.5;
+const hV = cRot ? cy0 + 10.5 : (cy0 + cy1) * 0.5;
+return {
+u: hU,
+v: hV,
+z: b.z0 + 19.5,
+bedRot: cRot,
+bedBox: { bx0: cx0, bx1: cx1, by0: cy0, by1: cy1, z0: b.z0, rot: cRot, hasLuxBed: false, isKid: true, isCrib: true },
+inPool: false
+};
+}
+const bedPos = (activeSlot.furnLayout && activeSlot.furnLayout[4]) || { ru: 0, rv: 2, rot: 0 };
 const sp = itemSpan(4, bedPos.rot || 0);
 const bx0 = b.u0 + bedPos.ru * cellU + 5, by0 = b.v0 + bedPos.rv * cellV + 5;
 const bx1 = b.u0 + (bedPos.ru + sp.du) * cellU - 5, by1 = b.v0 + (bedPos.rv + sp.dv) * cellV - 5;
@@ -24880,6 +25159,7 @@ break;
 case "Reception": k = 1.0; rad = 210; break;
 case "Corridor": case "Elevator": case "Stairs": k = 0.96; rad = 215; zOff = 24; break;
 case "Kitchen": k = 0.9; break;
+case "SecurityBooth": k = 0.85; rad = 165; break;
 case "Gym": k = 0.8; break;
 case "Spa": k = (typeof isSpaConnected === "function" && isSpaConnected(s)) ? 0.92 : 0.45; rad = 185; break;
 case "Cafe": {
@@ -25076,6 +25356,44 @@ if (!(rightN >= 0 && heights[rightN])) isoQuad(b.u0 + 3, b.v1, b.u1 - 3, b.v1 + 
 if (!(frontN >= 0 && heights[frontN])) isoQuad(b.u1, b.v0 + 3, b.u1 + 8, b.v1 - 3, 0.35, "rgba(10,26,12," + (aoAlpha * 0.75).toFixed(3) + ")", null, 0);
 }
 });
+}
+const _CLOUD_SHADOW_SEEDS = [
+{ u0: -400, v0: -1200, rx: 320, ry: 210, sp: 1.0 },
+{ u0: 550,  v0: -350,  rx: 380, ry: 240, sp: 0.92 },
+{ u0: 1550, v0: -1500, rx: 300, ry: 195, sp: 1.08 },
+{ u0: 120,  v0: 950,   rx: 410, ry: 255, sp: 0.88 },
+{ u0: 1450, v0: 420,   rx: 350, ry: 225, sp: 1.02 },
+{ u0: 2150, v0: 1500,  rx: 330, ry: 215, sp: 0.96 },
+{ u0: 920,  v0: 2250,  rx: 360, ry: 230, sp: 1.04 }
+];
+function drawMovingCloudShadows(cw, ch) {
+const shInt = (typeof shadowIntensity === "function") ? shadowIntensity() : 1.0;
+if (shInt < 0.08) return;
+const t = (typeof timeNow === "number") ? timeNow : 0;
+const spanU = 4400, minU = -1200;
+const spanV = 5600, minV = -2200;
+const alpha = (0.055 * shInt).toFixed(3);
+const col = "rgba(15, 28, 46, " + alpha + ")";
+const hasVis = typeof isIsoBoxVisible === "function";
+ctx.save();
+ctx.fillStyle = col;
+for (let i = 0; i < _CLOUD_SHADOW_SEEDS.length; i++) {
+const c = _CLOUD_SHADOW_SEEDS[i];
+const u = minU + (((c.u0 - minU + t * 24 * c.sp) % spanU) + spanU) % spanU;
+const v = minV + (((c.v0 - minV + t * 16 * c.sp) % spanV) + spanV) % spanV;
+if (hasVis && !isIsoBoxVisible(u - c.rx, v - c.ry, u + c.rx, v + c.ry, 0, 120, 120, cw, ch)) continue;
+const pMain = iso(u, v, 0);
+const pA = iso(u - c.rx * 0.42, v + c.ry * 0.14, 0);
+const pB = iso(u + c.rx * 0.44, v - c.ry * 0.10, 0);
+const pC = iso(u + c.rx * 0.10, v + c.ry * 0.36, 0);
+ctx.beginPath();
+ctx.ellipse(pMain.x, pMain.y, c.rx * 0.56, c.ry * 0.38, -0.18, 0, Math.PI * 2);
+ctx.ellipse(pA.x, pA.y, c.rx * 0.36, c.ry * 0.25, -0.18, 0, Math.PI * 2);
+ctx.ellipse(pB.x, pB.y, c.rx * 0.34, c.ry * 0.24, -0.18, 0, Math.PI * 2);
+ctx.ellipse(pC.x, pC.y, c.rx * 0.30, c.ry * 0.21, -0.18, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
 }
 let PARCEL_CACHE_ON = true;
 const _PC_LOW_MEM = (typeof navigator !== "undefined" && navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -25315,7 +25633,7 @@ const pendFlag = (st === "Room" && !s.guest && pending) ? 1 : 0;
 const roofFlag = (typeof isRoofViewActive === "function" && isRoofViewActive())
 ? (1 + ((typeof seasonIdx === "function") ? seasonIdx() : 0))
 : 0;
-return st + (s.isBungalow ? "BG" : "") + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
+return st + (s.isBungalow ? "BG" : "") + (s.cribCount ? ("C" + s.cribCount) : "") + "|" + (s.parcelBuilt ? 1 : 0) + "|" + (s.hasDoor ? 1 : 0) + "|" + (s.doorWall || "") + "|" +
 (s.hasEnsuite ? 1 : 0) + "|" + (s.hasBalcony ? 1 : 0) + "|" + (s.balconyWall || "") + "|" + balBlock + "|" + (s.level || 1) + "|" +
 Math.round(s.maintenance || 0) + "|" + (s.hasCorpse ? 1 : 0) + "|" + (s.onFire ? 1 : 0) + "|" +
 (s.broken ? 1 : 0) + "|" + (s.hasTree ? 1 : 0) + "|" + (s.tennisState || "") + "|" + (s.roomNo || 0) + "|" +
@@ -30326,7 +30644,6 @@ if (typeof drawBeachClubLive === "function") drawBeachClubLive(si, isNight, time
 drawBeachClubLockedBadge(si);
 }
 }
-drawBuildingShadows();
 if (typeof drawItalianCypress === "function") {
 const hasVis = typeof isIsoBoxVisible === "function";
 for (let cv = -120; cv <= 1150; cv += 140) {
@@ -30582,6 +30899,16 @@ const dw = getAmbientDogWalkerMappedPawns();
 for (let i = 0; i < dw.length; i++) pushPawnRouted(dw[i]);
 }
 const showBuildGrid = (drawerOpen && activeDock === "build") || (sel === "Slot" && selSlot && selSlot.type === "Empty");
+if (floors[0] && floors[0].state === "Built") {
+for (let idx = 0; idx < 36; idx++) {
+const s0 = floors[0].slots[idx];
+if (!s0 || s0.type !== "Path") continue;
+const isSel = (sel === "Slot" && selSlot === s0);
+if (!isSel && typeof isParcelInViewport === "function" && !isParcelInViewport(0, idx, cw, ch)) continue;
+drawParcelCached(s0, 0, idx, true, showBuildGrid, true);
+}
+}
+drawBuildingShadows();
 for (let sum = 0; sum <= 11; sum++) {
 for (let gu = 0; gu < 6; gu++) {
 const gv = sum - gu;
@@ -30598,6 +30925,7 @@ if (floors[f].state !== "Built") continue;
 if (f > 0 && isGroundExtra) continue;
 const s = floors[f].slots[idx];
 if (!s) continue;
+if (f === 0 && s.type === "Path") continue;
 const isBuilt = (s.type !== "Empty" || s.parcelBuilt || s.hasTree);
 const isSel = (sel === "Slot" && selSlot === s);
 if (isBuilt || (f === viewFloor && (showBuildGrid || isSel))) {
@@ -30882,6 +31210,7 @@ drawDecorModeOverlay(si, isNight, decorGlow);
 }
 if (typeof drawFoliageLeafParticles === "function") drawFoliageLeafParticles();
 if (typeof drawAmbientBirds === "function") drawAmbientBirds(cw, ch);
+if (typeof drawMovingCloudShadows === "function") drawMovingCloudShadows(cw, ch);
 ctx.restore();
 if (si === 0) {
 for (let i = 0; i < parts.length; i++) {
@@ -31443,6 +31772,8 @@ drawParcelElevator(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, leftConnected, rightC
 drawParcelStairs(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, leftConnected, rightConnected, backConnected);
 } else if (s.type === "Path") {
 drawParcelPath(s, fIdx, u0, v0, u1, v1, z0, isSel);
+} else if (s.type === "SecurityBooth") {
+drawParcelSecurityBooth(s, fIdx, u0, v0, u1, v1, z0, z1, isSel);
 } else if (s.type === "TennisClub") {
 drawParcelTennisClub(s, fIdx, sIdx, u0, v0, u1, v1, z0, z1, isSel);
 } else if (s.type === "Spa") {
@@ -34035,6 +34366,40 @@ if (!cBack && !cRight) drawCornerAccent(u0 + 22, v1 - 22, flowerCols[(seed + 1) 
 if (!cFront && !cLeft) drawCornerAccent(u1 - 22, v0 + 22, flowerCols[(seed + 2) % 4]);
 if (!cFront && !cRight) drawCornerAccent(u1 - 22, v1 - 22, flowerCols[(seed + 3) % 4]);
 }
+function drawParcelSecurityBooth(s, fIdx, u0, v0, u1, v1, z0, z1, isSel) {
+const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
+const winter = si === 3;
+const night = (typeof isNight !== "undefined") && isNight;
+isoBox(u0, v0, u1, v1, Math.max(0, z0 - 4), z0 + 2, "#cbd5e1", "#94a3b8", "#64748b", isSel ? "#ff8c00" : OUTLINE_COL, isSel ? 4 : 2.0);
+const b0u = u0 + 36, b1u = u1 - 42;
+const b0v = v0 + 36, b1v = v1 - 36;
+const roofZ = z0 + 68;
+isoBox(b0u, b0v, b1u, b1v, z0 + 2, z0 + 26, "#1e3a8a", "#172554", "#0f172a", OUTLINE_COL, 1.6);
+isoBox(b0u, b0v, b1u, b1v, z0 + 26, roofZ, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.6);
+const glassCol = night ? "#38bdf8" : "#93c5fd";
+const glassEdge = "#1e293b";
+isoBox(b1u - 1, b0v + 12, b1u + 2, b1v - 12, z0 + 30, z0 + 56, glassCol, night ? "#fef08a" : "#60a5fa", "#1d4ed8", glassEdge, 1.2);
+isoBox(b0u + 12, b1v - 1, b1u - 12, b1v + 2, z0 + 30, z0 + 56, glassCol, "#60a5fa", night ? "#fef08a" : "#1d4ed8", glassEdge, 1.2);
+isoBox(b1u - 1, b0v + 14, b1u + 2.5, b0v + 38, z0 + 2, z0 + 54, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 1.1);
+isoBox(b1u + 2, b0v + 32, b1u + 4, b0v + 35, z0 + 24, z0 + 29, "#facc15", "#eab308", "#a16207", OUTLINE_COL, 0.7);
+isoQuad(b1u + 2.2, b0v + 56, b1u + 2.2, b1v - 28, z0 + 38, night ? "#22c55e" : "#bae6fd", null, 0);
+const rPad = 14;
+isoBox(b0u - rPad, b0v - rPad, b1u + rPad, b1v + rPad, roofZ, roofZ + 6, winter ? "#f1f5f9" : "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 1.6);
+isoBox(b0u - rPad - 1, b0v - rPad - 1, b1u + rPad + 1, b1v + rPad + 1, roofZ - 4, roofZ, "#2563eb", "#1d4ed8", "#1e3a8a", OUTLINE_COL, 1.2);
+isoBox(b0u + 20, b0v + 22, b0u + 48, b0v + 52, roofZ + 6, roofZ + 14, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.0);
+const pulse = night ? (0.55 + 0.45 * Math.sin((timeNow || 0) * 5)) : 0.9;
+const beaconCol = night ? `rgba(56, 189, 248, ${pulse.toFixed(2)})` : "#38bdf8";
+isoBox(b1u - 22, b1v - 22, b1u - 10, b1v - 10, roofZ + 6, roofZ + 14, beaconCol, "#0284c7", "#0369a1", OUTLINE_COL, 0.9);
+isoBox(b1u + 8, b1v + 2, b1u + 16, b1v + 12, roofZ - 10, roofZ - 3, "#f8fafc", "#cbd5e1", "#64748b", OUTLINE_COL, 0.9);
+isoQuad(b1u + 16.2, b1v + 5, b1u + 16.2, b1v + 9, roofZ - 7, "#ef4444", null, 0);
+for (const dv of [v0 + 42, v0 + 96, v1 - 42]) {
+isoBox(u1 - 18, dv - 5, u1 - 8, dv + 5, z0 + 2, z0 + 18, "#facc15", "#eab308", "#ca8a04", OUTLINE_COL, 0.9);
+isoBox(u1 - 18.2, dv - 5.2, u1 - 7.8, dv + 5.2, z0 + 10, z0 + 13, "#1e293b", "#0f172a", "#0f172a", null, 0);
+}
+if (typeof isoLabel === "function") {
+isoLabel(L("🛡️ GÜVENLİK", "🛡️ SECURITY"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, roofZ + 32, 10.5, "#f8fafc", "#1e3a8a", 6, 2.5);
+}
+}
 function getRoomLevel(s) {
 if (!s || s.type !== "Room") return 1;
 let lvl = s.level || 1;
@@ -35145,7 +35510,7 @@ const hired = (typeof barmenHired !== "undefined") && !!barmenHired;
 const per = (typeof getCafeTimePeriod === "function") ? getCafeTimePeriod() : "cafe";
 return conn && hired && per !== "closed";
 }
-return s.type === "Reception" || s.type === "Kitchen" || s.type === "Corridor" || s.type === "Elevator" || s.type === "Stairs" || s.type === "Gym" || s.type === "Spa" || (s.type === "TennisClub" && s.tennisState === "Open");
+return s.type === "Reception" || s.type === "Kitchen" || s.type === "Corridor" || s.type === "Elevator" || s.type === "Stairs" || s.type === "SecurityBooth" || s.type === "Gym" || s.type === "Spa" || (s.type === "TennisClub" && s.tennisState === "Open");
 }
 function _facadeFacePts(axis, u1, v1, t0, t1, d, zb, zt) {
 if (axis === "front") {
@@ -35833,16 +36198,23 @@ if (s.items[IBuz]) castShadow(IBuz);
 }
 const canPick3DFloor = isInteractiveSel && furnSelectedKey === null && typeof addHitPoly === "function" && typeof isoBoxSilhouette === "function";
 const canPickWall = isInteractiveSel && furnSelectedKey === null && typeof addHitPoly === "function" && typeof isoBoxSilhouette === "function";
-const sleepingPawns = [];
+const bedSleepingPawns = [];
+const cribSleepingMap = {};
 const walkingPawns = [];
 if (slotPawns && slotPawns.length) {
 for (let i = 0; i < slotPawns.length; i++) {
 const mp = slotPawns[i];
 if (!mp || !mp.uvz) continue;
-if (mp.p && (mp.p.sleeping || (mp.p.follow && mp.p.follow.sleeping))) sleepingPawns.push(mp);
-else walkingPawns.push(mp);
+if (mp.p && mp.p.sleeping && mp.p.cribKey != null) {
+if (!cribSleepingMap[mp.p.cribKey]) cribSleepingMap[mp.p.cribKey] = [];
+cribSleepingMap[mp.p.cribKey].push(mp);
+} else if (mp.p && (mp.p.sleeping || (mp.p.follow && mp.p.follow.sleeping && mp.p.cribKey == null))) {
+bedSleepingPawns.push(mp);
+} else {
+walkingPawns.push(mp);
 }
-if (sleepingPawns.length > 1) sleepingPawns.sort((a, b) => a.pt.y - b.pt.y);
+}
+if (bedSleepingPawns.length > 1) bedSleepingPawns.sort((a, b) => a.pt.y - b.pt.y);
 }
 const itemsToDraw = [];
 const pushFurn = (key, p, pad, zMin, zMax, drawFn) => {
@@ -35861,14 +36233,26 @@ p, sp, pad, zMin, zMax, drawFn
 if (s.hasEnsuite && layout[9]) pushFurn(9, layout[9], 3, z0 + 1, z0 + 64, (e) => drawFurnBanyo(s, e.p, e.sp, u0, v0, z0, cellU, cellV));
 pushFurn(4, layout[4] || { ru: 0, rv: 2, rot: 0 }, 5, z0, z0 + 24, (e) => {
 drawFurnYatak(s, e.p, e.sp, u0, v0, u1, v1, z0, cellU, cellV);
-for (let si = 0; si < sleepingPawns.length; si++) {
-const smp = sleepingPawns[si];
+for (let si = 0; si < bedSleepingPawns.length; si++) {
+const smp = bedSleepingPawns[si];
 drawIsoPawn(smp.p, smp.pt, smp.uvz);
 }
 });
 if (s.items[IDolap] && layout[IDolap]) pushFurn(IDolap, layout[IDolap], 6, z0 + 2, z0 + 62, (e) => drawFurnDolap(e.p, e.sp, u0, v0, z0, cellU, cellV));
 if (s.items[IMasa] && layout[IMasa]) pushFurn(IMasa, layout[IMasa], 5, z0 + 2, z0 + 24, (e) => drawFurnMasa(e.p, e.sp, u0, v0, z0, cellU, cellV));
-if (s.items[IBebek] && layout[IBebek]) pushFurn(IBebek, layout[IBebek], 6, z0 + 2, z0 + 28, (e) => drawFurnBebek(e.p, u0, v0, z0, cellU, cellV));
+const cribKeys = (typeof getRoomCribKeys === "function") ? getRoomCribKeys(s) : (s.items[IBebek] ? [IBebek] : []);
+for (let ci = 0; ci < cribKeys.length; ci++) {
+const ck = cribKeys[ci];
+if (layout[ck]) {
+pushFurn(ck, layout[ck], 6, z0 + 2, z0 + 28, (e) => {
+drawFurnBebek(e.p, u0, v0, z0, cellU, cellV);
+const kList = cribSleepingMap[ck];
+if (kList) {
+for (let ki = 0; ki < kList.length; ki++) drawIsoPawn(kList[ki].p, kList[ki].pt, kList[ki].uvz);
+}
+});
+}
+}
 if (s.items[ITv] && layout[ITv]) pushFurn(ITv, layout[ITv], 8, z0 + 2, z0 + 46, (e) => drawFurnTv(e.p, u0, v0, z0, cellU, cellV));
 if (s.items[IBuz] && layout[IBuz]) pushFurn(IBuz, layout[IBuz], 8, z0 + 2, z0 + 44, (e) => drawFurnBuzdolabi(e.p, u0, v0, z0, cellU, cellV));
 for (let i = 0; i < walkingPawns.length; i++) {
@@ -35921,9 +36305,17 @@ const breath = Math.sin((timeNow || 0) * 2.8) * 1.1;
 const canIsoSheet = !!(bedBox && typeof isoQuad === "function" && typeof isoBox === "function" && typeof iso === "function");
 let midU = 0, midV = 0, sheetZ = 0, lift = breath * 0.45;
 if (canIsoSheet) {
-const { bx0, bx1, by0, by1, z0, rot, hasLuxBed, isKid } = bedBox;
-sheetZ = z0 + (hasLuxBed ? 13.2 : 10.8);
+const { bx0, bx1, by0, by1, z0, rot, hasLuxBed, isKid, isCrib } = bedBox;
+sheetZ = z0 + (isCrib ? 14.5 : (hasLuxBed ? 13.2 : 10.8));
+if (isCrib) {
 if (!rot) {
+midV = (by0 + by1) * 0.5;
+isoQuad(bx0 + 13.5, Math.max(by0 + 4.5, midV - 8.5), bx1 - 4.5, Math.min(by1 - 4.5, midV + 8.5), sheetZ + 1.0, p.shirt || "#60a5fa", OUTLINE_COL, 1.2);
+} else {
+midU = (bx0 + bx1) * 0.5;
+isoQuad(Math.max(bx0 + 4.5, midU - 8.5), by0 + 13.5, Math.min(bx1 - 4.5, midU + 8.5), by1 - 4.5, sheetZ + 1.0, p.shirt || "#60a5fa", OUTLINE_COL, 1.2);
+}
+} else if (!rot) {
 midV = (by0 + by1) * 0.5 + (isKid ? 11 : 0);
 const sv0 = Math.max(by0 + 2.5, midV - (isKid ? 7.5 : 10.5));
 const sv1 = Math.min(by1 - 2.5, midV + (isKid ? 7.5 : 10.5));
@@ -39731,6 +40123,7 @@ if (t === "Toilet") return { fill: "#bae6fd", stroke: "#0369a1", ico: "🚻", nu
 if (t === "Kitchen") return { fill: "#fed7aa", stroke: "#9a3412", ico: "🍳", num: "6" };
 if (t === "Storage") return { fill: "#cbd5e1", stroke: "#475569", ico: "📦", num: "6" };
 if (t === "Dorm") return { fill: "#ddd6fe", stroke: "#4c1d95", ico: "🛏️", num: "6" };
+if (t === "SecurityBooth") return { fill: "#1e3a8a", stroke: "#0f172a", ico: "🛡️", num: "6" };
 if (t === "TennisClub") return { fill: "#34d399", stroke: "#065f46", ico: "🎾", num: "7" };
 return { fill: "#e5e7eb", stroke: "#4b5563", ico: "", num: "" };
 }
