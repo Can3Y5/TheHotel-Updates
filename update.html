@@ -4901,6 +4901,8 @@ window.L = L;
 window.t = t;
 window.applyI18nToDOM = applyI18nToDOM;
 }
+</script>
+<script>
 const ACH_GROUP_EN = {
 "Büyüme": "Growth",
 "Tesisler": "Facilities",
@@ -5344,6 +5346,8 @@ desc: "An upcoming feature taking friend hotel visits and friendly competition t
 highlights: ["Social features", "Special badges"]
 }
 };
+</script>
+<script>
 const GRID_SIZE = 6;
 const GRID_MIN_U = -2, GRID_MAX_U = 5;
 const GRID_MIN_V = 0, GRID_MAX_V = 8;
@@ -5934,6 +5938,8 @@ function getParkFlowerThemeObj(id) {
 return PARK_FLOWER_THEMES.find(x => x.id === id) || PARK_FLOWER_THEMES[0];
 }
 window.addEventListener("pointerdown", () => initAudio(), { passive: true });
+</script>
+<script>
 const _AUDIO_PREFS_KEY = "hotel_audio_prefs_v1";
 const BGM_THEMES = [
 { id: "auto",    icon: "🔄", name: "Otomatik (Gündüz/Gece)", short: "Otomatik" },
@@ -6655,6 +6661,8 @@ a.play().catch(() => {});
 } catch (_) {}
 }
 };
+</script>
+<script>
 let roofViewMode = false;
 let mapOpenedOnce = false;
 let roofViewUsedOnce = false;
@@ -7098,6 +7106,8 @@ return (s && s.type === "Pool") ? Math.max(1, Math.min(3, Math.floor(Number(s.po
 function getPoolCap(s) {
 return (typeof POOL_DAILY_CAPS !== "undefined" && POOL_DAILY_CAPS[getPoolLevel(s)]) || LeisureDailyCap;
 }
+</script>
+<script>
 function addGems(n, reason = "", opts = {}) {
 const amt = Number(n);
 if (!Number.isInteger(amt) || amt <= 0) return false;
@@ -7678,6 +7688,8 @@ if (!retroactive && typeof saveGame === "function") saveGame();
 }
 return newly;
 }
+</script>
+<script>
 const DECOR_SIZE_RANK = { K: 1, O: 2, B: 3 };
 const DECOR_SIZE_LABELS = {
 K: "Küçük (K)",
@@ -8532,6 +8544,8 @@ rows
 };
 };
 }
+</script>
+<script>
 const PARKING_LOT_BOUNDS = { u0: 180, u1: 960, v0: -600, v1: -120 };
 const PARKING_DRIVEWAY = { u0: 960, u1: 1352, v0: -515, v1: -415 };
 const PARKING_GATE_POS = { u0: 900, u1: 995, v0: -410, v1: -315, cu: 948, cv: -362 };
@@ -8961,6 +8975,8 @@ resetParkingState(null);
 }
 }
 ensureInitialParkingPickups();
+</script>
+<script>
 const BEACH_CLUB_COSTS = [0, 1200, 2400, 4200];
 const BEACH_CLUB_CAPS = [0, 12, 20, 30];
 const BEACH_CLUB_DEFAULT_FEES = [0, 30, 45, 65];
@@ -9198,6 +9214,8 @@ visitors: [], spawnTimer: 4.5
 function serializeBeachClubShowcase() {
 return [beachClub && beachClub.state === "Open" ? "Open" : "Locked", getBeachClubLevel()];
 }
+</script>
+<script>
 const GUEST_TALK_CHANCE = 0.35;
 const GUEST_DAILY_LINES = [
 "Bugün hava ne güzel, değil mi?",
@@ -9453,6 +9471,8 @@ return { hint: _pickFreshDialogueLine(dyn, dailyPool), hintTr: "" };
 }
 return { hint: _pickFreshDialogueLine(dailyPool, fillerPool), hintTr: "" };
 }
+</script>
+<script>
 const FEMALE_FIRST_NAMES = new Set([
 "Aslı", "Aylin", "Ayşe", "Burçak", "Burçin", "Buse", "Büşra", "Cahide", "Canan",
 "Ceren", "Çağla", "Damla", "Defne", "Duygu", "Ebru", "Ece", "Elif", "Emine", "Eylül",
@@ -9600,6 +9620,8 @@ if (!preserveRolePalette && look.gender === "F" && o.recolorShirt) {
 pawn.shirt = _glPick(FEMALE_SHIRT_COLORS);
 }
 }
+</script>
+<script>
 let activeDayLength = DayLength;
 function calcDayLength(d, effStars) {
 const curDay = (typeof d === "number" && isFinite(d)) ? d : ((typeof day === "number" && isFinite(day)) ? day : 1);
@@ -9771,6 +9793,8 @@ p.wTimer = 1;
 p.wMinX = g.room.X0 + 150;
 p.wMaxX = g.room.X0 + SlotW - 120;
 }
+</script>
+<script>
 let viewFloor = 0;
 let drawerOpen = false;
 let activeDock = "";
@@ -11043,6 +11067,8 @@ if (typeof refresh === "function") refresh();
 if (typeof saveGame === "function") saveGame();
 return true;
 }
+</script>
+<script>
 const SAVE_KEY = "thehotel_save_v200";
 const LOCAL_HASH_KEY = "hotelore_last_local_hash_v1";
 const LOCAL_UPDATED_KEY = "hotelore_local_save_updated_at_v1";
@@ -12578,6 +12604,8 @@ return true;
 return false;
 }
 }
+</script>
+<script>
 function stars() { return reputation >= Star3 ? 3 : reputation >= Star2 ? 2 : reputation >= Star1 ? 1 : 0; }
 function roomCost() { return Math.round(CostRoom + CostRoomStep * builtRooms); }
 function gymCost() { return Math.round(CostGym + CostRoomStep * builtRooms); }
@@ -12678,6 +12706,8 @@ if (typeof positionAchPopup === "function") positionAchPopup();
 }, 7500);
 }
 }
+</script>
+<script>
 function resetSpawn() {
 const evMult = activeEvent === "Festival" ? 1.4 : activeEvent === "Tennis" ? 1.35 : activeEvent === "Wedding" ? 1.25 : 1.0;
 const mult = (1 + stars() * 0.3) * SeasonSpawn[seasonIdx()] * (isNight ? 0.4 : 1.0) * evMult;
@@ -13225,6 +13255,8 @@ log(g.name + L(" geri çevrildi.", " turned away."));
 }
 dismissFront(g);
 }
+</script>
+<script>
 function applyRating(st) {
 reputation = Math.max(0, reputation + (st * 10 - 25) * 2);
 ratingSum += st;
@@ -13689,6 +13721,8 @@ const rLeave = s; s.guest = null; g.room = null; g.prevRoom = rLeave;
 startLeaving(g, rLeave);
 saveGame();
 }
+</script>
+<script>
 function _refreshPanelIfFacilityOpen(facilityType) {
 if (typeof sel !== "undefined" && sel === "Slot" && typeof selSlot !== "undefined" && selSlot && selSlot.type === facilityType && typeof refreshPanel === "function") {
 refreshPanel();
@@ -14721,6 +14755,8 @@ probOverride
 );
 }
 function endTerrace(g) { _endLeisureFacility(g, _TERRACE_CFG); }
+</script>
+<script>
 function threatDamage(g) {
 const idx = queue.indexOf(g);
 if (idx >= 0) queue.splice(idx, 1);
@@ -15028,6 +15064,8 @@ p.onArrive = () => {
 if (!p.isoPath || p.isoPath.length === 0) executeVampireAttack();
 };
 }
+</script>
+<script>
 function startFire(s) {
 if (s.onFire || s.type !== "Room" || s.floor.state !== "Built") return;
 s.onFire = true;
@@ -15182,6 +15220,8 @@ cand.splice(idx, 1);
 log(L("Gaz patladı! Odalarda yangın çıktı, vana kapandı.", "Gas exploded! Rooms caught fire and the valve shut."));
 refresh();
 }
+</script>
+<script>
 function isTennisEventEligible() {
 const club = floors && floors[0] && floors[0].slots && floors[0].slots[38];
 const st = (club && club.type === "TennisClub" && club.tennisState) ? club.tennisState : "Ruin";
@@ -15282,6 +15322,8 @@ const adjFree = adjacentSlots(s).find(sl => sl.Ready && !sl.guest && !sl.onFire)
 if (adjFree) spawnBodyguardInRoom(g, adjFree);
 }
 }
+</script>
+<script>
 function installItem(s, k) {
 if (!s || isSlotBuilding(s)) { play("reject"); log(L("🔨 İnşaat sürüyor.", "🔨 Construction in progress.")); return false; }
 if (s.items[k]) return false;
@@ -15536,6 +15578,8 @@ if (typeof checkAchievements === "function") checkAchievements();
 saveGame();
 return true;
 }
+</script>
+<script>
 function staffCap() { return 1 + (hasDorm() ? 2 * dormLevel : 0); }
 function staffWageMult() { return 1; }
 function totalStaffCount() { return cleaners.length + (receptionistLevel > 0 ? 1 : 0) + (securityLevel > 0 ? 1 : 0) + (cookLevel > 0 ? 1 : 0) + (barmenHired ? 1 : 0) + (gardenerHired ? 1 : 0); }
@@ -16108,6 +16152,8 @@ destroyPawn(c.pawn);
 log(L("Temizlikçi işten çıkarıldı.", "Cleaner dismissed."));
 saveGame();
 }
+</script>
+<script>
 function hasDorm() { return dormState === "Built"; }
 function dormSlot() { return hasDorm() ? { level: dormLevel } : null; }
 function hasKitchen() { return kitchenState === "Built"; }
@@ -16828,6 +16874,8 @@ log(L("🏆 Tüm otopark malzemeleri toplandı (8/8)! Giriş kulübesine tıklay
 }
 return key;
 }
+</script>
+<script>
 function hasStorage() { return storageState === "Built"; }
 function storageSlot() { return hasStorage() ? { level: storageLevel } : null; }
 function storageCap() { return hasStorage() ? StorageCap[storageLevel] : 0; }
@@ -16934,6 +16982,8 @@ floatText(dPos.stopX + 40, SlabH + 140, "+" + n + L(" eşya Depoya alındı", " 
 log(L("📦 " + n + " eşya Depo stoklarına yerleştirildi.", "📦 Stored " + n + " items into Warehouse stock."));
 refresh(); saveGame();
 }
+</script>
+<script>
 function addPath(p, from, to, x) {
 if (from !== to) {
 p.path.push({ x: ElevX, y: floors[from].WalkY });
@@ -17494,6 +17544,8 @@ return buildIsoRouteBetweenDoorSlots(room, terraceSlot, getTerraceStationIso(ter
 function buildIsoRouteFromTerraceToRoom(terraceSlot, room) {
 return _buildIsoRouteBackToRoom(terraceSlot, room);
 }
+</script>
+<script>
 function unlock(i) {
 if (typeof checkAchievements === "function") checkAchievements();
 }
@@ -18203,6 +18255,8 @@ log(typeof L === "function" ? L("Sıradakiler otel kapanınca gitti.", "Queued g
 }
 refresh();
 }
+</script>
+<script>
 let _demolishConfirmSlot = null;
 const _DEMOLISH_BTN_IDX = {
 Room: ItemCount + 3,
@@ -19729,6 +19783,8 @@ if (typeof pcInvalidateAll === "function") pcInvalidateAll();
 saveGame();
 return true;
 }
+</script>
+<script>
 let zoom = 0.55, camCenter = { x: TotalW * 0.5, y: 300 }, camInit = false;
 const topLeft = document.getElementById("top-left");
 const topMid = document.getElementById("top-mid");
@@ -19798,6 +19854,8 @@ document.getElementById("btn-minus").onclick = () => { play("tap"); curPrice = M
 document.getElementById("btn-plus").onclick = () => { play("tap"); curPrice = Math.min(500, curPrice + 5); refreshGuest(); };
 offerBtn.onclick = () => onOffer();
 document.getElementById("btn-reject").onclick = () => onReject();
+</script>
+<script>
 function refresh() { refreshHud(); refreshPanel(); refreshGuest(); }
 const HUD_COUNT_MS = 450;
 const hudCtr = { money: { shown: null, from: 0, to: 0, t0: 0 }, tools: { shown: null, from: 0, to: 0, t0: 0 }, gems: { shown: null, from: 0, to: 0, t0: 0 } };
@@ -20164,6 +20222,8 @@ chip.style.display = "inline-flex";
 const txt = L("📋 " + cur.tr + " (" + cur.rewTxt + ")", "📋 " + cur.en + " (" + cur.rewTxt + ")");
 if (chip.textContent !== txt) chip.textContent = txt;
 }
+</script>
+<script>
 function openGuestBook() {
 if (typeof closeTopPopovers === "function") closeTopPopovers();
 renderGuestBook();
@@ -20431,6 +20491,8 @@ gbContent.appendChild(card);
 }
 }
 }
+</script>
+<script>
 const ItemIcons = ["💡", "🪑", "🗄️", "📹", "🛏️", "🍼", "📺", "❄️", "🧊"];
 const selPanelEl = document.getElementById("sel-panel");
 const guestCardEl = document.getElementById("guest-card");
@@ -21234,6 +21296,8 @@ handleGameBackAction();
 return true;
 };
 }
+</script>
+<script>
 let roomPanelTab = "items";
 let parkPanelTab = "main";
 function _getOwnedRoomStyles(s, key, curVal) {
@@ -22778,6 +22842,8 @@ actBtns[ActCount - 1].style.background = "#ffd6d6";
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
+</script>
+<script>
 function wantList(g, cn) {
 const w = [];
 for (let k = 0; k < ItemCount; k++) {
@@ -22851,17 +22917,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 198;
-const APP_VERSION_NAME = "1.26.3";
+</script>
+<script>
+const APP_VERSION_CODE = 199;
+const APP_VERSION_NAME = "1.26.4";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.26.4",
+title: "Acil Düzeltme: Android OTA Açılış Çökmesi Giderildi",
+latest: true,
+items: [
+"🛠️ Açılış Hatası Düzeltildi: Paketlenmiş update.html açılışında Pil Tasarrufu değişkenine erken erişim yüzünden menünün donması, 'Devam Et / Yeni Oyun' butonlarının kaybolması ve arka planın koyu mavi kalması sorunu giderildi.",
+"📦 Kalıcı Paketleyici Koruması: bundle.py artık her JS dosyasını index.html ile aynı sırada ayrı inline <script> blokları halinde gömüyor; dosyalar arası erken erişim hataları kalıcı olarak engellendi."
+]
+},
+{
 ver: "v1.26.3",
 title: "Gönyeli İç Köşe Süpürgelik & Bel Çıtası Birleşimi",
-latest: true,
+latest: false,
 items: [
 "📐 Tek Parça L-Süpürgelik & Bel Çıtası: Oda, resepsiyon ve koridorların iç köşelerinde üst üste binip dikey çizgi ve basamak çıkıntısı oluşturan süpürgelik ve bel çıtası uçları yeni tek parça L-trim ile gönyeli birleştirildi.",
 "🪟 Katman Sırası Temizliği: Perde, anahtarlık panosu, akustik çıtalar ve yan pencereler bel çıtasının üzerinde kusursuz görünecek şekilde sıralandı."
@@ -24680,6 +24757,8 @@ updateModal.style.display = "none";
 }
 btnDoUpdate.onclick = () => { play("tap"); if (latestUpdateData) installUpdate(latestUpdateData); };
 if (btnDoApkUpdate) btnDoApkUpdate.onclick = () => { play("tap"); if (latestUpdateData) openApkUpdate(latestUpdateData); };
+</script>
+<script>
 const ROADMAP_FUTURE_NODES = [
 {
 id: "weather",
@@ -25190,6 +25269,8 @@ setTimeout(() => { if (stage) stage._wasDragged = false; }, 40);
 });
 }
 })();
+</script>
+<script>
 function getCurrentVersionCode() {
 let v = (typeof APP_VERSION_CODE !== "undefined") ? APP_VERSION_CODE : 25;
 if (window.AndroidUpdater && typeof window.AndroidUpdater.getInstalledVersion === "function") {
@@ -25431,6 +25512,8 @@ mucInstallBtn.textContent = "Tekrar Dene";
 log("Güncelleme indirilemedi: " + err.message);
 }
 }
+</script>
+<script>
 const ISO_W = 0.8660254;
 const ISO_H = 0.5;
 const OUTLINE_COL = "#3b281e";
@@ -25439,15 +25522,15 @@ const FLOOR_Z = 96;
 const FRONT_GAP = 90;
 const DPR_STEPS = [2, 1.5, 1.25, 1];
 const RENDER_DPR_KEY = "hotelore_render_dpr_cap_v5";
-const BATTERY_SAVER_KEY = "hotelore_battery_saver_v1";
-const _IS_MOBILE_DEVICE = (typeof window !== "undefined") && (
+var BATTERY_SAVER_KEY = "hotelore_battery_saver_v1";
+var _IS_MOBILE_DEVICE = (typeof window !== "undefined") && (
 (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
 Math.min(window.screen ? window.screen.width : 9999, window.screen ? window.screen.height : 9999) <= 900
 );
-let _batterySaverOn = (() => {
+var _batterySaverOn = (() => {
 try { return localStorage.getItem(BATTERY_SAVER_KEY) === "1"; } catch (_) { return false; }
 })();
-let _renderDprCap = (() => {
+var _renderDprCap = (() => {
 try {
 localStorage.removeItem("hotelore_render_dpr_cap_v1");
 localStorage.removeItem("hotelore_render_dpr_cap_v2");
@@ -25471,7 +25554,8 @@ return 1.25;
 return 2;
 })();
 function isBatterySaverOn() {
-return !!_batterySaverOn;
+if (typeof _batterySaverOn === "boolean") return _batterySaverOn;
+try { return localStorage.getItem("hotelore_battery_saver_v1") === "1"; } catch (_) { return false; }
 }
 function setBatterySaver(enabled) {
 const next = !!enabled;
@@ -25490,6 +25574,7 @@ if (typeof window !== "undefined") {
 window.isBatterySaverOn = isBatterySaverOn;
 window.setBatterySaver = setBatterySaver;
 }
+if (typeof syncBatterySaverUi === "function") syncBatterySaverUi();
 let _dprWinStart = 0;
 let _dprSamples = [];
 let _dprSlowWindows = 0;
@@ -26220,6 +26305,8 @@ items,
 );
 for (let i = 0; i < sorted.length; i++) sorted[i].fn();
 }
+</script>
+<script>
 const ptrs = new Map();
 let lastPinch = -1, downPos = null, dragged = false;
 let _osTouchCount = 0;
@@ -26393,6 +26480,8 @@ return;
 }
 }
 }
+</script>
+<script>
 function drawPoly2D(pts, fill, stroke = OUTLINE_COL, lw = 2.5) {
 if (!pts || pts.length === 0) return;
 ctx.beginPath();
@@ -26603,6 +26692,8 @@ if (maxPx !== undefined) ctx.fillText(String(txt), 0, 0, maxPx);
 else ctx.fillText(String(txt), 0, 0);
 ctx.restore();
 }
+</script>
+<script>
 var COSMETIC_CATALOG = {
 roomTheme: {
 classic: {
@@ -27104,6 +27195,8 @@ window._pendingCosmetics = null;
 window.COSMETIC_CATALOG = COSMETIC_CATALOG;
 window.setCosmetic = setCosmetic;
 window.applyCosmetics = applyCosmetics;
+</script>
+<script>
 let LAYER_CACHE_ON = true;
 const layerStore = {};
 const LAYER_BUILD_BUDGET_MS = 4.5;
@@ -27297,6 +27390,8 @@ ctx.drawImage(L.cv, 0, 0);
 ctx.restore();
 if (L.exit) applyCtxState(ctx, L.exit);
 }
+</script>
+<script>
 const LIGHT_SCALE = 0.5;
 let lightCv = null, lightCx = null;
 let _lightIdleFrames = 0;
@@ -27491,6 +27586,8 @@ ctx.fillRect(0, 0, cw, ch);
 }
 ctx.restore();
 }
+</script>
+<script>
 const SHADOW_KAT_UZUNLUK = 44;
 const SHADOW_YAN_KAYMA = 0.35;
 function _shadowSlotIdx(gu, gv) {
@@ -27612,6 +27709,8 @@ ctx.fill();
 }
 ctx.restore();
 }
+</script>
+<script>
 let PARCEL_CACHE_ON = true;
 const _PC_LOW_MEM = (typeof navigator !== "undefined" && navigator.deviceMemory && navigator.deviceMemory <= 4) ||
 (typeof window !== "undefined" && (
@@ -28251,6 +28350,8 @@ for (const [k, e] of PC.store) if (PC.frame - e.last > 240) { pcDropEntry(e); PC
 _pcEvictToBudget(PC.MAX_BYTES, null);
 }
 }
+</script>
+<script>
 const GAME_TEXTURES = {
 oakParquet: new Image(),
 marbleFloor: new Image(),
@@ -28419,6 +28520,8 @@ gradLeft.addColorStop(1, "rgba(25, 15, 8, 0)");
 drawPoly2D([p0, p0_r, p3_r, p3], gradLeft, null, 0);
 }
 }
+</script>
+<script>
 const _foliageRustles = new Map();
 const _foliageLeaves = [];
 function triggerFoliageRustle(u, v, z = 0, scale = 1.0, type = "normal", season = 0, zone = "garden", keyU = u, keyV = v) {
@@ -29905,6 +30008,8 @@ ctx.lineTo(14000, HORIZ_Y + 1);
 ctx.stroke();
 ctx.restore();
 }
+</script>
+<script>
 function _dPal() {
 const th = (typeof T === "function") ? T() : null;
 return {
@@ -30742,6 +30847,8 @@ ctx.lineWidth = 1.4;
 ctx.beginPath(); ctx.moveTo(-0.5, -0.5); ctx.lineTo(-2.5, -2.5 + wing * 0.6); ctx.stroke();
 ctx.restore();
 }
+</script>
+<script>
 function _gsGetFootprintBounds(u0, v0, u1, v1, zTop) {
 const pts = [
 iso(u0, v0, 0), iso(u1, v0, 0), iso(u1, v1, 0), iso(u0, v1, 0),
@@ -31037,6 +31144,8 @@ if (typeof selectGardenShed === "function") selectGardenShed();
 });
 }
 }
+</script>
+<script>
 function _pkGetFootprintBounds(u0, v0, u1, v1, zTop) {
 const pts = [
 iso(u0, v0, 0), iso(u1, v0, 0), iso(u1, v1, 0), iso(u0, v1, 0),
@@ -31677,6 +31786,8 @@ addStreetCar(parkingLot.leavingCars[i]);
 }
 }
 }
+</script>
+<script>
 function getWorldHorizonY() {
 const bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
 return -560 + bu * ISO_H - 135;
@@ -32198,6 +32309,8 @@ const served = (typeof beachClub === "object" && beachClub.servedToday) || 0;
 const lbl = lv >= 3 ? L("🌴 VIP KABANA", "🌴 VIP CABANA") : (lv === 2 ? L("⚓ İSKELE KULÜBÜ", "⚓ PIER CLUB") : L("🏖️ PLAJ KULÜBÜ", "🏖️ BEACH CLUB"));
 isoLabel(lbl + " (" + served + "/" + cap + ")", midU, pierV, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
 }
+</script>
+<script>
 function _lzDrawPicnicTable(u, v, clothCol) {
 isoBox(u - 22, v - 28, u - 14, v + 28, 0, 9, "#a8764a", "#7c522f", "#5c3a21", OUTLINE_COL, 1.0);
 isoBox(u + 14, v - 28, u + 22, v + 28, 0, 9, "#a8764a", "#7c522f", "#5c3a21", OUTLINE_COL, 1.0);
@@ -32559,6 +32672,8 @@ props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLush
 props.sort((a, b) => a.uv - b.uv);
 for (let i = 0; i < props.length; i++) props[i].fn();
 }
+</script>
+<script>
 const _CITY_MONUMENTS = [
 { cu: 1440, cv: -1520, kind: "obelisk" },
 { cu: 1440, cv: 3305, kind: "palm" }
@@ -33402,6 +33517,8 @@ fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
 drawList.sort((a, b) => a.depth - b.depth);
 for (let i = 0; i < drawList.length; i++) drawList[i].fn();
 }
+</script>
+<script>
 const WORLD_STATIC_CACHE_VER = "e3_decor_v18_round_cove";
 let _cachedLawnGrad = null;
 let _cachedLawnKey = "";
@@ -34757,6 +34874,8 @@ drawCafeParcelLabel(s, slotIsoBox(viewFloor, s.idx));
 }
 }
 }
+</script>
+<script>
 function drawParcelUnderConstruction(s, fIdx, u0, v0, u1, v1, z0, z1, isSel) {
 const pal = (typeof getRoomPalette === "function") ? getRoomPalette() : THEME.room;
 const total = Math.max(1, Number(s.buildTotal) || Number(s.buildLeft) || 1);
@@ -34880,6 +34999,8 @@ drawParcelResortRoof(s, fIdx, sIdx, u0, v0, u1, v1, z1);
 }
 }
 }
+</script>
+<script>
 function drawParcelEmpty(s, fIdx, sIdx, canBuildHere, showBuildGrid, gu, gv, u0, v0, u1, v1, z0, isSel) {
 if (s.hasTree) {
 const poly = isoQuad(u0 + 6, v0 + 6, u1 - 6, v1 - 6, z0, isSel ? "rgba(255, 210, 80, 0.45)" : "rgba(34, 197, 94, 0.2)", isSel ? "#ff8c00" : "rgba(34, 197, 94, 0.4)", isSel ? 3.5 : 1.8);
@@ -35101,6 +35222,8 @@ selectSlot(s);
 if (queue.length > 0) { syncFront(); refreshGuest(); }
 });
 }
+</script>
+<script>
 function drawParcelReception(s, fIdx, gu, u0, v0, u1, v1, z0, z1, isSel, leftSlot, rightSlot, backSlot) {
 const pal = THEME.room;
 const floorMarble = pal.floorMarble;
@@ -35505,6 +35628,8 @@ ctx.fillStyle = "#fef08a";
 ctx.beginPath(); ctx.arc(bellPt.x, bellPt.y - 4.7, 1.0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
+</script>
+<script>
 function drawParcelKitchen(s, u0, v0, u1, v1, z0, z1, isSel, activeCount, leftConnected) {
 const p = getRoomPalette();
 const kfTop = p.facKitchenFloorTop, kfL = p.facKitchenFloorL, kfR = p.facKitchenFloorR;
@@ -36652,6 +36777,8 @@ refreshGuest();
 }
 });
 }
+</script>
+<script>
 function _drawBrokenWallSegment(u0, v0, u1, v1, z0, hA, hB, along, topCol, leftCol, rightCol) {
 const minH = Math.min(hA, hB);
 const zBase = z0 + minH;
@@ -37105,6 +37232,8 @@ _drawHazardTapeSegment(pU1, pV0, pU1, pV1, z0 + 12);
 if (isSel) drawPoly2D([p00, p10, p11, p01], null, "#ff8c00", 4);
 ctx.restore();
 }
+</script>
+<script>
 function _findSpaStationGuest(spaSlot, stationIdx) {
 if (typeof guests === "undefined" || !Array.isArray(guests)) return null;
 return guests.find(g => g && g.spa === spaSlot && g.spaIdx === stationIdx && g.state === "InSpa") || null;
@@ -37352,6 +37481,8 @@ ctx.fill();
 ctx.restore();
 }
 }
+</script>
+<script>
 function _findCafeStationGuest(cafeSlot, stationIdx) {
 if (typeof guests === "undefined" || !Array.isArray(guests)) return null;
 return guests.find(g => g && g.cafe === cafeSlot && g.cafeIdx === stationIdx && g.state === "InCafe") || null;
@@ -37613,6 +37744,8 @@ ctx.fill();
 ctx.restore();
 }
 }
+</script>
+<script>
 const WALL_PEEK_Z = 14;
 const WALL_PEEK_SEC = 0.25;
 const _wallDropMap = new Map();
@@ -37964,6 +38097,8 @@ refreshGuest();
 }
 });
 }
+</script>
+<script>
 function drawParcelElevator(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, leftConnected, rightConnected, backConnected) {
 const pal = THEME.room;
 const wallTop = pal.wallTop;
@@ -38124,6 +38259,8 @@ refreshGuest();
 }
 });
 }
+</script>
+<script>
 function drawParcelStairs(s, fIdx, u0, v0, u1, v1, z0, z1, isSel, leftConnected, rightConnected, backConnected) {
 const pal = THEME.room;
 const wallTop = pal.wallTop;
@@ -38392,6 +38529,8 @@ isoWallLabel(L("MERDİVEN", "STAIRS"), u0 + 11.6, v0 + 97, z0 + 75, 7.6, "#fff8e
 isoLabel(L("🪜 MERDİVEN", "🪜 STAIRS"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z1 - 4, 9.5, "#3a281f", "#fffdf5", 5, 2);
 }
 }
+</script>
+<script>
 function _isPathConnectNeighbor(nb, dir) {
 if (!nb) return false;
 if (nb.type === "Empty") return false;
@@ -38584,6 +38723,8 @@ if (!cBack && !cRight) drawCornerAccent(u0 + 22, v1 - 22, flowerCols[(seed + 1) 
 if (!cFront && !cLeft) drawCornerAccent(u1 - 22, v0 + 22, flowerCols[(seed + 2) % 4]);
 if (!cFront && !cRight) drawCornerAccent(u1 - 22, v1 - 22, flowerCols[(seed + 3) % 4]);
 }
+</script>
+<script>
 function drawParcelSecurityBooth(s, fIdx, u0, v0, u1, v1, z0, z1, isSel) {
 const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
 const winter = si === 3;
@@ -38618,6 +38759,8 @@ if (typeof isoLabel === "function") {
 isoLabel(L("🛡️ GÜVENLİK", "🛡️ SECURITY"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, roofZ + 32, 10.5, "#f8fafc", "#1e3a8a", 6, 2.5);
 }
 }
+</script>
+<script>
 function getRoomLevel(s) {
 if (!s || s.type !== "Room") return 1;
 let lvl = s.level || 1;
@@ -40098,6 +40241,8 @@ if (labelTxt) {
 isoLabel(labelTxt, midU, (v0 + v1) * 0.5, zPeak + 8, 10, "#1e293b", "rgba(255,255,255,0.88)", 4, 2, false);
 }
 }
+</script>
+<script>
 function drawParcelBungalowAccent(s, u0, v0, u1, v1, z0, z1) {
 if (!s || s.type !== "Room" || !s.isBungalow) return;
 const winter = (typeof seasonIdx === "function" && seasonIdx() === 3);
@@ -40118,6 +40263,8 @@ ctx.beginPath(); ctx.arc(tp.x, tp.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.strok
 ctx.restore();
 }
 }
+</script>
+<script>
 function _isFacadeSlotBuiltRoofed(slot) {
 if (!slot || (!slot.parcelBuilt && slot.type === "Empty")) return false;
 if (typeof isSlotStructurallyConnected === "function") return isSlotStructurallyConnected(slot);
@@ -40323,6 +40470,8 @@ drawRoomBalconyDeckAndRail(u0, v0, u1, v1, z0, pal, balWall, s);
 }
 }
 }
+</script>
+<script>
 function drawFurnBanyo(s, p, sp, u0, v0, z0, cellU, cellV) {
 const pal = THEME.room;
 const bathTile = pal.bathTile;
@@ -41057,6 +41206,8 @@ if (canPickWall && hb) addHitPoly(isoBoxSilhouette(hb[0], hb[1], hb[2], hb[3], h
 }
 void isMerged;
 }
+</script>
+<script>
 function drawSleepingCharacter(p, pt, uvz) {
 const bedRot = (((uvz && uvz.bedRot) || 0) % 4 + 4) % 4;
 const bedBox = (uvz && uvz.bedBox) ? uvz.bedBox : null;
@@ -42073,6 +42224,8 @@ ctx.restore();
 }
 ctx.restore();
 }
+</script>
+<script>
 function drawIsoCrates() {
 const n = sumArr(crateItems);
 if (n === 0) return;
@@ -43130,6 +43283,8 @@ out.push({ p: a.pawn, uvz, pt: iso(a.u, a.v, a.z) });
 }
 return out;
 }
+</script>
+<script>
 const _shuttleCarts = [
 { u: 1312, v: -120, dir: 1, speed: 68, pause: 0, beepTimer: 0 },
 { u: 1312, v: 980, dir: -1, speed: 88, pause: 0, beepTimer: 0 }
@@ -43209,6 +43364,8 @@ isoLabel("🛺 Bip bip!", c.u, c.v, 38, 9.5, "#0f172a", "#fef08a", 4, 2, false);
 }
 }
 }
+</script>
+<script>
 const VALID_MASCOTS = ["cat", "ginger", "tuxedo", "siamese", "dog", "corgi", "husky", "bunny", "fox", "panda", "none"];
 const MASCOT_KENNEL_POS = { u: 1212, v: 642, z: 0 };
 function sanitizeHotelMascot(v) {
@@ -44430,6 +44587,8 @@ ctx.beginPath(); ctx.arc(-wingW * 0.5, -1, 1.1, 0, Math.PI * 2); ctx.arc(wingW *
 ctx.restore();
 }
 }
+</script>
+<script>
 (function() {
 const modalEl = document.getElementById("pet-modal");
 const closeBtn = document.getElementById("btn-close-pet");
@@ -44857,6 +45016,8 @@ window.openPetModal = openPetModal;
 window.closePetModal = closePetModal;
 window.renderPetModal = renderPetModal;
 })();
+</script>
+<script>
 let _hmActiveFloor = 0;
 let _hmHitRects = [];
 function syncRoofHudButton() {
@@ -45249,6 +45410,8 @@ document.addEventListener("DOMContentLoaded", _bindHotelMapEvents);
 } else {
 _bindHotelMapEvents();
 }
+</script>
+<script>
 const FIREBASE_CONFIG = {
 apiKey: "AIzaSyCQukKGihoWkstixa074mGNOKVrsgtZE4Q",
 authDomain: "hotelore-online.firebaseapp.com",
@@ -45291,6 +45454,8 @@ return false;
 function clearCustomFirebaseConfig() {
 try { localStorage.removeItem(FIREBASE_CONFIG_STORAGE_KEY); } catch (_) {}
 }
+</script>
+<script>
 const AUTO_SYNC_INTERVAL_MS = 120000;
 const RETRY_MAX_MS = 300000;
 const LAST_CLOUD_HASH_KEY = "hotelore_last_cloud_hash_v1";
@@ -45983,6 +46148,8 @@ ONLINE_STATE.status = "offline";
 notifyOnlineStateChange();
 });
 }
+</script>
+<script>
 const onlineModal = document.getElementById("online-modal");
 const btnOnlineMenu = document.getElementById("btn-online-menu");
 const hudOnlineBtn = document.getElementById("hud-online-btn");
@@ -46328,6 +46495,8 @@ if (onlineModal && onlineModal.style.display === "flex" && typeof ONLINE_STATE !
 renderOnlineModalState();
 }
 }, 30000);
+</script>
+<script>
 const FRIEND_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const SHOWCASE_INTERVAL_MS = 300000;
 const LAST_SHOWCASE_HASH_KEY = "hotelore_last_showcase_hash_v1";
@@ -47066,6 +47235,8 @@ return { ok: false, skipped: "error" };
 _likesCheckBusy = false;
 }
 }
+</script>
+<script>
 window.visitMode = false;
 window.visitMeta = null;
 let _visitBackupRaw = "";
@@ -47168,6 +47339,8 @@ viewFloor = fIdx;
 if (typeof resetWallPeekDrops === "function") resetWallPeekDrops();
 if (typeof updateVisitBanner === "function") updateVisitBanner(window.visitMeta);
 }
+</script>
+<script>
 const friendsModal = document.getElementById("friends-modal");
 const btnFriendsMenu = document.getElementById("btn-friends-menu");
 const hudFriendsBtn = document.getElementById("hud-friends-btn");
@@ -47592,6 +47765,8 @@ if (typeof play === "function") play("tap");
 exitVisitMode();
 };
 }
+</script>
+<script>
 const FB_RATE_KEY = "hotelore_fb_rate_v1";
 const FB_COOLDOWN_MS = 60000;
 const FB_DAILY_MAX = 5;
@@ -47720,6 +47895,8 @@ return { ok: false, preserveText: true, offline: true, error: "İnternet bağlan
 return { ok: false, preserveText: true, error: "Gönderilemedi, tekrar dene." };
 }
 }
+</script>
+<script>
 const feedbackModal = document.getElementById("feedback-modal");
 const btnFeedbackMenu = document.getElementById("btn-feedback-menu");
 const btnCloseFeedback = document.getElementById("btn-close-feedback");
@@ -47813,6 +47990,8 @@ setFeedbackStatusMsg(res.error || L("Gönderilemedi, tekrar dene", "Failed to se
 }
 };
 }
+</script>
+<script>
 let lastTime = performance.now();
 let _lastRawPerfNow = lastTime;
 let _bootFirstFramePainted = false;
