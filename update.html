@@ -1344,6 +1344,16 @@ border: 1.5px solid rgba(90,62,38,0.22); font-size: clamp(10.5px, 1.45vw, 11.5px
 .menu-lang-theme-row {
 display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 100%; margin: 2px 0 3px 0;
 }
+.menu-row-friends-lang {
+display: grid; grid-template-columns: 1fr 1fr; gap: 7px; align-items: stretch;
+}
+.menu-row-friends-lang #btn-friends-menu {
+width: 100%; min-width: 0; justify-content: center; padding: 6px 8px; margin: 0; font-size: clamp(11px, 1.5vw, 12.5px);
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.menu-row-friends-lang #menu-lang-cycler {
+width: 100%; min-width: 0;
+}
 .menu-cycler {
 display: flex; align-items: stretch; min-width: 0;
 background: rgba(255,255,255,0.78);
@@ -1442,7 +1452,7 @@ padding-left: 9px; align-items: stretch;
 .cyc-val { font-size: 10px; }
 .cyc-val-theme { gap: 3px; }
 .cyc-val-theme .theme-swatches i { width: 7px; height: 7px; }
-#btn-start-game, #btn-new-game, .menu-row-online, #newgame-confirm-box, #how-to-box { grid-column: 1 / -1; }
+#btn-start-game, #btn-new-game, .menu-row-online, .menu-row-friends-lang, #newgame-confirm-box, #how-to-box { grid-column: 1 / -1; }
 .m-btn { padding: 3px 6px; font-size: 10px; gap: 4px; }
 #btn-start-game { padding: 5px 8px; font-size: 12px; }
 #btn-new-game { padding: 3px 8px; font-size: 10.5px; }
@@ -3841,32 +3851,9 @@ display: inline-block;
         <button class="sub-icon-btn" id="hud-roof-btn" title="Çatıları Aç / Kapa (R)" aria-label="Çatıları Aç / Kapa" aria-pressed="false" data-i18n-title="top.roof_title" data-i18n-aria="top.roof_title">🏠</button>
         <button class="sub-icon-btn" id="hud-rotate-btn" title="Yatay / Dikey Görünüm" aria-label="Yatay / Dikey Görünüm" data-i18n-title="top.rotate_title" data-i18n-aria="top.rotate_title">🔄</button>
         <button class="sub-icon-btn" id="hud-music-btn" title="Müzik &amp; Ses Ayarları" aria-label="Müzik ve Ses Ayarları" data-i18n-title="top.music_title" data-i18n-aria="top.music_title">🎵</button>
-        <button class="sub-icon-btn" id="hud-theme-btn" title="Otel Teması" aria-label="Otel Teması" data-i18n-title="top.theme_title" data-i18n-aria="top.theme_title">🎨</button>
         <button class="sub-icon-btn" id="hud-friends-btn" title="Arkadaşlar" aria-label="Arkadaşlar" data-i18n-title="top.friends_title" data-i18n-aria="top.friends_title">👥<span class="fr-badge fr-hud-badge" id="fr-hud-badge" style="display:none;">0</span></button>
         <button class="sub-icon-btn" id="hud-gear-btn" title="Menü & Ayarlar" aria-label="Menü ve Ayarlar" data-i18n-title="top.gear_title" data-i18n-aria="top.gear_title">⚙️</button>
       </div>
-    </div>
-  </div>
-
-  <!-- OYUN İÇİ TEMA SEÇİCİ PANELİ -->
-  <div id="in-game-theme-panel" style="display:none;">
-    <div class="igt-header">
-      <span data-i18n="popover.theme_header">🎨 Otel Teması</span>
-      <button type="button" id="btn-close-theme-panel" title="Kapat" data-i18n-title="popover.close">✕</button>
-    </div>
-    <div class="igt-list">
-      <button type="button" id="ig-theme-btn-classic" class="theme-btn igt-btn" data-theme="classic">
-        <span class="theme-swatches" data-theme-swatches="classic"><i style="background:#ebdcc7"></i><i style="background:#dfb17b"></i><i style="background:#991b1b"></i></span>
-        <span class="theme-lbl" data-i18n="theme.classic">Klasik</span>
-      </button>
-      <button type="button" id="ig-theme-btn-modern" class="theme-btn igt-btn" data-theme="modern">
-        <span class="theme-swatches" data-theme-swatches="modern"><i style="background:#94a3b8"></i><i style="background:#525866"></i><i style="background:#1e293b"></i></span>
-        <span class="theme-lbl" data-i18n="theme.modern">Modern</span>
-      </button>
-      <button type="button" id="ig-theme-btn-seaside" class="theme-btn igt-btn" data-theme="seaside">
-        <span class="theme-swatches" data-theme-swatches="seaside"><i style="background:#7ad3e6"></i><i style="background:#f2dfb4"></i><i style="background:#0284c7"></i></span>
-        <span class="theme-lbl" data-i18n="theme.seaside">Deniz Kenarı</span>
-      </button>
     </div>
   </div>
 
@@ -4037,7 +4024,14 @@ display: inline-block;
           <label for="hotel-name-input" data-i18n="menu.hotel_name_lbl">🏨 Otel İsmi:</label>
           <input id="hotel-name-input" type="text" maxlength="18" value="HoteLore" placeholder="Otelinizin İsmi..." data-i18n-placeholder="menu.hotel_name_ph" />
         </div>
-        <div class="menu-lang-theme-row">
+        <button id="btn-start-game" class="m-btn">▶ OYUNA BAŞLA</button>
+        <button id="btn-new-game" class="m-btn" style="display:none" data-i18n="menu.new_game">🆕 YENİ OYUN BAŞLAT</button>
+        <div class="menu-row-2 menu-row-online">
+          <button id="btn-online-menu" class="m-btn" data-i18n="menu.online">☁️ BULUT KAYIT &amp; HESAP</button>
+          <button id="btn-feedback-menu" class="m-btn" data-i18n="menu.feedback">💡 ÖNERİLER</button>
+        </div>
+        <div class="menu-row-2 menu-row-friends-lang">
+          <button id="btn-friends-menu" class="m-btn"><span data-i18n="menu.friends">👥 ARKADAŞLAR</span> <span class="fr-badge" id="fr-menu-badge" style="display:none;">0</span></button>
           <div class="menu-cycler" id="menu-lang-cycler">
             <button type="button" class="cyc-arrow" id="lang-prev-btn" aria-label="Previous Language">◀</button>
             <button type="button" class="cyc-center" id="lang-val-btn">
@@ -4046,25 +4040,7 @@ display: inline-block;
             </button>
             <button type="button" class="cyc-arrow" id="lang-next-btn" aria-label="Next Language">▶</button>
           </div>
-          <div class="menu-cycler" id="menu-theme-cycler">
-            <button type="button" class="cyc-arrow" id="theme-prev-btn" aria-label="Previous Theme">◀</button>
-            <button type="button" class="cyc-center" id="theme-val-btn">
-              <span class="cyc-kicker" data-i18n="menu.theme_short">🎨 Tema</span>
-              <span class="cyc-val-theme">
-                <span class="theme-swatches" id="menu-theme-swatches"><i style="background:#ebdcc7"></i><i style="background:#dfb17b"></i><i style="background:#991b1b"></i></span>
-                <span class="cyc-val" id="menu-theme-val">Klasik</span>
-              </span>
-            </button>
-            <button type="button" class="cyc-arrow" id="theme-next-btn" aria-label="Next Theme">▶</button>
-          </div>
         </div>
-        <button id="btn-start-game" class="m-btn">▶ OYUNA BAŞLA</button>
-        <button id="btn-new-game" class="m-btn" style="display:none" data-i18n="menu.new_game">🆕 YENİ OYUN BAŞLAT</button>
-        <div class="menu-row-2 menu-row-online">
-          <button id="btn-online-menu" class="m-btn" data-i18n="menu.online">☁️ BULUT KAYIT &amp; HESAP</button>
-          <button id="btn-feedback-menu" class="m-btn" data-i18n="menu.feedback">💡 ÖNERİLER</button>
-        </div>
-        <button id="btn-friends-menu" class="m-btn"><span data-i18n="menu.friends">👥 ARKADAŞLAR</span> <span class="fr-badge" id="fr-menu-badge" style="display:none;">0</span></button>
         <div id="newgame-confirm-box">
           <div class="ngc-text" data-i18n="menu.newgame_confirm">⚠️ Mevcut kayıtlı otel silinecek ve 1. günden sıfırdan yeni bir oyun başlayacak. Emin misin?</div>
           <div class="ngc-row">
@@ -5880,16 +5856,22 @@ const ROOM_WALL_STYLES = [
 { id: "stripe_blue",  tr: "Mavi Dik Çizgili",  en: "Blue Stripes",     cost: 55, top: "#eff6ff", l: "#dbeafe", r: "#bfdbfe", pattern: "vstripe", stripeCol: "rgba(37, 99, 235, 0.30)",   swatch: "#60a5fa" },
 { id: "stripe_bordo", tr: "Bordo Dik Çizgili", en: "Burgundy Stripes", cost: 55, top: "#fff1f2", l: "#ffe4e6", r: "#fecdd3", pattern: "vstripe", stripeCol: "rgba(159, 18, 57, 0.28)",   swatch: "#e11d48" },
 { id: "stripe_mint",  tr: "Mint Dik Çizgili",  en: "Mint Stripes",     cost: 55, top: "#ecfdf5", l: "#d1fae5", r: "#a7f3d0", pattern: "vstripe", stripeCol: "rgba(16, 185, 129, 0.28)",  swatch: "#34d399" },
-{ id: "brick_loft",   tr: "Tuğla Loft",        en: "Loft Brick",       cost: 65, top: "#e7c8b8", l: "#d6a692", r: "#c08973", pattern: "brick",   stripeCol: "rgba(92, 46, 28, 0.28)",    swatch: "#c08973" }
+{ id: "brick_loft",   tr: "Tuğla Loft",        en: "Loft Brick",       cost: 65, top: "#e7c8b8", l: "#d6a692", r: "#c08973", pattern: "brick",   stripeCol: "rgba(92, 46, 28, 0.28)",    swatch: "#c08973" },
+{ id: "modern_slate", tr: "Modern Gri",        en: "Modern Slate",     cost: 45, top: "#1e293b", l: "#b8c4d0", r: "#94a3b8", pattern: null,      stripeCol: null,                        swatch: "#94a3b8" },
+{ id: "seaside_aqua", tr: "Deniz Kenarı",      en: "Seaside Aqua",     cost: 45, top: "#0e7490", l: "#a5e3ef", r: "#7ad3e6", pattern: null,      stripeCol: null,                        swatch: "#7ad3e6" }
 ];
 const ROOM_FLOOR_STYLES = [
-{ id: "default",        tr: "Meşe Parke",        en: "Oak Parquet",      cost: 0,  a: null,      b: null,      swatch: "#d9b382" },
-{ id: "dark_walnut",    tr: "Koyu Ceviz",        en: "Dark Walnut",      cost: 45, a: "#8b5a3c", b: "#70452b", swatch: "#70452b" },
-{ id: "white_marble",   tr: "Beyaz Mermer",      en: "White Marble",     cost: 75, a: "#f8fafc", b: "#e2e8f0", swatch: "#f1f5f9" },
-{ id: "checker_tile",   tr: "Siyah-Beyaz Karo",  en: "Checkerboard",     cost: 60, a: "#f8fafc", b: "#334155", swatch: "#64748b" },
-{ id: "terracotta",     tr: "Terracotta",        en: "Terracotta Tile",  cost: 50, a: "#d97745", b: "#c26334", swatch: "#c26334" },
-{ id: "carpet_navy",    tr: "Lacivert Halı",     en: "Navy Carpet",      cost: 65, a: "#1e3a8a", b: "#1e40af", swatch: "#1e3a8a" },
-{ id: "carpet_emerald", tr: "Zümrüt Halı",       en: "Emerald Carpet",   cost: 65, a: "#065f46", b: "#047857", swatch: "#047857" }
+{ id: "default",        tr: "Meşe Parke",           en: "Oak Parquet",             cost: 0,  a: null,      b: null,      swatch: "#d9b382" },
+{ id: "dark_walnut",    tr: "Koyu Ceviz",           en: "Dark Walnut",             cost: 45, a: "#8b5a3c", b: "#70452b", swatch: "#70452b" },
+{ id: "white_marble",   tr: "Beyaz Mermer",         en: "White Marble",            cost: 75, a: "#f8fafc", b: "#e2e8f0", swatch: "#f1f5f9" },
+{ id: "checker_tile",   tr: "Siyah-Beyaz Karo",     en: "Checkerboard",            cost: 60, a: "#f8fafc", b: "#334155", swatch: "#64748b" },
+{ id: "terracotta",     tr: "Terracotta",           en: "Terracotta Tile",         cost: 50, a: "#d97745", b: "#c26334", swatch: "#c26334" },
+{ id: "carpet_navy",    tr: "Lacivert Halı",        en: "Navy Carpet",             cost: 65, a: "#1e3a8a", b: "#1e40af", swatch: "#1e3a8a" },
+{ id: "carpet_emerald", tr: "Zümrüt Halı",          en: "Emerald Carpet",          cost: 65, a: "#065f46", b: "#047857", swatch: "#047857" },
+{ id: "modern_wood",    tr: "Modern Antrasit Parke",en: "Modern Charcoal Wood",    cost: 55, a: "#525866", b: "#434956", swatch: "#525866" },
+{ id: "modern_marble",  tr: "Modern Gri Mermer",    en: "Modern Slate Marble",     cost: 70, a: "#788392", b: "#667180", swatch: "#788392" },
+{ id: "seaside_sand",   tr: "Sahil Kumu Parke",     en: "Seaside Sand Wood",       cost: 55, a: "#f2dfb4", b: "#e6cfa0", swatch: "#f2dfb4" },
+{ id: "seaside_marble", tr: "Turkuaz Mermer",       en: "Seaside Turquoise Marble",cost: 70, a: "#d8f3f9", b: "#bfe9f4", swatch: "#bfe9f4" }
 ];
 const PATH_FLOOR_STYLES = [
 { id: "stone",  tr: "Kayrak Taşı",       en: "Flagstone",    curb: "#b5aa98", bed: "#d8cfc0", stroke: "#857a69", tones: ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"], swatch: "#d8cfc0" },
@@ -22650,17 +22632,26 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 186;
-const APP_VERSION_NAME = "1.21.0";
+const APP_VERSION_CODE = 187;
+const APP_VERSION_NAME = "1.21.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.21.1",
+title: "Tema Seçici Kaldırıldı, Tema Stilleri Odalara Eklendi & Sade Menü",
+latest: true,
+items: [
+"🎨 Tema → Oda Duvar & Zemin Stilleri: Genel Tema değiştirici (ana menü ve sağ üst HUD ikonu) kaldırıldı; Modern ve Deniz Kenarı duvar renkleri ile parke/mermer zeminleri oda bazlı satın alınabilir kataloglara eklendi.",
+"🌐 Ana Menü Düzeni: Dil seçici Arkadaşlar butonunun sağ yarısına taşındı; iki kontrol tek satırda yarı yarıya hizalandı."
+]
+},
+{
 ver: "v1.21.0",
 title: "Geniş Canlı Sahil, Park Amfi Tiyatrosu, Trafik & Görsel Cila",
-latest: true,
+latest: false,
 items: [
 "🛏️ Lüks Yatak Yastıkları: Yastık üzerindeki gri çıkıntı kaldırıldı; 2+ seviye yataklarda temiz çift yastık ve 4 yönde uyumlu süs yastıkları çiziliyor.",
 "🏖️ Geniş & Canlı Sahil: Kumsal iki katına çıkarıldı; dört tonlu turkuaz deniz, hareketli dalga köpükleri, güneş parıltıları, yüzen dubalar, 2 yelkenli, deniz yıldızları, cankurtaran kulesi ve sahil palmiyeleri eklendi.",
@@ -26629,9 +26620,8 @@ return THEME.room;
 }
 function setCosmetic(slot, id, silent = false) {
 if (slot === "roomTheme") {
-const validId = (id && COSMETIC_CATALOG.roomTheme[id]) ? id : "classic";
-cosmetics.roomTheme = validId;
-THEME.room = COSMETIC_CATALOG.roomTheme[validId];
+cosmetics.roomTheme = "classic";
+THEME.room = COSMETIC_CATALOG.roomTheme.classic;
 THEME.version++;
 try { if (typeof pcInvalidateAll === "function") pcInvalidateAll(); } catch (_) {}
 try { if (typeof invalidateLayerCache === "function") invalidateLayerCache(); } catch (_) {}
@@ -26640,16 +26630,12 @@ if (!silent) {
 if (typeof refresh === "function") refresh();
 if (typeof saveGame === "function") saveGame();
 }
-return validId;
+return "classic";
 }
 return null;
 }
 function applyCosmetics(obj) {
-if (!obj || typeof obj !== "object") obj = {};
-const themeId = (typeof obj.roomTheme === "string" && COSMETIC_CATALOG.roomTheme[obj.roomTheme])
-? obj.roomTheme
-: "classic";
-setCosmetic("roomTheme", themeId, true);
+setCosmetic("roomTheme", "classic", true);
 }
 if (typeof window !== "undefined" && window._pendingCosmetics) {
 applyCosmetics(window._pendingCosmetics);
@@ -37992,11 +37978,37 @@ isoQuad(u0 + iu * du_p + 1.2, v0 + iv * dv_p + 1.2, u0 + (iu + 1) * du_p - 1.2, 
 }
 return;
 }
-if (floorStyleId === "dark_walnut") {
+if (floorStyleId === "dark_walnut" || floorStyleId === "modern_wood" || floorStyleId === "seaside_sand") {
+const seamCol = floorStyleId === "modern_wood"
+? "rgba(15,23,42,0.42)"
+: (floorStyleId === "seaside_sand" ? "rgba(140,104,54,0.28)" : "rgba(42,24,14,0.34)");
 const planks = 6, dv_p = (v1 - v0) / planks;
 for (let iv = 0; iv < planks; iv++) {
 const col = iv % 2 === 0 ? fWood : fWoodAlt;
-isoQuad(u0 + 0.8, v0 + iv * dv_p + 0.6, u1 - 0.8, v0 + (iv + 1) * dv_p - 0.6, z0 + 0.25, col, "rgba(42,24,14,0.34)", 0.75);
+isoQuad(u0 + 0.8, v0 + iv * dv_p + 0.6, u1 - 0.8, v0 + (iv + 1) * dv_p - 0.6, z0 + 0.25, col, seamCol, 0.75);
+}
+return;
+}
+if (floorStyleId === "modern_marble" || floorStyleId === "seaside_marble") {
+const groutCol = floorStyleId === "modern_marble" ? "#475569" : "#7dd3e8";
+const veinCol = floorStyleId === "modern_marble" ? "rgba(140,150,166,0.55)" : "rgba(238,250,253,0.75)";
+const du_m = (u1 - u0) / 4, dv_m = (v1 - v0) / 4;
+for (let iu = 0; iu < 4; iu++) {
+for (let iv = 0; iv < 4; iv++) {
+const tu0 = u0 + iu * du_m + 0.5, tv0 = v0 + iv * dv_m + 0.5;
+const tu1 = u0 + (iu + 1) * du_m - 0.5, tv1 = v0 + (iv + 1) * dv_m - 0.5;
+isoQuad(tu0, tv0, tu1, tv1, z0 + 0.25, (iu + iv) % 2 === 0 ? fWood : fWoodAlt, groutCol, 0.7);
+const vp0 = iso(tu0 + 4, tv0 + 6, z0 + 0.27);
+const vp1 = iso(tu1 - 5, tv1 - 7, z0 + 0.27);
+ctx.save();
+ctx.strokeStyle = veinCol;
+ctx.lineWidth = 0.8;
+ctx.beginPath();
+ctx.moveTo(vp0.x, vp0.y);
+ctx.lineTo(vp1.x, vp1.y);
+ctx.stroke();
+ctx.restore();
+}
 }
 return;
 }
