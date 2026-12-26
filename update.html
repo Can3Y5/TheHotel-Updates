@@ -5287,6 +5287,12 @@ const CostRoom = 100, CostRoomStep = 25, CostGym = 150, CostToilet = 120, CostGa
 const CostReception = 200, CostDoor = 50, CostMaint = 20, CostBalcony = 140;
 const ParkCost = 200, ParkSec = 30, PoolCost = 250, PoolSec = 22, TreeCost = 40;
 const CleanerHire = 150, CleanerWage = 15, MaxCleaners = 5;
+const GardenerHireCost = 90, GardenerWage = 18;
+const OBSTACLE_META = {
+ivy:   { cost: 75,  dur: 5,   icon: "🌿", tr: "Zehirli Sarmaşık Çalısı", en: "Poison Ivy Bush" },
+rocks: { cost: 110, dur: 6.5, icon: "🪨", tr: "Kaya & Taş Yığını",       en: "Boulder & Rocks" },
+mound: { cost: 140, dur: 8,   icon: "⛰️", tr: "Toprak Yükseltisi",       en: "Earth Mound" }
+};
 const CostStorage = 220, StorageSec = 30, CostDorm = 260, DormSec = 30;
 const StorageCap = [0, 6, 12, 20];
 const StorageUpCost = [0, 0, 300, 500];
@@ -6526,6 +6532,24 @@ if (typeof furnSelectedKey !== "undefined" && furnSelectedKey !== null) return f
 if (typeof drawerOpen !== "undefined" && drawerOpen && typeof activeDock !== "undefined" && activeDock === "build") return false;
 return true;
 }
+const _OBS_CLEAR_CORE = new Set([32, 26, 25, 31, 36, 37, 38, 71, 20, 21, 27, 30, 33, 34, 35]);
+function getDefaultParcelObstacle(f, idx) {
+if (f !== 0) return null;
+if (_OBS_CLEAR_CORE.has(idx)) return null;
+let gu, gv;
+if (idx === 36) { gu = 5; gv = -1; }
+else if (idx === 37) { gu = 5; gv = 9; }
+else if (idx === 38) { gu = 4; gv = 9; }
+else if (idx >= 39 && idx <= 56) { gu = Math.floor((idx - 39) / 9) - 2; gv = (idx - 39) % 9; }
+else if (idx >= 57 && idx <= 74) { gu = Math.floor((idx - 57) / 3); gv = 6 + ((idx - 57) % 3); }
+else { gu = Math.floor(idx / 6); gv = idx % 6; }
+if (gu >= 3 && gu <= 5 && gv >= 0 && gv <= 4) return null;
+if (!(gu < 0 || gv >= 6 || gu <= 2 || gv === 5)) return null;
+const h = Math.abs(Math.imul(idx * 2654435761 + 1013904223, 374761393)) % 100;
+if (h >= 66) return null;
+const types = ["ivy", "rocks", "mound"];
+return types[h % 3];
+}
 const floors = [];
 const allSlots = [];
 for (let f = 0; f < FloorCount; f++) {
@@ -6546,6 +6570,9 @@ floor: fl, idx: i,
 type: isInitRec ? "Reception" : (isTennisClub ? "TennisClub" : "Empty"),
 parcelBuilt: isInitStarter, hasEnsuite: false, furnLayout: {}, roomNo: 0, hasDoor: false, hasBalcony: false, balconyWall: null,
 hasTree: isTreeSlot,
+obstacle: getDefaultParcelObstacle(f, i),
+clearingLeft: 0,
+clearingTotal: 0,
 tennisState: isTennisClub ? "Ruin" : null,
 items: new Array(ItemCount).fill(false), maintenance: 100, guest: null,
 hasCorpse: false, corpseName: "", corpseSkin: "#fcd9b8", corpseHair: "#1a1412", corpseShirt: "#d94d4d",
@@ -6707,6 +6734,8 @@ let spaSessionsTotal = 0;
 let spaIncomeTotal = 0;
 let spaDailyCostToday = 0;
 let barmenHired = false, barmenPawn = null;
+let gardenerHired = false, gardenerPawn = null;
+let gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1080, patrolV: 560, idleTimer: 0 };
 let cafeFee = CafeFeeDefault;
 let cafeSessionsToday = 0;
 let cafeRevenueToday = 0;
@@ -10443,7 +10472,7 @@ return null;
 }
 function _isSlotEmptyForBalcony(nb) {
 if (!nb) return true;
-return nb.type === "Empty" && !nb.parcelBuilt && !nb.hasTree;
+return nb.type === "Empty" && !nb.parcelBuilt && !nb.hasTree && !nb.obstacle;
 }
 function _isSlotClaimedByOtherBalcony(ownerSlot, nb) {
 if (!nb || !ownerSlot || !ownerSlot.floor) return false;
@@ -10523,6 +10552,7 @@ const fl = floors[fIdx];
 if (!fl || fl.state !== "Built") return false;
 const s = fl.slots[idx];
 if (!s || s.type !== "Empty") return false;
+if (s.obstacle) return false;
 if (getParcelBalconyBlocker(fIdx, idx)) return false;
 if (s.parcelBuilt) return true;
 if (fIdx === 0) {
@@ -10617,6 +10647,7 @@ spaRevenueToday: Math.max(0, Math.floor(Number(spaRevenueToday) || 0)),
 spaSessionsTotal: Math.max(0, Math.floor(Number(spaSessionsTotal) || 0)),
 spaIncomeTotal: Math.max(0, Math.floor(Number(spaIncomeTotal) || 0)),
 barmenHired: !!(barmenHired && (typeof hasBuiltCafe === "function" ? hasBuiltCafe() : true)),
+gardenerHired: !!gardenerHired,
 cafeFee: sanitizeCafeFee(cafeFee),
 cafeSessionsToday: Math.max(0, Math.floor(Number(cafeSessionsToday) || 0)),
 cafeRevenueToday: Math.max(0, Math.floor(Number(cafeRevenueToday) || 0)),
@@ -10726,6 +10757,9 @@ type: s.type,
 paidCost: Math.max(0, Math.round(Number(s.paidCost) || 0)),
 parcelBuilt: !!s.parcelBuilt,
 hasTree: !!s.hasTree,
+obstacle: s.obstacle || null,
+clearingLeft: s.clearingLeft > 0 ? s.clearingLeft : 0,
+clearingTotal: s.clearingTotal > 0 ? s.clearingTotal : 0,
 tennisState: s.type === "TennisClub" ? sanitizeTennisState(s.tennisState) : undefined,
 hasEnsuite: !!s.hasEnsuite,
 furnPresetIdx: (typeof s.furnPresetIdx === "number") ? s.furnPresetIdx : 0,
@@ -10989,6 +11023,7 @@ spaSessionsTotal = Math.max(0, Math.floor(Number(data.spaSessionsTotal) || 0));
 spaIncomeTotal = Math.max(0, Math.floor(Number(data.spaIncomeTotal) || 0));
 spaDailyCostToday = 0;
 barmenHired = !!data.barmenHired;
+gardenerHired = !!data.gardenerHired;
 cafeFee = sanitizeCafeFee(data.cafeFee);
 cafeSessionsToday = Math.max(0, Math.floor(Number(data.cafeSessionsToday) || 0));
 cafeRevenueToday = Math.max(0, Math.floor(Number(data.cafeRevenueToday) || 0));
@@ -11109,6 +11144,17 @@ s.hasTree = !!sd.hasTree;
 s.hasTree = true;
 } else {
 s.hasTree = false;
+}
+if (sd.obstacle !== undefined) {
+s.obstacle = sd.obstacle || null;
+const rawCL = Number(sd.clearingLeft);
+s.clearingLeft = (s.obstacle && Number.isFinite(rawCL) && rawCL > 0) ? rawCL : 0;
+const rawCT = Number(sd.clearingTotal);
+s.clearingTotal = (s.clearingLeft > 0 && Number.isFinite(rawCT) && rawCT > 0) ? rawCT : s.clearingLeft;
+} else {
+s.obstacle = null;
+s.clearingLeft = 0;
+s.clearingTotal = 0;
 }
 const rawBL = Number(sd.buildLeft);
 s.buildLeft = (Number.isFinite(rawBL) && rawBL > 0) ? rawBL : 0;
@@ -11633,6 +11679,9 @@ spaIncomeTotal = 0;
 spaDailyCostToday = 0;
 barmenHired = false;
 if (typeof barmenPawn !== "undefined" && barmenPawn) { destroyPawn(barmenPawn); barmenPawn = null; }
+gardenerHired = false;
+gardenerPawn = null;
+gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1080, patrolV: 560, idleTimer: 0 };
 cafeFee = CafeFeeDefault;
 cafeSessionsToday = 0;
 cafeRevenueToday = 0;
@@ -11698,6 +11747,9 @@ s.type = t;
 s.paidCost = 0;
 s.parcelBuilt = (f === 0 && (i === 32 || i === 31 || i === 26 || i === 25 || i === 38));
 s.hasTree = (f === 0 && (i === 36 || i === 37));
+s.obstacle = (typeof getDefaultParcelObstacle === "function") ? getDefaultParcelObstacle(f, i) : null;
+s.clearingLeft = 0;
+s.clearingTotal = 0;
 s.tennisState = (f === 0 && i === 38) ? "Ruin" : null;
 s.hasEnsuite = false;
 s.furnPresetIdx = 0;
@@ -11812,9 +11864,10 @@ floors: floors.map((fl, fIdx) => ({
 st: fl.state,
 s: fl.slots.map((s, sIdx) => {
 const isDefTree = (fIdx === 0 && (sIdx === 36 || sIdx === 37));
-if (s.type === "Empty" && !s.parcelBuilt && !!s.hasTree === isDefTree) return 0;
+if (s.type === "Empty" && !s.parcelBuilt && !!s.hasTree === isDefTree && !s.obstacle) return 0;
 const c = { t: s.type, p: s.parcelBuilt ? 1 : 0 };
 if (s.hasTree) c.tr = 1;
+if (s.obstacle) c.ob = s.obstacle;
 if (s.type === "TennisClub") c.ts = sanitizeTennisState(s.tennisState);
 if (s.hasEnsuite) c.e = 1;
 if (s.furnPresetIdx) c.fp = s.furnPresetIdx;
@@ -11951,6 +12004,9 @@ if (!sd || sd === 0) {
 s.type = "Empty";
 s.parcelBuilt = false;
 s.hasTree = (f === 0 && (i === 36 || i === 37));
+s.obstacle = null;
+s.clearingLeft = 0;
+s.clearingTotal = 0;
 s.tennisState = null;
 s.hasEnsuite = false;
 s.furnPresetIdx = 0;
@@ -11967,6 +12023,9 @@ continue;
 s.type = sd.t || "Empty";
 s.parcelBuilt = !!sd.p;
 s.hasTree = !!sd.tr;
+s.obstacle = sd.ob || null;
+s.clearingLeft = 0;
+s.clearingTotal = 0;
 s.tennisState = s.type === "TennisClub" ? sanitizeTennisState(sd.ts) : null;
 s.hasEnsuite = !!sd.e;
 s.furnPresetIdx = (typeof sd.fp === "number") ? sd.fp : 0;
@@ -14916,9 +14975,9 @@ return true;
 }
 function staffCap() { return 1 + (hasDorm() ? 2 * dormLevel : 0); }
 function staffWageMult() { return 1; }
-function totalStaffCount() { return cleaners.length + (receptionistLevel > 0 ? 1 : 0) + (securityLevel > 0 ? 1 : 0) + (cookLevel > 0 ? 1 : 0) + (barmenHired ? 1 : 0); }
+function totalStaffCount() { return cleaners.length + (receptionistLevel > 0 ? 1 : 0) + (securityLevel > 0 ? 1 : 0) + (cookLevel > 0 ? 1 : 0) + (barmenHired ? 1 : 0) + (gardenerHired ? 1 : 0); }
 function totalDailyWage() {
-const raw = cleaners.length * CleanerWage + RecWage[receptionistLevel] + SecWage[securityLevel] + CookWage[cookLevel] + (barmenHired ? BarmenWage : 0);
+const raw = cleaners.length * CleanerWage + RecWage[receptionistLevel] + SecWage[securityLevel] + CookWage[cookLevel] + (barmenHired ? BarmenWage : 0) + (gardenerHired ? GardenerWage : 0);
 return Math.round(raw * staffWageMult());
 }
 function canTranslate() { return receptionistLevel >= 1; }
@@ -15010,6 +15069,173 @@ barmenPawn.pos.y = cafeSlot.floor.WalkY;
 } else if (barmenPawn) {
 destroyPawn(barmenPawn);
 barmenPawn = null;
+}
+if (typeof gardenerHired !== "undefined" && gardenerHired) {
+if (!gardenerPawn) {
+gardenerPawn = {
+isoU: 1080, isoV: 620,
+facing: 1, walking: false, working: false,
+dead: false, isGardener: true
+};
+}
+} else {
+gardenerPawn = null;
+}
+}
+function hireGardener() {
+if (gardenerHired) return false;
+if (totalStaffCount() >= staffCap()) {
+play("reject");
+log(L("Personel kapasitesi dolu (" + totalStaffCount() + "/" + staffCap() + ")! Lojmanı yükselt.", "Staff capacity full (" + totalStaffCount() + "/" + staffCap() + ")! Upgrade the Staff Dorm."));
+return false;
+}
+if (!pay(GardenerHireCost)) return false;
+gardenerHired = true;
+gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1080, patrolV: 560, idleTimer: 0 };
+syncStaffPawns();
+play("done");
+log(L("🌿 Bahçeci işe alındı! Etraftaki kirleri toplar ve parayla seçtiğin kapalı alanları yapılaşmaya açar.", "🌿 Gardener hired! Slowly sweeps outdoor dirt and clears blocked plots you unlock."));
+refresh(); saveGame();
+return true;
+}
+function fireGardener() {
+if (!gardenerHired) return false;
+gardenerHired = false;
+gardenerPawn = null;
+gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1080, patrolV: 560, idleTimer: 0 };
+play("tap");
+log(L("🌿 Bahçeci işten çıkarıldı.", "🌿 Gardener dismissed."));
+refresh(); saveGame();
+return true;
+}
+function updateGardener(dt) {
+if (typeof gardenerHired === "undefined" || !gardenerHired || !gardenerPawn || gardenerPawn.dead) return;
+const safeDt = Math.max(0, Math.min(0.25, dt || 0));
+if (!gardenerState) gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1080, patrolV: 560, idleTimer: 0 };
+const gs = gardenerState;
+const gp = gardenerPawn;
+const moveToward = (tu, tv, speed) => {
+const du = tu - gp.isoU, dv = tv - gp.isoV;
+const dist = Math.hypot(du, dv);
+if (dist <= 6) {
+gp.walking = false;
+return true;
+}
+const step = Math.min(dist, speed * safeDt);
+gp.isoU += (du / dist) * step;
+gp.isoV += (dv / dist) * step;
+const screenDx = (dv - du);
+if (Math.abs(screenDx) > 0.5) gp.facing = screenDx >= 0 ? 1 : -1;
+gp.walking = true;
+return false;
+};
+const fl0 = (typeof floors !== "undefined" && floors[0]) ? floors[0] : null;
+let clearSlot = (gs.targetSlot && gs.targetSlot.obstacle && gs.targetSlot.clearingLeft > 0) ? gs.targetSlot : null;
+if (!clearSlot && fl0 && Array.isArray(fl0.slots)) {
+clearSlot = fl0.slots.find(sl => sl && sl.obstacle && sl.clearingLeft > 0) || null;
+}
+if (clearSlot) {
+gs.targetSlot = clearSlot;
+gs.targetDirt = null;
+const b = slotIsoBox(0, clearSlot.idx);
+const cu = (b.u0 + b.u1) * 0.5, cv = (b.v0 + b.v1) * 0.5;
+if (moveToward(cu, cv, 96)) {
+gp.working = true;
+clearSlot.clearingLeft = Math.max(0, clearSlot.clearingLeft - safeDt);
+gs.sparkTimer -= safeDt;
+if (gs.sparkTimer <= 0) {
+gs.sparkTimer = 0.58;
+if (typeof window !== "undefined") {
+if (!Array.isArray(window._dirtCleanEffects)) window._dirtCleanEffects = [];
+const pt = iso(cu + (Math.random() - 0.5) * 44, cv + (Math.random() - 0.5) * 44, 18);
+window._dirtCleanEffects.push({ x: pt.x, y: pt.y, t: 0, dur: 0.45, col: "#4ade80", sparkle: "#fde047" });
+}
+}
+if (clearSlot.clearingLeft <= 0) {
+const meta = (typeof OBSTACLE_META !== "undefined" && OBSTACLE_META[clearSlot.obstacle]) || { tr: "Engel", en: "Obstacle" };
+clearSlot.obstacle = null;
+clearSlot.clearingLeft = 0;
+clearSlot.clearingTotal = 0;
+gs.targetSlot = null;
+gp.working = false;
+if (typeof window !== "undefined") {
+if (!Array.isArray(window._dirtCleanEffects)) window._dirtCleanEffects = [];
+const pt = iso(cu, cv, 16);
+window._dirtCleanEffects.push({ x: pt.x, y: pt.y, t: 0, dur: 0.5, col: "#4ade80", sparkle: "#ffffff" });
+}
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+if (typeof worldInvalidateStatic === "function") worldInvalidateStatic();
+play("done");
+log(L("🌿 " + meta.tr + " temizlendi! Parsel artık yapılaşmaya açık.", "🌿 " + meta.en + " cleared! Plot is now open for building."));
+refresh();
+saveGame();
+}
+} else {
+gp.working = false;
+}
+return;
+}
+gs.targetSlot = null;
+if (typeof dirts !== "undefined" && Array.isArray(dirts) && dirts.length > 0) {
+let target = (gs.targetDirt && dirts.includes(gs.targetDirt)) ? gs.targetDirt : null;
+if (!target) {
+let bestDist = Infinity;
+for (const d of dirts) {
+const du = (typeof d.u === "number") ? d.u : 1080;
+const dv = (typeof d.v === "number") ? d.v : 560;
+const dist = Math.hypot(du - gp.isoU, dv - gp.isoV);
+if (dist < bestDist) { bestDist = dist; target = d; }
+}
+gs.targetDirt = target;
+gs.workTimer = 0;
+}
+if (target) {
+const tu = (typeof target.u === "number") ? target.u : 1080;
+const tv = (typeof target.v === "number") ? target.v : 560;
+if (moveToward(tu, tv, 68)) {
+gp.working = true;
+gs.workTimer += safeDt;
+if (gs.workTimer >= 1.8) {
+gs.workTimer = 0;
+gs.targetDirt = null;
+gp.working = false;
+if (typeof cleanDirt === "function") cleanDirt(target);
+}
+} else {
+gp.working = false;
+}
+return;
+}
+}
+gp.working = false;
+if (moveToward(gs.patrolU, gs.patrolV, 42)) {
+gs.idleTimer -= safeDt;
+if (gs.idleTimer <= 0) {
+gs.idleTimer = 2.2 + Math.random() * 2.4;
+gs.patrolU = 980 + Math.random() * 260;
+gs.patrolV = 120 + Math.random() * 980;
+}
+}
+}
+function drawGardenerWorldPawn() {
+if (typeof gardenerHired === "undefined" || !gardenerHired || !gardenerPawn || gardenerPawn.dead) return;
+if (typeof drawMiniChibi !== "function") return;
+const gp = gardenerPawn;
+const t = (typeof timeNow === "number") ? timeNow : 0;
+const bobY = gp.walking ? Math.abs(Math.sin(t * 9)) * 2.5 : (gp.working ? Math.abs(Math.sin(t * 11)) * 1.8 : 0);
+const leanX = gp.working ? Math.sin(t * 11) * 1.6 : 0;
+const sp = iso(gp.isoU, gp.isoV, 1.5);
+ctx.save();
+ctx.fillStyle = "rgba(0,0,0,0.22)";
+ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+drawMiniChibi(gp.isoU, gp.isoV, 2, "#fcd9b8", "#3f2e1f", "#15803d", 0.92, gp.facing || 1, "#facc15", { bobY, leanX });
+if (gp.working) {
+ctx.save();
+ctx.font = "11px 'Segoe UI Emoji', sans-serif";
+ctx.textAlign = "center";
+ctx.fillText("🧹", sp.x + (gp.facing || 1) * 10, sp.y - 24 - bobY);
+ctx.restore();
 }
 }
 function hireBarmen() {
@@ -17479,6 +17705,29 @@ refresh(); saveGame();
 }
 return;
 }
+if (s.obstacle) {
+if (i === 0) {
+if (s.clearingLeft > 0) return;
+if (!gardenerHired) {
+play("reject");
+log(L("🌿 Kapalı alanları yapılaşmaya açmak için önce Personel menüsünden Bahçeci işe al (" + GardenerHireCost + " TL)!", "🌿 Hire a Gardener from the Staff menu (" + GardenerHireCost + " TL) first to clear blocked plots!"));
+refresh();
+return;
+}
+const meta = (typeof OBSTACLE_META !== "undefined" && OBSTACLE_META[s.obstacle])
+? OBSTACLE_META[s.obstacle]
+: { cost: 90, dur: 5, icon: "🌿", tr: "Doğal Engel", en: "Natural Obstacle" };
+if (!pay(meta.cost)) return;
+s.clearingTotal = meta.dur;
+s.clearingLeft = meta.dur;
+play("build");
+log(L("🌿 Bahçeci " + meta.tr + " alanını temizlemeye gidiyor! (" + meta.dur + " sn)", "🌿 Gardener is heading to clear " + meta.en + "! (" + meta.dur + "s)"));
+if (typeof pcInvalidateAll === "function") pcInvalidateAll();
+selectSlot(s);
+refresh(); saveGame();
+}
+return;
+}
 if (s.floor.idx === 0 && i === 5) {
 const { gu } = parcelCoords(s.idx);
 if (gu !== 5) {
@@ -18271,6 +18520,10 @@ log(shuttleLevel === 1
 if (typeof checkAchievements === "function") checkAchievements();
 refresh(); saveGame();
 }
+} else if (i === 13) {
+hireGardener();
+} else if (i === 14) {
+fireGardener();
 }
 refresh(); return;
 }
@@ -20525,7 +20778,9 @@ infoText.textContent = L("👷 Personel & Alet  •  Kapasite: ", "👷 Staff & 
 (hasDorm() ? L(" (Lojman Sv." + dormLevel + ")", " (Dorm Lv." + dormLevel + ")") : L(" (Lojman yok: kapasite 1)", " (No Dorm: cap 1)")) +
 "\n🧹 " + L("Temizlikçi: ", "Cleaners: ") + cleaners.length + "  •  🛎️ " + L("Resepsiyonist: ", "Receptionist: ") + recStr +
 (secUnlocked ? ("  •  🛡️ " + L("Güvenlik: ", "Security: ") + secStr) : "") +
-"  •  🍳 " + L("Aşçı: ", "Cook: ") + cookStr + "  •  💰 " + L("Maaş: ", "Wages: ") + totalDailyWage() + L(" TL/gün", " TL/day") +
+"  •  🍳 " + L("Aşçı: ", "Cook: ") + cookStr +
+"  •  🌿 " + L("Bahçeci: ", "Gardener: ") + (gardenerHired ? L("Aktif", "Active") : noneTxt) +
+"  •  💰 " + L("Maaş: ", "Wages: ") + totalDailyWage() + L(" TL/gün", " TL/day") +
 (secUnlocked ? ("\n🛡️ " + L("Güvenlik (" + secDesc + "): Seri katile karşı etkisizdir; katili gazetedeki harften tanıyıp polise ihbar et.", "Security (" + secDesc + "): Cannot stop the serial killer; spot their initial in the Newspaper and call Police.")) : "");
 const canHireMore = totalStaffCount() < staffCap();
 setAct(0, L("👷 Temizlikçi Al\n", "👷 Hire Cleaner\n") + CleanerHire + " TL", true, readyOnce && cleaners.length < MaxCleaners && canHireMore);
@@ -20568,6 +20823,12 @@ const shCost = (typeof SHUTTLE_COSTS !== "undefined" ? SHUTTLE_COSTS[shLv + 1] :
 setAct(12, (shLv === 0 ? L("🛺 Golf Arabası Sv.1\n", "🛺 Golf Shuttle Lv.1\n") : L("🛺 Shuttle Filosu Sv.2\n", "🛺 Shuttle Fleet Lv.2\n")) + shCost + " TL", true, readyOnce && money >= shCost);
 } else {
 setAct(12, L("✅ Shuttle Filosu Sv.2", "✅ Shuttle Fleet Lv.2"), true, false, true);
+}
+if (!gardenerHired) {
+setAct(13, L("🌿 Bahçeci Al\n", "🌿 Hire Gardener\n") + GardenerHireCost + " TL", true, readyOnce && canHireMore && money >= GardenerHireCost);
+} else {
+setAct(13, L("✅ Bahçeci Aktif\n(", "✅ Gardener Active\n(") + GardenerWage + L(" TL/gün)", " TL/day)"), true, false, true);
+setAct(14, L("👋 Bahçeciyi Çıkar", "👋 Fire Gardener"), true, true);
 }
 } else if (sel === "Storage") {
 const bStor = allSlots.find(sl => sl && sl.type === "Storage" && isSlotBuilding(sl));
@@ -20810,6 +21071,25 @@ setAct(0, L("🪓 Ağacı Kes\n(+1 Alet)", "🪓 Chop Tree\n(+1 Tool)"), true, t
 const existingStorage = allSlots.find(sl => sl.type === "Storage");
 const storageLbl = existingStorage ? L("⚠️ Önce Ağacı Kes\n(Taşımak İçin)", "⚠️ Chop Tree First\n(To Move)") : L("⚠️ Önce Ağacı Kes\n(Depo İçin)", "⚠️ Chop Tree First\n(For Warehouse)");
 setAct(5, storageLbl, false, false);
+if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
+return;
+}
+if (cur.obstacle) {
+const meta = (typeof OBSTACLE_META !== "undefined" && OBSTACLE_META[cur.obstacle])
+? OBSTACLE_META[cur.obstacle]
+: { cost: 90, dur: 5, icon: "🌿", tr: "Doğal Engel", en: "Natural Obstacle" };
+const obsName = meta.icon + " " + (isEn() ? meta.en : meta.tr);
+if (cur.clearingLeft > 0) {
+const rem = Math.max(1, Math.ceil(cur.clearingLeft));
+const pct = Math.max(0, Math.min(100, Math.round((1 - cur.clearingLeft / Math.max(0.1, cur.clearingTotal || meta.dur)) * 100)));
+infoText.textContent = obsName + " " + coordStr + L("\n🌿 Bahçeci temizliyor... Kalan: ", "\n🌿 Gardener is clearing... Left: ") + rem + L(" sn (%", "s (") + pct + "%)";
+} else {
+const gWarn = gardenerHired
+? L("• Bahçeci bu alanı temizleyerek yapılaşmaya açar.", "• Your Gardener will clear this plot for building.")
+: L("• ⚠️ Önce Personel menüsünden Bahçeci işe almalısın (90 TL).", "• ⚠️ Hire a Gardener from the Staff menu first (90 TL).");
+infoText.textContent = "🔒 " + obsName + " " + coordStr + "\n" + gWarn + L("  •  Açma ücreti: ", "  •  Clearing cost: ") + meta.cost + " TL";
+setAct(0, (gardenerHired ? L("🌿 Alanı Aç\n", "🌿 Clear Plot\n") : L("🔒 Bahçeci Gerekli\n", "🔒 Need Gardener\n")) + meta.cost + " TL", true, money >= meta.cost);
+}
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 return;
 }
@@ -21414,17 +21694,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 175;
-const APP_VERSION_NAME = "1.16.2";
+const APP_VERSION_CODE = 176;
+const APP_VERSION_NAME = "1.17.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.17.0",
+title: "Engelli Parseller, Bahçeci Personeli & Mobil Işık / Patika Düzeltmeleri",
+latest: true,
+items: [
+"🔧 Mobil Aydınlatma & Işık Düzeltmesi: Mobilde ekranın sağ/alt kısmını kesen gri dikdörtgen ölçekleme hatası giderildi; gece/akşam atmosferi ve mevsim parçacıkları tüm ekranı kaplıyor.",
+"🛤️ Resepsiyon-Patika Bağlantısı: Taş patikalar artık resepsiyonun arka, sol veya sağ duvarına kemerli açıklıkla doğrudan bağlanıyor.",
+"🌿 Kapalı & Engelli Parseller: Genişleme ve dış çevre arsalarına zehirli sarmaşık çalısı (75 TL), kaya & taş yığını (110 TL) ve toprak yükseltisi (140 TL) eklendi; eski kayıtlar bozulmadan korunuyor.",
+"🧑‍🌾 Bahçeci Personeli (90 TL): Etraftaki yuvarlak dış kirleri yavaş yavaş toplar ve parasını ödeyerek seçtiğin kapalı parselleri yapılaşmaya açar."
+]
+},
+{
 ver: "v1.16.2",
 title: "Sol Üst Gün Çubuğu, Kültür Merkezi & Patika Görsel Cilası",
-latest: true,
+latest: false,
 items: [
 "📱 Mobil Üst HUD Hizalaması: Gün/Mevsim bandı sol üste taşındı; sağdaki para/alet satırı en üste oturarak kat ve yakınlaştırma kontrolleri hemen altına yukarı kaydırıldı.",
 "🏛️ Kültür Merkezi & Saat Kulesi: Saat kulesinin ön köşe çizgisi korniş kuşağıyla kesintisiz birleştirildi; meydan taş çizgileri yumuşatılıp yürüyüş aksı kenarlıkları kaldırıldı ve çatıdaki mavi yarım daire yerine temiz mahya çizgisi eklendi.",
@@ -25537,6 +25828,9 @@ const n = clamp(1 - b, 0, 1);
 const dayLen = (typeof getDayLength === "function") ? getDayLength() : DayLength;
 const t = dayTimer / dayLen;
 const rising = (t > 0.75 || t < 0.25);
+ctx.save();
+const _atmDpr = (typeof getRenderDpr === "function") ? getRenderDpr() : 1;
+ctx.setTransform(_atmDpr, 0, 0, _atmDpr, 0, 0);
 if (n > 0.02) {
 const warm = rising ? _PINK_RGB : _ORANGE_RGB;
 const col = n < 0.5 ? _mix3(warm, _DUSK_RGB, n / 0.5) : _mix3(_DUSK_RGB, _NIGHT_RGB, (n - 0.5) / 0.5);
@@ -25601,6 +25895,7 @@ _vgGrad.addColorStop(1, `rgba(8,6,20,${vgA.toFixed(3)})`);
 ctx.fillStyle = _vgGrad;
 ctx.fillRect(0, 0, cw, ch);
 }
+ctx.restore();
 }
 const SHADOW_KAT_UZUNLUK = 44;
 const SHADOW_YAN_KAYMA = 0.35;
@@ -25927,6 +26222,7 @@ const guestTag = s.guest ? (s.guest.sleeping ? 2 : 1) : 0;
 let extra = "";
 const st = s.type;
 if (s.hasTree) extra = "|t" + _pcFrameShLevel;
+else if (s.obstacle) extra = "|ob" + s.obstacle + ":" + (s.clearingLeft > 0 ? Math.ceil(s.clearingLeft * 4) : 0) + ":" + (typeof seasonIdx === "function" ? seasonIdx() : 0);
 else if (st === "Empty") extra = "|eb" + (typeof builtRooms !== "undefined" ? builtRooms : 0);
 else if (st === "Dorm") extra = "|d" + dormLevel + ":" + _pcFrameStaffTotal;
 else if (st === "Storage") extra = "|s" + storageLevel + ":" + _pcFrameStockTotal;
@@ -31462,7 +31758,7 @@ if (f > 0 && isGroundExtra) continue;
 const s = floors[f].slots[idx];
 if (!s) continue;
 if (f === 0 && s.type === "Path") continue;
-const isBuilt = (s.type !== "Empty" || s.parcelBuilt || s.hasTree);
+const isBuilt = (s.type !== "Empty" || s.parcelBuilt || s.hasTree || !!s.obstacle);
 const isSel = (sel === "Slot" && selSlot === s);
 if (isBuilt || (f === viewFloor && (showBuildGrid || isSel))) {
 const canB = isBuilt ? true : isParcelBuildable(f, idx);
@@ -31599,6 +31895,9 @@ const sx = halfCw + (mp.pt.x - camCenter.x) * zoom;
 const sy = halfCh + (mp.pt.y + camCenter.y) * zoom;
 if (sx < -90 || sx > cw + 90 || sy < -60 || sy > ch + 150) continue;
 drawIsoPawn(mp.p, mp.pt, mp.uvz);
+}
+if (!isVisit && typeof drawGardenerWorldPawn === "function") {
+drawGardenerWorldPawn();
 }
 if (!isVisit) {
 if (typeof drawLiveCounterLabels === "function") drawLiveCounterLabels();
@@ -31812,6 +32111,7 @@ if (typeof drawFoliageLeafParticles === "function") drawFoliageLeafParticles();
 if (typeof drawAmbientBirds === "function") drawAmbientBirds(cw, ch);
 if (typeof drawMovingCloudShadows === "function") drawMovingCloudShadows(cw, ch);
 ctx.restore();
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 if (si === 0) {
 for (let i = 0; i < parts.length; i++) {
 const px = parts[i].x * cw;
@@ -32410,6 +32710,10 @@ if (queue.length > 0) { syncFront(); refreshGuest(); }
 });
 return;
 }
+if (s.obstacle) {
+_drawParcelObstacle(s, fIdx, sIdx, showBuildGrid, u0, v0, u1, v1, z0, isSel);
+return;
+}
 if (s.parcelBuilt) {
 const pal = THEME.room;
 const rsTop = pal.roofSlabTop, rsL = pal.roofSlabL, rsR = pal.roofSlabR;
@@ -32459,6 +32763,170 @@ refreshGuest();
 }
 });
 }
+}
+function _drawParcelObstacle(s, fIdx, sIdx, showBuildGrid, u0, v0, u1, v1, z0, isSel) {
+const si = (typeof seasonIdx === "function") ? seasonIdx() : 0;
+const winter = si === 3;
+const cu = (u0 + u1) * 0.5, cv = (v0 + v1) * 0.5;
+const meta = (typeof OBSTACLE_META !== "undefined" && OBSTACLE_META[s.obstacle])
+? OBSTACLE_META[s.obstacle]
+: { cost: 90, dur: 5, icon: "🌿", tr: "Engel", en: "Obstacle" };
+const isClearing = s.clearingLeft > 0;
+const seed = (sIdx * 17 + 13) % 97;
+const washCol = isSel
+? "rgba(255, 200, 60, 0.36)"
+: (isClearing ? "rgba(74, 222, 128, 0.24)" : "rgba(30, 41, 28, 0.14)");
+const strokeCol = isSel ? "#ff8c00" : (isClearing ? "#16a34a" : "rgba(30, 41, 28, 0.35)");
+const poly = isoQuad(u0 + 6, v0 + 6, u1 - 6, v1 - 6, z0 + 0.3, washCol, strokeCol, isSel ? 3.6 : 1.4);
+if (s.obstacle === "ivy") {
+const patchP = iso(cu, cv, z0 + 1);
+ctx.save();
+ctx.fillStyle = "rgba(18, 32, 20, 0.28)";
+ctx.beginPath(); ctx.ellipse(patchP.x, patchP.y + 4, 62, 34, 0, 0, Math.PI * 2); ctx.fill();
+const vineCol = winter ? "#47665c" : "#1a3f1e";
+ctx.strokeStyle = vineCol;
+ctx.lineWidth = 3.2;
+ctx.lineCap = "round";
+for (let k = 0; k < 4; k++) {
+const ang = (k / 4) * Math.PI * 2 + 0.4 + (seed % 5) * 0.15;
+const mid = iso(cu + Math.cos(ang) * 44, cv + Math.sin(ang) * 44, z0 + 1.5);
+const e = iso(cu + Math.cos(ang + 0.22) * 58, cv + Math.sin(ang + 0.22) * 58, z0 + 1.2);
+ctx.beginPath();
+ctx.moveTo(patchP.x, patchP.y);
+ctx.quadraticCurveTo(mid.x, mid.y + 4, e.x, e.y);
+ctx.stroke();
+}
+ctx.restore();
+const puffs = [
+{ du: -40, dv: -20, r: 22, h: 12, c: winter ? "#4b6b64" : "#166534" },
+{ du: -10, dv: -38, r: 21, h: 13, c: winter ? "#3f5f58" : "#14532d" },
+{ du: 34,  dv: -22, r: 22, h: 14, c: winter ? "#486a62" : "#1a5e27" },
+{ du: -32, dv: 26,  r: 23, h: 14, c: winter ? "#52736c" : "#1e6126" },
+{ du: 28,  dv: 26,  r: 24, h: 16, c: winter ? "#466860" : "#15803d" },
+{ du: 42,  dv: 4,   r: 19, h: 13, c: winter ? "#4e7068" : "#166534" },
+{ du: -18, dv: 2,   r: 25, h: 22, c: winter ? "#587c74" : "#15803d" },
+{ du: 14,  dv: 0,   r: 26, h: 24, c: winter ? "#54776f" : "#166534" },
+{ du: 0,   dv: -6,  r: 22, h: 34, c: winter ? "#6f928a" : "#227a34" }
+];
+puffs.sort((a, b) => (a.du + a.dv) - (b.du + b.dv));
+ctx.save();
+for (let i = 0; i < puffs.length; i++) {
+const pf = puffs[i];
+const pp = iso(cu + pf.du, cv + pf.dv, z0 + pf.h);
+ctx.fillStyle = pf.c;
+ctx.strokeStyle = "#172b19";
+ctx.lineWidth = 1.4;
+ctx.beginPath();
+ctx.ellipse(pp.x, pp.y, pf.r, pf.r * 0.72, 0, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = winter ? "rgba(226,232,240,0.40)" : "rgba(134,239,172,0.22)";
+ctx.beginPath();
+ctx.ellipse(pp.x - pf.r * 0.22, pp.y - pf.r * 0.2, pf.r * 0.45, pf.r * 0.28, -0.25, 0, Math.PI * 2);
+ctx.fill();
+if (i % 2 === 0 || i === puffs.length - 1) {
+ctx.fillStyle = (i % 3 === 0) ? "#d946ef" : "#a855f7";
+ctx.beginPath(); ctx.arc(pp.x + pf.r * 0.26, pp.y - 2, 3.0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(pp.x - pf.r * 0.20, pp.y + 4, 2.4, 0, Math.PI * 2); ctx.fill();
+}
+}
+ctx.restore();
+} else if (s.obstacle === "rocks") {
+const gp = iso(cu, cv, z0 + 1);
+ctx.save();
+ctx.fillStyle = "rgba(15, 23, 42, 0.26)";
+ctx.beginPath(); ctx.ellipse(gp.x, gp.y + 5, 62, 33, 0, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+const rTop = winter ? "#cbd5e1" : "#9ca3af";
+const rLeft = winter ? "#94a3b8" : "#6b7280";
+const rRight = winter ? "#64748b" : "#4b5563";
+const drawBoulder = (du, dv, sz, h) => {
+const top = iso(cu + du, cv + dv, z0 + h);
+const pL = iso(cu + du + sz, cv + dv - sz * 0.45, z0 + 1);
+const pF = iso(cu + du + sz * 0.85, cv + dv + sz * 0.85, z0 + 1);
+const pR = iso(cu + du - sz * 0.4, cv + dv + sz, z0 + 1);
+const pB = iso(cu + du - sz * 0.85, cv + dv - sz * 0.7, z0 + 1);
+const tL = { x: top.x - sz * 0.48, y: top.y + 2 };
+const tR = { x: top.x + sz * 0.48, y: top.y + 2 };
+const tB = { x: top.x, y: top.y - sz * 0.26 };
+drawPoly2D([pB, pL, tL, tB], rLeft, OUTLINE_COL, 1.5);
+drawPoly2D([pL, pF, tR, tL], rLeft, OUTLINE_COL, 1.5);
+drawPoly2D([pF, pR, tR], rRight, OUTLINE_COL, 1.5);
+drawPoly2D([tB, tL, tR], rTop, OUTLINE_COL, 1.2);
+};
+drawBoulder(-32, -22, 30, 34);
+drawBoulder(26, -18, 22, 22);
+drawBoulder(-20, 26, 20, 20);
+drawBoulder(12, 10, 34, 42);
+isoBox(cu - 56, cv + 2, cu - 42, cv + 16, z0, z0 + 9, "#a8a29e", "#78716c", "#57534e", OUTLINE_COL, 1.0);
+isoBox(cu + 38, cv + 24, cu + 52, cv + 38, z0, z0 + 7, "#a8a29e", "#78716c", "#57534e", OUTLINE_COL, 1.0);
+if (!winter) {
+const mp = iso(cu - 18, cv - 12, z0 + 31);
+ctx.save();
+ctx.fillStyle = "rgba(74, 150, 62, 0.7)";
+ctx.beginPath(); ctx.ellipse(mp.x, mp.y, 10, 5, -0.2, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+} else {
+const dirtMid = winter ? "#cbd5e1" : "#9c6f44";
+const dirtDark = winter ? "#94a3b8" : "#734d2c";
+const capCol = winter ? "#e2e8f0" : "#5e9434";
+const capHi = winter ? "#f1f5f9" : "#7cb342";
+const b1 = iso(cu, cv, z0 + 1);
+ctx.save();
+ctx.fillStyle = "rgba(25, 18, 10, 0.24)";
+ctx.beginPath(); ctx.ellipse(b1.x, b1.y + 5, 68, 36, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = dirtDark;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.6;
+ctx.beginPath();
+ctx.ellipse(b1.x, b1.y - 4, 62, 34, 0, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = dirtMid;
+ctx.beginPath();
+ctx.ellipse(b1.x, b1.y - 16, 48, 25, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = capCol;
+ctx.strokeStyle = "#3f5f24";
+ctx.lineWidth = 1.3;
+ctx.beginPath();
+ctx.ellipse(b1.x, b1.y - 24, 42, 21, 0, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = capHi;
+ctx.beginPath();
+ctx.ellipse(b1.x - 10, b1.y - 27, 19, 9, -0.18, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = winter ? "#64748b" : "#33691e";
+ctx.lineWidth = 2;
+for (const dx of [-16, 2, 16]) {
+ctx.beginPath();
+ctx.moveTo(b1.x + dx, b1.y - 25); ctx.lineTo(b1.x + dx - 4, b1.y - 34);
+ctx.moveTo(b1.x + dx, b1.y - 25); ctx.lineTo(b1.x + dx + 3, b1.y - 35);
+ctx.stroke();
+}
+ctx.fillStyle = "#a8a29e";
+ctx.beginPath(); ctx.ellipse(b1.x - 24, b1.y + 4, 6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.ellipse(b1.x + 28, b1.y + 2, 5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+if (isClearing) {
+const dur = Math.max(0.1, s.clearingTotal || meta.dur);
+const pct = Math.max(0, Math.min(100, Math.round((1 - s.clearingLeft / dur) * 100)));
+const lp = iso(cu, cv, z0 + 50);
+ctx.save();
+ctx.fillStyle = "rgba(15, 23, 42, 0.80)";
+ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 1.6;
+ctx.beginPath(); ctx.roundRect(lp.x - 36, lp.y - 6, 72, 11, 5); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#4ade80";
+ctx.beginPath(); ctx.roundRect(lp.x - 34, lp.y - 4, Math.max(4, 68 * pct / 100), 7, 3.5); ctx.fill();
+ctx.restore();
+isoLabel(L("🌿 Açılıyor %", "🌿 Clearing ") + pct + "%", cu, cv, z0 + 72, 10, "#14532d", "#dcfce7", 6, 2.5);
+} else if (showBuildGrid || isSel) {
+isoLabel("🔒 " + meta.icon + " " + meta.cost + " TL", cu, cv, z0 + 46, 10, "#3b281e", isSel ? "#fef08a" : "rgba(255,251,235,0.92)", 6, 2.5);
+}
+addHitPoly(poly, () => {
+selectSlot(s);
+if (queue.length > 0) { syncFront(); refreshGuest(); }
+});
 }
 function drawParcelReception(s, fIdx, gu, u0, v0, u1, v1, z0, z1, isSel, leftSlot, rightSlot, backSlot) {
 const pal = THEME.room;
@@ -32554,7 +33022,8 @@ isoBox(u1 - 4, v0 + 40, u1 + 4, v1 - 40, z0 + 68, z0 + 78, recepMarqueeTop, rece
 isoLabel(typeof L === "function" ? L("★ RESEPSİYON ★", "★ RECEPTION ★") : "★ RESEPSİYON ★", u1, (v0 + v1) * 0.5, z0 + 73, 9, goldTop, null, 0, 0);
 }
 }
-const hasBackCorr = !!(backSlot && backSlot.type === "Corridor");
+const _isRecConn = (nb) => (typeof isCorridorOrPath === "function") ? isCorridorOrPath(nb) : !!(nb && (nb.type === "Corridor" || nb.type === "Path"));
+const hasBackCorr = _isRecConn(backSlot);
 if (!hasBackCorr) {
 isoBox(u0, v0, u0 + 12, v1, z0, z1, wallTop, wallBackL, wallBackR, OUTLINE_COL, 2);
 isoBox(u0 + 11, v0, u0 + 14, v1, z0, z0 + 7, trimAltTop, trimAltL, trimAltR, OUTLINE_COL, 1.1);
@@ -32581,7 +33050,7 @@ isoBox(u0 + 11.8, av0 - 2.5, u0 + 13.2, av0, z0, z0 + 66, trimTop, stoneFrameL, 
 isoBox(u0 + 11.8, av1, u0 + 13.2, av1 + 2.5, z0, z0 + 66, trimTop, stoneFrameL, stoneFrameR, OUTLINE_COL, 1.1);
 isoBox(u0 + 11.8, av0 - 2.5, u0 + 13.2, av1 + 2.5, z0 + 66, z0 + 69, trimTop, trimL, trimR, OUTLINE_COL, 1.1);
 }
-if (leftSlot && leftSlot.type === "Corridor") {
+if (_isRecConn(leftSlot)) {
 isoWallWithOpeningU(u0, u1, u0 + 40, u1 - 40, v0, v0 + 10, z0, z0 + 66, z1, wallTop, wallAltL, wallAltR, OUTLINE_COL, 1.8);
 isoBox(u0 + 38, v0 + 9.8, u1 - 38, v0 + 11.0, z0 + 66, z0 + 68.5, trimTop, trimL, trimR, OUTLINE_COL, 1.0);
 } else {
@@ -32659,7 +33128,7 @@ drawIsoPropsAndPawnsTopo(recepProps, slotPawns);
 } else {
 for (const pr of recepProps) pr.fn();
 }
-if (rightSlot && rightSlot.type === "Corridor") {
+if (_isRecConn(rightSlot)) {
 isoWallWithOpeningU(u0, u1, u0 + 40, u1 - 40, v1 - 10, v1, z0, z0 + 66, z1, wallTop, wallL, wallR, OUTLINE_COL, 1.8);
 isoBox(u0 + 38, v1 - 11.0, u1 - 38, v1 - 9.8, z0 + 66, z0 + 68.5, trimTop, trimL, trimR, OUTLINE_COL, 1.0);
 } else {
@@ -40821,7 +41290,14 @@ return next;
 function _hmTileStyle(s) {
 if (!s) return { fill: "#d9e6c7", stroke: "#8ca472", ico: "", num: "" };
 const t = s.type;
-if (t === "Empty") return { fill: s.hasTree ? "#a7cf8b" : "#dce8ca", stroke: "#98b182", ico: s.hasTree ? "🌴" : "", num: "" };
+if (t === "Empty") {
+if (s.obstacle) {
+const m = (typeof OBSTACLE_META !== "undefined" && OBSTACLE_META[s.obstacle]) ? OBSTACLE_META[s.obstacle] : { icon: "🔒" };
+const col = s.obstacle === "ivy" ? "#4d7c47" : (s.obstacle === "rocks" ? "#94a3b8" : "#a6835c");
+return { fill: col, stroke: "#3b2f24", ico: m.icon, num: "" };
+}
+return { fill: s.hasTree ? "#a7cf8b" : "#dce8ca", stroke: "#98b182", ico: s.hasTree ? "🌴" : "", num: "" };
+}
 if (t === "Reception") return { fill: "#f59e0b", stroke: "#78350f", ico: "★", num: "1" };
 if (t === "Room" && s.isBungalow) return { fill: s.guest ? "#34d399" : "#d9f99d", stroke: "#14532d", ico: "🏡", num: s.roomNo ? String(s.roomNo) : "" };
 if (t === "Room") return { fill: s.guest ? "#38bdf8" : "#fef3c7", stroke: "#1e3a8a", ico: "", num: s.roomNo ? String(s.roomNo) : "2" };
@@ -44186,6 +44662,7 @@ if (gasLeakLeft <= 0) gasExplode();
 }
 updateFires(dt);
 updateCleaners(dt);
+if (typeof updateGardener === "function") updateGardener(dt);
 updateDeliveries(dt);
 updateReceptionistAuto(dt);
 for (let i = guests.length - 1; i >= 0; i--) {
