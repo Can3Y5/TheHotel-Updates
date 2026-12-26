@@ -1,11 +1,11 @@
 {
-  "versionCode": 177,
-  "versionName": "1.17.1",
+  "versionCode": 178,
+  "versionName": "1.18.0",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.17.1: Bahçeciye aletli vuruş animasyonu, fırlayan kırıntı parçacıkları ve engel sarsıntısı eklendi (çift % düzeltildi); engeller yeni oyunda rastgele dağıtılıp fiyat etiketleri gizlendi; başlangıçta ücretsiz serbest Resepsiyon yerleştirme ile Oda/Resepsiyon 90° döndürme eklendi.",
-  "sha256": "03a3d21006e11601c9f7176cf23412df6cb687d2d590dca0fabad01c9e9ae5f1"
+  "notes": "v1.18.0: Faz 2 — Tüm oda içi eşyalara gerçek 4 yönlü (0/90/180/270°) çizim ve uyku hizalaması eklendi; yan yana 2 odayı birleştirerek 32 karelik serbest yerleşimli büyük Süit (2x) oda kurma, bölme duvarı kaldırma, ayırma ve kayıt/yükleme desteği eklendi.",
+  "sha256": "0ba828f714221beb70e1540697ebfc32b6e193a45dbe72066ce8aeaddbcf8304"
 }
