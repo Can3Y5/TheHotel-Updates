@@ -22632,17 +22632,25 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 189;
-const APP_VERSION_NAME = "1.22.1";
+const APP_VERSION_CODE = 190;
+const APP_VERSION_NAME = "1.22.2";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.22.2",
+title: "Kuzey-Doğu Taş Duvar Arkası Kumsal Genişletildi",
+latest: true,
+items: [
+"🏖️ Geniş Üst Kumsal: Otel arka taş duvarının gerisindeki kumsal şeridi yaklaşık 2 kat genişletildi; kesintisiz diyagonal kıyı çizgisi ve 4 canlı deniz katmanı korundu."
+]
+},
+{
 ver: "v1.22.1",
 title: "Kesintisiz Diyagonal Kıyı Çizgisi & Daha Geniş Altın Kumsal",
-latest: true,
+latest: false,
 items: [
 "🌊 Kırılmasız Kıyı Şeridi: Kıyı çizgisi otel duvarı girintisinden ayrıldı; artık sol-üstten sağ-alta tek bir doğal dalgalı diyagonal hat olarak akıyor ve 4 canlı deniz katmanı sağ-üst ufku kesintisiz kaplıyor.",
 "🏖️ Geniş Kumsal Dengesi: Tenis Kortu ve Mini-Golf önündeki kumsal genişletildi; cankurtaran kulesi ve halk şemsiyeleri geniş kum alanının ortasına dengeli yerleştirildi."
@@ -31029,7 +31037,7 @@ if (v >= 3120 && v <= 3490) u = Math.min(u, 55);
 return u;
 }
 function _coastShoreU(v) {
-const base = -895 + (v - 1000) * 0.148;
+const base = -1080 + (v - 1000) * 0.205;
 const wobble = Math.sin(v * 0.0055 + 0.6) * 28 + Math.sin(v * 0.014 + 2.1) * 14 + Math.cos(v * 0.027) * 7;
 return base + wobble;
 }
@@ -32690,7 +32698,7 @@ fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
 drawList.sort((a, b) => a.depth - b.depth);
 for (let i = 0; i < drawList.length; i++) drawList[i].fn();
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v13_diag_coast";
+const WORLD_STATIC_CACHE_VER = "e3_decor_v14_wide_north_coast";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
