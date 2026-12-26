@@ -13240,16 +13240,19 @@ if (!p.iso) {
 const curUvz = logicalToIsoUVZ(p.pos.x, p.pos.y, p);
 p.iso = { u: curUvz.u, v: curUvz.v, z: curUvz.z };
 }
+const recEntry = (typeof getReceptionEntryIso === "function")
+? getReceptionEntryIso()
+: { frontDoor: { u: 1165, v: 488, z: 8 }, stepOut: { u: 1215, v: 488, z: 2 }, sidewalk: { u: 1305, v: 488, z: 0 } };
 if (leaveRoom || (p.iso && p.iso.u <= 1170)) {
-exitPath.push({ u: 1165, v: 488, z: 8 });
-exitPath.push({ u: 1215, v: 488, z: 2 });
-exitPath.push({ u: 1305, v: 488, z: 0 });
+exitPath.push(recEntry.frontDoor);
+exitPath.push(recEntry.stepOut);
+exitPath.push(recEntry.sidewalk);
 } else if (p.iso && p.iso.u < 1260) {
-exitPath.push({ u: 1305, v: 488, z: 0 });
-} else if (p.iso && p.iso.v < 488) {
-exitPath.push({ u: 1305, v: 488, z: 0 });
+exitPath.push(recEntry.sidewalk);
+} else if (p.iso && p.iso.v < recEntry.sidewalk.v) {
+exitPath.push(recEntry.sidewalk);
 }
-exitPath.push({ u: 1305, v: 1180, z: 0 });
+exitPath.push({ u: 1305, v: Math.max(1180, recEntry.sidewalk.v + 560), z: 0 });
 p.isoPath = exitPath;
 p.onIsoArrive = () => {
 destroyPawn(g.pawn);
@@ -13278,7 +13281,9 @@ room.guest = g; g.room = room; g.state = "ToRoom"; g.atSpot = false;
 if (typeof parkCarForGuest === "function") parkCarForGuest(g);
 const p = g.pawn;
 p.pos = { x: room.X0 + SlotW * 0.5, y: room.floor.WalkY };
-if (!p.iso) p.iso = { u: 940, v: 505, z: 8 };
+if (!p.iso) {
+p.iso = (typeof getReceptionEntryIso === "function") ? { ...getReceptionEntryIso().lobbyWait } : { u: 940, v: 505, z: 8 };
+}
 p.speed = 95;
 p.isoPath = buildIsoRouteToRoom(p.iso, room);
 p.onIsoArrive = () => {
@@ -15406,7 +15411,8 @@ const finishedTarget = c.target;
 c.target = null;
 c.state = 3;
 p.speed = 95;
-p.isoPath = finishedTarget ? buildIsoRouteFromRoomToReception(finishedTarget) : [{ u: 940, v: 505, z: 8 }];
+const lobbyWaitPt = (typeof getReceptionEntryIso === "function") ? { ...getReceptionEntryIso().lobbyWait } : { u: 940, v: 505, z: 8 };
+p.isoPath = finishedTarget ? buildIsoRouteFromRoomToReception(finishedTarget) : [lobbyWaitPt];
 p.onIsoArrive = () => {
 c.state = 0;
 c.idleTimer = 1.5;
@@ -15571,15 +15577,83 @@ barmenPawn = null;
 }
 if (typeof gardenerHired !== "undefined" && gardenerHired) {
 if (!gardenerPawn) {
+const recE = (typeof getReceptionEntryIso === "function") ? getReceptionEntryIso() : null;
+const startV = recE ? Math.min(1650, recE.frontDoor.v + 95) : 620;
 gardenerPawn = {
-isoU: 1080, isoV: 620,
-facing: 1, walking: false, working: false,
+isoU: 1215, isoV: startV,
+facing: 1, walking: false, working: false, walkPhase: 0,
 dead: false, isGardener: true
 };
 }
 } else {
 gardenerPawn = null;
 }
+}
+function _isGardenerTileWalkable(fl0, gu, gv, allowSlot) {
+if (!fl0 || typeof slotAtGrid !== "function") return true;
+if (gu < -2 || gu > 6 || gv < -1 || gv > 9) return true;
+const s = slotAtGrid(fl0, gu, gv);
+if (!s) return true;
+if (allowSlot && s === allowSlot) return true;
+return s.type === "Empty" || s.type === "Path" || s.type === "Park";
+}
+function _buildGardenerWaypoints(fromU, fromV, toU, toV, targetSlot) {
+const fl0 = (typeof floors !== "undefined" && floors[0]) ? floors[0] : null;
+if (!fl0 || typeof PARCEL_SIZE === "undefined") return [{ u: toU, v: toV }];
+const gFromU = Math.max(-3, Math.min(6, Math.floor(fromU / PARCEL_SIZE)));
+const gFromV = Math.max(-1, Math.min(9, Math.floor(fromV / PARCEL_SIZE)));
+const gToU = Math.max(-3, Math.min(6, Math.floor(toU / PARCEL_SIZE)));
+const gToV = Math.max(-1, Math.min(9, Math.floor(toV / PARCEL_SIZE)));
+if (gFromU === gToU && gFromV === gToV) return [{ u: toU, v: toV }];
+const key = (gu, gv) => gu + "," + gv;
+const q = [[gFromU, gFromV]];
+const vis = new Set([key(gFromU, gFromV)]);
+const parent = {};
+const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+let found = null;
+while (q.length > 0) {
+const [cu, cv] = q.shift();
+if (cu === gToU && cv === gToV) { found = [cu, cv]; break; }
+for (let i = 0; i < dirs.length; i++) {
+const nu = cu + dirs[i][0], nv = cv + dirs[i][1];
+if (nu < -3 || nu > 6 || nv < -1 || nv > 9) continue;
+const nk = key(nu, nv);
+if (vis.has(nk)) continue;
+if ((nu === gToU && nv === gToV) || _isGardenerTileWalkable(fl0, nu, nv, targetSlot)) {
+vis.add(nk);
+parent[nk] = [cu, cv];
+q.push([nu, nv]);
+}
+}
+}
+if (!found) {
+return [{ u: 1215, v: fromV }, { u: 1215, v: toV }, { u: toU, v: toV }];
+}
+const cells = [];
+let cur = found;
+while (cur) {
+cells.unshift(cur);
+cur = parent[key(cur[0], cur[1])];
+}
+const wps = [];
+for (let i = 1; i < cells.length - 1; i++) {
+const [cu, cv] = cells[i];
+wps.push({ u: cu * PARCEL_SIZE + PARCEL_SIZE * 0.5, v: cv * PARCEL_SIZE + PARCEL_SIZE * 0.5 });
+}
+wps.push({ u: toU, v: toV });
+return wps;
+}
+function _pickGardenerPatrolSpot() {
+const fl0 = (typeof floors !== "undefined" && floors[0]) ? floors[0] : null;
+if (fl0 && Array.isArray(fl0.slots) && Math.random() < 0.65) {
+const outdoor = fl0.slots.filter(sl => sl && !sl.obstacle && (sl.type === "Empty" || sl.type === "Path" || sl.type === "Park"));
+if (outdoor.length > 0) {
+const pickS = outdoor[Math.floor(Math.random() * outdoor.length)];
+const b = slotIsoBox(0, pickS.idx);
+return { u: (b.u0 + b.u1) * 0.5, v: (b.v0 + b.v1) * 0.5 };
+}
+}
+return { u: 1208 + Math.random() * 28, v: 120 + Math.random() * 1400 };
 }
 function hireGardener() {
 if (gardenerHired) return false;
@@ -15590,7 +15664,8 @@ return false;
 }
 if (!pay(GardenerHireCost)) return false;
 gardenerHired = true;
-gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1080, patrolV: 560, idleTimer: 0 };
+const sp = _pickGardenerPatrolSpot();
+gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: sp.u, patrolV: sp.v, waypoints: [], routeKey: "", idleTimer: 0 };
 syncStaffPawns();
 play("done");
 log(L("🌿 Bahçeci işe alındı! Etraftaki kirleri toplar ve parayla seçtiğin kapalı alanları yapılaşmaya açar.", "🌿 Gardener hired! Slowly sweeps outdoor dirt and clears blocked plots you unlock."));
@@ -15601,7 +15676,7 @@ function fireGardener() {
 if (!gardenerHired) return false;
 gardenerHired = false;
 gardenerPawn = null;
-gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1080, patrolV: 560, idleTimer: 0 };
+gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1215, patrolV: 560, waypoints: [], routeKey: "", idleTimer: 0 };
 play("tap");
 log(L("🌿 Bahçeci işten çıkarıldı.", "🌿 Gardener dismissed."));
 refresh(); saveGame();
@@ -15610,23 +15685,45 @@ return true;
 function updateGardener(dt) {
 if (typeof gardenerHired === "undefined" || !gardenerHired || !gardenerPawn || gardenerPawn.dead) return;
 const safeDt = Math.max(0, Math.min(0.25, dt || 0));
-if (!gardenerState) gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1080, patrolV: 560, idleTimer: 0 };
+if (!gardenerState) gardenerState = { targetDirt: null, targetSlot: null, workTimer: 0, sparkTimer: 0, patrolU: 1215, patrolV: 560, waypoints: [], routeKey: "", idleTimer: 0 };
 const gs = gardenerState;
 const gp = gardenerPawn;
-const moveToward = (tu, tv, speed) => {
+if (!Array.isArray(gs.waypoints)) gs.waypoints = [];
+const moveTowardPoint = (tu, tv, speed) => {
 const du = tu - gp.isoU, dv = tv - gp.isoV;
 const dist = Math.hypot(du, dv);
 if (dist <= 6) {
-gp.walking = false;
 return true;
 }
 const step = Math.min(dist, speed * safeDt);
 gp.isoU += (du / dist) * step;
 gp.isoV += (dv / dist) * step;
+gp.walkPhase = (gp.walkPhase || 0) + step * 0.22;
 const screenDx = (dv - du);
 if (Math.abs(screenDx) > 0.5) gp.facing = screenDx >= 0 ? 1 : -1;
 gp.walking = true;
 return false;
+};
+const moveAlongWaypoints = (tu, tv, speed, routeKey, targetSlot) => {
+if (Math.hypot(tu - gp.isoU, tv - gp.isoV) <= 8) {
+gs.waypoints = [];
+gp.walking = false;
+return true;
+}
+if (gs.routeKey !== routeKey || gs.waypoints.length === 0) {
+gs.routeKey = routeKey;
+gs.waypoints = _buildGardenerWaypoints(gp.isoU, gp.isoV, tu, tv, targetSlot);
+}
+while (gs.waypoints.length > 0) {
+const wp = gs.waypoints[0];
+if (moveTowardPoint(wp.u, wp.v, speed)) {
+gs.waypoints.shift();
+} else {
+return false;
+}
+}
+gp.walking = false;
+return true;
 };
 const fl0 = (typeof floors !== "undefined" && floors[0]) ? floors[0] : null;
 const clearSlot = (fl0 && Array.isArray(fl0.slots))
@@ -15637,7 +15734,7 @@ gs.targetSlot = clearSlot;
 gs.targetDirt = null;
 const b = slotIsoBox(0, clearSlot.idx);
 const cu = (b.u0 + b.u1) * 0.5, cv = (b.v0 + b.v1) * 0.5;
-if (moveToward(cu, cv, 96)) {
+if (moveAlongWaypoints(cu, cv, 96, "slot:" + clearSlot.idx, clearSlot)) {
 gp.working = true;
 gp.workKind = clearSlot.obstacle || "ivy";
 clearSlot.clearingLeft = Math.max(0, clearSlot.clearingLeft - safeDt);
@@ -15711,7 +15808,7 @@ gs.workTimer = 0;
 if (target) {
 const tu = (typeof target.u === "number") ? target.u : 1080;
 const tv = (typeof target.v === "number") ? target.v : 560;
-if (moveToward(tu, tv, 68)) {
+if (moveAlongWaypoints(tu, tv, 72, "dirt:" + Math.round(tu) + "," + Math.round(tv), null)) {
 gp.working = true;
 gp.workKind = "dirt";
 gs.workTimer += safeDt;
@@ -15746,12 +15843,14 @@ return;
 }
 gp.working = false;
 gp.workKind = null;
-if (moveToward(gs.patrolU, gs.patrolV, 42)) {
+if (moveAlongWaypoints(gs.patrolU, gs.patrolV, 48, "patrol:" + Math.round(gs.patrolU) + "," + Math.round(gs.patrolV), null)) {
 gs.idleTimer -= safeDt;
 if (gs.idleTimer <= 0) {
-gs.idleTimer = 2.2 + Math.random() * 2.4;
-gs.patrolU = 980 + Math.random() * 260;
-gs.patrolV = 120 + Math.random() * 980;
+gs.idleTimer = 2.0 + Math.random() * 2.2;
+const np = _pickGardenerPatrolSpot();
+gs.patrolU = np.u;
+gs.patrolV = np.v;
+gs.routeKey = "";
 }
 }
 }
@@ -15762,14 +15861,17 @@ const gp = gardenerPawn;
 const t = (typeof timeNow === "number") ? timeNow : 0;
 const facing = gp.facing || 1;
 const swing = gp.working ? Math.sin(t * 11) : 0;
-const bobY = gp.walking ? Math.abs(Math.sin(t * 9)) * 2.5 : (gp.working ? Math.abs(swing) * 2.6 : 0);
+const bobY = gp.working ? Math.abs(swing) * 2.6 : 0;
 const leanX = gp.working ? swing * 2.2 * facing : 0;
 const sp = iso(gp.isoU, gp.isoV, 1.5);
-ctx.save();
-ctx.fillStyle = "rgba(0,0,0,0.22)";
-ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1, 9.5, 4.6, 0, 0, Math.PI * 2); ctx.fill();
-ctx.restore();
-drawMiniChibi(gp.isoU, gp.isoV, 2, "#fcd9b8", "#3f2e1f", "#15803d", 0.94, facing, "#facc15", { bobY, leanX });
+drawMiniChibi(gp.isoU, gp.isoV, 2, "#fcd9b8", "#3f2e1f", "#15803d", 0.94, facing, "#facc15", {
+walking: !!gp.walking,
+walkPhase: gp.walkPhase || 0,
+bobY,
+leanX,
+strawHat: true,
+apronCol: "#14532d"
+});
 if (gp.working) {
 const wk = gp.workKind || "ivy";
 ctx.save();
@@ -16793,6 +16895,44 @@ return p;
 }
 function makeRandomPawn(pos) { return makePawn(pos, pick(Skins), pick(Hairs), pick(Shirts)); }
 function destroyPawn(p) { if (p) p.dead = true; }
+function getReceptionSlot() {
+if (typeof floors === "undefined" || !floors[0] || !Array.isArray(floors[0].slots)) return null;
+return floors[0].slots.find(sl => sl && sl.type === "Reception" && !isSlotBuilding(sl))
+|| floors[0].slots.find(sl => sl && sl.type === "Reception")
+|| floors[0].slots[32]
+|| null;
+}
+function getReceptionAnchorSlotIdx() {
+const rs = getReceptionSlot();
+return rs ? rs.idx : 32;
+}
+function getReceptionEntryIso() {
+const rs = getReceptionSlot();
+const b = rs ? slotIsoBox(0, rs.idx) : { u0: 975, u1: 1170, v0: 390, v1: 585, z0: 4 };
+const midV = (b.v0 + b.v1) * 0.5;
+return {
+backArch: { u: b.u0 + 2, v: midV, z: b.z0 + 4 },
+lobbyWait: { u: b.u0 + 70, v: midV, z: b.z0 + 4 },
+frontDoor: { u: b.u1 - 5, v: midV, z: b.z0 + 4 },
+stepOut: { u: b.u1 + 45, v: midV, z: 2 },
+sidewalk: { u: 1305, v: midV, z: 0 }
+};
+}
+function _isPathStepBlocked(a, b) {
+if (!a || !b) return false;
+const ca = parcelCoords(a.idx);
+const cb = parcelCoords(b.idx);
+const du = cb.gu - ca.gu;
+const dv = cb.gv - ca.gv;
+let bitA = 0, bitB = 0;
+if (du === -1 && dv === 0) { bitA = 1; bitB = 2; }
+else if (du === 1 && dv === 0) { bitA = 2; bitB = 1; }
+else if (du === 0 && dv === -1) { bitA = 4; bitB = 8; }
+else if (du === 0 && dv === 1) { bitA = 8; bitB = 4; }
+if (a.type === "Path" && ((Number(a.pathBlocked) || 0) & bitA)) return true;
+if (b.type === "Path" && ((Number(b.pathBlocked) || 0) & bitB)) return true;
+return false;
+}
 function getSlotCenterIso(fIdx, sIdx) {
 const b = slotIsoBox(fIdx, sIdx);
 return { u: (b.u0 + b.u1) * 0.5, v: (b.v0 + b.v1) * 0.5, z: b.z0 + 8 };
@@ -16801,6 +16941,7 @@ function getOpenFacilityEntryWall(slot) {
 if (!slot || !slot.floor) return null;
 const { gu, gv } = parcelCoords(slot.idx);
 const fl = slot.floor;
+const recAnchor = getReceptionAnchorSlotIdx();
 const dirs = [
 ["front", slotAtGrid(fl, gu + 1, gv)],
 ["left", slotAtGrid(fl, gu, gv - 1)],
@@ -16814,12 +16955,12 @@ const [w, nbr] = dirs[i];
 if (!isCorridorOrPath(nbr)) continue;
 if (!firstCorrWall) firstCorrWall = w;
 if (fIdx === 0) {
-if (_checkCorridorConnection(0, 32, nbr.idx)) return w;
+if (_checkCorridorConnection(0, recAnchor, nbr.idx)) return w;
 } else {
 const elev0List = (floors[0] && floors[0].slots) ? floors[0].slots.filter(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl)) : [];
 const elevFList = fl.slots ? fl.slots.filter(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl)) : [];
 for (let ei = 0; ei < elev0List.length; ei++) {
-if (!_pickConnectedElevatorCorridor(elev0List[ei], 32)) continue;
+if (!_pickConnectedElevatorCorridor(elev0List[ei], recAnchor)) continue;
 for (let ej = 0; ej < elevFList.length; ej++) {
 if (_pickConnectedElevatorCorridor(elevFList[ej], nbr.idx)) return w;
 }
@@ -16888,8 +17029,7 @@ const isWalkable = (idx) => {
 const s = fl.slots[idx];
 if (!s || isSlotBuilding(s)) return false;
 if (idx === fromSlotIdx || idx === toSlotIdx) return true;
-if (s.type === "Corridor" || s.type === "Path" || s.type === "Elevator" || s.type === "Stairs") return true;
-if (fIdx === 0 && idx === 32) return true;
+if (s.type === "Corridor" || s.type === "Path" || s.type === "Elevator" || s.type === "Stairs" || s.type === "Reception") return true;
 return false;
 };
 const queue = [fromSlotIdx];
@@ -16906,6 +17046,7 @@ step = parent[step];
 }
 return path;
 }
+const curSlot = fl.slots[cur];
 const { gu, gv } = parcelCoords(cur);
 const neighbors = [];
 const nbBack = slotAtGrid(fl, gu - 1, gv); if (nbBack) neighbors.push(nbBack.idx);
@@ -16913,22 +17054,22 @@ const nbFront = slotAtGrid(fl, gu + 1, gv); if (nbFront) neighbors.push(nbFront.
 const nbLeft = slotAtGrid(fl, gu, gv - 1); if (nbLeft) neighbors.push(nbLeft.idx);
 const nbRight = slotAtGrid(fl, gu, gv + 1); if (nbRight) neighbors.push(nbRight.idx);
 for (const nb of neighbors) {
-if (!visited.has(nb) && isWalkable(nb)) {
+const nbSlot = fl.slots[nb];
+if (!visited.has(nb) && isWalkable(nb) && !_isPathStepBlocked(curSlot, nbSlot)) {
 visited.add(nb);
 parent[nb] = cur;
 queue.push(nb);
 }
 }
 }
-return [fromSlotIdx, toSlotIdx];
+return [];
 }
 function isTennisClubConnected() {
 if (typeof floors === "undefined" || !floors[0] || floors[0].state !== "Built") return false;
-const s26 = floors[0].slots[26];
+const recAnchor = getReceptionAnchorSlotIdx();
 const sClubAdj = floors[0].slots[71];
-if (!isCorridor(s26)) return false;
-if (!isCorridor(sClubAdj)) return false;
-const path = findCorridorSlotPath(0, 26, 71);
+if (!isCorridorOrPath(sClubAdj)) return false;
+const path = findCorridorSlotPath(0, recAnchor, 71);
 if (!isSlotCorridorPathValid(0, path) || path.length < 2) return false;
 return true;
 }
@@ -16959,11 +17100,13 @@ const doorPts = getRoomDoorPoints(room);
 const corrSlot = getRoomCorridorSlot(room);
 if (!doorPts) return [];
 const rIso = slotIsoBox(room.floor.idx, room.idx);
+const recAnchor = getReceptionAnchorSlotIdx();
+const recEntry = getReceptionEntryIso();
 const toRoomPath = [];
-toRoomPath.push({ u: 975, v: 505, z: 8 });
+toRoomPath.push(recEntry.backArch);
 let routed = false;
-if (corrSlot && isCorridor(corrSlot) && floors[0] && isCorridor(floors[0].slots[26])) {
-routed = _appendDoorSlotCorridorRoute(toRoomPath, 0, 26, room.floor.idx, corrSlot.idx);
+if (corrSlot && isCorridorOrPath(corrSlot)) {
+routed = _appendDoorSlotCorridorRoute(toRoomPath, 0, recAnchor, room.floor.idx, corrSlot.idx);
 }
 if (!routed && room.floor.idx > 0) {
 const elev0 = floors[0] && floors[0].slots ? floors[0].slots.find(s => (s.type === "Elevator" || s.type === "Stairs") && !isSlotBuilding(s)) : null;
@@ -16984,11 +17127,13 @@ const exitPath = [];
 const doorPts = getRoomDoorPoints(room);
 const corrSlot = getRoomCorridorSlot(room);
 if (!doorPts) return [];
+const recAnchor = getReceptionAnchorSlotIdx();
+const recEntry = getReceptionEntryIso();
 exitPath.push(doorPts.inside);
 exitPath.push(doorPts.outside);
 let routed = false;
-if (corrSlot && isCorridor(corrSlot) && floors[0] && isCorridor(floors[0].slots[26])) {
-routed = _appendDoorSlotCorridorRoute(exitPath, room.floor.idx, corrSlot.idx, 0, 26);
+if (corrSlot && isCorridorOrPath(corrSlot)) {
+routed = _appendDoorSlotCorridorRoute(exitPath, room.floor.idx, corrSlot.idx, 0, recAnchor);
 }
 if (!routed && room.floor.idx > 0) {
 const elev0 = floors[0] && floors[0].slots ? floors[0].slots.find(s => (s.type === "Elevator" || s.type === "Stairs") && !isSlotBuilding(s)) : null;
@@ -16998,8 +17143,8 @@ exitPath.push({ u: (elevB0.u0 + elevB0.u1) * 0.5, v: (elevB0.v0 + elevB0.v1) * 0
 exitPath.push({ u: (elevB0.u0 + elevB0.u1) * 0.5, v: (elevB0.v0 + elevB0.v1) * 0.5, z: 8 });
 }
 }
-exitPath.push({ u: 975, v: 505, z: 8 });
-exitPath.push({ u: room.floor.idx === 0 ? 940 : 1070, v: room.floor.idx === 0 ? 505 : 488, z: 8 });
+exitPath.push(recEntry.backArch);
+exitPath.push(recEntry.lobbyWait);
 return exitPath;
 }
 const TENNIS_CLUB_DOOR_OUT = { u: 895, v: 1740, z: 12 };
@@ -17019,11 +17164,13 @@ if (!fl || fl.state !== "Built") return false;
 for (let i = 0; i < path.length; i++) {
 const sl = fl.slots[path[i]];
 if (!sl || isSlotBuilding(sl)) return false;
-if (sl.type !== "Corridor" && sl.type !== "Elevator" && sl.type !== "Stairs" && !(fIdx === 0 && path[i] === 32)) return false;
+if (sl.type !== "Corridor" && sl.type !== "Path" && sl.type !== "Elevator" && sl.type !== "Stairs" && sl.type !== "Reception") return false;
 if (i > 0) {
+const prevSl = fl.slots[path[i - 1]];
 const a = parcelCoords(path[i - 1]);
 const b = parcelCoords(path[i]);
 if (Math.abs(a.gu - b.gu) + Math.abs(a.gv - b.gv) !== 1) return false;
+if (_isPathStepBlocked(prevSl, sl)) return false;
 }
 }
 return true;
@@ -17068,7 +17215,7 @@ if (u < 760 || v > 1172) {
 path.push({ ...TENNIS_CLUB_DOOR_IN });
 path.push({ ...TENNIS_CLUB_DOOR_OUT });
 }
-if (!_appendDoorSlotCorridorRoute(path, 0, 29, room.floor.idx, corrSlot.idx)) return null;
+if (!_appendDoorSlotCorridorRoute(path, 0, 71, room.floor.idx, corrSlot.idx)) return null;
 path.push(doorPts.outside);
 path.push(doorPts.inside);
 path.push(doorPts.roomTarget);
@@ -17078,7 +17225,7 @@ function _checkCorridorConnection(fIdx, fromCorrIdx, toCorrIdx) {
 if (fromCorrIdx === toCorrIdx) {
 const fl = floors[fIdx];
 const sl = fl && fl.slots[fromCorrIdx];
-return !!(sl && !isSlotBuilding(sl) && (sl.type === "Corridor" || sl.type === "Path" || sl.type === "Elevator"));
+return !!(sl && !isSlotBuilding(sl) && (sl.type === "Corridor" || sl.type === "Path" || sl.type === "Elevator" || sl.type === "Stairs" || sl.type === "Reception"));
 }
 const slotPath = findCorridorSlotPath(fIdx, fromCorrIdx, toCorrIdx);
 return isSlotCorridorPathValid(fIdx, slotPath);
@@ -17108,12 +17255,13 @@ function isDoorFacilityConnected(s, expectedType) {
 if (!s || isSlotBuilding(s) || s.type !== expectedType || !s.floor || s.floor.state !== "Built") return false;
 const corrSlot = getRoomCorridorSlot(s);
 if (!corrSlot || !isCorridorOrPath(corrSlot)) return false;
+const recAnchor = getReceptionAnchorSlotIdx();
 const fIdx = s.floor.idx;
-if (fIdx === 0) return _checkCorridorConnection(0, 32, corrSlot.idx);
-const elev0List = (floors[0] && floors[0].slots) ? floors[0].slots.filter(sl => sl.type === "Elevator" && !isSlotBuilding(sl)) : [];
-const elevFList = s.floor.slots ? s.floor.slots.filter(sl => sl.type === "Elevator" && !isSlotBuilding(sl)) : [];
+if (fIdx === 0) return _checkCorridorConnection(0, recAnchor, corrSlot.idx);
+const elev0List = (floors[0] && floors[0].slots) ? floors[0].slots.filter(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl)) : [];
+const elevFList = s.floor.slots ? s.floor.slots.filter(sl => (sl.type === "Elevator" || sl.type === "Stairs") && !isSlotBuilding(sl)) : [];
 for (let i = 0; i < elev0List.length; i++) {
-const ec0 = _pickConnectedElevatorCorridor(elev0List[i], 32);
+const ec0 = _pickConnectedElevatorCorridor(elev0List[i], recAnchor);
 if (!ec0) continue;
 for (let j = 0; j < elevFList.length; j++) {
 const ecF = _pickConnectedElevatorCorridor(elevFList[j], corrSlot.idx);
@@ -20657,10 +20805,23 @@ document.getElementById("dock-build").onclick = () => {
 play("tap");
 if (drawerOpen && activeDock === "build") { closeDrawer(); return; }
 const fl = floors[viewFloor];
-const candidate = fl.slots.find(s => s.type === "Empty" && s.parcelBuilt) ||
-fl.slots.find(s => isParcelBuildable(viewFloor, s.idx)) ||
-fl.slots[26];
-selectSlot(candidate);
+let candidate = (selSlot && selSlot.floor === fl && selSlot.type === "Empty") ? selSlot : null;
+if (!candidate && fl && Array.isArray(fl.slots)) {
+const cx = (typeof camCenter !== "undefined") ? camCenter.x : 0;
+const cy = (typeof camCenter !== "undefined") ? -camCenter.y : 0;
+let bestDist = Infinity;
+for (let i = 0; i < fl.slots.length; i++) {
+const s = fl.slots[i];
+if (!s || !isParcelBuildable(viewFloor, s.idx)) continue;
+if (s.type !== "Empty" && s.type !== "Corridor" && s.type !== "Path") continue;
+const b = slotIsoBox(viewFloor, s.idx);
+const p = iso((b.u0 + b.u1) * 0.5, (b.v0 + b.v1) * 0.5, b.z0);
+const d = Math.hypot(p.x - cx, p.y - cy);
+if (d < bestDist) { bestDist = d; candidate = s; }
+}
+if (!candidate) candidate = fl.slots.find(s => s.type === "Empty" && s.parcelBuilt) || fl.slots.find(s => isParcelBuildable(viewFloor, s.idx)) || fl.slots[26];
+}
+selectSlot(candidate, false);
 openDrawer("build");
 };
 document.getElementById("dock-staff").onclick = () => {
@@ -20717,7 +20878,7 @@ openDrawer("upgrade");
 refreshHud();
 };
 }
-function selectSlot(s) {
+function selectSlot(s, shouldFocus = true) {
 const prevSlot = selSlot;
 if (typeof _demolishConfirmSlot !== "undefined") _demolishConfirmSlot = null;
 if (!s || s !== prevSlot || s.type !== "Room") {
@@ -20735,7 +20896,7 @@ decorPreviewItemId = null;
 decorReplaceMode = false;
 if (s && s.floor) viewFloor = s.floor.idx;
 openDrawer(activeDock || (s && s.type === "Room" ? "shop" : "build"));
-if (s) focusIsoSlot(s);
+if (s && shouldFocus) focusIsoSlot(s);
 refresh();
 }
 function selectFloor(f) {
@@ -22632,17 +22793,27 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 192;
-const APP_VERSION_NAME = "1.23.1";
+const APP_VERSION_CODE = 193;
+const APP_VERSION_NAME = "1.24.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.24.0",
+title: "Bahçeci Yürüme Animasyonu, Akıllı Rotalar & Sabit İnşa Kamerası",
+latest: true,
+items: [
+"🚶 Bahçeci Yürüme Animasyonu: Sırayla adım atan ayaklar, ters fazlı kol salınımı, hafif gövde eğimi, hasır şapka ve bahçeci önlüğü eklendi.",
+"🧭 Müşteri & Çalışan Yürüme Yolları: Dinamik Resepsiyon konumu, Koridor + Patika ortak rota bulma, pathBlocked ayrılmış yol saygısı, duvar içinden geçmeyen dış mekan Bahçeci rotası, Resepsiyon önünde temiz devriye atan Güvenlik Görevlisi ve tezgâh önünde yürüyen Aşçı düzeltildi.",
+"📷 İnşa Et Kamera Kilidi: İnşa et butonuna basınca ekran artık başka yere kaymıyor; baktığın yerde kalıyor."
+]
+},
+{
 ver: "v1.23.1",
 title: "Temiz Körfez Kıyı Ucu & Perspektifli Ada Dağı",
-latest: true,
+latest: false,
 items: [
 "🏖️ Doğal Körfez Ucu: Kumsal üzerindeki dikey sis izi ve kum/deniz üstündeki ağaçlar kaldırıldı; kumsal ucu körfez sularıyla yumuşakça buluşuyor.",
 "⛰️ Perspektifli Kıyı Adası Dağı: Sivri piramit şekli kaldırıldı; yerine uzaklık ve ışık yönüne uyumlu, yumuşak eğimli doğal ada dağı eklendi."
@@ -25655,7 +25826,7 @@ const minX = (typeof pawn.wMinX === "number") ? pawn.wMinX : (DormX + 150);
 const maxX = (typeof pawn.wMaxX === "number") ? pawn.wMaxX : (DormX + DormW - 60);
 const t = clamp((wx - minX) / Math.max(1, maxX - minX), 0, 1);
 return {
-u: kb.u0 + 75,
+u: kb.u0 + 102,
 v: kb.v0 + 42 + t * 108,
 z: kb.z0 + 4,
 inPool: false
@@ -25663,10 +25834,24 @@ inPool: false
 }
 if (pawn && pawn.isSecurity) {
 const t = clamp((wx + 140) / 440, 0, 1);
+const secBooth = (typeof floors !== "undefined" && floors[0] && Array.isArray(floors[0].slots))
+? floors[0].slots.find(sl => sl && sl.type === "SecurityBooth" && !(typeof isSlotBuilding === "function" && isSlotBuilding(sl)))
+: null;
+if (secBooth) {
+const sb = slotIsoBox(0, secBooth.idx);
+const vMin = Math.min(sb.v0 + 24, lobbyB.v0 + 20);
+const vMax = Math.max(sb.v1 - 24, lobbyB.v1 - 20);
 return {
-u: lobbyB.u0 + 130 + Math.sin(t * Math.PI * 2) * 45,
-v: lobbyB.v0 + 40 + t * 130,
-z: 8,
+u: Math.max(lobbyB.u1 + 26, sb.u1 + 20),
+v: vMin + t * Math.max(24, vMax - vMin),
+z: 2,
+inPool: false
+};
+}
+return {
+u: lobbyB.u1 + 26,
+v: lobbyB.v0 + 18 + t * Math.max(40, (lobbyB.v1 - lobbyB.v0) - 36),
+z: 2,
 inPool: false
 };
 }
@@ -28345,20 +28530,36 @@ ctx.restore();
 }
 function drawMiniChibi(u, v, z, skin = "#fcd9b8", hair = "#59331a", shirt = "#4d8cd9", scale = 0.78, facing = 1, hatCol = null, idle = null) {
 const pt = iso(u, v, z);
+const isWalk = !!(idle && idle.walking);
+const wp = isWalk ? (idle.walkPhase || 0) : 0;
+const stride = isWalk ? Math.sin(wp) : 0;
+const liftL = isWalk ? Math.max(0, Math.cos(wp)) * 3.2 : 0;
+const liftR = isWalk ? Math.max(0, -Math.cos(wp)) * 3.2 : 0;
+const walkBob = isWalk ? Math.abs(stride) * 2.4 : 0;
+const tilt = isWalk ? stride * 0.055 : 0;
 ctx.save();
 ctx.translate(pt.x, pt.y);
-if (idle && (idle.leanX || idle.bobY)) {
-ctx.translate(idle.leanX || 0, -(idle.bobY || 0));
-}
 ctx.scale(facing * scale, scale);
 ctx.fillStyle = "rgba(0,0,0,0.2)";
 ctx.beginPath(); ctx.ellipse(0, 2, 13, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+if (idle && (idle.leanX || idle.bobY)) {
+ctx.translate(idle.leanX || 0, -(idle.bobY || 0) - walkBob);
+} else if (walkBob > 0) {
+ctx.translate(0, -walkBob);
+}
 ctx.fillStyle = "#403028"; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.8;
-ctx.beginPath(); ctx.ellipse(-5, -2, 4.5, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.beginPath(); ctx.ellipse(5, -2, 4.5, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.ellipse(-5 + stride * 4.5, -2 - liftL, 4.5, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.ellipse(5 - stride * 4.5, -2 - liftR, 4.5, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+if (tilt !== 0) ctx.rotate(tilt);
 ctx.fillStyle = shirt; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 2;
 ctx.beginPath(); ctx.roundRect(-11, -25, 22, 21, 7); ctx.fill(); ctx.stroke();
-if (idle) {
+if (idle && idle.apronCol) {
+ctx.fillStyle = idle.apronCol;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.roundRect(-7, -18, 14, 13, 3); ctx.fill(); ctx.stroke();
+}
+if (idle && !isWalk) {
 const wT = idle.writeT || 0;
 const rx = idle.writing ? (9.5 + Math.sin(wT) * 2.8) : 11.5;
 const ry = idle.writing ? (-11 + Math.cos(wT * 2) * 1.1) : (-11.5 - (idle.nodY || 0) * 0.35);
@@ -28371,8 +28572,8 @@ ctx.beginPath(); ctx.moveTo(rx, ry + 1); ctx.lineTo(rx + 4, ry + 3); ctx.stroke(
 }
 } else {
 ctx.fillStyle = skin; ctx.strokeStyle = OUTLINE_COL; ctx.lineWidth = 1.8;
-ctx.beginPath(); ctx.arc(-12.5, -14, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.beginPath(); ctx.arc(12.5, -14, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(-12.5 - stride * 3.8, -13 - liftR * 0.4, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.arc(12.5 + stride * 3.8, -13 - liftL * 0.4, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
 ctx.save();
 if (idle && (idle.headShiftX || idle.nodY)) {
@@ -28392,7 +28593,15 @@ ctx.beginPath(); ctx.arc(lx * 0.5, -32, 2.5, 0.15 * Math.PI, 0.85 * Math.PI); ct
 ctx.fillStyle = "rgba(244, 63, 94, 0.28)";
 ctx.beginPath(); ctx.arc(-6 + lx * 0.5, -33, 1.7, 0, Math.PI * 2); ctx.fill();
 ctx.beginPath(); ctx.arc(6 + lx * 0.5, -33, 1.7, 0, Math.PI * 2); ctx.fill();
-if (hatCol) {
+if (idle && idle.strawHat) {
+ctx.fillStyle = hatCol || "#facc15";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.6;
+ctx.beginPath(); ctx.ellipse(0, -47, 17.5, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.roundRect(-10.5, -56, 21, 10, [6, 6, 2, 2]); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#15803d";
+ctx.fillRect(-10, -49.5, 20, 3);
+} else if (hatCol) {
 ctx.fillStyle = hatCol;
 ctx.beginPath(); ctx.roundRect(-11, -54, 22, 7, 3); ctx.fill(); ctx.stroke();
 }
