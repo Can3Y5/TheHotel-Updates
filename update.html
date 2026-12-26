@@ -9694,7 +9694,7 @@ const ITEM_FOOTPRINTS = {
 1: { w: 1, h: 1, name: "Masa (1x1)", icon: "🪑", defU: 2, defV: 3, wall: false },
 2: { w: 1, h: 1, name: "Dolap (1x1)", icon: "🗄️", defU: 0, defV: 1, wall: false },
 3: { w: 1, h: 1, name: "Kamera", icon: "📹", defU: 0, defV: 0, wall: true },
-4: { w: 2, h: 1, name: "Normal Yatak (2x1)", icon: "🛏️", defU: 0, defV: 2, wall: false },
+4: { w: 2, h: 1, name: "Normal Yatak (2x1)", icon: "🛏️", defU: 1, defV: 2, wall: false },
 5: { w: 1, h: 1, name: "Beşik (1x1)", icon: "🍼", defU: 2, defV: 1, wall: false },
 6: { w: 1, h: 1, name: "TV (1x1)", icon: "📺", defU: 2, defV: 2, wall: false },
 7: { w: 1, h: 1, name: "Klima", icon: "❄️", defU: 0, defV: 3, wall: true },
@@ -9774,6 +9774,8 @@ const placed = {};
 const isPlaced = (key) => !!placed[key];
 let steps = 0;
 const MAX_STEPS = 12000;
+const bnds = getRoomGridBounds(s);
+const doorBlk = getRoomDoorBlockedCell(s);
 function dfs(idx) {
 if (++steps > MAX_STEPS) return false;
 if (idx >= floorKeys.length) return true;
@@ -9782,7 +9784,7 @@ const cands = candsByKey[idx];
 const shift = variantSeed > 0 && cands.length > 0 ? ((variantSeed * 3 + idx) % cands.length) : 0;
 for (let i = 0; i < cands.length; i++) {
 const c = cands[(i + shift) % cands.length];
-if (canPlaceInLayout(working, isPlaced, k, c.ru, c.rv, c.rot)) {
+if (canPlaceInLayout(working, isPlaced, k, c.ru, c.rv, c.rot, bnds, doorBlk)) {
 working[k] = { ru: c.ru, rv: c.rv, rot: c.rot };
 placed[k] = true;
 if (dfs(idx + 1)) return true;
@@ -9827,11 +9829,12 @@ const activeFloorKeys = _getActiveFloorKeys(s, []);
 const validPlaced = {};
 const needsFix = [];
 const bnds = getRoomGridBounds(s);
+const doorBlk = getRoomDoorBlockedCell(s);
 for (const k of activeFloorKeys) {
 const cur = s.furnLayout[k];
 if (cur && typeof cur.ru === "number" && typeof cur.rv === "number") {
 const rot = normFurnRot(cur.rot || 0);
-if (canPlaceInLayout(s.furnLayout, (other) => !!validPlaced[other], k, cur.ru, cur.rv, rot, bnds)) {
+if (canPlaceInLayout(s.furnLayout, (other) => !!validPlaced[other], k, cur.ru, cur.rv, rot, bnds, doorBlk)) {
 cur.rot = rot;
 validPlaced[k] = true;
 continue;
@@ -9845,12 +9848,12 @@ for (const k of needsFix) {
 const cur = s.furnLayout[k];
 const prefRot = (cur && cur.rot) || 0;
 let spot = null;
-if (k === 4 && !cur && canPlaceInLayout(s.furnLayout, (o) => !!validPlaced[o], 4, 0, 2, 0)) {
-spot = { ru: 0, rv: 2, rot: 0 };
-} else if (k === 9 && !cur && canPlaceInLayout(s.furnLayout, (o) => !!validPlaced[o], 9, 0, 0, 0)) {
+if (k === 4 && !cur && canPlaceInLayout(s.furnLayout, (o) => !!validPlaced[o], 4, 1, 2, 0, bnds, doorBlk)) {
+spot = { ru: 1, rv: 2, rot: 0 };
+} else if (k === 9 && !cur && canPlaceInLayout(s.furnLayout, (o) => !!validPlaced[o], 9, 0, 0, 0, bnds, doorBlk)) {
 spot = { ru: 0, rv: 0, rot: 0 };
 } else {
-spot = findSpotInLayout(s.furnLayout, (other) => !!validPlaced[other], k, prefRot);
+spot = findSpotInLayout(s.furnLayout, (other) => !!validPlaced[other], k, prefRot, bnds, doorBlk);
 }
 if (spot) {
 s.furnLayout[k] = spot;
@@ -10059,13 +10062,30 @@ return (normFurnRot(rot) % 2 === 1) ? { du: fp.h, dv: fp.w } : { du: fp.w, dv: f
 function rectsOverlap(ru1, rv1, du1, dv1, ru2, rv2, du2, dv2) {
 return ru1 < ru2 + du2 && ru1 + du1 > ru2 && rv1 < rv2 + dv2 && rv1 + dv1 > rv2;
 }
-function canPlaceInLayout(layout, isKeyActive, key, ru, rv, rot, bounds) {
+function getRoomDoorBlockedCell(s) {
+if (!s || s.type !== "Room") return null;
+const m = (typeof getMergeMaster === "function") ? getMergeMaster(s) : s;
+if (!m) return null;
+const dw = (typeof getRoomDoorWall === "function") ? getRoomDoorWall(m) : m.doorWall;
+if (dw === "back") return { ru: 0, rv: 2 };
+if (dw === "front") return { ru: 3, rv: 2 };
+if (dw === "left") return { ru: 2, rv: 0 };
+if (dw === "right") return { ru: 2, rv: 3 };
+return null;
+}
+function isFreeReceptionStartSlot(fIdx, idx) {
+if (fIdx !== 0) return false;
+const { gu, gv } = parcelCoords(idx);
+return gu === 5 && gv >= 0 && gv <= 4;
+}
+function canPlaceInLayout(layout, isKeyActive, key, ru, rv, rot, bounds, blockedCell) {
 const maxU = (bounds && bounds.maxU) || 4;
 const maxV = (bounds && bounds.maxV) || 4;
 const { du, dv } = itemSpan(key, rot);
 if (ru < 0 || rv < 0 || ru + du > maxU || rv + dv > maxV) return false;
 const fp = ITEM_FOOTPRINTS[key];
 if (fp && fp.wall) return true;
+if (blockedCell && rectsOverlap(ru, rv, du, dv, blockedCell.ru, blockedCell.rv, 1, 1)) return false;
 for (let k = 0; k <= 11; k++) {
 if (k === key || !isKeyActive(k)) continue;
 const otherFp = ITEM_FOOTPRINTS[k];
@@ -10083,10 +10103,11 @@ return canPlaceInLayout(
 s.furnLayout,
 (k) => isFurnItemActive(s, k),
 key, ru, rv, rot,
-getRoomGridBounds(s)
+getRoomGridBounds(s),
+getRoomDoorBlockedCell(s)
 );
 }
-function findSpotInLayout(layout, isKeyActive, key, preferRot = 0, bounds) {
+function findSpotInLayout(layout, isKeyActive, key, preferRot = 0, bounds, blockedCell) {
 const maxU = (bounds && bounds.maxU) || 4;
 const maxV = (bounds && bounds.maxV) || 4;
 const pRot = normFurnRot(preferRot);
@@ -10100,7 +10121,7 @@ const altRot = (pRot + 1) % 4;
 for (const r of [pRot, altRot]) {
 for (let rv = 0; rv < maxV; rv++) {
 for (let ru = 0; ru < maxU; ru++) {
-if (canPlaceInLayout(layout, isKeyActive, key, ru, rv, r, bounds)) return { ru, rv, rot: r };
+if (canPlaceInLayout(layout, isKeyActive, key, ru, rv, r, bounds, blockedCell)) return { ru, rv, rot: r };
 }
 }
 }
@@ -10112,7 +10133,8 @@ return findSpotInLayout(
 s.furnLayout,
 (k) => isFurnItemActive(s, k),
 key, preferRot,
-getRoomGridBounds(s)
+getRoomGridBounds(s),
+getRoomDoorBlockedCell(s)
 );
 }
 function findFloorItemAtCell(s, ru, rv, ignoreKey = -1) {
@@ -10140,7 +10162,7 @@ return { ru: clamp(ru, 0, 3), rv: 0, rot: 1 };
 function _cellInFootprint(ru, rv, ancRu, ancRv, du, dv) {
 return ru >= ancRu && ru < ancRu + du && rv >= ancRv && rv < ancRv + dv;
 }
-function _findPlacementCoveringCell(layout, isActive, key, tapRu, tapRv, preferRot, bounds) {
+function _findPlacementCoveringCell(layout, isActive, key, tapRu, tapRv, preferRot, bounds, blockedCell) {
 const maxU = (bounds && bounds.maxU) || 4;
 const maxV = (bounds && bounds.maxV) || 4;
 const pRot = normFurnRot(preferRot);
@@ -10157,7 +10179,7 @@ const cands = [
 ];
 for (const c of cands) {
 if (!_cellInFootprint(tapRu, tapRv, c.ru, c.rv, sp.du, sp.dv)) continue;
-if (canPlaceInLayout(layout, isActive, key, c.ru, c.rv, r, bounds)) {
+if (canPlaceInLayout(layout, isActive, key, c.ru, c.rv, r, bounds, blockedCell)) {
 return { ru: c.ru, rv: c.rv, rot: r, autoRotated: r !== pRot };
 }
 }
@@ -10169,21 +10191,23 @@ if (isFurnWallItem(keyA) || isFurnWallItem(keyB)) return null;
 const oldA = s.furnLayout[keyA];
 const oldB = s.furnLayout[keyB];
 if (!oldA || !oldB) return null;
+const bnds = getRoomGridBounds(s);
+const doorBlk = getRoomDoorBlockedCell(s);
 const tempLayout = {};
 for (let k = 0; k <= 9; k++) {
 if (k !== keyA && k !== keyB && s.furnLayout[k]) tempLayout[k] = { ...s.furnLayout[k] };
 }
 const activeMinusB = (k) => k !== keyB && isFurnItemActive(s, k);
-const newA = _findPlacementCoveringCell(tempLayout, activeMinusB, keyA, tapRu, tapRv, preferRot);
+const newA = _findPlacementCoveringCell(tempLayout, activeMinusB, keyA, tapRu, tapRv, preferRot, bnds, doorBlk);
 if (!newA) return null;
 tempLayout[keyA] = { ru: newA.ru, rv: newA.rv, rot: newA.rot };
 const activeAll = (k) => isFurnItemActive(s, k);
-let newB = _findPlacementCoveringCell(tempLayout, activeAll, keyB, oldA.ru, oldA.rv, oldB.rot || 0);
+let newB = _findPlacementCoveringCell(tempLayout, activeAll, keyB, oldA.ru, oldA.rv, oldB.rot || 0, bnds, doorBlk);
 if (!newB) {
 const ospA = itemSpan(keyA, oldA.rot || 0);
 for (let du = 0; du < ospA.du && !newB; du++) {
 for (let dv = 0; dv < ospA.dv && !newB; dv++) {
-newB = _findPlacementCoveringCell(tempLayout, activeAll, keyB, oldA.ru + du, oldA.rv + dv, oldB.rot || 0);
+newB = _findPlacementCoveringCell(tempLayout, activeAll, keyB, oldA.ru + du, oldA.rv + dv, oldB.rot || 0, bnds, doorBlk);
 }
 }
 }
@@ -10199,10 +10223,12 @@ if (cur && cur.ru === ru && cur.rv === rv) return "self";
 if (selKey === IAmpul || ru === 0 || rv === 0) return "move";
 return "snap";
 }
+const doorBlk = getRoomDoorBlockedCell(s);
+if (doorBlk && ru === doorBlk.ru && rv === doorBlk.rv) return "door";
 const occ = findFloorItemAtCell(s, ru, rv);
 if (occ === selKey) return "self";
 if (occ === null) {
-const spot = _findPlacementCoveringCell(s.furnLayout, (k) => isFurnItemActive(s, k), selKey, ru, rv, preferRot);
+const spot = _findPlacementCoveringCell(s.furnLayout, (k) => isFurnItemActive(s, k), selKey, ru, rv, preferRot, getRoomGridBounds(s), doorBlk);
 return spot ? "move" : "blocked";
 }
 const swap = _trySwapLayout(s, selKey, occ, ru, rv, preferRot);
@@ -10251,7 +10277,9 @@ return { ok: true, action: "moved", key, pos: nextPos };
 return { ok: true, action: "deselect", key };
 }
 if (occ === null) {
-const spot = _findPlacementCoveringCell(s.furnLayout, (k) => isFurnItemActive(s, k), key, tapRu, tapRv, preferRot, getRoomGridBounds(s));
+const doorBlk = getRoomDoorBlockedCell(s);
+if (doorBlk && tapRu === doorBlk.ru && tapRv === doorBlk.rv) return { ok: false, reason: "door_blocked" };
+const spot = _findPlacementCoveringCell(s.furnLayout, (k) => isFurnItemActive(s, k), key, tapRu, tapRv, preferRot, getRoomGridBounds(s), doorBlk);
 if (!spot) return { ok: false, reason: "blocked" };
 s.furnLayout[key] = { ru: spot.ru, rv: spot.rv, rot: spot.rot };
 return { ok: true, action: "moved", key, pos: s.furnLayout[key], autoRotated: spot.autoRotated };
@@ -10761,7 +10789,7 @@ if (getParcelBalconyBlocker(fIdx, idx)) return false;
 if (s.parcelBuilt) return true;
 if (fIdx === 0) {
 if (typeof hasReception === "function" && !hasReception()) {
-return !s.obstacle && !s.hasTree && idx !== 36 && idx !== 37 && idx !== 38;
+return isFreeReceptionStartSlot(fIdx, idx) && !s.obstacle && !s.hasTree;
 }
 if ((idx === 36 || idx === 37) && !s.hasTree) return true;
 const { gu, gv } = parcelCoords(idx);
@@ -10818,6 +10846,10 @@ if (nRu < ev.ru + esp.du && nRu + nsp.du > ev.ru && nRv < ev.rv + esp.dv && nRv 
 canPlace = false;
 break;
 }
+}
+if (canPlace) {
+const doorBlk = getRoomDoorBlockedCell(s);
+if (doorBlk && rectsOverlap(nRu, nRv, nsp.du, nsp.dv, doorBlk.ru, doorBlk.rv, 1, 1)) canPlace = false;
 }
 if (canPlace) {
 nextLayout[k] = { ru: nRu, rv: nRv, rot: newRot };
@@ -18063,7 +18095,13 @@ refresh(); saveGame();
 }
 return;
 }
-if (s.floor.idx === 0 && typeof hasReception === "function" && !hasReception() && !s.obstacle && !s.hasTree && s.idx !== 36 && s.idx !== 37 && s.idx !== 38) {
+if (s.floor.idx === 0 && typeof hasReception === "function" && !hasReception()) {
+const okStart = (typeof isFreeReceptionStartSlot === "function") ? isFreeReceptionStartSlot(s.floor.idx, s.idx) : (s.idx >= 30 && s.idx <= 34);
+if (!okStart || s.obstacle || s.hasTree) {
+play("reject");
+log(L("🏨 Resepsiyon yalnızca ön sıradaki soldan ilk 5 kareden birine kurulabilir!", "🏨 Reception can only be placed on the first 5 front-row plots from the left!"));
+return;
+}
 if (i === 0) {
 s.type = "Reception";
 s.parcelBuilt = true;
@@ -21491,9 +21529,14 @@ setAct(0, (gardenerHired ? L("🌿 Alanı Aç\n", "🌿 Clear Plot\n") : L("🔒
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 return;
 }
-if (cur.floor.idx === 0 && typeof hasReception === "function" && !hasReception() && !cur.obstacle && !cur.hasTree && cur.idx !== 36 && cur.idx !== 37 && cur.idx !== 38) {
-infoText.textContent = L("🏨 Başlangıç: Resepsiyonu bu parsele kurabilirsin! (Ücretsiz — istediğin açık kareyi seç) ", "🏨 Start: Place your Reception on this plot! (Free — pick any open plot) ") + coordStr;
+if (cur.floor.idx === 0 && typeof hasReception === "function" && !hasReception()) {
+const okStart = (typeof isFreeReceptionStartSlot === "function") ? isFreeReceptionStartSlot(cur.floor.idx, cur.idx) : (cur.idx >= 30 && cur.idx <= 34);
+if (okStart && !cur.obstacle && !cur.hasTree) {
+infoText.textContent = L("🏨 Başlangıç: Resepsiyonu bu parsele kurabilirsin! (Ücretsiz — ön sırada soldan ilk 5 kare) ", "🏨 Start: Place Reception here! (Free — first 5 front-row plots) ") + coordStr;
 setAct(0, L("🏨 Resepsiyonu Buraya Kur\n(Ücretsiz)", "🏨 Place Reception Here\n(Free)"), true, true);
+} else {
+infoText.textContent = L("🏨 Başlangıç: Resepsiyon yalnızca ön sıradaki soldan ilk 5 kareden birine kurulabilir! ", "🏨 Start: Reception can only be placed on the first 5 front-row plots from the left! ") + coordStr;
+}
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 return;
 }
@@ -22108,17 +22151,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 178;
-const APP_VERSION_NAME = "1.18.0";
+const APP_VERSION_CODE = 179;
+const APP_VERSION_NAME = "1.18.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.18.1",
+title: "Resepsiyon İlk 5 Kare, Kapı Önü Kuralı, Dış Cephe Pencere & Sade Parseller",
+latest: true,
+items: [
+"🏨 Resepsiyon İlk 5 Kare: Yeni oyunda Resepsiyon yalnızca ön sıranın soldan ilk 5 karesine (ücretsiz) kurulabiliyor.",
+"🚪 Kapı Önü Engeli: Kapının iç önündeki kareye zemin eşyası konulamaz (tavan ve duvar eşyaları hariç); düzenleme modunda kırmızı 🚪 işaretiyle gösteriliyor.",
+"🪟 Gerçekçi Pencereler: Oda pencereleri ve perdeleri artık koridora veya yan/arka odalara bakmıyor; yalnızca dışa açık cephelerde çiziliyor.",
+"✨ Sade Parsel Görünümü: Boş karelerdeki '➕ İNŞA ET / KORİDOR KUR' yazıları kaldırıldı; adımlar doğrudan görev çipinden takip ediliyor."
+]
+},
+{
 ver: "v1.18.0",
 title: "Modüler Oda Birleştirme (Süit 2x) & 4 Yönlü Oda Eşyaları",
-latest: true,
+latest: false,
 items: [
 "🏰 Modüler Oda Birleştirme (120 TL): Yan yana duran iki boş odayı birleştirerek ortak bölme duvarı kalkmış, 32 karelik (4×8 / 8×4) serbest yerleşimli büyük Süit (2x) oda oluşturabilirsin (+0.35★ konuk bonusu).",
 "✂️ Süit Ayırma & Güvenli Kayıt: Süit odaları istediğin zaman ücretsiz ayırabilir, eşyaları iki oda arasında paylaşabilirsin; kayıt/yüklemede tüm bağlantılar korunur.",
@@ -33185,20 +33239,6 @@ const rsTop = pal.roofSlabTop, rsL = pal.roofSlabL, rsR = pal.roofSlabR;
 const washCol = pal.emptyBuiltWash;
 isoBox(u0, v0, u1, v1, Math.max(0, z0 - (fIdx >= 1 ? 14 : 4)), z0, rsTop, rsL, rsR, isSel ? "#ff8c00" : "#2ecc40", isSel ? 4 : 2.8);
 const poly = isoQuad(u0, v0, u1, v1, z0, washCol, isSel ? "#ff8c00" : "#2ecc40", isSel ? 4 : 2.5);
-let badgeLabel = L("➕ İNŞA ET", "➕ BUILD");
-let badgeCol = "#164a20", badgeBg = "#d4f7dc";
-if (fIdx === 0 && s.idx === 26) {
-badgeLabel = L("🚪 1. KORİDORU KUR", "🚪 BUILD CORRIDOR 1") + "\n(" + CostCorridor + " TL)";
-badgeCol = "#78350f"; badgeBg = "#fef3c7";
-} else if (fIdx === 0 && s.idx === 25) {
-badgeLabel = L("🚪 2. KORİDORU KUR", "🚪 BUILD CORRIDOR 2") + "\n(" + CostCorridor + " TL)";
-badgeCol = "#78350f"; badgeBg = "#fef3c7";
-} else if (fIdx === 0 && s.idx === 31) {
-const rCost = typeof roomCost === "function" ? roomCost() : CostRoom;
-badgeLabel = L("🛏️ 1. ODAYI KUR", "🛏️ BUILD ROOM 1") + "\n(" + rCost + " TL)";
-badgeCol = "#14532d"; badgeBg = "#dcfce7";
-}
-isoLabel(badgeLabel, (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 26, 11, badgeCol, badgeBg, 7, 3.5);
 addHitPoly(poly, () => {
 selectSlot(s);
 if (queue.length > 0) {
@@ -33210,15 +33250,12 @@ refreshGuest();
 const poly = isoQuad(u0 + 42, v0 + 42, u1 - 42, v1 - 42, z0 + 0.5, isSel ? "rgba(255, 210, 80, 0.45)" : "rgba(251, 146, 60, 0.22)", isSel ? "#ff8c00" : "#ea580c", isSel ? 3.2 : 1.8);
 isoLabel(L("🌿 BALKON ALANI\n(Kurulamaz)", "🌿 BALCONY AREA\n(No Build)"), (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 18, 9.5, "#7c2d12", "rgba(255, 247, 237, 0.92)", 5, 2.5);
 addHitPoly(poly, () => selectSlot(s));
-} else if ((canBuildHere || (fIdx === 0 && !s.hasTree)) && (showBuildGrid || isSel)) {
+} else if ((canBuildHere || (fIdx === 0 && !s.hasTree && (typeof hasReception !== "function" || hasReception()))) && (showBuildGrid || isSel)) {
 const poly = isoQuad(u0 + 6, v0 + 6, u1 - 6, v1 - 6, z0, isSel ? "rgba(255, 210, 80, 0.55)" : "rgba(72, 228, 92, 0.38)", isSel ? "#ff8c00" : "#1f7a2e", isSel ? 3.8 : 2.4);
-const posLabel = (sIdx === 36) ? L("YOL SOL", "ROAD L") : (sIdx === 37 ? L("YOL SAĞ", "ROAD R") : ((gu - (typeof GRID_MIN_U !== "undefined" ? GRID_MIN_U : 0) + 1) + "," + (gv + 1)));
 const tSt = (typeof getTennisState === "function") ? getTennisState() : "Ruin";
 const needClubConn = (fIdx === 0 && sIdx === 71) && ((tSt === "Repaired") || (tSt === "Open" && typeof isTennisClubConnected === "function" && !isTennisClubConnected()));
 if (needClubConn) {
 isoLabel(L("🎾 KULÜBE BAĞLAN\n(KORİDOR ", "🎾 CONNECT CLUB\n(CORRIDOR ") + CostCorridor + " TL)", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 20, 10.5, "#78350f", "#fef3c7", 6, 3);
-} else {
-isoLabel(L("➕ İNŞA ET\n(", "➕ BUILD\n(") + posLabel + ")", (u0 + u1) * 0.5, (v0 + v1) * 0.5, z0 + 18, 11, "#12401b", "rgba(230, 255, 235, 0.92)", 6, 3);
 }
 addHitPoly(poly, () => {
 selectSlot(s);
@@ -36358,14 +36395,15 @@ if (typeof drawRoomFloorAO === "function") drawRoomFloorAO(u0, v0, u1, v1, z0);
 }
 const wallThick = 10;
 let backSlot = null;
-if (typeof slotAtGrid === "function" && typeof slotGrid === "function" && s && s.floor) {
-const g = slotGrid(s.idx);
+if (typeof slotAtGrid === "function" && typeof parcelCoords === "function" && s && s.floor) {
+const g = parcelCoords(s.idx);
 backSlot = slotAtGrid(s.floor, g.gu - 1, g.gv);
 }
 const _isMergeNbr = (nb) => !!(nb && s && s.type === "Room" && s.mergePartner != null && nb.floor === s.floor && nb.idx === s.mergePartner);
 const mergeBack = _isMergeNbr(backSlot);
 const mergeLeft = _isMergeNbr(leftSlot);
 const _isSlaveRm = !!(s && s.type === "Room" && s.mergeRole === "slave");
+const _isOutdoorBack = !backSlot || backSlot.type === "Empty" || backSlot.type === "Path" || backSlot.type === "Park" || backSlot.type === "Pool" || backSlot.type === "RoofTerrace";
 if (mergeBack) {
 } else if (doorWall === "back" && !_isSlaveRm) {
 const vd0 = v0 + 95, vd1 = v0 + 135;
@@ -36377,7 +36415,7 @@ isoBox(u0 + wallThick - 1, vd1 + 2.5, u0 + wallThick + 2, v1, z0, z0 + 7, taTop,
 isoBox(u0 + wallThick - 1, vd1 + 2.5, u0 + wallThick + 2, v1, z0 + 40, z0 + 43, rTop, rL, rR, null, 0);
 if (s.type === "Room") {
 drawRoomLevelPainting(u0 + wallThick, v0 + 22, v0 + 72, z0, rLvl);
-drawRoomLevelCurtains(u0 + wallThick, vd1 + 10, v1 - 10, z0, z1, rLvl);
+if (_isOutdoorBack) drawRoomLevelCurtains(u0 + wallThick, vd1 + 10, v1 - 10, z0, z1, rLvl);
 } else {
 isoBox(u0 + wallThick, v0 + 25, u0 + wallThick + 3, v0 + 70, z0 + 52, z0 + 74, brTop, brL, brR, OUTLINE_COL, 1.2);
 isoQuad(u0 + wallThick + 3.2, v0 + 28, u0 + wallThick + 3.2, v0 + 67, z0 + 55, "#38bdf8", null, 0);
@@ -36432,7 +36470,7 @@ isoBox(u0 + wallThick - 1, v0, u0 + wallThick + 2, v1, z0, z0 + 7, taTop, taL, t
 isoBox(u0 + wallThick - 1, v0, u0 + wallThick + 2, v1, z0 + 40, z0 + 43, rTop, rL, rR, null, 0);
 if (s.type === "Room") {
 drawRoomLevelPainting(u0 + wallThick, v0 + 35, v0 + 85, z0, rLvl);
-drawRoomLevelCurtains(u0 + wallThick, v0 + 125, v1 - 25, z0, z1, rLvl);
+if (_isOutdoorBack) drawRoomLevelCurtains(u0 + wallThick, v0 + 125, v1 - 25, z0, z1, rLvl);
 } else {
 isoBox(u0 + wallThick, v0 + 70, u0 + wallThick + 3, v0 + 120, z0 + 52, z0 + 76, brTop, brL, brR, OUTLINE_COL, 1.3);
 isoQuad(u0 + wallThick + 3.2, v0 + 74, u0 + wallThick + 3.2, v0 + 116, z0 + 56, "#38bdf8", null, 0);
@@ -36509,8 +36547,8 @@ return roomPoly;
 }
 function drawParcelRoomForeground(s, u0, v0, u1, v1, z0, z1, rightSlot, doorWall) {
 let frontSlot = null;
-if (typeof slotAtGrid === "function" && typeof slotGrid === "function" && s && s.floor) {
-const g = slotGrid(s.idx);
+if (typeof slotAtGrid === "function" && typeof parcelCoords === "function" && s && s.floor) {
+const g = parcelCoords(s.idx);
 if (rightSlot === undefined) rightSlot = slotAtGrid(s.floor, g.gu, g.gv + 1);
 frontSlot = slotAtGrid(s.floor, g.gu + 1, g.gv);
 }
@@ -36626,6 +36664,8 @@ if (res.reason === "bed_occupied") {
 const msg = L("🛏️ Yatakta uyuyan var!", "🛏️ Someone is sleeping in the bed!");
 log(msg);
 if (typeof floatText === "function" && s.floor) floatText(s.X0 + SlotW * 0.5, s.floor.BaseY + FloorH * 0.65, msg, "#d93025");
+} else if (res.reason === "door_blocked") {
+log(L("🚪 Kapının önüne zemin eşyası konulamaz! (Yalnızca tavan/duvar eşyaları olabilir.)", "🚪 Cannot block the doorway with floor furniture! (Ceiling/wall items are allowed.)"));
 } else {
 log(L("⚠️ Eşya buraya sığmıyor! Yeşil veya mavi karelerden birine dokun.", "⚠️ Item doesn't fit here! Tap a green or blue tile."));
 }
@@ -36807,11 +36847,16 @@ strokeLw = 2.2;
 } else if (hint === "snap") {
 fillCol = "rgba(255, 243, 210, 0.22)";
 strokeCol = "rgba(20, 184, 166, 0.45)";
+} else if (hint === "door") {
+fillCol = "rgba(239, 68, 68, 0.28)";
+strokeCol = "#dc2626";
+strokeLw = 2.0;
 } else if (hint === "select" || hint === "blocked") {
 fillCol = "rgba(148, 163, 184, 0.16)";
 strokeCol = "rgba(100, 116, 139, 0.4)";
 }
 const poly = isoQuad(cu0 + 1, cv0 + 1, cu1 - 1, cv1 - 1, z0 + 0.8, fillCol, strokeCol, strokeLw);
+if (hint === "door") isoLabel("🚪", (cu0 + cu1) * 0.5, (cv0 + cv1) * 0.5, z0 + 5, 10, "#991b1b", "rgba(254,226,226,0.92)", 3, 1, false);
 addHitPoly(poly, () => handleRoomFurnCellTap(mMaster, absRu, absRv));
 }
 }
