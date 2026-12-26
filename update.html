@@ -22650,17 +22650,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 185;
-const APP_VERSION_NAME = "1.20.2";
+const APP_VERSION_CODE = 186;
+const APP_VERSION_NAME = "1.21.0";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.21.0",
+title: "Geniş Canlı Sahil, Park Amfi Tiyatrosu, Trafik & Görsel Cila",
+latest: true,
+items: [
+"🛏️ Lüks Yatak Yastıkları: Yastık üzerindeki gri çıkıntı kaldırıldı; 2+ seviye yataklarda temiz çift yastık ve 4 yönde uyumlu süs yastıkları çiziliyor.",
+"🏖️ Geniş & Canlı Sahil: Kumsal iki katına çıkarıldı; dört tonlu turkuaz deniz, hareketli dalga köpükleri, güneş parıltıları, yüzen dubalar, 2 yelkenli, deniz yıldızları, cankurtaran kulesi ve sahil palmiyeleri eklendi.",
+"🎭 Park Amfi Tiyatrosu & Heykel Bahçesi: Doğu Botanik Meydanı ile Kültür Merkezi arasındaki boş yeşil alan açık hava amfi tiyatrosu, taş gezinti yolu ve dikilitaş heykel bahçesiyle dolduruldu.",
+"🌿 Otopark, Pergola, Evler & Trafik: Otopark altına taşan çalılar temizlendi, pergola kirişleri bank/masanın üstüne alındı, güney evlerine kapı girişleri eklendi ve güney-doğu virajdaki araç kilitlenmesi giderildi."
+]
+},
+{
 ver: "v1.20.2",
 title: "Ekran Kaydırırken Park Alanlarının Kaybolması Düzeltildi",
-latest: true,
+latest: false,
 items: [
 "🔧 Park Katmanı Düzeltmesi: Batı Piknik Korusu ve Doğu Botanik Çeşme Meydanı çizimindeki eşleşmeyen ctx.restore() hatası giderildi; artık ekran kaydırılırken de tüm ağaçlar, çeşme, banklar ve yürüyüş yolları kesintisiz görünüyor."
 ]
@@ -31014,30 +31025,133 @@ ctx.fillStyle = "#f59e0b";
 ctx.beginPath(); ctx.arc(cp.x, cp.y - 21, 2.8, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
+function _drawStarfish(u, v, z, col, sc = 1) {
+const cp = iso(u, v, z);
+ctx.save();
+ctx.translate(cp.x, cp.y);
+ctx.scale(sc, sc * 0.58);
+ctx.fillStyle = col;
+ctx.strokeStyle = "rgba(67, 20, 7, 0.55)";
+ctx.lineWidth = 0.8;
+ctx.beginPath();
+for (let i = 0; i < 10; i++) {
+const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+const r = (i % 2 === 0) ? 7.2 : 3.0;
+const x = Math.cos(a) * r, y = Math.sin(a) * r;
+if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+}
+ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.restore();
+}
+function _drawBeachShell(u, v, z, col = "#fef3c7") {
+const p = iso(u, v, z);
+ctx.save();
+ctx.fillStyle = col;
+ctx.strokeStyle = "rgba(120, 81, 45, 0.55)";
+ctx.lineWidth = 0.8;
+ctx.beginPath();
+ctx.ellipse(p.x, p.y, 4.2, 2.6, 0.3, 0, Math.PI * 2);
+ctx.fill(); ctx.stroke();
+ctx.restore();
+}
+function _drawBeachTowel(u, v, z, col1, col2) {
+isoQuad(u - 16, v - 9, u + 16, v + 9, z, col1, OUTLINE_COL, 0.8);
+isoQuad(u - 10, v - 9, u - 2, v + 9, z + 0.12, col2, null, 0);
+isoQuad(u + 4, v - 9, u + 11, v + 9, z + 0.12, col2, null, 0);
+}
+function _drawLifeguardStand(u, v, z0, winter) {
+const postCol = winter ? "#cbd5e1" : "#f8fafc";
+const postS = winter ? "#94a3b8" : "#cbd5e1";
+const legs = [[u - 16, v - 16], [u + 13, v - 16], [u - 16, v + 13], [u + 13, v + 13]];
+for (let i = 0; i < legs.length; i++) {
+isoBox(legs[i][0], legs[i][1], legs[i][0] + 3.2, legs[i][1] + 3.2, z0, z0 + 24, postCol, postS, "#64748b", OUTLINE_COL, 0.9);
+}
+isoBox(u - 20, v - 20, u + 20, v + 20, z0 + 22, z0 + 25.5, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.1);
+isoBox(u - 15, v - 15, u + 15, v + 15, z0 + 25.5, z0 + 44, "#ffffff", "#f1f5f9", "#e2e8f0", OUTLINE_COL, 1.1);
+isoBox(u - 15.5, v - 15.5, u + 15.5, v + 15.5, z0 + 30, z0 + 34, "#ef4444", "#dc2626", "#b91c1c", OUTLINE_COL, 0.8);
+isoBox(u - 19, v - 19, u + 19, v + 19, z0 + 44, z0 + 48.5, "#ef4444", "#dc2626", "#991b1b", OUTLINE_COL, 1.2);
+const bp = iso(u + 16.5, v, z0 + 34);
+ctx.save();
+ctx.fillStyle = "#f97316"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8;
+ctx.beginPath(); ctx.ellipse(bp.x, bp.y, 4.5, 6.2, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.restore();
+}
+function _drawSailboat(u, v, z0, hullCol, sailCol, sc = 1) {
+const p = iso(u, v, z0);
+ctx.save();
+ctx.translate(p.x, p.y);
+ctx.scale(sc, sc);
+ctx.strokeStyle = "rgba(255,255,255,0.48)";
+ctx.lineWidth = 1.3;
+ctx.beginPath(); ctx.ellipse(0, 4, 24, 8, -0.18, 0, Math.PI * 2); ctx.stroke();
+ctx.fillStyle = hullCol;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.3;
+ctx.beginPath();
+ctx.moveTo(-21, -1);
+ctx.lineTo(17, -7);
+ctx.lineTo(25, -1);
+ctx.lineTo(14, 6);
+ctx.lineTo(-16, 7);
+ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#f8fafc";
+ctx.beginPath();
+ctx.moveTo(-17, -2); ctx.lineTo(16, -6.5); ctx.lineTo(21, -2); ctx.lineTo(-14, 3); ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = "#475569";
+ctx.lineWidth = 2.0;
+ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, -40); ctx.stroke();
+ctx.fillStyle = sailCol;
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.1;
+ctx.beginPath();
+ctx.moveTo(1, -39); ctx.lineTo(18, -10); ctx.lineTo(1, -7); ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#fef9c3";
+ctx.beginPath();
+ctx.moveTo(-1, -35); ctx.lineTo(-14, -9); ctx.lineTo(-1, -8); ctx.closePath();
+ctx.fill(); ctx.stroke();
+ctx.restore();
+}
 function drawCoastlineBackdrop(si, isNight) {
 const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
 const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const winter = si === 3;
-const sandCol = winter ? "#edf2f7" : "#f3d79b";
-const sandEdge = winter ? "#cbd5e1" : "#caa264";
-const seaShallow = winter ? "#bae6fd" : (isNight ? "#0e7490" : "#22d3ee");
+const sandDry = winter ? "#f1f5f9" : "#f5dc9d";
+const sandWet = winter ? "#cbd5e1" : "#dfb772";
+const sandEdge = winter ? "#cbd5e1" : "#c49a56";
+const seaTurq = winter ? "#e0f2fe" : (isNight ? "#0e7490" : "#5eead4");
+const seaShallow = winter ? "#bae6fd" : (isNight ? "#0d6e87" : "#22d3ee");
 const seaMid = winter ? "#7dd3fc" : (isNight ? "#075985" : "#0ea5e9");
 const seaDeep = winter ? "#60a5fa" : (isNight ? "#0c4a6e" : "#0369a1");
-isoQuad(-1350 + _bu, 1145 + _rv, -340 + _bu, 3200 + _rv, -1.2, seaDeep, null, 0);
-isoQuad(-780 + _bu, 1145 + _rv, -340 + _bu, 3200 + _rv, -1.0, seaMid, null, 0);
-isoQuad(-490 + _bu, 1145 + _rv, -340 + _bu, 3200 + _rv, -0.8, seaShallow, null, 0);
+isoQuad(-1680 + _bu, 1145 + _rv, -430 + _bu, 3240 + _rv, -1.3, seaDeep, null, 0);
+isoQuad(-1160 + _bu, 1145 + _rv, -430 + _bu, 3240 + _rv, -1.1, seaMid, null, 0);
+isoQuad(-740 + _bu, 1145 + _rv, -430 + _bu, 3240 + _rv, -0.9, seaShallow, null, 0);
+isoQuad(-545 + _bu, 1145 + _rv, -430 + _bu, 3240 + _rv, -0.7, seaTurq, null, 0);
 ctx.save();
-ctx.strokeStyle = winter ? "rgba(255,255,255,0.75)" : "rgba(240,253,255,0.68)";
-ctx.lineWidth = 3.2;
-const wA = iso(-348 + _bu, 1170 + _rv, -0.5);
-const wB = iso(-348 + _bu, 3150 + _rv, -0.5);
+ctx.strokeStyle = winter ? "rgba(255,255,255,0.82)" : "rgba(240,253,255,0.78)";
+ctx.lineWidth = 3.6;
+const wA = iso(-434 + _bu, 1165 + _rv, -0.4);
+const wB = iso(-434 + _bu, 3210 + _rv, -0.4);
 ctx.beginPath(); ctx.moveTo(wA.x, wA.y); ctx.lineTo(wB.x, wB.y); ctx.stroke();
 ctx.restore();
-isoBox(-342 + _bu, 1190 + _rv, -218 + _bu, 3100 + _rv, -2.5, 1.4, sandCol, sandEdge, "#9c7b49", OUTLINE_COL, 1.4);
-isoQuad(-430 + _bu, 1125 + _rv, -215 + _bu, 1210 + _rv, 0.2, winter ? "#dbeafe" : "#56a83a", "#2e6b1e", 1.1);
+isoBox(-430 + _bu, 1190 + _rv, -192 + _bu, 3160 + _rv, -2.5, 1.4, sandDry, sandEdge, "#9c7b49", OUTLINE_COL, 1.4);
+isoQuad(-430 + _bu, 1190 + _rv, -384 + _bu, 3160 + _rv, 1.46, sandWet, null, 0);
+ctx.save();
+ctx.strokeStyle = winter ? "rgba(148,163,184,0.35)" : "rgba(196,154,86,0.42)";
+ctx.lineWidth = 1.6;
+for (let dv = 1280; dv <= 3060; dv += 260) {
+const a = iso(-335 + _bu, dv + _rv, 1.55);
+const b = iso(-245 + _bu, dv + 95 + _rv, 1.55);
+ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 - 6, b.x, b.y); ctx.stroke();
+}
+ctx.restore();
+isoQuad(-510 + _bu, 1125 + _rv, -190 + _bu, 1215 + _rv, 0.2, winter ? "#dbeafe" : "#56a83a", "#2e6b1e", 1.1);
 const rocks = [
-[-355 + _bu, 1185 + _rv, 22, 12], [-315 + _bu, 1172 + _rv, 16, 9], [-390 + _bu, 1158 + _rv, 19, 11],
-[-280 + _bu, 1156 + _rv, 14, 8], [-350 + _bu, 1206 + _rv, 12, 7]
+[-420 + _bu, 1185 + _rv, 25, 13], [-365 + _bu, 1170 + _rv, 18, 10], [-470 + _bu, 1158 + _rv, 21, 11],
+[-310 + _bu, 1156 + _rv, 16, 9], [-240 + _bu, 1172 + _rv, 14, 8], [-395 + _bu, 1208 + _rv, 13, 7]
 ];
 for (let i = 0; i < rocks.length; i++) {
 const [ru, rv, rx, ry] = rocks[i];
@@ -31051,8 +31165,12 @@ ctx.fillStyle = winter ? "#f8fafc" : "#cbd5e1";
 ctx.beginPath(); ctx.ellipse(rp.x - rx * 0.22, rp.y - ry * 0.28, rx * 0.55, ry * 0.42, -0.25, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
-for (let cv = 2050; cv <= 2950; cv += 220) {
-const rp = iso(-228 + _bu, cv + _rv, 1.8);
+if (typeof drawLushBush === "function") {
+drawLushBush(-230 + _bu, 1168 + _rv, 0, 0.95, "flower", si);
+drawLushBush(-330 + _bu, 1184 + _rv, 0, 0.85, "normal", si);
+}
+for (let cv = 1990; cv <= 3050; cv += 210) {
+const rp = iso(-204 + _bu, cv + _rv, 1.8);
 ctx.save();
 ctx.fillStyle = winter ? "#cbd5e1" : "#a8a29e";
 ctx.strokeStyle = OUTLINE_COL;
@@ -31060,12 +31178,97 @@ ctx.lineWidth = 1.0;
 ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 13, 6.5, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 ctx.restore();
 }
+if (!winter) {
+_drawStarfish(-395 + _bu, 1330 + _rv, 1.6, "#fb7185", 1.0);
+_drawStarfish(-402 + _bu, 1790 + _rv, 1.6, "#f97316", 0.92);
+_drawStarfish(-390 + _bu, 2260 + _rv, 1.6, "#f43f5e", 1.05);
+_drawStarfish(-398 + _bu, 2740 + _rv, 1.6, "#fb923c", 0.95);
+for (const [su, sv, sc] of [
+[-372, 1280, "#fef3c7"], [-358, 1495, "#fce7f3"], [-376, 1940, "#fef3c7"],
+[-342, 2110, "#e0f2fe"], [-368, 2500, "#fef9c3"], [-355, 2910, "#fce7f3"]
+]) {
+_drawBeachShell(su + _bu, sv + _rv, 1.6, sc);
+}
+isoBox(-375 + _bu, 2600 + _rv, -365 + _bu, 2648 + _rv, 1.4, 5.2, "#a17d56", "#7c5a37", "#5c3f24", OUTLINE_COL, 0.9);
+}
+_drawLifeguardStand(-275 + _bu, 2360 + _rv, 1.4, winter);
+if (!winter) {
+_drawBeachTowel(-318 + _bu, 2165 + _rv, 1.55, "#38bdf8", "#ffffff");
+_drawBeachTowel(-318 + _bu, 2225 + _rv, 1.55, "#fb7185", "#fef08a");
+if (typeof drawIsoUmbrella === "function") {
+drawIsoUmbrella(-345 + _bu, 2195 + _rv, 1.55, "#0284c7", 0.95);
+drawIsoUmbrella(-320 + _bu, 2690 + _rv, 1.55, "#f97316", 0.92);
+drawIsoUmbrella(-275 + _bu, 2810 + _rv, 1.55, "#eab308", 0.90);
+}
+_drawBeachTowel(-290 + _bu, 2715 + _rv, 1.55, "#facc15", "#ffffff");
+_drawBeachTowel(-252 + _bu, 2785 + _rv, 1.55, "#10b981", "#fef9c3");
+}
+if (typeof drawPalmTree === "function") {
+const palmVs = [1280, 1455, 1690, 1980, 2255, 2540, 2855];
+for (let i = 0; i < palmVs.length; i++) {
+drawPalmTree(-176 + _bu, palmVs[i] + _rv, 0, i % 2 === 0 ? 1.05 : 0.95, i % 2 === 0 ? 1 : -1, false);
+}
+}
+}
+function drawCoastlineLive(si, isNight, tNow) {
+const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
+const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
+const winter = si === 3;
+const t = typeof tNow === "number" ? tNow : 0;
+if (!winter) {
+ctx.save();
+for (let row = 0; row < 2; row++) {
+ctx.strokeStyle = row === 0 ? "rgba(255,255,255,0.72)" : "rgba(224,242,254,0.48)";
+ctx.lineWidth = row === 0 ? 2.4 : 1.7;
+for (let i = 0; i < 10; i++) {
+const waveU = -442 + _bu - row * 28 - ((t * (13 + row * 4) + i * 21) % 52);
+const vA = 1200 + _rv + i * 195 + (row * 75);
+if (vA > 3140 + _rv) continue;
+const p1 = iso(waveU, vA, 0.4), p2 = iso(waveU, Math.min(3190 + _rv, vA + 115), 0.4);
+ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+}
+}
+ctx.restore();
+}
+ctx.save();
+ctx.fillStyle = isNight ? "rgba(224,242,254,0.38)" : "rgba(255,255,255,0.52)";
+for (let i = 0; i < 14; i++) {
+const pulse = 0.5 + 0.5 * Math.sin(t * 2.1 + i * 1.7);
+if (pulse < 0.45) continue;
+const su = -620 - ((i * 97) % 860) + _bu;
+const sv = 1250 + ((i * 211) % 1820) + _rv;
+const sp = iso(su, sv, -0.5);
+ctx.globalAlpha = (pulse - 0.45) * 1.4;
+ctx.beginPath(); ctx.ellipse(sp.x, sp.y, 7 + pulse * 5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+}
+ctx.restore();
+for (let i = 0; i < 8; i++) {
+const bv = 1270 + i * 250 + _rv;
+const bob = Math.sin(t * 2.3 + i * 0.9) * 1.6;
+const bp = iso(-590 + _bu, bv, bob);
+ctx.save();
+ctx.fillStyle = i % 2 === 0 ? "#ef4444" : "#facc15";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 1.0;
+ctx.beginPath(); ctx.arc(bp.x, bp.y, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#ffffff";
+ctx.beginPath(); ctx.arc(bp.x - 1, bp.y - 1.5, 1.6, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
+if (!winter) {
+const sailV1 = 1280 + ((t * 18) % 1820) + _rv;
+const bob1 = Math.sin(t * 1.6) * 2.4;
+_drawSailboat(-820 + _bu, sailV1, bob1, "#0284c7", "#ffffff", 1.02);
+const sailV2 = 3080 - ((t * 13 + 650) % 1820) + _rv;
+const bob2 = Math.sin(t * 1.3 + 2.0) * 2.0;
+_drawSailboat(-1140 + _bu, sailV2, bob2, "#dc2626", "#f8fafc", 0.88);
+}
 }
 function drawBeachClubLockedBadge(si) {
 const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
 const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
-const bx = -280 + _bu, by = 1560 + _rv;
-isoBox(-228 + _bu, 1542 + _rv, 82, 1578 + _rv, 0, 2.0, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.1);
+const bx = -310 + _bu, by = 1560 + _rv;
+isoBox(-205 + _bu, 1542 + _rv, 82, 1578 + _rv, 0, 2.0, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.1);
 const p = iso(bx, by, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
@@ -31083,16 +31286,18 @@ const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
 const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const lv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
 const winter = si === 3;
-isoBox(-230 + _bu, 1532 + _rv, 82, 1588 + _rv, 0, 2.8, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
+isoBox(-208 + _bu, 1532 + _rv, 82, 1588 + _rv, 0, 2.8, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.3);
 ctx.save();
 ctx.translate((_rv - _bu) * ISO_W, (_bu + _rv) * ISO_H);
 const sandCols = [
-{ u: -280, v: 1295, col: "#0284c7", tow: "#fef08a" },
-{ u: -280, v: 1390, col: "#ef4444", tow: "#ffffff" },
-{ u: -280, v: 1480, col: "#0d9488", tow: "#fed7aa" },
-{ u: -280, v: 1665, col: "#f97316", tow: "#e0f2fe" },
-{ u: -280, v: 1780, col: "#eab308", tow: "#f472b6" },
-{ u: -280, v: 1895, col: "#8b5cf6", tow: "#fef9c3" }
+{ u: -348, v: 1295, col: "#0284c7", tow: "#fef08a" },
+{ u: -265, v: 1345, col: "#ef4444", tow: "#ffffff" },
+{ u: -348, v: 1435, col: "#0d9488", tow: "#fed7aa" },
+{ u: -265, v: 1480, col: "#ec4899", tow: "#ffffff" },
+{ u: -348, v: 1665, col: "#f97316", tow: "#e0f2fe" },
+{ u: -265, v: 1730, col: "#eab308", tow: "#f472b6" },
+{ u: -348, v: 1850, col: "#8b5cf6", tow: "#fef9c3" },
+{ u: -265, v: 1920, col: "#10b981", tow: "#fef08a" }
 ];
 for (let i = 0; i < sandCols.length; i++) {
 const sr = sandCols[i];
@@ -31104,22 +31309,22 @@ drawIsoUmbrella(sr.u - 12, sr.v + 12, 1.8, sr.col, 0.92);
 }
 }
 if (lv >= 2) {
-for (let pu = -695; pu <= -355; pu += 56) {
+for (let pu = -815; pu <= -435; pu += 62) {
 isoBox(pu, 1518, pu + 7, 1525, -3, 13.5, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
 isoBox(pu, 1595, pu + 7, 1602, -3, 13.5, "#5c3a21", "#4a2c17", "#361e0e", OUTLINE_COL, 1.0);
 }
-isoBox(-710, 1520, -330, 1600, 9.5, 13.8, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.5);
+isoBox(-830, 1520, -415, 1600, 9.5, 13.8, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 1.5);
 ctx.save();
 ctx.strokeStyle = "rgba(92,58,33,0.45)";
 ctx.lineWidth = 1.0;
 ctx.beginPath();
-for (let tu = -692; tu <= -346; tu += 20) {
+for (let tu = -812; tu <= -430; tu += 22) {
 const a = iso(tu, 1522, 14.0), b = iso(tu, 1598, 14.0);
 ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
 }
 ctx.stroke();
 ctx.restore();
-for (const iu of [-435, -525, -615]) {
+for (const iu of [-535, -630, -725]) {
 if (typeof drawIsoUmbrella === "function") {
 drawIsoUmbrella(iu, 1542, 13.8, "#f8fafc", 0.72);
 }
@@ -31127,12 +31332,12 @@ if (typeof drawSunLounger === "function") {
 drawSunLounger(iu + 6, 1572, 13.8, false, "#38bdf8");
 }
 }
-isoBox(-765, 1505, -700, 1615, 9.5, 14.8, "#a8764a", "#7c522f", "#5e3c20", OUTLINE_COL, 1.5);
-isoBox(-761, 1509, -756, 1514, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(-709, 1509, -704, 1514, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(-761, 1606, -756, 1611, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(-709, 1606, -704, 1611, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
-isoBox(-768, 1502, -697, 1618, 45, 50, winter ? "#f1f5f9" : "#e2c799", "#bfa06b", "#9e8150", OUTLINE_COL, 1.4);
+isoBox(-885, 1505, -820, 1615, 9.5, 14.8, "#a8764a", "#7c522f", "#5e3c20", OUTLINE_COL, 1.5);
+isoBox(-881, 1509, -876, 1514, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(-829, 1509, -824, 1514, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(-881, 1606, -876, 1611, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(-829, 1606, -824, 1611, 14.8, 45, "#f8fafc", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.9);
+isoBox(-888, 1502, -817, 1618, 45, 50, winter ? "#f1f5f9" : "#e2c799", "#bfa06b", "#9e8150", OUTLINE_COL, 1.4);
 const drawKayak = (ku, kv, col) => {
 const kp = iso(ku, kv, 1.2);
 ctx.save();
@@ -31144,18 +31349,18 @@ ctx.fillStyle = "#1e293b";
 ctx.beginPath(); ctx.ellipse(0, 0, 6.2, 2.5, 0, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 };
-drawKayak(-540, 1645, "#facc15");
-drawKayak(-470, 1660, "#ef4444");
+drawKayak(-645, 1645, "#facc15");
+drawKayak(-575, 1660, "#ef4444");
 }
 if (lv >= 3) {
-isoBox(-220, 1190, -125, 1930, 0, 2.2, winter ? "#e2e8f0" : "#4da635", "#3d8829", "#2e6b1e", OUTLINE_COL, 1.2);
+isoBox(-196, 1190, -105, 1930, 0, 2.2, winter ? "#e2e8f0" : "#4da635", "#3d8829", "#2e6b1e", OUTLINE_COL, 1.2);
 for (const cv of [1265, 1395, 1725, 1855]) {
-_drawWhiteCabana(-172, cv, 2.2);
+_drawWhiteCabana(-150, cv, 2.2);
 }
-isoBox(-202, 1520, -144, 1600, 2.2, 18, "#a8764a", "#78512d", "#5c3a21", OUTLINE_COL, 1.4);
-isoBox(-200, 1522, -196, 1526, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
-isoBox(-150, 1594, -146, 1598, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
-isoBox(-208, 1512, -138, 1608, 36, 42, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
+isoBox(-182, 1520, -122, 1600, 2.2, 18, "#a8764a", "#78512d", "#5c3a21", OUTLINE_COL, 1.4);
+isoBox(-180, 1522, -176, 1526, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(-128, 1594, -124, 1598, 18, 36, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(-188, 1512, -118, 1608, 36, 42, winter ? "#f8fafc" : "#eab308", "#ca8a04", "#a16207", OUTLINE_COL, 1.4);
 }
 ctx.restore();
 }
@@ -31163,24 +31368,10 @@ function drawBeachClubLive(si, isNight, tNow) {
 const _bu = (typeof EXT_BACK_U !== "undefined") ? EXT_BACK_U : 0;
 const _rv = (typeof EXT_RIGHT_V !== "undefined") ? EXT_RIGHT_V : 0;
 const lv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
-const winter = si === 3;
-const t = typeof tNow === "number" ? tNow : 0;
-if (!winter) {
-ctx.save();
-ctx.strokeStyle = "rgba(255,255,255,0.62)";
-ctx.lineWidth = 2.0;
-for (let i = 0; i < 9; i++) {
-const waveU = -362 + _bu - ((t * 14 + i * 19) % 48);
-const vA = 1210 + _rv + i * 195;
-const p1 = iso(waveU, vA, 0.4), p2 = iso(waveU, vA + 105, 0.4);
-ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-}
-ctx.restore();
-}
 if (isNight && lv >= 3) {
 ctx.save();
 for (const tv of [1265, 1460, 1660, 1855]) {
-const tp = iso(-222 + _bu, tv + _rv, 18);
+const tp = iso(-200 + _bu, tv + _rv, 18);
 const g = ctx.createRadialGradient(tp.x, tp.y, 2, tp.x, tp.y, 40);
 g.addColorStop(0, "rgba(254, 240, 138, 0.68)");
 g.addColorStop(1, "rgba(251, 191, 36, 0)");
@@ -31196,7 +31387,7 @@ const vz = v.kind === "pier" ? 13.8 : (v.kind === "cabana" ? 4 : 2.0);
 drawMiniChibi(v.u + _bu, v.v + _rv, vz, v.skin, v.hair, v.shirt, 0.78, v.phase === "leave" ? 1 : -1);
 }
 }
-const hitP = iso(-300 + _bu, 1560 + _rv, 14);
+const hitP = iso(-325 + _bu, 1560 + _rv, 14);
 if (typeof addHitPoly === "function") {
 addHitPoly([
 { x: hitP.x - 190, y: hitP.y - 110 }, { x: hitP.x + 190, y: hitP.y - 110 },
@@ -31209,7 +31400,7 @@ if (typeof selectBeachClub === "function") selectBeachClub();
 const cap = (typeof getBeachClubCap === "function") ? getBeachClubCap() : 12;
 const served = (typeof beachClub === "object" && beachClub.servedToday) || 0;
 const lbl = lv >= 3 ? L("🌴 VIP KABANA", "🌴 VIP CABANA") : (lv === 2 ? L("⚓ İSKELE KULÜBÜ", "⚓ PIER CLUB") : L("🏖️ PLAJ KULÜBÜ", "🏖️ BEACH CLUB"));
-isoLabel(lbl + " (" + served + "/" + cap + ")", -280 + _bu, 1560 + _rv, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
+isoLabel(lbl + " (" + served + "/" + cap + ")", -310 + _bu, 1560 + _rv, 44, 10.5, "#0369a1", "rgba(240,249,255,0.92)", 6, 2.5, false);
 }
 function _lzDrawPicnicTable(u, v, clothCol) {
 isoBox(u - 22, v - 28, u - 14, v + 28, 0, 9, "#a8764a", "#7c522f", "#5c3a21", OUTLINE_COL, 1.0);
@@ -31456,22 +31647,23 @@ ctx.beginPath(); ctx.arc(gb.x, gb.y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.strok
 isoLabel(L("⛳ MİNİ-GOLF", "⛳ MINI-GOLF"), 540, 2055, 24, 9.5, "#14532d", "rgba(240,253,244,0.92)", 5, 2, false);
 }
 isoBox(838, 1958, 1082, 2252, 0, 1.8, winter ? "#e2e8f0" : "#e5dcc8", "#bdb29c", "#9c917c", OUTLINE_COL, 1.3);
-for (const pu of [858, 1052]) {
-for (const pv of [1978, 2222]) {
-isoBox(pu, pv, pu + 10, pv + 10, 1.8, 50, "#9e6e42", "#78512d", "#5c3a21", OUTLINE_COL, 1.0);
+_lzDrawParkLamp(842, 1962, isNight);
+isoBox(858, 1978, 868, 1988, 1.8, 50, "#9e6e42", "#78512d", "#5c3a21", OUTLINE_COL, 1.0);
+if (typeof drawParkBench === "function") {
+drawParkBench(902, 2095, 1.8, 1.0, "v");
 }
+isoBox(942, 2070, 978, 2120, 1.8, 14, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.1);
+if (typeof drawParkBench === "function") {
+drawParkBench(1018, 2095, 1.8, 1.0, "v");
 }
+_lzDrawFlowerBed(856, 2205, 920, 2245, si);
+_lzDrawFlowerBed(1000, 2205, 1064, 2245, si);
+isoBox(1052, 1978, 1062, 1988, 1.8, 50, "#9e6e42", "#78512d", "#5c3a21", OUTLINE_COL, 1.0);
+isoBox(858, 2222, 868, 2232, 1.8, 50, "#9e6e42", "#78512d", "#5c3a21", OUTLINE_COL, 1.0);
+isoBox(1052, 2222, 1062, 2232, 1.8, 50, "#9e6e42", "#78512d", "#5c3a21", OUTLINE_COL, 1.0);
 for (let pv = 1978; pv <= 2228; pv += 34) {
 isoBox(854, pv, 1066, pv + 10, 50, 54, "#c99768", "#9e6e42", "#78512d", OUTLINE_COL, 0.9);
 }
-if (typeof drawParkBench === "function") {
-drawParkBench(902, 2095, 1.8, 1.0, "v");
-drawParkBench(1018, 2095, 1.8, 1.0, "v");
-}
-isoBox(942, 2070, 978, 2120, 1.8, 14, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.1);
-_lzDrawFlowerBed(856, 2205, 920, 2245, si);
-_lzDrawFlowerBed(1000, 2205, 1064, 2245, si);
-_lzDrawParkLamp(842, 1962, isNight);
 _lzDrawParkLamp(1078, 2248, isNight);
 _lzDrawFlowerBed(220, 2040, 290, 2140, si);
 _lzDrawFlowerBed(220, 2220, 290, 2320, si);
@@ -31500,6 +31692,76 @@ props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLush
 props.sort((a, b) => a.uv - b.uv);
 for (let i = 0; i < props.length; i++) props[i].fn();
 ctx.restore();
+}
+function drawEastParkAmphitheaterAndPromenade(si, isNight) {
+const winter = si === 3;
+const paveTop = winter ? "#e2e8f0" : "#e5dcc8";
+const paveL = winter ? "#cbd5e1" : "#c7baa2";
+const paveR = winter ? "#94a3b8" : "#a89b84";
+const stoneTop = winter ? "#f1f5f9" : "#d8cebc";
+const stoneL = winter ? "#cbd5e1" : "#b8ad99";
+const stoneR = winter ? "#94a3b8" : "#968b78";
+const promPts = [];
+for (let v = 1900; v <= 2030; v += 44) promPts.push([1920, v]);
+for (let v = 2480; v <= 2705; v += 44) promPts.push([1920, v]);
+for (let u = 1660; u <= 1785; u += 46) promPts.push([u, 2260]);
+_lzDrawStonePathTiles(promPts, 24, si);
+isoBox(1785, 2035, 2180, 2475, 0, 1.2, winter ? "#dbeafe" : "#62ab44", "#46832d", "#336120", OUTLINE_COL, 1.1);
+isoBox(1812, 2095, 1858, 2425, 1.2, 12, stoneTop, stoneL, stoneR, OUTLINE_COL, 1.1);
+isoBox(1874, 2115, 1920, 2405, 1.2, 8.2, stoneTop, stoneL, stoneR, OUTLINE_COL, 1.1);
+isoBox(1936, 2135, 1982, 2385, 1.2, 4.8, stoneTop, stoneL, stoneR, OUTLINE_COL, 1.1);
+if (!winter) {
+isoQuad(1818, 2102, 1852, 2418, 12.2, "#c99768", null, 0);
+isoQuad(1880, 2122, 1914, 2398, 8.4, "#c99768", null, 0);
+isoQuad(1942, 2142, 1976, 2378, 4.95, "#c99768", null, 0);
+}
+isoBox(1992, 2145, 2060, 2375, 1.2, 2.0, paveTop, paveL, paveR, OUTLINE_COL, 1.0);
+isoBox(2058, 2145, 2162, 2375, 1.2, 10.5, "#b88758", "#8f6239", "#6e4926", OUTLINE_COL, 1.4);
+isoBox(2078, 2257, 2083, 2262, 10.5, 23, "#334155", "#1e293b", "#0f172a", OUTLINE_COL, 0.8);
+isoBox(2074, 2251, 2086, 2268, 23, 25.5, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 0.8);
+isoBox(2142, 2152, 2158, 2368, 10.5, 48, "#fef3c7", "#d6c49e", "#b5a07a", OUTLINE_COL, 1.2);
+isoBox(2106, 2152, 2116, 2162, 10.5, 48, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 1.0);
+isoBox(2106, 2358, 2116, 2368, 10.5, 48, "#78512d", "#5c3a21", "#3e2715", OUTLINE_COL, 1.0);
+isoBox(2102, 2142, 2166, 2378, 48, 53, winter ? "#f1f5f9" : "#b45309", "#92400e", "#78350f", OUTLINE_COL, 1.3);
+_lzDrawFlowerBed(1808, 2045, 1945, 2088, si);
+_lzDrawFlowerBed(1808, 2432, 1945, 2470, si);
+isoBox(1838, 2508, 2002, 2652, 0, 1.6, paveTop, paveL, paveR, OUTLINE_COL, 1.2);
+isoBox(1900, 2560, 1940, 2600, 1.6, 12, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 1.1);
+isoBox(1908, 2568, 1932, 2592, 12, 34, "#f8fafc", "#e2e8f0", "#cbd5e1", OUTLINE_COL, 1.0);
+const tip = iso(1920, 2580, 50);
+const b1 = iso(1908, 2568, 34), b2 = iso(1932, 2568, 34), b3 = iso(1932, 2592, 34), b4 = iso(1908, 2592, 34);
+if (typeof drawPoly2D === "function") {
+drawPoly2D([tip, b1, b2], "#facc15", OUTLINE_COL, 0.9);
+drawPoly2D([tip, b2, b3], "#eab308", OUTLINE_COL, 0.9);
+drawPoly2D([tip, b3, b4], "#ca8a04", OUTLINE_COL, 0.9);
+}
+if (typeof drawParkBench === "function") {
+drawParkBench(1862, 2580, 1.6, 0.94, "v");
+drawParkBench(1978, 2580, 1.6, 0.94, "v");
+}
+_lzDrawParkLamp(2042, 2132, isNight);
+_lzDrawParkLamp(2042, 2388, isNight);
+_lzDrawParkLamp(1842, 2512, isNight);
+_lzDrawParkLamp(1998, 2648, isNight);
+const props = [];
+for (const [u, v, sc] of [
+[1725, 2060, 1.15], [1718, 2410, 1.12], [2185, 2015, 1.18],
+[2190, 2500, 1.2], [1735, 2595, 1.1], [2115, 2610, 1.12]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawParkShadeTree === "function" && drawParkShadeTree(u, v, 0, sc, si) });
+}
+for (const [u, v, sc] of [
+[2065, 2035, 1.0], [2065, 2480, 1.0], [2200, 2260, 1.05], [1740, 2180, 0.98]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawItalianCypress === "function" && drawItalianCypress(u, v, 0, sc, si) });
+}
+for (const [u, v, sc, tp] of [
+[1775, 2115, 0.95, "flower"], [1775, 2375, 0.95, "flower"], [2015, 2525, 0.92, "normal"], [1815, 2615, 0.92, "flower"]
+]) {
+props.push({ uv: u + v, fn: () => typeof drawLushBush === "function" && drawLushBush(u, v, 0, sc, tp, si) });
+}
+props.sort((a, b) => a.uv - b.uv);
+for (let i = 0; i < props.length; i++) props[i].fn();
 }
 const _CITY_MONUMENTS = [
 { cu: 1440, cv: -1520, kind: "obelisk" },
@@ -31763,9 +32025,20 @@ const p4 = iso(u1 + 0.8, wv - 8, wz + 16);
 drawPoly2D([p1, p2, p3, p4], winCol, "#334155", 0.9);
 }
 }
-if (awningCol) {
-isoBox(u1, v0 + 18, u1 + 16, v1 - 18, 22, 27, awningCol, _cnShade(awningCol, 0.78), _cnShade(awningCol, 0.65), OUTLINE_COL, 0.9);
-}
+const doorMidV = (v0 + v1) * 0.5;
+isoBox(u1, doorMidV - 14, u1 + 10, doorMidV + 14, 0, 2.2, "#e2e8f0", "#cbd5e1", "#94a3b8", OUTLINE_COL, 0.8);
+const dp1 = iso(u1 + 0.9, doorMidV - 8.5, 2.2);
+const dp2 = iso(u1 + 0.9, doorMidV + 8.5, 2.2);
+const dp3 = iso(u1 + 0.9, doorMidV + 8.5, 24);
+const dp4 = iso(u1 + 0.9, doorMidV - 8.5, 24);
+drawPoly2D([dp1, dp2, dp3, dp4], "#7c4d2b", "#3e2715", 1.0);
+const lp = iso(u1 + 2.2, doorMidV + 12, 20);
+ctx.save();
+ctx.fillStyle = isNight ? "#fef08a" : "#cbd5e1";
+ctx.strokeStyle = OUTLINE_COL;
+ctx.lineWidth = 0.6;
+ctx.beginPath(); ctx.arc(lp.x, lp.y, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.restore();
 }
 function _cnDrawIsoClockFace(uCenter, vCenter, zCenter, face, radius, isNight) {
 const sample = (ang, r) => {
@@ -32171,7 +32444,7 @@ for (let i = 0; i < layout.length; i++) {
 const [loop, frac, speed, ci] = layout[i];
 const dist = frac * _CITY_LOOP_LENS[loop].total;
 const s = _cnSampleLoop(loop, dist);
-cityCars.push({ loop, dist, speed, col: _CITY_CAR_COLORS[ci % _CITY_CAR_COLORS.length], u: s.u, v: s.v, angle: s.angle });
+cityCars.push({ loop, dist, speed, col: _CITY_CAR_COLORS[ci % _CITY_CAR_COLORS.length], u: s.u, v: s.v, angle: s.angle, stuckTime: 0 });
 }
 })();
 const _cnInTJunc = (u, v) => u >= 2320 && u <= 2575 && v >= 415 && v <= 705;
@@ -32190,6 +32463,7 @@ for (let i = 0; i < cityCars.length; i++) {
 const car = cityCars[i];
 const m = meta[i];
 let speedMul = 1;
+let bumperBlocked = false;
 for (let j = 0; j < cityCars.length; j++) {
 if (i === j) continue;
 const o = cityCars[j];
@@ -32199,7 +32473,7 @@ const d = Math.hypot(dx, dy);
 if (d < 0.01) continue;
 const ahead = (dx * m.fx + dy * m.fy) / d;
 const dotDir = m.fx * om.fx + m.fy * om.fy;
-const sameDir = dotDir > 0.35;
+const sameDir = dotDir > 0.55;
 if (m.enteringBox) {
 if (om.inBox && dotDir < 0.55) {
 speedMul = 0;
@@ -32210,18 +32484,33 @@ speedMul = 0;
 break;
 }
 }
-if (sameDir && d < 114 && ahead > 0.42) {
-const followMul = d <= 78 ? 0 : (d - 78) / 36;
+if (sameDir && d < 110 && ahead > 0.50) {
+const followMul = d <= 74 ? 0 : (d - 74) / 36;
 if (followMul < speedMul) speedMul = followMul;
+if (d < 68) bumperBlocked = true;
 continue;
 }
-if (!sameDir && d < 82 && ahead > 0.22) {
-if (m.inBox && om.inBox) {
-if (j < i) speedMul = 0;
-} else if (!m.inBox && (o.loop === 0 || (o.loop === car.loop && j < i) || d < 66)) {
+if (!sameDir && d < 74 && ahead > 0.25) {
+if (!m.inBox && !om.inBox && dotDir < -0.25) continue;
+let minDist = Infinity;
+for (const tPred of [0.15, 0.35, 0.55]) {
+const pu = (car.u + m.fx * car.speed * tPred) - (o.u + om.fx * o.speed * tPred);
+const pv = (car.v + m.fy * car.speed * tPred) - (o.v + om.fy * o.speed * tPred);
+const pd = Math.hypot(pu, pv);
+if (pd < minDist) minDist = pd;
+}
+if (minDist < 38 && j < i) {
 speedMul = 0;
 }
 }
+}
+if (speedMul <= 0) {
+car.stuckTime = (car.stuckTime || 0) + stepDt;
+if (car.stuckTime > 3.0 && !bumperBlocked) {
+speedMul = 0.45;
+}
+} else {
+car.stuckTime = 0;
 }
 if (speedMul > 0) {
 const total = _CITY_LOOP_LENS[car.loop].total;
@@ -32307,7 +32596,7 @@ fn: () => _cnDrawOrientedCar(car.u, car.v, car.angle, car.col, isNight)
 drawList.sort((a, b) => a.depth - b.depth);
 for (let i = 0; i < drawList.length; i++) drawList[i].fn();
 }
-const WORLD_STATIC_CACHE_VER = "e3_decor_v9_smooth";
+const WORLD_STATIC_CACHE_VER = "e3_decor_v11_stage";
 const _slotPawnsMap = new Map();
 let _drewReceptionLiveThisFrame = false;
 const _drewCafeLiveSlots = new Set();
@@ -32353,8 +32642,8 @@ const WORLD_PALM_SPOTS = [
 ];
 const WORLD_LUSH_BUSHES = [
 { u: 70, v: -290, sc: 1.1, type: "normal" },
-{ u: 360, v: -110, sc: 1.0, type: "flower" },
-{ u: 740, v: -100, sc: 1.1, type: "normal" },
+{ u: 95, v: -470, sc: 1.0, type: "flower" },
+{ u: 1125, v: -210, sc: 1.05, type: "normal" },
 { u: -480, v: 480, sc: 1.05, type: "flower" },
 { u: -490, v: 820, sc: 1.1, type: "normal" },
 { u: 25, v: 1945, sc: 1.0, type: "flower" },
@@ -32362,7 +32651,7 @@ const WORLD_LUSH_BUSHES = [
 ];
 const WORLD_LAWN_SPOTS = [
 { u: -510, v: 240, fl: true }, { u: -570, v: 620, fl: false }, { u: -470, v: 920, fl: true },
-{ u: 220, v: -110, fl: false }, { u: 90, v: -370, fl: true }, { u: 1020, v: -110, fl: false },
+{ u: 120, v: -180, fl: false }, { u: 90, v: -370, fl: true }, { u: 1020, v: -110, fl: false },
 { u: 1205, v: 110, fl: true }, { u: 1208, v: 345, fl: false }, { u: 1210, v: 395, fl: true },
 { u: 1212, v: 660, fl: false }, { u: 1210, v: 910, fl: true }, { u: 1208, v: 1160, fl: true },
 { u: 30, v: 2075, fl: false }, { u: 990, v: 2055, fl: true }, { u: 1180, v: 1935, fl: false },
@@ -32527,7 +32816,8 @@ drawCachedLayer("cityNetwork", `${si}|${isNight ? 1 : 0}|${WORLD_STATIC_CACHE_VE
 drawCityRoadNetwork(si, isNight);
 });
 }
-if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-1200 + EXT_BACK_U, 850 + EXT_RIGHT_V, 90 + EXT_BACK_U, 3100 + EXT_RIGHT_V, -10, 80, 140, cw, ch)) {
+if (typeof isIsoBoxVisible !== "function" || isIsoBoxVisible(-1680 + EXT_BACK_U, 850 + EXT_RIGHT_V, 90 + EXT_BACK_U, 3260 + EXT_RIGHT_V, -10, 90, 160, cw, ch)) {
+if (typeof drawCoastlineLive === "function") drawCoastlineLive(si, isNight, timeNow);
 const bcOpen = (typeof beachClub === "object" && beachClub && beachClub.state === "Open");
 if (bcOpen && typeof drawBeachClubBase === "function") {
 const bcLv = (typeof getBeachClubLevel === "function") ? getBeachClubLevel() : 1;
@@ -33148,8 +33438,11 @@ const hasVisPZ = typeof isIsoBoxVisible === "function";
 if (typeof drawWestParkPicnicGrove === "function" && (!hasVisPZ || isIsoBoxVisible(1640, -900, 2260, 230, 0, 120, 140, cw, ch))) {
 drawWestParkPicnicGrove(si, isNight);
 }
-if (typeof drawEastParkBotanicalPlaza === "function" && (!hasVisPZ || isIsoBoxVisible(1640, 910, 2260, 1980, 0, 120, 140, cw, ch))) {
+if (typeof drawEastParkBotanicalPlaza === "function" && (!hasVisPZ || isIsoBoxVisible(1640, 910, 2280, 2710, 0, 120, 140, cw, ch))) {
 drawEastParkBotanicalPlaza(si, isNight);
+if (typeof drawEastParkAmphitheaterAndPromenade === "function") {
+drawEastParkAmphitheaterAndPromenade(si, isNight);
+}
 }
 });
 const guestBubbles = [];
@@ -39082,11 +39375,12 @@ isoBox(bx0 - 1.5, by0 - 1, bx0 + 5.5, by1 + 1, z0 + 23, z0 + 25.5, gT, gL, gR, O
 if (rLvl <= 1) {
 isoBox(bx0 + 6, by0 + 4, bx0 + 18, by1 - 4, z0 + 13, z0 + 16.5, shT, pilL, shR, OUTLINE_COL, 1.2);
 } else {
-isoBox(bx0 + 6, by0 + 3, bx0 + 18, by1 - 3, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
-isoBox(bx0 + 6, (by0 + by1) * 0.5 - 1, bx0 + 18, (by0 + by1) * 0.5 + 1, z0 + 13, z0 + 17.2, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+const midY = (by0 + by1) * 0.5;
+isoBox(bx0 + 6, by0 + 3, bx0 + 18, midY - 1.5, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
+isoBox(bx0 + 6, midY + 1.5, bx0 + 18, by1 - 3, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
 if (rLvl >= 3) {
-isoBox(bx0 + 13, by0 + 5, bx0 + 20, (by0 + by1) * 0.5 - 3, z0 + 13.5, z0 + 18, bT, bL, bR, OUTLINE_COL, 1);
-isoBox(bx0 + 13, (by0 + by1) * 0.5 + 3, bx0 + 20, by1 - 5, z0 + 13.5, z0 + 18, cvT, cvL, cvR, OUTLINE_COL, 1);
+isoBox(bx0 + 13, by0 + 5, bx0 + 20, midY - 3, z0 + 13.5, z0 + 18, bT, bL, bR, OUTLINE_COL, 1);
+isoBox(bx0 + 13, midY + 3, bx0 + 20, by1 - 5, z0 + 13.5, z0 + 18, cvT, cvL, cvR, OUTLINE_COL, 1);
 }
 }
 isoBox(bx0 + 18, by0 + 2, bx0 + 24, by1 - 2, z0 + 11.5, z0 + 15, shT, shL, shR, OUTLINE_COL, 1.2);
@@ -39106,8 +39400,17 @@ isoBox(bx0 + 8, by1 + 7, bx0 + 12, by1 + 11, z0 + 10, z0 + 18, lampT, lampL, lam
 } else if (bRot === 2) {
 isoBox(bx0 + 1, by0 + 1, bx1 - 24, by1 - 1, z0 + 11, z0 + 14.8, blanketCol, blanketSide, blanketSide, OUTLINE_COL, 1.4);
 isoBox(bx1 - 24, by0 + 2, bx1 - 18, by1 - 2, z0 + 11.5, z0 + 15, shT, shL, shR, OUTLINE_COL, 1.2);
-isoBox(bx1 - 18, by0 + 3, bx1 - 6, by1 - 3, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
-if (rLvl >= 2) isoBox(bx1 - 18, (by0 + by1) * 0.5 - 1, bx1 - 6, (by0 + by1) * 0.5 + 1, z0 + 13, z0 + 17.2, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+if (rLvl <= 1) {
+isoBox(bx1 - 18, by0 + 4, bx1 - 6, by1 - 4, z0 + 13, z0 + 16.5, shT, pilL, shR, OUTLINE_COL, 1.2);
+} else {
+const midY = (by0 + by1) * 0.5;
+isoBox(bx1 - 18, by0 + 3, bx1 - 6, midY - 1.5, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
+isoBox(bx1 - 18, midY + 1.5, bx1 - 6, by1 - 3, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
+if (rLvl >= 3) {
+isoBox(bx1 - 20, by0 + 5, bx1 - 13, midY - 3, z0 + 13.5, z0 + 18, bT, bL, bR, OUTLINE_COL, 1);
+isoBox(bx1 - 20, midY + 3, bx1 - 13, by1 - 5, z0 + 13.5, z0 + 18, cvT, cvL, cvR, OUTLINE_COL, 1);
+}
+}
 isoBox(bx1 - 5, by0, bx1 + 1, by1, z0, z0 + (rLvl >= 3 ? 24 : 21), wlT, wlMid, wmR, hi, 1.5);
 if (rLvl >= 3) isoBox(bx1 - 5.5, by0 - 1, bx1 + 1.5, by1 + 1, z0 + 23, z0 + 25.5, gT, gL, gR, OUTLINE_COL, 1);
 if (rLvl >= 2) isoBox(bx0 + 4, by0 + 0.8, bx0 + 13, by1 - 0.8, z0 + 11.2, z0 + 15.2, bT, bL, bR, OUTLINE_COL, 1.2);
@@ -39120,11 +39423,12 @@ isoBox(bx0 - 1, by0 - 1.5, bx1 + 1, by0 + 5.5, z0 + 23, z0 + 25.5, gT, gL, gR, O
 if (rLvl <= 1) {
 isoBox(bx0 + 4, by0 + 6, bx1 - 4, by0 + 18, z0 + 13, z0 + 16.5, shT, pilL, shR, OUTLINE_COL, 1.2);
 } else {
-isoBox(bx0 + 3, by0 + 6, bx1 - 3, by0 + 18, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
-isoBox((bx0 + bx1) * 0.5 - 1, by0 + 6, (bx0 + bx1) * 0.5 + 1, by0 + 18, z0 + 13, z0 + 17.2, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+const midX = (bx0 + bx1) * 0.5;
+isoBox(bx0 + 3, by0 + 6, midX - 1.5, by0 + 18, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
+isoBox(midX + 1.5, by0 + 6, bx1 - 3, by0 + 18, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
 if (rLvl >= 3) {
-isoBox(bx0 + 5, by0 + 13, (bx0 + bx1) * 0.5 - 3, by0 + 20, z0 + 13.5, z0 + 18, bT, bL, bR, OUTLINE_COL, 1);
-isoBox((bx0 + bx1) * 0.5 + 3, by0 + 13, bx1 - 5, by0 + 20, z0 + 13.5, z0 + 18, cvT, cvL, cvR, OUTLINE_COL, 1);
+isoBox(bx0 + 5, by0 + 13, midX - 3, by0 + 20, z0 + 13.5, z0 + 18, bT, bL, bR, OUTLINE_COL, 1);
+isoBox(midX + 3, by0 + 13, bx1 - 5, by0 + 20, z0 + 13.5, z0 + 18, cvT, cvL, cvR, OUTLINE_COL, 1);
 }
 }
 isoBox(bx0 + 2, by0 + 18, bx1 - 2, by0 + 24, z0 + 11.5, z0 + 15, shT, shL, shR, OUTLINE_COL, 1.2);
@@ -39144,8 +39448,17 @@ isoBox(bx1 + 7, by0 + 8, bx1 + 11, by0 + 12, z0 + 10, z0 + 18, lampT, lampL, lam
 } else {
 isoBox(bx0 + 1, by0 + 1, bx1 - 1, by1 - 24, z0 + 11, z0 + 14.8, blanketCol, blanketSide, blanketSide, OUTLINE_COL, 1.4);
 isoBox(bx0 + 2, by1 - 24, bx1 - 2, by1 - 18, z0 + 11.5, z0 + 15, shT, shL, shR, OUTLINE_COL, 1.2);
-isoBox(bx0 + 3, by1 - 18, bx1 - 3, by1 - 6, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
-if (rLvl >= 2) isoBox((bx0 + bx1) * 0.5 - 1, by1 - 18, (bx0 + bx1) * 0.5 + 1, by1 - 6, z0 + 13, z0 + 17.2, "#cbd5e1", "#94a3b8", "#64748b", null, 0);
+if (rLvl <= 1) {
+isoBox(bx0 + 4, by1 - 18, bx1 - 4, by1 - 6, z0 + 13, z0 + 16.5, shT, pilL, shR, OUTLINE_COL, 1.2);
+} else {
+const midX = (bx0 + bx1) * 0.5;
+isoBox(bx0 + 3, by1 - 18, midX - 1.5, by1 - 6, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
+isoBox(midX + 1.5, by1 - 18, bx1 - 3, by1 - 6, z0 + 13, z0 + 17, shT, pilL, shR, OUTLINE_COL, 1.2);
+if (rLvl >= 3) {
+isoBox(bx0 + 5, by1 - 20, midX - 3, by1 - 13, z0 + 13.5, z0 + 18, bT, bL, bR, OUTLINE_COL, 1);
+isoBox(midX + 3, by1 - 20, bx1 - 5, by1 - 13, z0 + 13.5, z0 + 18, cvT, cvL, cvR, OUTLINE_COL, 1);
+}
+}
 isoBox(bx0, by1 - 5, bx1, by1 + 1, z0, z0 + (rLvl >= 3 ? 24 : 21), wlT, wlMid, wmR, hi, 1.5);
 if (rLvl >= 3) isoBox(bx0 - 1, by1 - 5.5, bx1 + 1, by1 + 1.5, z0 + 23, z0 + 25.5, gT, gL, gR, OUTLINE_COL, 1);
 if (rLvl >= 2) isoBox(bx0 + 0.8, by0 + 4, bx1 - 0.8, by0 + 13, z0 + 11.2, z0 + 15.2, bT, bL, bR, OUTLINE_COL, 1.2);
