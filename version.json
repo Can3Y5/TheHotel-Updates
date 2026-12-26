@@ -1,11 +1,11 @@
 {
-  "versionCode": 173,
-  "versionName": "1.16.0",
+  "versionCode": 174,
+  "versionName": "1.16.1",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.16.0: Sadeleştirilmiş HUD (Gazete ve Başarımlar alt menüde, gereksiz memnuniyet kartı kaldırıldı), kamusal Kültür Merkezi & Saat Kulesi meydanı ve otelle birlikte gelişen Doğu Pergola/Mini-Golf alanı.",
-  "sha256": "6b7d8492566982e3307d179d0d338e64b600a13b5f82740aa9741a15de5aa488"
+  "notes": "v1.16.1: Mobilde Gün/Mevsim çubuğu en üste alındı; Kültür Merkezi meydan zemini, arka ağaç Z-sırası ve izometrik saat kulesi yenilendi; akıllı kir çıkışı ve temizleme efekti eklendi; taş patikalar inceltilip doğrudan oda kapısı ve müşteri yürüme rotasına bağlandı.",
+  "sha256": "d3d4d637f96e74520857a42646dfb0aa9b6b6e50d23db8711c5162f1805d4fc4"
 }

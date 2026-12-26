@@ -1757,20 +1757,21 @@ height: 26px; padding: 2px 6px 2px 20px; font-size: 10px;
 .hud-sub-pill { padding: 2px 4px; gap: 3px; }
 .sub-icon-btn { width: 24px; height: 24px; font-size: 11px; }
 #hud-center-banner {
-left: calc(6px + var(--sal)); transform: none; top: calc(34px + var(--sat));
-padding: 2px 9px; border-radius: 11px; max-width: calc(100% - 154px - var(--sal) - var(--sar));
+left: 50%; transform: translateX(-50%); top: calc(3px + var(--sat));
+padding: 2px 11px; border-radius: 11px; max-width: calc(100% - 16px - var(--sal) - var(--sar));
 }
-#top-mid { font-size: 10px; }
-#left-hud-top { top: calc(68px + var(--sat)); }
-#right-hud { top: calc(72px + var(--sat)); }
+#top-bar { padding-top: calc(30px + var(--sat)); }
+#top-mid { font-size: 9.8px; }
+#left-hud-top { top: calc(64px + var(--sat)); }
+#right-hud { top: calc(96px + var(--sat)); }
 #in-game-theme-panel,
 #in-game-audio-panel {
-top: calc(72px + var(--sat));
+top: calc(96px + var(--sat));
 right: calc(6px + var(--sar));
 width: min(244px, calc(100% - 14px));
 }
-#log-text { top: calc(114px + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
-#ach-popup { top: calc(var(--ach-top, 120px) + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
+#log-text { top: calc(104px + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
+#ach-popup { top: calc(var(--ach-top, 112px) + var(--sat)); max-width: calc(100% - 24px - var(--sal) - var(--sar)); }
 #app.ach-showing #log-text { opacity: 0; pointer-events: none; }
 }
 #app.low-h-layout #hud-center-banner {
@@ -10351,6 +10352,10 @@ function isCorridor(slot) {
 if (!slot || isSlotBuilding(slot)) return false;
 return slot.type === "Corridor";
 }
+function isCorridorOrPath(slot) {
+if (!slot || isSlotBuilding(slot)) return false;
+return slot.type === "Corridor" || slot.type === "Path";
+}
 function getRoomAvailableDoorWalls(s) {
 if (!s || !s.floor || isSlotBuilding(s)) return [];
 if (s.type === "TennisClub") {
@@ -10368,10 +10373,10 @@ const backSlot = slotAtGrid(fl, gu - 1, gv);
 const rightSlot = slotAtGrid(fl, gu, gv + 1);
 const leftSlot = slotAtGrid(fl, gu, gv - 1);
 const frontSlot = slotAtGrid(fl, gu + 1, gv);
-if (isCorridor(backSlot)) walls.push("back");
-if (isCorridor(rightSlot)) walls.push("right");
-if (isCorridor(leftSlot)) walls.push("left");
-if (isCorridor(frontSlot)) walls.push("front");
+if (isCorridorOrPath(backSlot)) walls.push("back");
+if (isCorridorOrPath(rightSlot)) walls.push("right");
+if (isCorridorOrPath(leftSlot)) walls.push("left");
+if (isCorridorOrPath(frontSlot)) walls.push("front");
 if (walls.length > 0) return walls;
 if (isSlotStructurallyConnected(backSlot)) walls.push("back");
 if (isSlotStructurallyConnected(rightSlot)) walls.push("right");
@@ -10382,13 +10387,26 @@ return ["back"];
 }
 function getRoomDoorWall(s) {
 if (!s) return null;
-if (s.isBungalow) return "front";
 if (s.type === "TennisClub") {
 const avail = getRoomAvailableDoorWalls(s);
 return avail[0] || null;
 }
 if (!isDoorFacilityType(s.type)) return null;
 const avail = getRoomAvailableDoorWalls(s);
+if (s.isBungalow) {
+if (s.floor && typeof parcelCoords === "function" && typeof slotAtGrid === "function") {
+const { gu, gv } = parcelCoords(s.idx);
+const nbFront = slotAtGrid(s.floor, gu + 1, gv);
+if (isCorridorOrPath(nbFront)) return "front";
+for (const w of avail) {
+const nb = (w === "back") ? slotAtGrid(s.floor, gu - 1, gv)
+: (w === "left") ? slotAtGrid(s.floor, gu, gv - 1)
+: (w === "right") ? slotAtGrid(s.floor, gu, gv + 1) : nbFront;
+if (isCorridorOrPath(nb)) return w;
+}
+}
+return "front";
+}
 if (s.doorWall && avail.includes(s.doorWall)) return s.doorWall;
 return avail[0] || "back";
 }
@@ -10650,7 +10668,7 @@ crateItems: crateItems.slice(),
 shipments: shipments.map(sh => ({ items: sh.items.slice(), left: sh.left, total: sh.total }))
 .concat(trucks.filter(t => t.sh).map(t => ({ items: t.sh.items.slice(), left: 2, total: t.sh.total }))),
 cleanerCount: cleaners.length,
-dirts: dirts.map(d => ({ x: d.x, y: d.y, si: d.si })),
+dirts: dirts.map(d => ({ x: d.x, y: d.y, si: d.si, u: typeof d.u === "number" ? d.u : null, v: typeof d.v === "number" ? d.v : null })),
 queue: queue.map(g => ({
 name: g.name,
 type: g.type,
@@ -11308,7 +11326,9 @@ if (d && typeof d.x === "number") {
 dirts.push({
 x: d.x,
 y: typeof d.y === "number" ? d.y : (SlabH - 6),
-si: typeof d.si === "number" ? d.si : (typeof seasonIdx === "function" ? seasonIdx() : 0)
+si: typeof d.si === "number" ? d.si : (typeof seasonIdx === "function" ? seasonIdx() : 0),
+u: typeof d.u === "number" ? d.u : undefined,
+v: typeof d.v === "number" ? d.v : undefined
 });
 }
 }
@@ -14673,22 +14693,82 @@ return true;
 }
 return false;
 }
+function _isValidOutdoorDirtPos(u, v) {
+if (typeof floors !== "undefined" && floors[0] && floors[0].slots && typeof slotAtGrid === "function") {
+const gu = Math.floor(u / PARCEL_SIZE);
+const gv = Math.floor(v / PARCEL_SIZE);
+const sl = slotAtGrid(floors[0], gu, gv);
+if (sl && sl.type !== "Empty" && sl.type !== "Path") return false;
+}
+if (typeof PARKING_LOT_BOUNDS !== "undefined") {
+const b = PARKING_LOT_BOUNDS;
+if (u >= b.u0 - 16 && u <= b.u1 + 16 && v >= b.v0 - 16 && v <= b.v1 + 16) return false;
+}
+if (typeof WORLD_GARDEN_PLANTER_VS !== "undefined" && u >= 1205 && u <= 1275) {
+for (let i = 0; i < WORLD_GARDEN_PLANTER_VS.length; i++) {
+const pv = WORLD_GARDEN_PLANTER_VS[i];
+if (v >= pv - 24 && v <= pv + 38) return false;
+}
+}
+if (u >= 1165 && u <= 1265 && v >= 410 && v <= 560) return false;
+return true;
+}
 function spawnDirt() {
 if (dirts.length >= MaxDirt) return;
+const f0Paths = (typeof floors !== "undefined" && floors[0] && floors[0].slots)
+? floors[0].slots.filter(s => s && s.type === "Path" && !(typeof isSlotBuilding === "function" && isSlotBuilding(s)))
+: [];
+let chosen = null;
+for (let attempt = 0; attempt < 24; attempt++) {
+const r = Math.random();
+let u, v;
+if (f0Paths.length > 0 && r < 0.35) {
+const ps = f0Paths[Math.floor(Math.random() * f0Paths.length)];
+const { gu, gv } = parcelCoords(ps.idx);
+u = gu * PARCEL_SIZE + rnd(PARCEL_SIZE * 0.36, PARCEL_SIZE * 0.64);
+v = gv * PARCEL_SIZE + rnd(PARCEL_SIZE * 0.36, PARCEL_SIZE * 0.64);
+} else if (r < 0.60) {
+u = rnd(1275, 1335);
+v = rnd(-350, 1750);
+} else {
+u = rnd(-340, 1210);
+v = rnd(-120, 1850);
+}
+if (_isValidOutdoorDirtPos(u, v)) {
+chosen = { u: Math.round(u), v: Math.round(v) };
+break;
+}
+}
+if (!chosen) {
+chosen = { u: 1305, v: Math.round(rnd(100, 320)) };
+}
 const x = Math.random() < 0.5 ? rnd(-1150, -720) : rnd(TotalW + 1080, TotalW + 1450);
-dirts.push({ x, y: SlabH - 6, si: seasonIdx() });
+dirts.push({ u: chosen.u, v: chosen.v, x, y: SlabH - 6, si: seasonIdx() });
 }
 function cleanDirt(d) {
 const idx = dirts.indexOf(d);
 if (idx < 0) return;
 dirts.splice(idx, 1);
 cleanCount++;
-if (cleanCount % 2 === 0) {
+const dp = (typeof d.u === "number" && typeof d.v === "number" && typeof iso === "function")
+? iso(d.u, d.v, 2)
+: logicalXYToIsoCanvas(d.x, d.y);
+const isTool = (cleanCount % 2 === 0);
+if (typeof window !== "undefined") {
+if (!Array.isArray(window._dirtCleanEffects)) window._dirtCleanEffects = [];
+window._dirtCleanEffects.push({
+x: dp.x, y: dp.y,
+t: 0, dur: 0.55,
+col: isTool ? "#38bdf8" : "#4ade80",
+sparkle: isTool ? "#fde047" : "#bbf7d0"
+});
+}
+if (isTool) {
 tools++;
-floatText(d.x + 25, d.y + 40, L("+1 alet", "+1 tool"), "#2666cc");
+floatText(dp.x, -dp.y + 18, L("+1 alet", "+1 tool"), "#2666cc");
 play("coin");
 } else {
-floatText(d.x + 25, d.y + 40, L("temizlendi", "cleaned"), "#4d734d");
+floatText(dp.x, -dp.y + 18, L("✨ temizlendi", "✨ cleaned"), "#15803d");
 play("clean");
 }
 refreshHud();
@@ -15941,7 +16021,7 @@ const fIdx = fl.idx;
 let firstCorrWall = null;
 for (let i = 0; i < dirs.length; i++) {
 const [w, nbr] = dirs[i];
-if (!isCorridor(nbr)) continue;
+if (!isCorridorOrPath(nbr)) continue;
 if (!firstCorrWall) firstCorrWall = w;
 if (fIdx === 0) {
 if (_checkCorridorConnection(0, 32, nbr.idx)) return w;
@@ -15965,7 +16045,7 @@ const fl = room.floor;
 if (!fl) return null;
 if (room.type === "Gas") {
 const adj = [slotAtGrid(fl, gu - 1, gv), slotAtGrid(fl, gu + 1, gv), slotAtGrid(fl, gu, gv - 1), slotAtGrid(fl, gu, gv + 1)];
-return adj.find(sl => isCorridor(sl)) || null;
+return adj.find(sl => isCorridorOrPath(sl)) || null;
 }
 const doorWall = (room.type === "Pool" || room.type === "RoofTerrace")
 ? getOpenFacilityEntryWall(room)
@@ -16018,7 +16098,7 @@ const isWalkable = (idx) => {
 const s = fl.slots[idx];
 if (!s || isSlotBuilding(s)) return false;
 if (idx === fromSlotIdx || idx === toSlotIdx) return true;
-if (s.type === "Corridor" || s.type === "Elevator" || s.type === "Stairs") return true;
+if (s.type === "Corridor" || s.type === "Path" || s.type === "Elevator" || s.type === "Stairs") return true;
 if (fIdx === 0 && idx === 32) return true;
 return false;
 };
@@ -16163,7 +16243,7 @@ if (!room || !room.floor) return null;
 if (typeof isTennisClubConnected === "function" && !isTennisClubConnected()) return null;
 const doorPts = getRoomDoorPoints(room);
 const corrSlot = getRoomCorridorSlot(room);
-if (!doorPts || !corrSlot || !isCorridor(corrSlot)) return null;
+if (!doorPts || !corrSlot || !isCorridorOrPath(corrSlot)) return null;
 const spot = TENNIS_COURT_SPOTS[spotIdx] || TENNIS_COURT_SPOTS[0];
 const path = [doorPts.inside, doorPts.outside];
 if (!_appendDoorSlotCorridorRoute(path, room.floor.idx, corrSlot.idx, 0, 71)) return null;
@@ -16182,7 +16262,7 @@ if (!room || !room.floor) return null;
 if (typeof isTennisClubConnected === "function" && !isTennisClubConnected()) return null;
 const doorPts = getRoomDoorPoints(room);
 const corrSlot = getRoomCorridorSlot(room);
-if (!doorPts || !corrSlot || !isCorridor(corrSlot)) return null;
+if (!doorPts || !corrSlot || !isCorridorOrPath(corrSlot)) return null;
 const spot = TENNIS_COURT_SPOTS[spotIdx] || TENNIS_COURT_SPOTS[0];
 const path = [];
 const u = curIso ? curIso.u : spot.u;
@@ -16208,7 +16288,7 @@ function _checkCorridorConnection(fIdx, fromCorrIdx, toCorrIdx) {
 if (fromCorrIdx === toCorrIdx) {
 const fl = floors[fIdx];
 const sl = fl && fl.slots[fromCorrIdx];
-return !!(sl && !isSlotBuilding(sl) && (sl.type === "Corridor" || sl.type === "Elevator"));
+return !!(sl && !isSlotBuilding(sl) && (sl.type === "Corridor" || sl.type === "Path" || sl.type === "Elevator"));
 }
 const slotPath = findCorridorSlotPath(fIdx, fromCorrIdx, toCorrIdx);
 return isSlotCorridorPathValid(fIdx, slotPath);
@@ -16223,7 +16303,7 @@ slotAtGrid(fl, gu, gv - 1),
 slotAtGrid(fl, gu, gv + 1),
 slotAtGrid(fl, gu - 1, gv)
 ];
-return order.filter(sl => sl && sl.type === "Corridor");
+return order.filter(sl => sl && !isSlotBuilding(sl) && (sl.type === "Corridor" || sl.type === "Path"));
 }
 function _pickConnectedElevatorCorridor(elevSlot, targetIdx) {
 if (!elevSlot || !elevSlot.floor) return null;
@@ -16237,7 +16317,7 @@ return null;
 function isDoorFacilityConnected(s, expectedType) {
 if (!s || isSlotBuilding(s) || s.type !== expectedType || !s.floor || s.floor.state !== "Built") return false;
 const corrSlot = getRoomCorridorSlot(s);
-if (!corrSlot || !isCorridor(corrSlot)) return false;
+if (!corrSlot || !isCorridorOrPath(corrSlot)) return false;
 const fIdx = s.floor.idx;
 if (fIdx === 0) return _checkCorridorConnection(0, 32, corrSlot.idx);
 const elev0List = (floors[0] && floors[0].slots) ? floors[0].slots.filter(sl => sl.type === "Elevator" && !isSlotBuilding(sl)) : [];
@@ -16361,7 +16441,7 @@ const fromDoor = getRoomDoorPoints(fromSlot);
 const toDoor = getRoomDoorPoints(toSlot);
 const fromCorr = getRoomCorridorSlot(fromSlot);
 const toCorr = getRoomCorridorSlot(toSlot);
-if (!fromDoor || !toDoor || !fromCorr || !toCorr || !isCorridor(fromCorr) || !isCorridor(toCorr)) return null;
+if (!fromDoor || !toDoor || !fromCorr || !toCorr || !isCorridorOrPath(fromCorr) || !isCorridorOrPath(toCorr)) return null;
 const path = [fromDoor.inside, fromDoor.outside];
 if (!_appendDoorSlotCorridorRoute(path, fromSlot.floor.idx, fromCorr.idx, toSlot.floor.idx, toCorr.idx)) {
 return null;
@@ -21334,17 +21414,28 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 173;
-const APP_VERSION_NAME = "1.16.0";
+const APP_VERSION_CODE = 174;
+const APP_VERSION_NAME = "1.16.1";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.16.1",
+title: "İnce Taş Patikalar, Akıllı Kirler, Saat Kulesi & Üst Gün Çubuğu",
+latest: true,
+items: [
+"📅 Mobil Üst Gün Çubuğu: Gün/Mevsim bandı telefonda ekranın en üstüne ortalanarak yerleştirildi; altındaki HUD satırları düzenli ve ferah hizalandı.",
+"🏛️ Kültür Merkezi Cilası: Arka köşe ağacı çatının arkasına alındı, zemin traverten/terakota mozaiği ve süs havuzu madalyonuyla zenginleştirildi; Saat Kulesi kadranları gerçek izometrik eğime kavuştu.",
+"🧹 Akıllı Kirler & Görsel Geri Bildirim: Kirler artık bina/oda/otopark üstünde değil sadece boş çim, kaldırım ve taş patikalarda çıkıyor; tıklayınca halka + kıvılcım temizleme efekti oynuyor.",
+"🛤️ İnce Patikalar & Yürüme Rotaları: Taş patikalar 71u genişliğe inceltildi; odalar ve bungalovlar kapılarını doğrudan patikaya açıyor ve müşteriler patikalardan yürüyebiliyor."
+]
+},
+{
 ver: "v1.16.0",
 title: "Ferah Alt Menü, Kültür Merkezi Meydanı & Aşamalı Tatil Alanı",
-latest: true,
+latest: false,
 items: [
 "📱 Sadeleştirilmiş HUD: Gereksiz Müşteri Memnuniyeti kartı kaldırıldı; Gazete ve Başarımlar butonları alt menüye taşındı. Üst bantta yalnızca görev çipi kalacak şekilde ferahlatıldı.",
 "🏛️ Kamusal Kültür Merkezi & Saat Kulesi: Güneydoğu apartman bloğu yerine sütunlu Halk Kütüphanesi & Kültür Merkezi, cam kubbe, meydan süs havuzu, banklar ve Saat Kulesi eklendi.",
@@ -30312,22 +30403,79 @@ if (awningCol) {
 isoBox(u1, v0 + 18, u1 + 16, v1 - 18, 22, 27, awningCol, _cnShade(awningCol, 0.78), _cnShade(awningCol, 0.65), OUTLINE_COL, 0.9);
 }
 }
+function _cnDrawIsoClockFace(uCenter, vCenter, zCenter, face, radius, isNight) {
+const sample = (ang, r) => {
+const t = Math.cos(ang) * r;
+const z = Math.sin(ang) * r;
+return face === "u"
+? iso(uCenter, vCenter + t, zCenter + z)
+: iso(uCenter + t, vCenter, zCenter + z);
+};
+const ringPts = (r, steps = 20) => {
+const pts = [];
+for (let i = 0; i < steps; i++) pts.push(sample((i / steps) * Math.PI * 2, r));
+return pts;
+};
+drawPoly2D(ringPts(radius + 1.8), "#6b3e1b", OUTLINE_COL, 1.0);
+drawPoly2D(ringPts(radius), isNight ? "#fef9c3" : "#fffdf5", "#b45309", 1.0);
+ctx.save();
+ctx.strokeStyle = "#78350f";
+ctx.lineWidth = 0.85;
+for (let h = 0; h < 12; h++) {
+const a = (h / 12) * Math.PI * 2;
+const p0 = sample(a, radius * (h % 3 === 0 ? 0.62 : 0.76));
+const p1 = sample(a, radius * 0.90);
+ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+}
+const c0 = sample(0, 0);
+const hTip = sample(Math.PI * 0.38, radius * 0.50);
+const mTip = sample(Math.PI * 0.08, radius * 0.72);
+ctx.strokeStyle = "#1e293b";
+ctx.lineWidth = 1.6;
+ctx.lineCap = "round";
+ctx.beginPath(); ctx.moveTo(c0.x, c0.y); ctx.lineTo(hTip.x, hTip.y); ctx.stroke();
+ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.moveTo(c0.x, c0.y); ctx.lineTo(mTip.x, mTip.y); ctx.stroke();
+ctx.fillStyle = "#b45309";
+ctx.beginPath(); ctx.arc(c0.x, c0.y, 1.5, 0, Math.PI * 2); ctx.fill();
+ctx.restore();
+}
 function _cnDrawPublicCulturalPlaza(u0, v0, u1, v1, si, isNight) {
 const winter = si === 3;
-const paveTop = winter ? "#e2e8f0" : "#e7decb";
-const paveAlt = winter ? "#cbd5e1" : "#d8ccb4";
-const midV = (v0 + v1) * 0.5;
+const paveTop = winter ? "#e2e8f0" : "#efe6d2";
+const paveAlt = winter ? "#cbd5e1" : "#dfd1b5";
+const terraBorder = winter ? "#94a3b8" : "#c27d5a";
+const avenueCol = winter ? "#f1f5f9" : "#f7f1e3";
 const winCol = isNight ? "#fef08a" : "#7dd3fc";
-isoQuad((u0 + u1) * 0.5 - 42, v1 + 12, (u0 + u1) * 0.5 + 42, v1 + 78, 0.2, paveAlt, "#8e8473", 1.0);
-isoBox(u0 - 16, v0 - 16, u1 + 16, v1 + 16, -0.8, 1.5, paveTop, "#b2a794", "#8e8473", OUTLINE_COL, 1.3);
-const stepU = (u1 - u0) / 4, stepV = (v1 - v0) / 4;
-for (let iu = 0; iu < 4; iu++) {
-for (let iv = 0; iv < 4; iv++) {
-if ((iu + iv) % 2 === 0) continue;
-isoQuad(u0 + iu * stepU + 4, v0 + iv * stepV + 4, u0 + (iu + 1) * stepU - 4, v0 + (iv + 1) * stepV - 4, 1.65, paveAlt, "rgba(120,108,88,0.28)", 0.7);
-}
-}
 const lu0 = u0 + 35, lu1 = u0 + 260, lv0 = v0 + 40, lv1 = v0 + 320;
+const fu = u0 + 390, fv = v0 + 150;
+isoQuad((u0 + u1) * 0.5 - 42, v1 + 12, (u0 + u1) * 0.5 + 42, v1 + 78, 0.2, avenueCol, "#8e8473", 1.0);
+isoBox(u0 - 16, v0 - 16, u1 + 16, v1 + 16, -0.8, 1.5, terraBorder, "#9c6244", "#7d4d34", OUTLINE_COL, 1.3);
+isoQuad(u0 - 4, v0 - 4, u1 + 4, v1 + 4, 1.55, paveTop, "#8e7f68", 1.0);
+const step = 64;
+for (let u = u0; u < u1; u += step) {
+for (let v = v0; v < v1; v += step) {
+const iu = Math.floor((u - u0) / step), iv = Math.floor((v - v0) / step);
+isoQuad(u + 2, v + 2, Math.min(u1, u + step) - 2, Math.min(v1, v + step) - 2, 1.62,
+(iu + iv) % 2 === 0 ? paveTop : paveAlt, "rgba(120,104,78,0.22)", 0.65);
+}
+}
+isoQuad(lu1 + 18, fv - 28, fu + 45, fv + 28, 1.72, avenueCol, "#b5a48a", 0.8);
+isoQuad(fu - 26, fv, fu + 26, v1 + 4, 1.72, avenueCol, "#b5a48a", 0.8);
+const medP = iso(fu, fv, 1.78);
+ctx.save();
+ctx.fillStyle = terraBorder;
+ctx.beginPath(); ctx.ellipse(medP.x, medP.y, 78, 43, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = avenueCol;
+ctx.beginPath(); ctx.ellipse(medP.x, medP.y, 70, 38.5, 0, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = "rgba(120,90,60,0.38)"; ctx.lineWidth = 1.0;
+ctx.setLineDash([6, 5]);
+ctx.beginPath(); ctx.ellipse(medP.x, medP.y, 62, 34, 0, 0, Math.PI * 2); ctx.stroke();
+ctx.setLineDash([]);
+ctx.restore();
+if (typeof drawParkShadeTree === "function") {
+drawParkShadeTree(u0 + 8, v0 + 8, 1.5, 0.92, si);
+}
 isoBox(lu0 - 10, lv0 - 10, lu1 + 14, lv1 + 10, 1.5, 8, "#f1ede4", "#d6cec0", "#b8afa0", OUTLINE_COL, 1.1);
 isoBox(lu0, lv0, lu1, lv1, 8, 72, "#fdf8ee", "#efe3cc", "#d8c6a8", OUTLINE_COL, 1.3);
 isoBox(lu1, lv0 + 46, lu1 + 22, lv1 - 46, 8, 12, "#e5ddd0", "#c9bfb0", "#afa596", OUTLINE_COL, 1.0);
@@ -30361,7 +30509,6 @@ for (const wu of [lu0 + 50, lu0 + 115, lu0 + 180]) {
 drawPoly2D([iso(wu - 10, lv1 + 0.8, 26), iso(wu + 10, lv1 + 0.8, 26), iso(wu + 10, lv1 + 0.8, 54), iso(wu - 10, lv1 + 0.8, 54)], winCol, "#334155", 0.9);
 }
 isoLabel(L("🏛️ KÜLTÜR MERKEZİ", "🏛️ CULTURAL HALL"), rMidU, (lv0 + lv1) * 0.5, 144, 8.6, "#451a03", "rgba(255,251,235,0.92)", 5, 2, false);
-const fu = u0 + 390, fv = v0 + 150;
 const fp = iso(fu, fv, 3.5);
 ctx.save();
 ctx.fillStyle = winter ? "#cbd5e1" : "#d6cbb5";
@@ -30380,27 +30527,24 @@ drawParkBench(fu - 58, fv, 1.8, 0.9, "v");
 drawParkBench(fu + 62, fv, 1.8, 0.9, "v");
 }
 const tu0 = u0 + 335, tu1 = u0 + 395, tv0 = v0 + 305, tv1 = v0 + 365;
+const tMidU = (tu0 + tu1) * 0.5, tMidV = (tv0 + tv1) * 0.5;
 isoBox(tu0 - 6, tv0 - 6, tu1 + 6, tv1 + 6, 1.5, 16, "#e5ddd0", "#c9bfb0", "#afa596", OUTLINE_COL, 1.1);
 isoBox(tu0, tv0, tu1, tv1, 16, 108, "#f7f1e3", "#e6d8be", "#cdbc9d", OUTLINE_COL, 1.3);
+isoBox(tu0 - 2.5, tv0 - 2.5, tu1 + 2.5, tv1 + 2.5, 58, 62, "#d6c8b0", "#b8a88d", "#9c8d74", OUTLINE_COL, 0.9);
 isoBox(tu0 - 4, tv0 - 4, tu1 + 4, tv1 + 4, 108, 114, "#d6c8b0", "#b8a88d", "#9c8d74", OUTLINE_COL, 1.1);
-const cF = iso(tu1 + 1.2, (tv0 + tv1) * 0.5, 92);
-ctx.save();
-ctx.fillStyle = isNight ? "#fef9c3" : "#fffbeb";
-ctx.strokeStyle = "#92400e"; ctx.lineWidth = 1.6;
-ctx.beginPath(); ctx.arc(cF.x, cF.y, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.4;
-ctx.beginPath(); ctx.moveTo(cF.x, cF.y); ctx.lineTo(cF.x, cF.y - 5.2); ctx.moveTo(cF.x, cF.y); ctx.lineTo(cF.x + 4.2, cF.y + 1.5); ctx.stroke();
-ctx.restore();
-const ctTip = iso((tu0 + tu1) * 0.5, (tv0 + tv1) * 0.5, 148);
+_cnDrawIsoClockFace(tu1 + 0.8, tMidV, 86, "u", 13, isNight);
+_cnDrawIsoClockFace(tMidU, tv1 + 0.8, 86, "v", 13, isNight);
+const ctTip = iso(tMidU, tMidV, 148);
 const ct0 = iso(tu0 - 4, tv1 + 4, 114), ct1 = iso(tu1 + 4, tv1 + 4, 114), ct2 = iso(tu1 + 4, tv0 - 4, 114);
 drawPoly2D([ctTip, ct0, ct1], winter ? "#f1f5f9" : "#b45309", OUTLINE_COL, 1.1);
 drawPoly2D([ctTip, ct1, ct2], winter ? "#cbd5e1" : "#92400e", OUTLINE_COL, 1.1);
+ctx.save(); ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 0.8;
+ctx.beginPath(); ctx.arc(ctTip.x, ctTip.y - 3, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
 if (typeof _lzDrawFlowerBed === "function") {
 _lzDrawFlowerBed(u0 + 295, v0 + 24, u0 + 355, v0 + 78, si);
 _lzDrawFlowerBed(u1 - 78, v0 + 24, u1 - 22, v0 + 78, si);
 }
 if (typeof drawParkShadeTree === "function") {
-drawParkShadeTree(u0 + 8, v0 + 8, 1.5, 0.92, si);
 drawParkShadeTree(u1 - 8, v0 + 18, 1.5, 0.88, si);
 drawParkShadeTree(u0 + 14, v1 - 12, 1.5, 0.88, si);
 }
@@ -31345,12 +31489,18 @@ if (typeof drawGardenShed === "function") {
 drawGardenShed(isNight, decorGlow);
 }
 for (const d of dirts) {
-const dp = logicalXYToIsoCanvas(d.x, d.y);
+const dp = (typeof d.u === "number" && typeof d.v === "number")
+? iso(d.u, d.v, 1.5)
+: logicalXYToIsoCanvas(d.x, d.y);
 ctx.save();
+ctx.fillStyle = "rgba(0,0,0,0.14)";
+ctx.beginPath(); ctx.ellipse(dp.x, dp.y + 3, 21, 11.5, 0, 0, Math.PI * 2); ctx.fill();
 ctx.fillStyle = DirtCol[d.si];
 ctx.strokeStyle = OUTLINE_COL;
 ctx.lineWidth = 2;
-ctx.beginPath(); ctx.ellipse(dp.x, dp.y, 20, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.beginPath(); ctx.ellipse(dp.x, dp.y, 19, 10.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "rgba(255,255,255,0.22)";
+ctx.beginPath(); ctx.ellipse(dp.x - 5, dp.y - 3, 6, 2.8, -0.2, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 addHitPoly([
 { x: dp.x - 26, y: dp.y - 16 },
@@ -31358,6 +31508,37 @@ addHitPoly([
 { x: dp.x + 26, y: dp.y + 16 },
 { x: dp.x - 26, y: dp.y + 16 }
 ], () => cleanDirt(d));
+}
+if (typeof window !== "undefined" && Array.isArray(window._dirtCleanEffects) && window._dirtCleanEffects.length > 0) {
+const fxDt = 1 / 60;
+for (let i = window._dirtCleanEffects.length - 1; i >= 0; i--) {
+const fx = window._dirtCleanEffects[i];
+fx.t += fxDt;
+const p = clamp(fx.t / fx.dur, 0, 1);
+if (p >= 1) {
+window._dirtCleanEffects.splice(i, 1);
+continue;
+}
+const alpha = 1 - p;
+ctx.save();
+ctx.globalAlpha = alpha;
+ctx.strokeStyle = fx.col;
+ctx.lineWidth = 3.2 * (1 - p * 0.5);
+ctx.beginPath();
+ctx.ellipse(fx.x, fx.y, 14 + p * 30, 8 + p * 17, 0, 0, Math.PI * 2);
+ctx.stroke();
+for (let k = 0; k < 8; k++) {
+const ang = (k / 8) * Math.PI * 2 + p * 0.6;
+const r = 8 + p * 34;
+const sx = fx.x + Math.cos(ang) * r;
+const sy = fx.y + Math.sin(ang) * r * 0.58 - p * 14;
+ctx.fillStyle = (k % 2 === 0) ? fx.sparkle : "#ffffff";
+ctx.beginPath();
+ctx.arc(sx, sy, Math.max(1.2, 4.2 * (1 - p)), 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+}
 }
 if (!isVisit) {
 if (unreadNewspaper) drawIsoNewspaper();
@@ -34795,8 +34976,8 @@ if (_isPathConnectNeighbor(right, "right")) mask |= 8;
 return mask;
 }
 function _drawFlagstonesInRect(au0, av0, au1, av1, z, seed) {
-const cols = Math.max(1, Math.round((au1 - au0) / 38));
-const rows = Math.max(1, Math.round((av1 - av0) / 38));
+const cols = Math.max(1, Math.round((au1 - au0) / 30));
+const rows = Math.max(1, Math.round((av1 - av0) / 30));
 const du = (au1 - au0) / cols;
 const dv = (av1 - av0) / rows;
 const tones = ["#ebe4d8", "#e2d9c9", "#f0eae0", "#dad0be"];
@@ -34821,7 +35002,7 @@ const cBack = !!(mask & 1);
 const cFront = !!(mask & 2);
 const cLeft = !!(mask & 4);
 const cRight = !!(mask & 8);
-const pad = 42;
+const pad = 62;
 const cu0 = u0 + pad, cu1 = u1 - pad;
 const cv0 = v0 + pad, cv1 = v1 - pad;
 const curbCol = winter ? "#cbd5e1" : "#b5aa98";
