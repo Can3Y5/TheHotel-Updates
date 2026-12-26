@@ -1,11 +1,11 @@
 {
-  "versionCode": 184,
-  "versionName": "1.20.1",
+  "versionCode": 185,
+  "versionName": "1.20.2",
   "apkVersionCode": 140,
   "updateUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
   "htmlUrl": "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/update.html",
   "apkUrl": "https://github.com/Can3Y5/TheHotel-Updates/releases/latest/download/OtelOyunu-Android.apk",
   "apkNotes": "Açılışta çıkan yeşil ekran tamamen kaldırıldı; doğrudan yıldızlı gece gökyüzü, bulutlar, sakura yaprakları ve süzülen otel adası yükleme ekranı eklendi.",
-  "notes": "v1.20.1: Tek satır kompakt oda üst çubuğu (başlık + 10 kare bakım barı + düzenle), park için 6'lı yol stili seçici + 4 park alanı düzeni + 4 çiçek teması ve kademeli oyun başı müşteri/ihtiyaç dengesi.",
-  "sha256": "b3a1bad69c2e2bdee164339114274afb555d0c4662e7213bad9208e3ee5f68b2"
+  "notes": "v1.20.2: Ekranı kaydırırken Doğu Botanik Çeşme Meydanı ve Batı Piknik Korusu'nun görünmez olmasına yol açan ctx.save/ctx.restore dengesizliği düzeltildi.",
+  "sha256": "14531fecaef8083ad6823ef305112fe85c186b53c598f0be4cf4755a14029ac8"
 }

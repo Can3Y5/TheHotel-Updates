@@ -22650,17 +22650,25 @@ offerBtn.setAttribute("aria-label", L("Teklif Ver", "Make Offer"));
 }
 if (typeof syncBottomPanelOffset === "function") syncBottomPanelOffset();
 }
-const APP_VERSION_CODE = 184;
-const APP_VERSION_NAME = "1.20.1";
+const APP_VERSION_CODE = 185;
+const APP_VERSION_NAME = "1.20.2";
 const UPDATE_MANIFEST_URLS = [
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json",
 "https://raw.githubusercontent.com/Can3Y5/TheHotel-Updates/main/version.json"
 ];
 const CHANGELOG_HISTORY = [
 {
+ver: "v1.20.2",
+title: "Ekran Kaydırırken Park Alanlarının Kaybolması Düzeltildi",
+latest: true,
+items: [
+"🔧 Park Katmanı Düzeltmesi: Batı Piknik Korusu ve Doğu Botanik Çeşme Meydanı çizimindeki eşleşmeyen ctx.restore() hatası giderildi; artık ekran kaydırılırken de tüm ağaçlar, çeşme, banklar ve yürüyüş yolları kesintisiz görünüyor."
+]
+},
+{
 ver: "v1.20.1",
 title: "Kompakt Oda Çubuğu, Park Alternatifleri & Oyun Başı Müşteri Dengesi",
-latest: true,
+latest: false,
 items: [
 "📋 Tek Satır Oda Üst Çubuğu: Oda başlığı bakım barının soluna taşındı; başlık, 10 kare bakım barı, Eşyaları Düzenle ve kapatma butonu tek satırda hizalanıyor.",
 "🌳 Park Alternatifleri: Park panelinde 6'lı yol stili seçici sekmesi, 4 farklı Park Alanı düzeni (Oyun Alanı, Süs Havuzu, Çardak & Piknik, yeni Çiçek Bahçesi) ve 4 Çiçek Teması (Bahar, Sakura, Lavanta, Altın Papatya) eklendi.",
@@ -31266,6 +31274,7 @@ ctx.beginPath(); ctx.ellipse(p.x - rx * 0.25, p.y - ry * 0.3, rx * 0.5, ry * 0.4
 ctx.restore();
 }
 function drawWestParkPicnicGrove(si, isNight) {
+ctx.save();
 const winter = si === 3;
 isoQuad(1655, -880, 2245, 175, 0.15, winter ? "rgba(226,232,240,0.45)" : "rgba(74,158,48,0.28)", null, 0);
 const pathPts = [
@@ -31311,6 +31320,7 @@ for (let i = 0; i < props.length; i++) props[i].fn();
 ctx.restore();
 }
 function drawEastParkBotanicalPlaza(si, isNight) {
+ctx.save();
 const winter = si === 3;
 isoQuad(1655, 955, 2245, 1955, 0.15, winter ? "rgba(226,232,240,0.45)" : "rgba(74,158,48,0.28)", null, 0);
 const promPts = [];
